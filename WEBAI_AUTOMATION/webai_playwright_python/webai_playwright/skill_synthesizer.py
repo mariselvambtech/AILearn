@@ -36,6 +36,9 @@ class SkillSynthesizer:
         """
         Saves the synthesized skill recipe to skills/{slug}.json and mirrors to synthesized_skill.json.
 
+        When ``storage_backend == "gcs"`` is active via runtime settings or env,
+        also mirrors both files through ``StorageAdapter`` to Google Cloud Storage.
+
         Args:
             skill: The synthesized skill definition dictionary.
             base_dir: Optional root/client directory. If None, uses workspace or cwd.
@@ -43,8 +46,8 @@ class SkillSynthesizer:
         Returns:
             The string path to the newly saved slugified skill file.
         """
-        import os
         from pathlib import Path
+        from .storage_adapter import get_storage_adapter
 
         root = Path(base_dir) if base_dir else Path.cwd()
         skills_dir = root / "skills"
@@ -58,6 +61,11 @@ class SkillSynthesizer:
         skill_json = json.dumps(skill, indent=2, ensure_ascii=False)
         slug_path.write_text(skill_json, encoding="utf-8")
         mirror_path.write_text(skill_json, encoding="utf-8")
+
+        adapter = get_storage_adapter(local_base_dir=root)
+        if adapter.backend == "gcs":
+            adapter.save_json(f"skills/{slug}.json", skill)
+            adapter.save_json("synthesized_skill.json", skill)
 
         print(f" [SkillSynthesizer] Saved multi-skill library recipe: {slug_path}")
         print(f" [SkillSynthesizer] Mirrored legacy recipe: {mirror_path}")

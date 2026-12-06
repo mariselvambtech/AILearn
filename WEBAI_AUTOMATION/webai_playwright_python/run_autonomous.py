@@ -146,6 +146,7 @@ async def main() -> None:
     """Main execution loop for purely autonomous AI navigation."""
     from playwright.async_api import async_playwright
     from webai_playwright.ai import ai, ClientError
+    from webai_playwright.skill_executor import resolve_headless_mode
 
     task_file = _resolve_task_file()
     if not task_file.exists():
@@ -166,7 +167,7 @@ async def main() -> None:
         first_url = m.group(1)
 
     async with async_playwright() as p:
-        browser = await p.chromium.launch(headless=False)
+        browser = await p.chromium.launch(headless=resolve_headless_mode())
         context = await browser.new_context()
         page = await context.new_page()
 
@@ -186,29 +187,38 @@ async def main() -> None:
             print(result)
             print("=================\n")
 
-            # Skill Synthesis Prompt
+            # Skill Synthesis Prompt (non-interactive when WEBAI_SAVE_SKILL_NAME is set)
             if result and result.get("success") and result.get("action_history"):
-                try:
-                    save_prompt = "✨ Task completed successfully! Would you like to save this workflow as a reusable skill? (y/n): "
-                    save_choice = input(save_prompt).strip().lower()
-                except (EOFError, KeyboardInterrupt):
-                    save_choice = "n"
-
-                if save_choice in ("y", "yes"):
+                auto_skill_name = os.getenv("WEBAI_SAVE_SKILL_NAME", "").strip()
+                if auto_skill_name:
+                    save_synthesized_skill(
+                        skill_name=auto_skill_name,
+                        trigger_desc=task_text.splitlines()[0] if task_text else auto_skill_name,
+                        action_history=result["action_history"],
+                    )
+                    print(f"\n[run_autonomous] Auto-saved synthesized skill '{auto_skill_name}'!\n")
+                else:
                     try:
-                        s_name = input("Skill Name: ").strip()
-                        t_desc = input("Trigger Description: ").strip()
+                        save_prompt = "✨ Task completed successfully! Would you like to save this workflow as a reusable skill? (y/n): "
+                        save_choice = input(save_prompt).strip().lower()
                     except (EOFError, KeyboardInterrupt):
-                        s_name = ""
-                        t_desc = ""
+                        save_choice = "n"
 
-                    if s_name:
-                        save_synthesized_skill(
-                            skill_name=s_name,
-                            trigger_desc=t_desc or s_name,
-                            action_history=result["action_history"],
-                        )
-                        print(f"\n[run_autonomous] ✅ Successfully saved synthesized skill '{s_name}'!\n")
+                    if save_choice in ("y", "yes"):
+                        try:
+                            s_name = input("Skill Name: ").strip()
+                            t_desc = input("Trigger Description: ").strip()
+                        except (EOFError, KeyboardInterrupt):
+                            s_name = ""
+                            t_desc = ""
+
+                        if s_name:
+                            save_synthesized_skill(
+                                skill_name=s_name,
+                                trigger_desc=t_desc or s_name,
+                                action_history=result["action_history"],
+                            )
+                            print(f"\n[run_autonomous] ✅ Successfully saved synthesized skill '{s_name}'!\n")
 
         except ClientError as ce:
             print(f"\n[ClientError] WebAI client error occurred: {ce}")

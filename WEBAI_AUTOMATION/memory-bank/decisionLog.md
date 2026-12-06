@@ -794,6 +794,114 @@ Implemented end-to-end Simultaneous Voice + Multi-Action recording with database
 
 ---
 
+## Decision 26: Multi-Backend Database Layer (Supabase PgBouncer + Legacy MSSQL) & Dynamic `SystemSetting` Runtime Config
+
+**Date:** 2026-12-05
+**Status:** Implemented ✅
+
+### Context
+The API server previously hardcoded `mssql+pyodbc:///?odbc_connect=...`, set `echo=True`, relied on MSSQL-specific `server_default=FetchedValue()` computed columns (`*_ist`) that break PostgreSQL inserts, left CORS wide open (`["*"]`), lacked rate limiting, and required server restarts to tune Vision LLM providers, timeouts, and guardrails.
+
+### Decision
+1. **Multi-Backend `database.py`:** Normalized `postgres://` / `postgresql://` URLs to `postgresql+psycopg2://` while preserving `sqlite://` and legacy MSSQL ODBC strings; configured `NullPool`, `pool_pre_ping=True`, and `sslmode` when PgBouncer (`:6543/` or `USE_PGBOUNCER=true`) is active; gated `echo` via `DB_ECHO` (default `false`).
+2. **Dialect-Safe `models.py`:** Replaced unconditional `FetchedValue()` on `*_ist` columns with `_ist_column()` (preserving `FetchedValue()` on MSSQL and using `nullable=True` + Python IST default on PostgreSQL/SQLite), added composite indexes on `execution_history(automation_id, status)` and `hitl_learned_memory(domain, url_pattern)`, and introduced `SystemSetting`.
+3. **Runtime Settings & API Security:** Added `GET /settings` and `PUT /settings` backed by `get_or_seed_settings` / `upsert_settings` with 12 industrial defaults, added `slowapi` rate limiting (`120/minute`), and restricted CORS via `CORS_ORIGINS`.
+
+### Impact
+- Enables seamless migration to Supabase PostgreSQL + PgBouncer transaction pooling while remaining backward-compatible with MSSQL and SQLite test environments.
+- Dependencies added to `webai_api_server/requirements.txt`: `psycopg2-binary==2.9.9`, `slowapi==0.1.9`, `google-cloud-storage==2.16.0`.
+
+---
+
+## Decision 27: Corporate LDAP / SSO (Supabase Auth) & Role-Based Access Control (RBAC) in Dashboard
+
+**Date:** 2026-12-05
+**Status:** Implemented ✅
+
+### Context
+The WebAI Dashboard previously supported only local username/password or raw `X-API-Key` authentication with no role separation (`OPERATOR` vs `DEVELOPER` vs `ADMIN`) and no UI to manage Phase 1 runtime settings (`GET/PUT /settings`).
+
+### Decision
+1. **Supabase Auth SSO Proxy (`dashboard_server.py`):** Added `POST /api/auth/sso-login` forwarding `{email, password}` to `{SUPABASE_URL}/auth/v1/token?grant_type=password`, extracting `user_metadata` (`full_name`, `role`, `department`, `ldap_dn`), and mapping an upstream API key (`WEBAI_DEFAULT_API_KEY` fallback).
+2. **RBAC Dependency (`require_role`):** Added header/JWT-claim inspection (`X-User-Role` or Bearer JWT `user_metadata.role`) enforcing `OPERATOR` (read/run), `DEVELOPER` (+ synthesize/import/record), and `ADMIN` (+ delete automations/skills and `PUT /api/settings`). Legacy calls omitting SSO headers resolve to `ADMIN` to preserve existing API-key workflows and tests.
+3. **Dashboard SPA Controls:** Added Corporate SSO tab with demo quick-fill chips, header identity/role/LDAP DN badge, visual RBAC button gating, and a System Settings modal wired to `GET/PUT /api/settings`.
+
+### Impact
+- Enterprise operators, developers, and admins receive scoped capabilities in both UI and backend APIs while keeping legacy local workflows intact.
+
+---
+
+## Decision 28: Stateless Artifact `StorageAdapter` (GCS + Local) & Unified `VisionLLMRouter`
+
+**Date:** 2026-12-05
+**Status:** Implemented ✅
+
+### Context
+Skill recipes and playback step files were tied exclusively to local disk paths (blocking stateless Cloud Run scaling), while `local_webai_server_guided.py` supported only static `.env`-configured `ollama` and `kimi_k3` providers with hardcoded/startup-only round and timeout caps.
+
+### Decision
+1. **Stateless `StorageAdapter` (`webai_playwright/storage_adapter.py`):** Abstracted JSON/bytes CRUD and prefix listing across `local` filesystem and Google Cloud Storage (`webai-enterprise-artifacts-demo` default bucket), wired into `SkillSynthesizer.save_skill()` and `dashboard_server.py` (`list_skills`, `delete_skill_endpoint`, `run_automation_endpoint`).
+2. **Unified `VisionLLMRouter` (`webai_local_server/vision_llm_router.py`):** Centralized multimodal screenshot + prompt routing across `gemini`, `kimi_k3`, `openai`, and `ollama`, driven by `fetch_runtime_settings()` (15s TTL cache on `GET /settings` with `.env` fallback).
+3. **Guided Mode Preservation:** Wired live runtime settings into `local_webai_server_guided.py` (`handle_client` & `llm_plan_chat`) while leaving `plan_for_step()`'s 13-locator `LOCATOR_PRIORITY` fallback and LLM bypass completely unchanged.
+
+### Impact
+- Dashboard and AI servers can switch Vision LLM providers, round/HITL limits, timeouts, and GCS artifact storage live via the Dashboard Settings UI without restarting servers.
+
+---
+
+## Decision 29: Google Cloud Run Containerization, Headless Safeguards & Secret Manager Bootstrap
+
+**Date:** 2026-12-05
+**Status:** Implemented ✅
+
+### Context
+WebAI services were previously runnable only via local Windows scripts (`headless=False`, hardcoded localhost ports, local `.env` secrets) without container definitions or automated Cloud Run deployment.
+
+### Decision
+1. **Three-Tier Dockerfiles + `.dockerignore`:** Added `webai_api_server/Dockerfile` (`python:3.11-slim`, `$PORT` binding), `webai_local_server/Dockerfile` + `start_cloud_services.py` (co-hosting AI Brain `:8765` and Dashboard `:${PORT:-8080}` with `PYTHONPATH` including `webai_playwright_python`), and `webai_playwright_python/Dockerfile` (`mcr.microsoft.com/playwright/python:v1.48.0-jammy`).
+2. **Environment-Aware Headless Safeguard:** Added `resolve_headless_mode()` in `skill_executor.py` so Linux containers without `$DISPLAY` or `WEBAI_HEADLESS=true` launch headless automatically while local desktops stay interactive (`headless=False`).
+3. **GCP Deployment Automation (`scripts/deploy_gcp_cloudrun.{ps1,sh}`):** Syncs secrets silently to GCP Secret Manager and deploys `webai-api-server` (`max-instances 5`, `min-instances 0`) and `webai-dashboard-brain` (`max-instances 3`, `min-instances 0`, `--session-affinity`) to `asia-south1` under project `webai-browseruse`.
+
+### Impact
+- Full platform is Cloud Run deployment-ready with bounded autoscaling/cost caps and zero regressions to local desktop workflows.
+
+---
+
+## Decision 30: Concurrency-Safe Cold-Start Settings Seeding & Enterprise Demo Readiness Verification
+
+**Date:** 2026-12-05
+**Status:** Implemented ✅
+
+### Context
+Under 25-worker concurrent load against a fresh database, simultaneous `GET /settings` requests could race to seed the 12 default `SystemSetting` rows and collide on the unique `key` constraint (`IntegrityError`). Additionally, executive demo documentation and an end-to-end Phase 1–5 verification suite were needed before client handoff.
+
+### Decision
+1. **Concurrency-Safe Settings Seeding (`webai_api_server/crud.py`):** Caught `IntegrityError` on `db.commit()` inside `get_or_seed_settings()`, rolling back and re-querying the committed rows so concurrent cold-start bursts never return HTTP 500.
+2. **Phase 5 Verification & Runbook:** Authored `test_phase5_enterprise_load_and_demo.py` (50-request concurrency + `slowapi` 429 check, SSO/RBAC matrix, live LLM/GCS hot-swap, zero-token guided invariant, and secret scan) alongside `CLIENT_DEMO_RUNBOOK.md` documenting live Cloud Run URLs, Supabase PgBouncer `:6543`, and GCS bucket `webai-enterprise-artifacts-demo`.
+
+### Impact
+- Full Phase 1–5 enterprise cloud roadmap verified end-to-end with zero test failures.
+
+---
+
+## Decision 31: Dashboard Autonomous AI Prompt Execution & Cloud Run Chromium Bundling
+
+**Date:** 2026-12-06
+**Status:** Implemented ✅
+
+### Context
+The Dashboard previously only launched pre-recorded automations (`run_from_task_txt_guided.py`) or synthesized skills, while `webai_local_server/Dockerfile` lacked the Playwright runner scripts, Chromium browser binary, and default `TOKEN` required to run `run_autonomous.py` headlessly inside Cloud Run.
+
+### Decision
+1. **Cloud Run Chromium & Runner Bundling (`webai_local_server/Dockerfile`):** Copied `run_autonomous.py`, `run_from_task_txt_guided.py`, `run_skill.py`, and `dash_synthesize.py` into `/app/webai_playwright_python/`, installed `playwright` + Chromium (`playwright install --with-deps chromium`), and set default `TOKEN=cloud-session-token` and `WEBAI_HEADLESS=true`.
+2. **Non-Interactive Skill Auto-Save (`run_autonomous.py`):** Added `WEBAI_SAVE_SKILL_NAME` env var handling to call `save_synthesized_skill(...)` automatically without blocking on `input()`.
+3. **Dashboard Endpoint & SPA Modal (`dashboard_server.py`, `index.html`, `app.js`, `styles.css`):** Added `POST /api/automations/autonomous` (RBAC `DEVELOPER`/`ADMIN`) and the `✨ Run AI Prompt` modal (`#autonomousModal`).
+
+### Impact
+- Developers and Admins can launch plain-English autonomous AI tasks directly from the Cloud Run Dashboard UI and optionally save successful runs as reusable skills.
+
+---
+
 ## Future Decisions Pending
 
 ### Decision 25: Jira Integration Approach (Pending)

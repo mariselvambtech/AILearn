@@ -16,13 +16,33 @@ Run `python init_db.py` once to create all these tables. After that,
 `crud.py` reads and writes them, and `main.py` exposes them over the API.
 
 Note on time: all timestamps are stored in UTC. IST (Indian Standard Time)
-columns (`*_ist`) are SQL Server computed columns that add 330 minutes —
-they're added by `migrate_ist_and_automation_id.py`, not by this file.
+columns (`*_ist`) are nullable/computed dialect-safe columns (+330 minutes).
 """
-from sqlalchemy import Column, Integer, String, Text, Boolean, DateTime, Float, ForeignKey, JSON, Interval, FetchedValue
+from sqlalchemy import Column, Integer, String, Text, Boolean, DateTime, Float, ForeignKey, JSON, Interval, FetchedValue, Index
 from sqlalchemy.orm import relationship
-from datetime import datetime
-from database import Base
+from datetime import datetime, timedelta
+from database import Base, engine
+
+
+def _ist_now() -> datetime:
+    """Return current UTC+05:30 (IST) naive timestamp for non-MSSQL dialects."""
+    return datetime.utcnow() + timedelta(minutes=330)
+
+
+def _ist_column(populate_on_insert: bool = True) -> Column:
+    """
+    Create a dialect-safe IST DateTime column.
+
+    On legacy MSSQL instances with computed IST columns, `FetchedValue()` prevents
+    SQLAlchemy from writing to the computed column. On PostgreSQL and SQLite,
+    columns are nullable with an optional Python default so `INSERT` and
+    `create_all()` succeed cleanly.
+    """
+    if engine.dialect.name == "mssql":
+        return Column(DateTime, server_default=FetchedValue(), nullable=True)
+    if populate_on_insert:
+        return Column(DateTime, nullable=True, default=_ist_now)
+    return Column(DateTime, nullable=True)
 
 
 class User(Base):
@@ -159,6 +179,9 @@ class ExecutionHistory(Base):
     this usually take?".
     """
     __tablename__ = 'execution_history'
+    __table_args__ = (
+        Index('ix_execution_history_automation_status', 'automation_id', 'status'),
+    )
     
     id = Column(Integer, primary_key=True, index=True)
     automation_id = Column(Integer, ForeignKey('automations.id'), nullable=False, index=True)
@@ -166,9 +189,9 @@ class ExecutionHistory(Base):
     
     # Execution metadata
     started_at = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
-    started_at_ist = Column(DateTime, server_default=FetchedValue())
+    started_at_ist = _ist_column(populate_on_insert=True)
     completed_at = Column(DateTime)
-    completed_at_ist = Column(DateTime, server_default=FetchedValue())
+    completed_at_ist = _ist_column(populate_on_insert=False)
     status = Column(String(20), index=True)  # "running", "success", "failed"
     
     # Results and logs
@@ -210,7 +233,7 @@ class ExecutionLog(Base):
     
     # Log metadata
     timestamp = Column(DateTime, default=datetime.utcnow, index=True, nullable=False)
-    timestamp_ist = Column(DateTime, server_default=FetchedValue())
+    timestamp_ist = _ist_column(populate_on_insert=True)
     level = Column(String(10), index=True)  # INFO, WARN, ERROR, DEBUG
     source = Column(String(20), index=True)  # client, server, api
     
@@ -272,6 +295,9 @@ class HITLMemory(Base):
     Stores user voice instructions, blocker context, live DOM excerpts, and recorded multi-action steps.
     """
     __tablename__ = 'hitl_learned_memory'
+    __table_args__ = (
+        Index('ix_hitl_memory_domain_url_pattern', 'domain', 'url_pattern'),
+    )
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey('users.id'), nullable=True, index=True)
@@ -287,7 +313,7 @@ class HITLMemory(Base):
     learned_steps_json = Column(JSON, nullable=False)
 
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    created_at_ist = Column(DateTime, server_default=FetchedValue())
+    created_at_ist = _ist_column(populate_on_insert=True)
 
     # Relationships
     user = relationship("User")
@@ -295,4 +321,22 @@ class HITLMemory(Base):
 
     def __repr__(self):
         return f"<HITLMemory(id={self.id}, domain='{self.domain}', skill='{self.skill_name}')>"
+
+
+class SystemSetting(Base):
+    """
+    Dynamic runtime configuration store for Vision LLM, timeouts, guardrails,
+    voice transcription, and cloud artifact storage settings.
+    """
+    __tablename__ = 'system_settings'
+
+    id = Column(Integer, primary_key=True, index=True)
+    key = Column(String(100), unique=True, nullable=False, index=True)
+    value = Column(Text, nullable=False)
+    category = Column(String(50), nullable=False, default="general")
+    description = Column(Text, nullable=True)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    def __repr__(self):
+        return f"<SystemSetting(key='{self.key}', category='{self.category}')>"
 

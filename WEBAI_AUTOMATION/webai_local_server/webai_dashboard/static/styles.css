@@ -508,7 +508,8 @@ form label {
     margin-bottom: 0.9rem;
 }
 
-form input {
+form input,
+form textarea {
     width: 100%;
     margin-top: 0.35rem;
     padding: 0.6rem 0.75rem;
@@ -517,9 +518,15 @@ form input {
     border-radius: 8px;
     color: var(--text);
     font-size: 0.9rem;
+    font-family: inherit;
 }
 
-form input:focus {
+form textarea {
+    resize: vertical;
+}
+
+form input:focus,
+form textarea:focus {
     outline: none;
     border-color: var(--primary);
 }
@@ -714,4 +721,109 @@ form input:focus {
     .grid {
         grid-template-columns: 1fr;
     }
+
+    .settings-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ===== Corporate SSO, RBAC & System Settings ===== */
+.user-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+}
+
+.role-badge {
+    padding: 0.14rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.role-badge.role-admin {
+    background: rgba(139, 92, 246, 0.22);
+    color: #c4b5fd;
+    border: 1px solid rgba(139, 92, 246, 0.45);
+}
+
+.role-badge.role-developer {
+    background: rgba(79, 124, 255, 0.22);
+    color: #93c5fd;
+    border: 1px solid rgba(79, 124, 255, 0.45);
+}
+
+.role-badge.role-operator {
+    background: rgba(34, 197, 94, 0.18);
+    color: #86efac;
+    border: 1px solid rgba(34, 197, 94, 0.4);
+}
+
+.user-dept {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+}
+
+.user-dn {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-family: "Cascadia Code", Consolas, monospace;
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.demo-chips {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-bottom: 0.9rem;
+}
+
+.demo-chips-label {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+}
+
+.demo-chip {
+    text-align: left;
+    padding: 0.4rem 0.65rem;
+    border-radius: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.demo-chip:hover {
+    border-color: var(--primary);
+    background: var(--bg-hover);
+}
+
+.settings-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1rem;
+}
+
+form select {
+    width: 100%;
+    margin-top: 0.35rem;
+    padding: 0.6rem 0.75rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 0.9rem;
+}
+
+form select:focus {
+    outline: none;
+    border-color: var(--primary);
 }

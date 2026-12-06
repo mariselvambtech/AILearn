@@ -192,3 +192,27 @@ class HITLMemoryQuery(BaseModel):
     automation_id: Optional[int] = None
     skill_name: Optional[str] = None
 
+
+# ===== SYSTEM SETTINGS SCHEMAS =====
+
+class SystemSettingItem(BaseModel):
+    """Single runtime configuration key-value entry."""
+    key: str
+    value: str
+    category: Optional[str] = "general"
+    description: Optional[str] = None
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+class SystemSettingsUpdate(BaseModel):
+    """Payload for updating one or more runtime configuration entries."""
+    settings: List[SystemSettingItem]
+
+
+class SystemSettingsResponse(BaseModel):
+    """Response payload returning all persisted runtime configuration entries."""
+    settings: List[SystemSettingItem]
+

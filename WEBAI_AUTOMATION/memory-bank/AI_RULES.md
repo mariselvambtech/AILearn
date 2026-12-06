@@ -8,6 +8,7 @@
 - **Docstrings:** Whenever you modify Python code (functions, classes, methods), you MUST automatically update the corresponding docstrings to reflect the new behavior or parameters.
 - **Continuous Knowledge & Diagram Synchronization:** Upon modifying any source code, you MUST update all associated graph and documentation artifacts before marking the task complete:
   - **Graphify Index:** Update the AST knowledge graph (`graphify update .`).
+  - **Understand-Anything Knowledge Graph:** Whenever source code files are added, modified, or deleted, run an incremental update via the `understand-anything` skill (`.agents/skills/understand-anything`) using `.understand-anything/fingerprints.json` so `.understand-anything/knowledge-graph.json`, `.understand-anything/code-lessons.json`, and `.understand-anything/fingerprints.json` always reflect the latest code version.
   - **Mermaid Diagrams:** Regenerate or align Mermaid diagrams via `python scripts/graphify_to_mermaid.py` and update relevant system/sequence/ER diagrams.
   - **Memory Bank Artifacts:** Update `memory-bank/activeContext.md`, `memory-bank/progress.md`, and affected `.md` files to maintain strict parity between code implementation and project documentation.
 - **Verification:** Never finish a task without confirming that the documentation, visual diagrams, knowledge graphs, and codebase are perfectly in sync.

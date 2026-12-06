@@ -23,7 +23,10 @@ if sys.platform == "win32":
     if hasattr(sys.stderr, "reconfigure"):
         sys.stderr.reconfigure(encoding="utf-8")
 
-from playwright.async_api import Page
+try:
+    from playwright.async_api import Page
+except ImportError:
+    Page = Any  # type: ignore[misc, assignment]
 
 logger = logging.getLogger("SkillExecutor")
 
@@ -37,6 +40,24 @@ def safe_print(*args: Any, **kwargs: Any) -> None:
         print(*args, **kwargs)
     except Exception:
         pass
+
+
+def resolve_headless_mode() -> bool:
+    """
+    Determine whether Playwright should launch Chromium in headless mode.
+
+    Honors explicit ``WEBAI_HEADLESS`` or ``HEADLESS`` environment variables
+    when set; otherwise defaults to ``True`` on Linux without an X11 ``DISPLAY``
+    (e.g. Docker/Cloud Run) and ``False`` on interactive desktops.
+    """
+    for var_name in ("WEBAI_HEADLESS", "HEADLESS"):
+        raw = os.getenv(var_name)
+        if raw is not None and raw.strip() != "":
+            return raw.strip().lower() in ("1", "true", "yes", "on")
+
+    if sys.platform.startswith("linux") and not os.getenv("DISPLAY"):
+        return True
+    return False
 
 from .fallback_helpers import (
     click_with_fallback,

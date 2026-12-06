@@ -641,21 +641,30 @@ async def ollama_chat(system: str, user: str) -> str:
     return await asyncio.to_thread(_do_request)
 
 
-async def llm_plan_chat(system: str, user: str, screenshot_base64: Optional[str] = None) -> str:
-    """
-    Route planning chat requests to the configured LLM provider.
+try:
+    from .vision_llm_router import fetch_runtime_settings, vision_plan_chat
+except ImportError:
+    from vision_llm_router import fetch_runtime_settings, vision_plan_chat  # type: ignore
 
-    Defaults to local Ollama. When LLM_PROVIDER is set to 'kimi_k3',
-    routes to Kimi K3 with optional base64 screenshot for visual planning.
+
+async def llm_plan_chat(
+    system: str,
+    user: str,
+    screenshot_base64: Optional[str] = None,
+    settings: Optional[Dict[str, str]] = None,
+) -> str:
     """
-    provider = _env("LLM_PROVIDER", "ollama").lower()
-    if provider == "kimi_k3":
-        try:
-            from .kimi_client import kimi_chat
-        except ImportError:
-            from kimi_client import kimi_chat  # type: ignore
-        return await kimi_chat(system, user, screenshot_base64=screenshot_base64)
-    return await ollama_chat(system, user)
+    Route planning chat requests through VisionLLMRouter using live runtime settings.
+
+    Supports ``kimi_k3``, ``gemini``, ``openai``, and ``ollama`` providers
+    configured via ``GET /settings`` (with ``.env`` fallback when offline).
+    """
+    return await vision_plan_chat(
+        system,
+        user,
+        screenshot_b64=screenshot_base64,
+        settings=settings,
+    )
 
 
 ALLOWED_ACTIONS = """
@@ -1502,7 +1511,7 @@ async def handle_client(ws: Any):
             return
 
         if kind == "wait_text":
-            await send_command("waitForText", {"text": act.get("text", ""), "timeoutMs": int(act.get("timeout_ms", 10000))})
+            await send_command("waitForText", {"text": act.get("text", ""), "timeoutMs": int(act.get("timeout_ms", action_timeout_ms))})
             return
 
         if kind == "wait_role":
@@ -1510,7 +1519,7 @@ async def handle_client(ws: Any):
                 "role": act.get("role", ""),
                 "name": act.get("name", ""),
                 "exact": bool(act.get("exact", False)),
-                "timeoutMs": int(act.get("timeout_ms", 10000)),
+                "timeoutMs": int(act.get("timeout_ms", action_timeout_ms)),
             })
             return
 
@@ -1652,7 +1661,7 @@ async def handle_client(ws: Any):
         if kind == "verify_element":
             # Option 1: Verify by TEXT only (waitForText)
             target = act.get("target") or {}
-            timeout_ms = int(act.get("timeout_ms", 10000))
+            timeout_ms = int(act.get("timeout_ms", action_timeout_ms))
             by = (target.get("by") or "").strip().lower()
             if by == "text":
                 await send_command("waitForText", {"text": target.get("text", ""), "timeoutMs": timeout_ms})
@@ -2126,10 +2135,13 @@ async def handle_client(ws: Any):
         primary_url = extract_primary_open_url(task_text)
         did_force_open = False
 
-        max_rounds = int(_env("MAX_ROUNDS", "12"))
-        max_actions_per_round = int(_env("MAX_ACTIONS_PER_ROUND", "6"))
+        runtime_settings = await asyncio.to_thread(fetch_runtime_settings)
+        max_rounds = int(runtime_settings.get("max_llm_rounds") or _env("MAX_ROUNDS", "12"))
+        max_actions_per_round = int(runtime_settings.get("max_actions_per_round") or _env("MAX_ACTIONS_PER_ROUND", "6"))
         max_failures = int(_env("MAX_FAILURES", "10"))
-        MAX_CONSECUTIVE_FAILURES = int(_env("MAX_CONSECUTIVE_FAILURES", "2"))
+        MAX_CONSECUTIVE_FAILURES = int(runtime_settings.get("hitl_threshold") or _env("MAX_CONSECUTIVE_FAILURES", "2"))
+        action_timeout_ms = int(runtime_settings.get("action_timeout_ms") or _env("ACTION_TIMEOUT_MS", "10000"))
+        page_load_timeout_ms = int(runtime_settings.get("page_load_timeout_ms") or _env("PAGE_LOAD_TIMEOUT_MS", "30000"))
         consecutive_action_failures = 0
 
         replay_enabled = False  # cache/replay disabled by design
@@ -2211,7 +2223,7 @@ async def handle_client(ws: Any):
                     print(f"\n{log_prefix} 🤖 LLM PROMPT (CLICK):")
                     print(f"{log_prefix}    Target: '{label}'")
                     
-                    out = await llm_plan_chat(sub_system, user)
+                    out = await llm_plan_chat(sub_system, user, settings=runtime_settings)
                     
                     print(f"\n{log_prefix} 🤖 LLM RESPONSE:")
                     print(f"{log_prefix}    {out[:200]}...")
@@ -2272,7 +2284,7 @@ async def handle_client(ws: Any):
                     print(f"{log_prefix}    Value: '{value}'")
                     print(f"{log_prefix}    Instruction: {instruction[:150]}...")
                     
-                    out = await llm_plan_chat(sub_system, user)
+                    out = await llm_plan_chat(sub_system, user, settings=runtime_settings)
                     
                     print(f"\n{log_prefix} 🤖 LLM RESPONSE:")
                     print(f"{log_prefix}    {out[:200]}...")
@@ -2551,7 +2563,7 @@ async def handle_client(ws: Any):
             if isinstance(start_msg.get("snapshot"), dict):
                 snap_b64 = start_msg["snapshot"].get("screenshot")
 
-            llm_out = await llm_plan_chat(system, user_prompt, screenshot_base64=snap_b64)
+            llm_out = await llm_plan_chat(system, user_prompt, screenshot_base64=snap_b64, settings=runtime_settings)
             print(f"{log_prefix} 🤖 Raw LLM Output: {llm_out}")
 
             plan = []
@@ -2593,7 +2605,7 @@ async def handle_client(ws: Any):
                         f"and output JSON: [{{\"action\": \"done\", \"summary\": \"<extracted details>\"}}]\n\n"
                         f"PAGE TEXT:\n{pruned_dom}"
                     )
-                    extract_out = await llm_plan_chat(system, extract_prompt)
+                    extract_out = await llm_plan_chat(system, extract_prompt, settings=runtime_settings)
                     try:
                         parsed_extract = json.loads(extract_out.strip().replace("```json", "").replace("```", ""))
                         if isinstance(parsed_extract, list) and parsed_extract:

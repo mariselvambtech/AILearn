@@ -2,7 +2,107 @@
 
 > **This file updates most frequently.** It tracks the current session state, recent changes, open questions, and immediate next steps.
 
-## Current Session (2026-10-24)
+## Current Session (2026-12-06)
+
+### Autonomous AI Prompt Execution & Cloud Run Headless Chromium Readiness (Rule 7 TDVC) ✅
+- **Container & Non-Interactive Runner Readiness (`webai_local_server/Dockerfile`, `webai_playwright_python/run_autonomous.py`):**
+  - Updated `webai_local_server/Dockerfile` to set default `TOKEN=cloud-session-token` and `WEBAI_HEADLESS=true`, copy `run_autonomous.py`, `run_from_task_txt_guided.py`, `run_skill.py`, and `dash_synthesize.py` into `/app/webai_playwright_python/`, and install Playwright + Chromium (`playwright install --with-deps chromium`).
+  - Updated `run_autonomous.py` to check `WEBAI_SAVE_SKILL_NAME` after task completion and automatically call `save_synthesized_skill(...)` without blocking on `input()`.
+- **Backend Endpoint (`webai_local_server/webai_dashboard/dashboard_server.py`):**
+  - Added `AutonomousTaskRequest` (`task`, `start_url`, `save_as_skill`) and `POST /api/automations/autonomous` protected by `require_role(["DEVELOPER", "ADMIN"])` and `_require_api_key`.
+  - Validates non-empty `task`, prepends `Open {start_url}\n` when needed, writes `generated_task.txt` in `CLIENT_DIR` (with best-effort GCS mirror), creates an execution record best-effort, and spawns `run_autonomous.py` via `process_manager.spawn(...)` with `TOKEN` and optional `WEBAI_SAVE_SKILL_NAME`.
+- **Dashboard SPA UI (`index.html`, `app.js`, `styles.css`):**
+  - Added `✨ Run AI Prompt` button (`#autonomousBtn`) gated by `canDevelopRole()` in `applyRbacUI()`.
+  - Added `#autonomousModal` (`#autonomousStartUrl`, `#autonomousTaskText`, `#autonomousSkillName`) and `handleAutonomousRun()` wired to `POST /api/automations/autonomous` + `startExecutionsPolling(true)`.
+- **Verification (`webai_local_server/tests/test_dashboard_api.py`):**
+  - Added `TestAutonomousEndpoint` (8 tests) covering API key check, `OPERATOR` `403`, blank task `422`, `DEVELOPER`/`ADMIN` `200` spawn + `generated_task.txt`, Dockerfile Chromium/runners/env check, `WEBAI_SAVE_SKILL_NAME`, and UI modal presence.
+  - Verified Dashboard + Phases 2–4 suite (`54 passed, 4 skipped`) and Phase 1 + Phase 5 suite (`10 passed`).
+
+## Previous Session (2026-12-05)
+
+### Enterprise Cloud & Supabase Scaling Roadmap — Phase 5: Industrial Verification, Concurrent Load Benchmarking & Client Demo Readiness (Rule 7 TDVC) ✅
+- **Concurrency Hardening (`webai_api_server/crud.py`):**
+  - Hardened `get_or_seed_settings()` against cold-start `IntegrityError` races when multiple concurrent workers hit `GET /settings` simultaneously on an empty table (rolls back and re-queries cleanly).
+- **Phase 5 Enterprise Load & E2E Suite (`webai_local_server/tests/test_phase5_enterprise_load_and_demo.py`):**
+  - **(a) Concurrent Throughput & Rate-Limiting:** Spawned 25 concurrent workers x 3 requests (`GET /health`, `GET /settings`, `POST /logs/batch`) with 0 5xx errors and verified `slowapi` HTTP `429` enforcement beyond `120/minute` (`135` requests on `/health`).
+  - **(b) Full Corporate SSO + RBAC Matrix:** Verified mocked Supabase SSO login and backend RBAC enforcement across `ADMIN` (`admin.priya@acmecorp.in`), `DEVELOPER` (`dev.arjun@acmecorp.in`), and `OPERATOR` (`ops.karthik@acmecorp.in`).
+  - **(c) Live Hot-Swap:** Verified `PUT /settings` live transitions (`kimi_k3` -> `gemini` with `gemini-4-hydrogen` -> `ollama`, and `storage_backend="gcs"` targeting `webai-enterprise-artifacts-demo`) propagate immediately via `fetch_runtime_settings(force_refresh=True)` and `get_storage_adapter()`.
+  - **(d) Zero-Token Guided Execution Invariant:** Confirmed 13-tier `LOCATOR_PRIORITY` sorting and 0 LLM calls on recorded steps with locators.
+  - **(e) Cloud Run & Secret Manager Readiness Audit:** Verified all Dockerfiles, `.dockerignore`, `start_cloud_services.py`, `scripts/deploy_gcp_cloudrun.{ps1,sh}`, and `CLIENT_DEMO_RUNBOOK.md` exist with zero hardcoded credentials.
+- **Executive Runbook (`CLIENT_DEMO_RUNBOOK.md`):**
+  - Documented live Cloud Run endpoints (`https://webai-api-server-ugx5v2g5dq-el.a.run.app`, `https://webai-dashboard-brain-ugx5v2g5dq-el.a.run.app`), Supabase PgBouncer (`ap-northeast-1:6543`), GCS bucket `webai-enterprise-artifacts-demo`, Mermaid architecture diagram, and 10-minute client demo walkthrough.
+- **Full Verification Results:**
+  - `webai_api_server/venv`: Phase 1 + Phase 5 -> **10 passed**.
+  - `webai_playwright_python/.venv`: Phases 2, 3, 4 + Dashboard QA -> **46 passed, 4 skipped** (4 live port-8000 integration tests auto-skipped when port 8000 offline).
+  - `webai_local_server/.venv`: Core unit test suites -> **50 passed**.
+
+### Enterprise Cloud & Supabase Scaling Roadmap — Phase 4: Cloud Run Containerization, Headless Safeguards & GCP Secret Manager Deployment (Rule 7 TDVC) ✅
+- **Production Dockerfiles & `.dockerignore`:**
+  - Created root [`.dockerignore`](file:///d:/AI/AILearn/WEBAI_AUTOMATION/.dockerignore) excluding `.venv`, `venv`, `__pycache__`, `.pytest_cache`, `graphify-out`, `.env`, `*.wav`, `.git`, and scratch/db artifacts.
+  - Created `webai_api_server/Dockerfile` (`python:3.11-slim`, `libpq-dev`, `gcc`, `g++`, `unixodbc-dev`, `uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000}`).
+  - Created `webai_local_server/start_cloud_services.py` and `webai_local_server/Dockerfile` launching `webai_local_server.local_webai_server_guided` on `0.0.0.0:8765` in the background and `webai_dashboard.dashboard_server` on `0.0.0.0:${PORT:-8080}` in the foreground with `PYTHONPATH=/app/webai_local_server:/app/webai_playwright_python` and signal forwarding (`SIGINT`/`SIGTERM`).
+  - Created `webai_playwright_python/Dockerfile` (`mcr.microsoft.com/playwright/python:v1.48.0-jammy`, `HEADLESS=true`, `WEBAI_HEADLESS=true`).
+- **Cloud Headless Safeguard & Best-Effort GCS Mirroring:**
+  - Added `resolve_headless_mode()` in `webai_playwright_python/webai_playwright/skill_executor.py` (honors `WEBAI_HEADLESS`/`HEADLESS`, defaults `True` on Linux without `$DISPLAY` and `False` on interactive desktops) and wired it into `run_from_task_txt_guided.py`, `run_autonomous.py`, `run_skill.py`, and `dashboard_server.py` (`execute_skill_endpoint`).
+  - Hardened `dashboard_server.py` (`run_automation_endpoint`) so GCS playback artifact mirroring degrades gracefully with a warning log when local GCP ADC credentials are absent.
+- **GCP Secret Manager & Cloud Run Deployment Scripts (`scripts/deploy_gcp_cloudrun.ps1`, `scripts/deploy_gcp_cloudrun.sh`):**
+  - Automated silent Secret Manager sync (`WEBAI_DATABASE_URL`, `WEBAI_ENCRYPTION_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `WEBAI_DEFAULT_API_KEY`, `GEMINI_API_KEY`, `KIMI_API_KEY`) for project `webai-browseruse` in `asia-south1`.
+  - Configured deployment for `webai-api-server` (`1Gi`, `--min-instances 0`, `--max-instances 5`, `--concurrency 80`) and `webai-dashboard-brain` (`2Gi`, `--min-instances 0`, `--max-instances 3`, `--timeout 3600`, `--session-affinity`, wired to `WEBAI_API_URL`).
+- **TDVC & Regression Verification (`webai_local_server/tests/test_phase4_containers_and_cloudrun.py`):**
+  - Verified Phase 4 tests (5/5 PASS) and combined Phase 2 + Phase 3 + Phase 4 + dashboard regression suite (`46 passed, 4 skipped`).
+
+### Enterprise Cloud & Supabase Scaling Roadmap — Phase 3: Stateless `StorageAdapter` (GCS + Local) & Unified `VisionLLMRouter` (Rule 7 TDVC) ✅
+- **Stateless `StorageAdapter` (`webai_playwright_python/webai_playwright/storage_adapter.py`):**
+  - Implemented `StorageAdapter(backend="local"|"gcs", bucket_name="webai-enterprise-artifacts-demo", local_base_dir=...)` with `save_json()`, `load_json()`, `save_bytes()`, `list_files()`, and `delete_file()`.
+  - Added `get_storage_adapter()` reading runtime `storage_backend` / `gcs_bucket_name` from `GET /settings` with `.env` fallback.
+  - Wired `SkillSynthesizer.save_skill()` (`skill_synthesizer.py`) and `dashboard_server.py` (`list_skills`, `delete_skill_endpoint`, `run_automation_endpoint`) to mirror/sync skills and playback step artifacts to GCS when `storage_backend == "gcs"` while preserving full local filesystem compatibility.
+- **Unified `VisionLLMRouter` & Live Settings (`webai_local_server/webai_local_server/vision_llm_router.py`, `local_webai_server_guided.py`):**
+  - Implemented `fetch_runtime_settings(api_url)` with a 15-second TTL cache (`SETTINGS_CACHE_TTL_SEC = 15.0`) and graceful `.env` fallback when port 8000 is offline.
+  - Implemented `vision_plan_chat()` routing multimodal screenshot + prompt payloads across `gemini` (Google Gemini REST `generateContent` with `inline_data`), `kimi_k3` (`kimi_client.kimi_chat`), `openai` (`/v1/chat/completions` with `image_url`), and `ollama` (`/api/chat` with `images`).
+  - Wired `local_webai_server_guided.py` session startup (`handle_client`) to load live `max_llm_rounds`, `max_actions_per_round`, `hitl_threshold`, `action_timeout_ms`, and `page_load_timeout_ms` from `fetch_runtime_settings()`, and routed `llm_plan_chat()` through `vision_plan_chat()`.
+  - Preserved guided mode `LOCATOR_PRIORITY` 13-locator fallback and LLM bypass completely untouched.
+- **Dependencies & TDVC Verification (`webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py`):**
+  - Added `google-cloud-storage==2.16.0` to `webai_local_server/webai_dashboard/requirements.txt` and `webai_playwright_python/requirements.txt` (with `httpx>=0.26.0`) and installed in both `webai_local_server\.venv` and `webai_playwright_python\.venv`.
+  - Verified Phase 3 suite (6/6 PASS) and combined Phase 2 + Phase 3 + dashboard suite (`41 passed, 4 skipped`).
+
+### Enterprise Cloud & Supabase Scaling Roadmap — Phase 2: Corporate LDAP / SSO Auth (Supabase Auth), RBAC, Dialect-Safe `init_db.py` & System Settings UI (Rule 7 TDVC) ✅
+- **Dialect-Safe DB Init Cleanup (`webai_api_server/init_db.py`):**
+  - Updated Step 2 to run `SELECT current_database()` on PostgreSQL, skip MSSQL-only checks on SQLite, and keep `SELECT DB_NAME()` for MSSQL; also updated expected table verification and removed cp1252-unsafe emojis.
+- **Corporate LDAP / SSO Authentication & RBAC (`webai_local_server/webai_dashboard/dashboard_server.py`):**
+  - Loaded `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `WEBAI_DEFAULT_API_KEY` via `dotenv`.
+  - Added `POST /api/auth/sso-login` authenticating against `{SUPABASE_URL}/auth/v1/token?grant_type=password`, extracting `user_metadata` (`full_name`, `role` defaulting to `"OPERATOR"`, `department`, `ldap_dn`), mapping upstream `api_key`, and returning `{access_token, api_key, user}`.
+  - Implemented `_decode_jwt_claims()`, `_resolve_user_role()`, and `require_role(allowed_roles)` enforcing `OPERATOR` / `DEVELOPER` / `ADMIN` permissions across `DELETE /api/automations/{id}`, `DELETE /api/skills/{slug}`, `PUT /api/settings`, `POST /api/automations/{id}/synthesize`, `POST /api/automations/import`, and `POST /api/automations/record`, while preserving backward-compatible `ADMIN` default when legacy API-key-only calls omit SSO headers.
+  - Added `GET /api/settings` and `PUT /api/settings` proxy endpoints forwarding to `{API_URL}/settings` (`PUT` restricted to `ADMIN`).
+- **Dashboard SPA UI (`index.html`, `app.js`, `styles.css`):**
+  - Added **"Corporate LDAP / SSO Sign-In"** tab to Auth Modal with quick-fill demo chips for `admin.priya@acmecorp.in`, `dev.arjun@acmecorp.in`, and `ops.karthik@acmecorp.in`.
+  - Displayed signed-in user's Full Name, Role Badge (`ADMIN` / `DEVELOPER` / `OPERATOR`), Department, and LDAP DN in the top header bar.
+  - Enforced visual RBAC across delete, synthesize, import, record, and Settings Save controls.
+  - Added **"System Settings"** modal (`#settingsModal`) wired to `GET/PUT /api/settings` for live configuration of Vision LLM Provider, Model Name, Action Timeout, Page Load Timeout, Max LLM Rounds, HITL Threshold, Voice Model, and Storage Backend.
+- **TDVC & Regression Verification (`webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py`):**
+  - Verified `35 passed, 4 skipped` across Phase 2 tests (7/7 PASS), `test_dashboard_api.py` (25 unit passed, 4 live API integration skipped), and `test_dashboard_skill_delete.py` (3/3 PASS).
+
+### Enterprise Cloud & Supabase Scaling Roadmap — Phase 1: Supabase PostgreSQL, PgBouncer Pooling, Rate Limiting & Dynamic `SystemSetting` Engine (Rule 7 TDVC) ✅
+- **Database & PgBouncer Connection Layer (`webai_api_server/database.py`):**
+  - Added `normalize_database_url(raw_url)` converting `postgres://` and `postgresql://` into `postgresql+psycopg2://` while preserving `postgresql+psycopg2://`, `sqlite://`, and legacy MSSQL ODBC strings (`mssql+pyodbc:///?odbc_connect=...`).
+  - Added `build_engine(raw_url=None)` supporting `DB_ECHO` (default `"false"`), `USE_PGBOUNCER` / `:6543/` detection (`NullPool`, `pool_pre_ping=True`, `sslmode` defaulting to `"require"`), SQLite (`check_same_thread=False`), and legacy MSSQL (`timeout=30`).
+  - Preserved `get_db()`, `init_db()` (emoji removed for Windows `cp1252` safety), and `test_connection()`.
+- **PostgreSQL-Safe Models & Composite Indexes (`webai_api_server/models.py`):**
+  - Made `ExecutionHistory.started_at_ist`, `ExecutionHistory.completed_at_ist`, `ExecutionLog.timestamp_ist`, and `HITLMemory.created_at_ist` dialect-safe via `_ist_column()`: keeps `FetchedValue()` for legacy MSSQL computed columns and uses `nullable=True` with Python IST default for PostgreSQL and SQLite so `INSERT` and `create_all()` succeed cleanly.
+  - Added composite indexes `ix_execution_history_automation_status` on `execution_history(automation_id, status)` and `ix_hitl_memory_domain_url_pattern` on `hitl_learned_memory(domain, url_pattern)`.
+  - Added `SystemSetting` (`system_settings` table) with `id`, `key` (unique, indexed), `value`, `category`, `description`, and `updated_at`.
+- **Dynamic Runtime Configuration (`schemas.py`, `crud.py`, `main.py`):**
+  - Added `SystemSettingItem`, `SystemSettingsUpdate`, and `SystemSettingsResponse` in `schemas.py`.
+  - Implemented `get_or_seed_settings(db)` and `upsert_settings(db, items)` in `crud.py` seeding 12 industrial defaults (`vision_provider`, `vision_model`, `llm_temperature`, `action_timeout_ms`, `page_load_timeout_ms`, `subprocess_timeout_sec`, `max_llm_rounds`, `max_actions_per_round`, `hitl_threshold`, `voice_model`, `storage_backend`, `gcs_bucket_name`).
+  - Exposed `GET /settings` and `PUT /settings` endpoints in `main.py`.
+- **Security & Production Hardening (`main.py`, `requirements.txt`):**
+  - Added `slowapi` rate limiting (`Limiter(key_func=get_remote_address, default_limits=["120/minute"])`, `RateLimitExceeded` handler, `SlowAPIMiddleware`).
+  - Configured `CORSMiddleware` `allow_origins` from `CORS_ORIGINS` env var (default `"http://localhost:8080,http://127.0.0.1:8080"`).
+  - Removed emojis from `main.py` `__main__` startup print statements to prevent Windows `cp1252` `UnicodeEncodeError`.
+  - Added `psycopg2-binary==2.9.9`, `slowapi==0.1.9`, and `google-cloud-storage==2.16.0` to `webai_api_server/requirements.txt` and installed them in `webai_api_server\venv`.
+- **TDVC Test Suite (`webai_api_server/test_phase1_config_and_postgres.py`):**
+  - Verified all 5 test cases (`5 passed`) covering URL normalization + PgBouncer `NullPool`, PostgreSQL/SQLite inserts + composite indexes, `GET /settings` seeding, `PUT /settings` live updates, and `slowapi` 429 rate-limit enforcement.
+
+## Previous Session (2026-10-24)
 
 ### Phase 29 Hotfix 2: Same-Tab Navigation HITL Panel & Telemetry Persistence + Anti-Scroll Extraction Directives (Rule 7 TDVC, Rule 11) ✅
 - **HITL Panel Re-Injection & Same-Tab Navigation Persistence (`hitl_plugin.py`):**

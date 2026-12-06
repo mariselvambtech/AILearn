@@ -14,6 +14,15 @@
 const state = {
     apiKey: localStorage.getItem("webai_api_key") || null,
     username: localStorage.getItem("webai_username") || null,
+    accessToken: localStorage.getItem("webai_access_token") || null,
+    user: (() => {
+        try {
+            const raw = localStorage.getItem("webai_user");
+            return raw ? JSON.parse(raw) : null;
+        } catch {
+            return null;
+        }
+    })(),
     automations: [],
     skills: [],                // all loaded synthesized skills
     pendingRunId: null,        // automation id awaiting run confirmation
@@ -49,6 +58,8 @@ function escapeHtml(value) {
 async function api(path, options = {}) {
     const headers = options.headers ? { ...options.headers } : {};
     if (state.apiKey) headers["X-API-Key"] = state.apiKey;
+    if (state.accessToken) headers["Authorization"] = `Bearer ${state.accessToken}`;
+    if (state.user && state.user.role) headers["X-User-Role"] = state.user.role;
     if (options.json !== undefined) {
         headers["Content-Type"] = "application/json";
         options.body = JSON.stringify(options.json);
@@ -86,29 +97,143 @@ function setBadge(id, status) {
     badge.classList.add(status === "online" ? "online" : "offline");
 }
 
-// ===== Auth =====
-function setSession(apiKey, username) {
+// ===== RBAC & Auth =====
+function getEffectiveRole() {
+    if (state.user && state.user.role) {
+        return String(state.user.role).toUpperCase();
+    }
+    return "ADMIN";
+}
+
+function isAdminRole() {
+    return getEffectiveRole() === "ADMIN";
+}
+
+function canDevelopRole() {
+    const role = getEffectiveRole();
+    return role === "ADMIN" || role === "DEVELOPER";
+}
+
+function setSession(apiKey, username, accessToken = null, user = null) {
     state.apiKey = apiKey;
-    state.username = username || null;
+    state.username = username || (user && user.email) || null;
+    state.accessToken = accessToken || null;
+    state.user = user || null;
     localStorage.setItem("webai_api_key", apiKey);
-    if (username) localStorage.setItem("webai_username", username);
+    if (state.username) localStorage.setItem("webai_username", state.username);
+    else localStorage.removeItem("webai_username");
+    if (state.accessToken) localStorage.setItem("webai_access_token", state.accessToken);
+    else localStorage.removeItem("webai_access_token");
+    if (state.user) localStorage.setItem("webai_user", JSON.stringify(state.user));
+    else localStorage.removeItem("webai_user");
     renderAuthArea();
+    applyRbacUI();
 }
 
 function clearSession() {
     state.apiKey = null;
     state.username = null;
+    state.accessToken = null;
+    state.user = null;
     localStorage.removeItem("webai_api_key");
     localStorage.removeItem("webai_username");
+    localStorage.removeItem("webai_access_token");
+    localStorage.removeItem("webai_user");
     renderAuthArea();
+    applyRbacUI();
 }
 
 function renderAuthArea() {
-    const loggedIn = Boolean(state.apiKey);
+    const loggedIn = Boolean(state.apiKey || state.accessToken);
     $("loginBtn").hidden = loggedIn;
     $("logoutBtn").hidden = !loggedIn;
     $("userChip").classList.toggle("hidden", !loggedIn);
-    if (loggedIn) $("userChip").textContent = state.username ? `@${state.username}` : "API key session";
+    $("settingsBtn").classList.toggle("hidden", !loggedIn);
+
+    const displayEl = $("userDisplayName");
+    const roleEl = $("userRoleBadge");
+    const deptEl = $("userDept");
+    const dnEl = $("userLdapDn");
+
+    if (!loggedIn) return;
+
+    if (state.user) {
+        const role = getEffectiveRole();
+        displayEl.textContent = state.user.full_name || state.user.email || state.username || "SSO User";
+        roleEl.textContent = role;
+        roleEl.className = `role-badge role-${role.toLowerCase()}`;
+        roleEl.classList.remove("hidden");
+
+        if (state.user.department) {
+            deptEl.textContent = state.user.department;
+            deptEl.classList.remove("hidden");
+        } else {
+            deptEl.classList.add("hidden");
+        }
+
+        if (state.user.ldap_dn) {
+            dnEl.textContent = state.user.ldap_dn;
+            dnEl.title = state.user.ldap_dn;
+            dnEl.classList.remove("hidden");
+        } else {
+            dnEl.classList.add("hidden");
+        }
+    } else {
+        displayEl.textContent = state.username ? `@${state.username}` : "API key session";
+        roleEl.classList.add("hidden");
+        deptEl.classList.add("hidden");
+        dnEl.classList.add("hidden");
+    }
+}
+
+function applyRbacUI() {
+    const allowDelete = isAdminRole();
+    const allowDevelop = canDevelopRole();
+
+    if ($("autonomousBtn")) {
+        $("autonomousBtn").classList.toggle("hidden", !allowDevelop);
+    }
+    if ($("recordBtn")) {
+        $("recordBtn").classList.toggle("hidden", !allowDevelop);
+    }
+    if ($("importBtn")) {
+        $("importBtn").classList.toggle("hidden", !allowDevelop);
+    }
+    if ($("saveSettingsBtn")) {
+        $("saveSettingsBtn").disabled = !allowDelete;
+        $("saveSettingsBtn").classList.toggle("hidden", !allowDelete);
+    }
+    if ($("settingsRbacNotice")) {
+        $("settingsRbacNotice").textContent = allowDelete
+            ? "ADMIN role active — changes save live to the runtime configuration store."
+            : `Read-only view (${getEffectiveRole()} role) — ADMIN role is required to modify runtime settings.`;
+    }
+}
+
+async function handleSsoLogin(event) {
+    event.preventDefault();
+    $("authError").classList.add("hidden");
+    const submitBtn = $("ssoSubmitBtn");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Signing in…";
+    try {
+        const data = await api("/api/auth/sso-login", {
+            method: "POST",
+            json: {
+                email: $("ssoEmail").value.trim(),
+                password: $("ssoPassword").value,
+            },
+        });
+        setSession(data.api_key || "", data.user?.email || null, data.access_token, data.user);
+        hideModal("authModal");
+        toast(`Signed in as ${data.user?.full_name || data.user?.email} (${data.user?.role || "OPERATOR"})`, "success");
+        loadDashboard();
+    } catch (err) {
+        showAuthError(err.message);
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Sign in with Corporate SSO";
+    }
 }
 
 async function handleLogin(event) {
@@ -225,7 +350,7 @@ function renderAutomations() {
                       ${paramFields}
                       <div style="display: flex; gap: 6px; margin-top: 6px;">
                         <button type="submit" class="btn btn-accent btn-sm" style="flex: 1; padding: 4px 8px; font-size: 0.8rem;">▶ Run Skill</button>
-                        <button type="button" class="btn btn-danger btn-sm" onclick="deleteSkill('${escapeHtml(s.id)}')" style="padding: 4px 8px; font-size: 0.8rem;" title="Delete skill">🗑 Delete</button>
+                        ${isAdminRole() ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteSkill('${escapeHtml(s.id)}')" style="padding: 4px 8px; font-size: 0.8rem;" title="Delete skill">🗑 Delete</button>` : ""}
                       </div>
                     </form>
                   </div>
@@ -246,9 +371,9 @@ function renderAutomations() {
           </div>
           <div class="card-actions">
             <button class="btn btn-success btn-sm" data-run="${a.id}">▶ Run</button>
-            <button class="btn btn-accent btn-sm" data-synthesize="${a.id}" title="Synthesize AI Skill">⚡ Synthesize</button>
+            ${canDevelopRole() ? `<button class="btn btn-accent btn-sm" data-synthesize="${a.id}" title="Synthesize AI Skill">⚡ Synthesize</button>` : ""}
             <button class="btn btn-ghost btn-sm" data-steps="${a.id}">View steps</button>
-            <button class="btn btn-danger btn-sm" data-delete="${a.id}" title="Delete automation">🗑 Delete</button>
+            ${isAdminRole() ? `<button class="btn btn-danger btn-sm" data-delete="${a.id}" title="Delete automation">🗑 Delete</button>` : ""}
           </div>
           ${nestedSkillsHtml}
         </div>
@@ -616,7 +741,7 @@ function renderSkills(skills) {
                     ${paramFields}
                     <div style="display: flex; gap: 8px; margin-top: 12px;">
                         <button type="submit" class="btn btn-accent" style="flex: 1;">▶ Run Skill</button>
-                        <button type="button" class="btn btn-danger" onclick="deleteSkill('${escapeHtml(skill.id)}')" title="Delete skill">🗑 Delete</button>
+                        ${isAdminRole() ? `<button type="button" class="btn btn-danger" onclick="deleteSkill('${escapeHtml(skill.id)}')" title="Delete skill">🗑 Delete</button>` : ""}
                     </div>
                 </form>
             </div>
@@ -665,14 +790,127 @@ async function handleSkillExecute(event, skillId, filename) {
     }
 }
 
+// ===== Autonomous AI Task =====
+async function handleAutonomousRun(event) {
+    event.preventDefault();
+    $("autonomousError").classList.add("hidden");
+
+    const submitBtn = $("autonomousSubmitBtn");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Starting…";
+    try {
+        const task = $("autonomousTaskText").value.trim();
+        const startUrl = $("autonomousStartUrl").value.trim() || undefined;
+        const saveAsSkill = $("autonomousSkillName").value.trim() || undefined;
+        const result = await api("/api/automations/autonomous", {
+            method: "POST",
+            json: {
+                task,
+                start_url: startUrl,
+                save_as_skill: saveAsSkill,
+            },
+        });
+        hideModal("autonomousModal");
+        toast(result.message || "Autonomous AI execution started.", "success", 6000);
+        $("autonomousForm").reset();
+        if (result && result.run_id) {
+            state.trackedRuns[result.run_id] = {
+                name: saveAsSkill || "Autonomous AI Task",
+                status: "running",
+            };
+        }
+        startExecutionsPolling(true);
+    } catch (err) {
+        const el = $("autonomousError");
+        el.textContent = err.message;
+        el.classList.remove("hidden");
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "✨ Start Autonomous Run";
+    }
+}
+
+// ===== System Settings =====
+async function openSettingsModal() {
+    $("settingsError").classList.add("hidden");
+    applyRbacUI();
+    showModal("settingsModal");
+    await loadSystemSettings();
+}
+
+async function loadSystemSettings() {
+    try {
+        const data = await api("/api/settings");
+        const map = {};
+        (data.settings || []).forEach((item) => { map[item.key] = item.value; });
+        if (map.vision_provider) $("settingVisionProvider").value = map.vision_provider;
+        if (map.vision_model) $("settingVisionModel").value = map.vision_model;
+        if (map.action_timeout_ms) $("settingActionTimeoutMs").value = map.action_timeout_ms;
+        if (map.page_load_timeout_ms) $("settingPageLoadTimeoutMs").value = map.page_load_timeout_ms;
+        if (map.max_llm_rounds) $("settingMaxLlmRounds").value = map.max_llm_rounds;
+        if (map.hitl_threshold) $("settingHitlThreshold").value = map.hitl_threshold;
+        if (map.voice_model) $("settingVoiceModel").value = map.voice_model;
+        if (map.storage_backend) $("settingStorageBackend").value = map.storage_backend;
+    } catch (err) {
+        const el = $("settingsError");
+        el.textContent = `Failed to load settings: ${err.message}`;
+        el.classList.remove("hidden");
+    }
+}
+
+async function saveSystemSettings() {
+    if (!isAdminRole()) {
+        toast("ADMIN role is required to update system settings.", "error");
+        return;
+    }
+    $("settingsError").classList.add("hidden");
+    const btn = $("saveSettingsBtn");
+    btn.disabled = true;
+    btn.textContent = "Saving…";
+    try {
+        const payload = {
+            settings: [
+                { key: "vision_provider", value: $("settingVisionProvider").value, category: "llm" },
+                { key: "vision_model", value: $("settingVisionModel").value.trim(), category: "llm" },
+                { key: "action_timeout_ms", value: String($("settingActionTimeoutMs").value), category: "timeouts" },
+                { key: "page_load_timeout_ms", value: String($("settingPageLoadTimeoutMs").value), category: "timeouts" },
+                { key: "max_llm_rounds", value: String($("settingMaxLlmRounds").value), category: "guardrails" },
+                { key: "hitl_threshold", value: String($("settingHitlThreshold").value), category: "guardrails" },
+                { key: "voice_model", value: $("settingVoiceModel").value, category: "voice" },
+                { key: "storage_backend", value: $("settingStorageBackend").value, category: "storage" },
+            ],
+        };
+        await api("/api/settings", { method: "PUT", json: payload });
+        hideModal("settingsModal");
+        toast("System settings saved live!", "success", 5000);
+    } catch (err) {
+        const el = $("settingsError");
+        el.textContent = `Save failed: ${err.message}`;
+        el.classList.remove("hidden");
+    } finally {
+        btn.disabled = !isAdminRole();
+        btn.textContent = "Save Settings";
+    }
+}
+
 function bindEvents() {
     $("loginBtn").addEventListener("click", () => showModal("authModal"));
     $("logoutBtn").addEventListener("click", () => { clearSession(); location.reload(); });
+    $("settingsBtn")?.addEventListener("click", openSettingsModal);
+    $("saveSettingsBtn")?.addEventListener("click", saveSystemSettings);
+    $("ssoForm")?.addEventListener("submit", handleSsoLogin);
+    document.querySelectorAll("[data-sso-email]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+            $("ssoEmail").value = chip.dataset.ssoEmail || "";
+            $("ssoPassword").focus();
+        });
+    });
     $("loginForm").addEventListener("submit", handleLogin);
     $("registerForm").addEventListener("submit", handleRegister);
     $("apiKeyForm").addEventListener("submit", handleApiKeySubmit);
-    $("tabLogin").addEventListener("click", () => switchTab(true));
-    $("tabRegister").addEventListener("click", () => switchTab(false));
+    $("tabSso")?.addEventListener("click", () => switchTab("sso"));
+    $("tabLogin").addEventListener("click", () => switchTab("login"));
+    $("tabRegister").addEventListener("click", () => switchTab("register"));
     $("refreshBtn").addEventListener("click", () => { loadAutomations(); loadSkills(); loadExecutions(); refreshHealth(); });
     $("refreshSkillsBtn")?.addEventListener("click", () => { loadSkills(); toast("Refreshed AI Skills", "info"); });
     $("importBtn").addEventListener("click", () => {
@@ -685,6 +923,11 @@ function bindEvents() {
         showModal("recordModal");
     });
     $("recordForm").addEventListener("submit", handleRecord);
+    $("autonomousBtn")?.addEventListener("click", () => {
+        if (!state.apiKey && !state.accessToken) return showModal("authModal");
+        showModal("autonomousModal");
+    });
+    $("autonomousForm")?.addEventListener("submit", handleAutonomousRun);
     $("confirmRunBtn").addEventListener("click", confirmRun);
     $("confirmDeleteBtn").addEventListener("click", confirmDelete);
     document.querySelectorAll("[data-close]").forEach((btn) =>
@@ -693,19 +936,22 @@ function bindEvents() {
         backdrop.addEventListener("click", (e) => { if (e.target === backdrop) backdrop.classList.add("hidden"); }));
 }
 
-function switchTab(isLogin) {
-    $("tabLogin").classList.toggle("active", isLogin);
-    $("tabRegister").classList.toggle("active", !isLogin);
-    $("loginForm").classList.toggle("hidden", !isLogin);
-    $("registerForm").classList.toggle("hidden", isLogin);
+function switchTab(mode) {
+    $("tabSso")?.classList.toggle("active", mode === "sso");
+    $("tabLogin").classList.toggle("active", mode === "login");
+    $("tabRegister").classList.toggle("active", mode === "register");
+    $("ssoForm")?.classList.toggle("hidden", mode !== "sso");
+    $("loginForm").classList.toggle("hidden", mode !== "login");
+    $("registerForm").classList.toggle("hidden", mode !== "register");
 }
 
 document.addEventListener("DOMContentLoaded", () => {
     bindEvents();
     renderAuthArea();
+    applyRbacUI();
     refreshHealth();
     setInterval(refreshHealth, 30000);
-    if (state.apiKey) {
+    if (state.apiKey || state.accessToken) {
         loadDashboard();
     } else {
         showModal("authModal");

@@ -2,12 +2,17 @@
 FastAPI Server for WebAI Automation System
 Main entry point with all API routes
 """
-from fastapi import FastAPI, Depends, HTTPException, status
+from fastapi import FastAPI, Depends, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.middleware import SlowAPIMiddleware
+from slowapi.util import get_remote_address
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 from typing import List, Optional
 from datetime import timedelta, datetime
+import os
 
 import models
 import schemas
@@ -26,10 +31,21 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# CORS middleware (allow frontend to call API)
+# Rate limiting middleware (default 120 requests/minute per client IP)
+limiter = Limiter(key_func=get_remote_address, default_limits=["120/minute"])
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+app.add_middleware(SlowAPIMiddleware)
+
+# CORS middleware (allow configured frontend origins to call API)
+_raw_cors_origins = os.getenv("CORS_ORIGINS", "http://localhost:8080,http://127.0.0.1:8080")
+_cors_origins = [origin.strip() for origin in _raw_cors_origins.split(",") if origin.strip()]
+if not _cors_origins:
+    _cors_origins = ["http://localhost:8080", "http://127.0.0.1:8080"]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # In production, specify exact origins
+    allow_origins=_cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -707,6 +723,27 @@ async def get_hitl_memories_endpoint(
     return crud.get_hitl_memories(db, url=url, automation_id=automation_id, skill_name=skill_name)
 
 
+# ===== RUNTIME SYSTEM SETTINGS ENDPOINTS =====
+
+@app.get("/settings", response_model=schemas.SystemSettingsResponse)
+async def get_system_settings(db: Session = Depends(get_db)):
+    """
+    Retrieve all dynamic runtime settings, seeding industrial defaults on first call.
+    """
+    return {"settings": crud.get_or_seed_settings(db)}
+
+
+@app.put("/settings", response_model=schemas.SystemSettingsResponse)
+async def update_system_settings(
+    payload: schemas.SystemSettingsUpdate,
+    db: Session = Depends(get_db)
+):
+    """
+    Create or update runtime configuration settings live without restarting servers.
+    """
+    updated = crud.upsert_settings(db, payload.settings)
+    return {"settings": updated}
+
 
 # Run server
 if __name__ == "__main__":
@@ -715,11 +752,11 @@ if __name__ == "__main__":
     # init_db()  # Uncomment if you want auto-init on startup
     
     print("="*60)
-    print("🚀 Starting WebAI API Server")
+    print("Starting WebAI API Server")
     print("="*60)
-    print("📍 Server: http://localhost:8000")
-    print("📖 API Docs: http://localhost:8000/docs")
-    print("📊 Health: http://localhost:8000/health")
+    print("Server: http://localhost:8000")
+    print("API Docs: http://localhost:8000/docs")
+    print("Health: http://localhost:8000/health")
     print("="*60)
     
     uvicorn.run(app, host="0.0.0.0", port=8000, reload=True)

@@ -13,3 +13,11 @@ Rules:
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
 - After modifying code, run `graphify update .` and `python scripts/graphify_to_mermaid.py` to keep the AST knowledge graph and Mermaid visual diagrams current.
 
+## understand-anything
+
+This project maintains an Understand-Anything knowledge graph and code-lessons index under `.understand-anything/`.
+
+Rules:
+- When the user types `/understand` or `/understand-dashboard`, use the skill in `.agents/skills/understand-anything`.
+- After modifying any source code, update `.understand-anything/knowledge-graph.json`, `.understand-anything/code-lessons.json`, and `.understand-anything/fingerprints.json` incrementally for the changed files using `.agents/skills/understand-anything` before concluding the task.
+

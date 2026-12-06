@@ -18,6 +18,7 @@ objects (or None / False) — never raw rows.
 """
 from sqlalchemy.orm import Session
 from sqlalchemy import and_
+from sqlalchemy.exc import IntegrityError
 from datetime import datetime
 from typing import List, Optional
 import models
@@ -673,4 +674,159 @@ def get_hitl_memories(
             return domain_results
 
     return []
+
+
+# ===== SYSTEM SETTINGS OPERATIONS =====
+
+DEFAULT_SYSTEM_SETTINGS = [
+    {
+        "key": "vision_provider",
+        "value": "kimi_k3",
+        "category": "llm",
+        "description": "Vision LLM provider (kimi_k3, gemini, openai, ollama)",
+    },
+    {
+        "key": "vision_model",
+        "value": "kimi-k3",
+        "category": "llm",
+        "description": "Vision LLM model identifier",
+    },
+    {
+        "key": "llm_temperature",
+        "value": "0.2",
+        "category": "llm",
+        "description": "Sampling temperature for Vision LLM planning",
+    },
+    {
+        "key": "action_timeout_ms",
+        "value": "10000",
+        "category": "timeouts",
+        "description": "Playwright element action timeout in milliseconds",
+    },
+    {
+        "key": "page_load_timeout_ms",
+        "value": "30000",
+        "category": "timeouts",
+        "description": "Page navigation and load timeout in milliseconds",
+    },
+    {
+        "key": "subprocess_timeout_sec",
+        "value": "600",
+        "category": "timeouts",
+        "description": "Maximum execution time in seconds for spawned subprocesses",
+    },
+    {
+        "key": "max_llm_rounds",
+        "value": "12",
+        "category": "guardrails",
+        "description": "Maximum autonomous LLM planning rounds per task",
+    },
+    {
+        "key": "max_actions_per_round",
+        "value": "6",
+        "category": "guardrails",
+        "description": "Maximum batched actions allowed per planning round",
+    },
+    {
+        "key": "hitl_threshold",
+        "value": "2",
+        "category": "guardrails",
+        "description": "Consecutive failures before escalating to HITL observer mode",
+    },
+    {
+        "key": "voice_model",
+        "value": "whisper",
+        "category": "voice",
+        "description": "Audio transcription backend (whisper, sensevoice)",
+    },
+    {
+        "key": "storage_backend",
+        "value": "local",
+        "category": "storage",
+        "description": "Artifact storage backend (local, gcs)",
+    },
+    {
+        "key": "gcs_bucket_name",
+        "value": "webai-enterprise-artifacts-demo",
+        "category": "storage",
+        "description": "Google Cloud Storage bucket name for artifact uploads",
+    },
+]
+
+
+def get_or_seed_settings(db: Session) -> List[models.SystemSetting]:
+    """
+    Fetch all runtime settings, seeding any missing industrial defaults first.
+
+    Args:
+        db (Session): Open database session.
+
+    Returns:
+        List[models.SystemSetting]: Ordered list of all runtime configuration rows.
+    """
+    existing = db.query(models.SystemSetting).all()
+    existing_keys = {row.key for row in existing}
+
+    seeded = False
+    for default_item in DEFAULT_SYSTEM_SETTINGS:
+        if default_item["key"] not in existing_keys:
+            db.add(
+                models.SystemSetting(
+                    key=default_item["key"],
+                    value=default_item["value"],
+                    category=default_item["category"],
+                    description=default_item["description"],
+                )
+            )
+            seeded = True
+
+    if seeded:
+        try:
+            db.commit()
+        except IntegrityError:
+            # Concurrent cold-start worker already seeded default settings
+            db.rollback()
+
+    return db.query(models.SystemSetting).order_by(models.SystemSetting.id).all()
+
+
+def upsert_settings(db: Session, items: List[schemas.SystemSettingItem]) -> List[models.SystemSetting]:
+    """
+    Update existing runtime settings or insert new keys in bulk.
+
+    Seeds industrial defaults before applying updates so untouched keys remain
+    available in the returned configuration set.
+
+    Args:
+        db (Session): Open database session.
+        items (List[schemas.SystemSettingItem]): Settings entries to upsert.
+
+    Returns:
+        List[models.SystemSetting]: Full list of persisted settings after update.
+    """
+    get_or_seed_settings(db)
+
+    for item in items:
+        existing = db.query(models.SystemSetting).filter(
+            models.SystemSetting.key == item.key
+        ).first()
+        if existing:
+            existing.value = str(item.value)
+            if item.category is not None:
+                existing.category = item.category
+            if item.description is not None:
+                existing.description = item.description
+            existing.updated_at = datetime.utcnow()
+        else:
+            db.add(
+                models.SystemSetting(
+                    key=item.key,
+                    value=str(item.value),
+                    category=item.category or "general",
+                    description=item.description,
+                )
+            )
+
+    db.commit()
+    return db.query(models.SystemSetting).order_by(models.SystemSetting.id).all()
 

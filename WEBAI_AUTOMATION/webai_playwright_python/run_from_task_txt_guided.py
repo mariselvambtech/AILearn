@@ -19,6 +19,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from webai_playwright import ai
+from webai_playwright.skill_executor import resolve_headless_mode
 
 
 def _load_recorded_steps() -> list:
@@ -41,7 +42,7 @@ async def main():
             break
 
     async with async_playwright() as p:
-        browser = await p.chromium.launch(headless=False)
+        browser = await p.chromium.launch(headless=resolve_headless_mode())
         context = await browser.new_context()
         page = await context.new_page()
 

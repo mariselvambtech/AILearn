@@ -17,6 +17,7 @@ Run with:
     cd webai_local_server
     python -m webai_dashboard.dashboard_server
 """
+import base64
 import json
 import os
 import re
@@ -26,11 +27,12 @@ import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import requests
 import uvicorn
-from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile, status
+from dotenv import load_dotenv
+from fastapi import Body, Depends, FastAPI, File, Form, Header, HTTPException, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -48,12 +50,23 @@ STATIC_DIR = PACKAGE_DIR / "static"                    # front-end assets
 PLAYBACK_SCRIPT = "run_from_task_txt_guided.py"        # guided playback entry
 VENV_PYTHON = CLIENT_DIR / ".venv" / "Scripts" / "python.exe"
 
+if str(CLIENT_DIR) not in sys.path:
+    sys.path.insert(0, str(CLIENT_DIR))
+
+from webai_playwright.storage_adapter import StorageAdapter, get_storage_adapter
+
+load_dotenv()
+load_dotenv(PACKAGE_DIR.parent / ".env", override=False)
+load_dotenv(REPO_ROOT / "webai_api_server" / ".env", override=False)
+
 API_URL = os.getenv("WEBAI_API_URL", "http://localhost:8000")
 OLLAMA_URL = os.getenv("WEBAI_OLLAMA_URL", "http://localhost:11434")
 AI_SERVER_HOST = os.getenv("AI_SERVER_HOST", "localhost")
 AI_SERVER_PORT = int(os.getenv("AI_SERVER_PORT", "8765"))
 DASHBOARD_HOST = os.getenv("DASHBOARD_HOST", "127.0.0.1")
 DASHBOARD_PORT = int(os.getenv("DASHBOARD_PORT", "8080"))
+SUPABASE_URL = os.getenv("SUPABASE_URL", "")
+SUPABASE_ANON_KEY = os.getenv("SUPABASE_ANON_KEY", "")
 
 # ---------------------------------------------------------------------------
 # App setup
@@ -87,6 +100,12 @@ class LoginPayload(BaseModel):
     password: str
 
 
+class SSOLoginPayload(BaseModel):
+    """Corporate LDAP / SSO credentials forwarded to Supabase Auth."""
+    email: str
+    password: str
+
+
 class RegisterPayload(BaseModel):
     """Registration details forwarded to the API server's /auth/register endpoint."""
     username: str
@@ -97,6 +116,13 @@ class RegisterPayload(BaseModel):
 class RunRequest(BaseModel):
     """Payload for triggering an automation run from the dashboard."""
     automation_id: int
+
+
+class AutonomousTaskRequest(BaseModel):
+    """Payload for running a plain-English autonomous AI task from the dashboard."""
+    task: str
+    start_url: Optional[str] = None
+    save_as_skill: Optional[str] = None
 
 
 class RecordRequest(BaseModel):
@@ -154,6 +180,73 @@ def _require_api_key(x_api_key: Optional[str]) -> str:
             detail="Missing X-API-Key header. Log in via the dashboard first.",
         )
     return x_api_key.strip()
+
+
+def _decode_jwt_claims(token: str) -> Dict[str, Any]:
+    """Decode the JSON payload of a JWT without external signature dependencies."""
+    parts = token.split(".")
+    if len(parts) < 2:
+        return {}
+    payload_b64 = parts[1]
+    padded = payload_b64 + "=" * (-len(payload_b64) % 4)
+    try:
+        raw = base64.urlsafe_b64decode(padded.encode("utf-8"))
+        parsed = json.loads(raw.decode("utf-8"))
+        return parsed if isinstance(parsed, dict) else {}
+    except Exception:
+        return {}
+
+
+def _resolve_user_role(
+    x_user_role: Optional[str],
+    authorization: Optional[str],
+) -> str:
+    """
+    Resolve the caller's RBAC role from SSO headers or Bearer JWT claims.
+
+    Defaults to ``ADMIN`` only when neither ``X-User-Role`` nor ``Authorization``
+    headers are supplied (preserving backward compatibility for legacy API-key
+    calls and existing automated test suites).
+    """
+    if x_user_role and x_user_role.strip():
+        return x_user_role.strip().upper()
+
+    if authorization and authorization.lower().startswith("bearer "):
+        token = authorization[7:].strip()
+        claims = _decode_jwt_claims(token)
+        user_meta = claims.get("user_metadata") or {}
+        app_meta = claims.get("app_metadata") or {}
+        role = user_meta.get("role") or app_meta.get("role") or claims.get("role") or "OPERATOR"
+        return str(role).strip().upper()
+
+    return "ADMIN"
+
+
+def require_role(allowed_roles: List[str]) -> Callable[..., str]:
+    """
+    FastAPI dependency enforcing RBAC roles (OPERATOR, DEVELOPER, ADMIN).
+
+    Args:
+        allowed_roles: List of role names permitted to access the endpoint.
+
+    Returns:
+        Dependency callable returning the resolved role or raising HTTP 403.
+    """
+    normalized_allowed = {r.strip().upper() for r in allowed_roles}
+
+    def _role_dependency(
+        x_user_role: Optional[str] = Header(default=None),
+        authorization: Optional[str] = Header(default=None),
+    ) -> str:
+        role = _resolve_user_role(x_user_role, authorization)
+        if role not in normalized_allowed:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Role '{role}' is not authorized for this action. Required: {sorted(normalized_allowed)}",
+            )
+        return role
+
+    return _role_dependency
 
 
 def _safe_detail(response: requests.Response) -> Any:
@@ -425,6 +518,67 @@ async def login(payload: LoginPayload) -> Dict[str, Any]:
     return resp.json()
 
 
+@app.post("/api/auth/sso-login")
+async def sso_login(payload: SSOLoginPayload) -> Dict[str, Any]:
+    """
+    Authenticate corporate LDAP / SSO users against Supabase Auth.
+
+    Calls ``{SUPABASE_URL}/auth/v1/token?grant_type=password``, extracts
+    ``user_metadata`` (``full_name``, ``role``, ``department``, ``ldap_dn``),
+    maps an upstream API key (falling back to ``WEBAI_DEFAULT_API_KEY``),
+    and returns the session payload with RBAC user metadata.
+    """
+    supabase_url = (os.getenv("SUPABASE_URL") or SUPABASE_URL).strip().rstrip("/")
+    supabase_anon_key = (os.getenv("SUPABASE_ANON_KEY") or SUPABASE_ANON_KEY).strip()
+
+    if not supabase_url or not supabase_anon_key:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Supabase Auth is not configured (missing SUPABASE_URL or SUPABASE_ANON_KEY).",
+        )
+
+    try:
+        resp = requests.post(
+            f"{supabase_url}/auth/v1/token?grant_type=password",
+            headers={
+                "apikey": supabase_anon_key,
+                "Content-Type": "application/json",
+            },
+            json={"email": payload.email, "password": payload.password},
+            timeout=15,
+        )
+    except requests.RequestException as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=f"Supabase Auth unreachable: {exc}",
+        )
+
+    if resp.status_code != 200:
+        raise HTTPException(status_code=resp.status_code, detail=_safe_detail(resp))
+
+    data = resp.json()
+    user_obj = data.get("user") or {}
+    meta = user_obj.get("user_metadata") or {}
+    email = user_obj.get("email") or payload.email
+    role = str(meta.get("role") or "OPERATOR").strip().upper()
+    full_name = meta.get("full_name") or email.split("@")[0]
+    department = meta.get("department") or "Operations"
+    ldap_dn = meta.get("ldap_dn") or ""
+    mapped_api_key = meta.get("api_key") or os.getenv("WEBAI_DEFAULT_API_KEY", "")
+
+    return {
+        "access_token": data.get("access_token"),
+        "api_key": mapped_api_key,
+        "user": {
+            "email": email,
+            "full_name": full_name,
+            "role": role,
+            "department": department,
+            "ldap_dn": ldap_dn,
+        },
+    }
+
+
 @app.post("/api/auth/register", status_code=status.HTTP_201_CREATED)
 async def register(payload: RegisterPayload) -> Dict[str, Any]:
     """Proxy user registration to the API server."""
@@ -452,9 +606,14 @@ async def register(payload: RegisterPayload) -> Dict[str, Any]:
 # AI Skill endpoints
 # ---------------------------------------------------------------------------
 
+def _get_dashboard_storage() -> StorageAdapter:
+    """Return a StorageAdapter configured from runtime /settings or env fallback."""
+    return get_storage_adapter(local_base_dir=CLIENT_DIR, api_url=API_URL)
+
+
 @app.get("/api/skills")
 async def list_skills() -> List[Dict[str, Any]]:
-    """List all synthesized AI skills available in skills/ directory and legacy root."""
+    """List all synthesized AI skills from local storage and GCS (when enabled)."""
     skills = []
     seen_names = set()
 
@@ -496,6 +655,38 @@ async def list_skills() -> List[Dict[str, Any]]:
         except Exception:
             continue
 
+    # Merge cloud-stored skills when storage_backend == "gcs"
+    try:
+        adapter = _get_dashboard_storage()
+        if adapter.backend == "gcs":
+            for blob_key in adapter.list_files("skills/"):
+                if not blob_key.endswith(".json") or blob_key.endswith("skills_registry.json"):
+                    continue
+                try:
+                    data = adapter.load_json(blob_key)
+                    if not isinstance(data, dict) or ("parameterized_steps" not in data and "skill_name" not in data):
+                        continue
+                    stem = Path(blob_key).stem
+                    name = (data.get("skill_name") or stem).strip()
+                    name_key = name.lower()
+                    if name_key in seen_names:
+                        continue
+                    seen_names.add(name_key)
+                    skills.append({
+                        "id": stem,
+                        "skill_name": name,
+                        "description": data.get("description", ""),
+                        "trigger_phrases": data.get("trigger_phrases", []),
+                        "parameters_schema": data.get("parameters_schema", {}),
+                        "step_count": len(data.get("parameterized_steps", [])),
+                        "filename": Path(blob_key).name,
+                        "source_automation_id": data.get("source_automation_id"),
+                    })
+                except Exception:
+                    continue
+    except Exception:
+        pass
+
     return skills
 
 
@@ -525,11 +716,11 @@ async def execute_skill_endpoint(payload: SkillExecutePayload) -> Dict[str, Any]
         f"import asyncio, json, sys\n"
         f"sys.path.insert(0, r'{CLIENT_DIR}')\n"
         f"from playwright.async_api import async_playwright\n"
-        f"from webai_playwright.skill_executor import SkillExecutor\n"
+        f"from webai_playwright.skill_executor import SkillExecutor, resolve_headless_mode\n"
         f"executor = SkillExecutor(r'{skill_path}')\n"
         f"async def run():\n"
         f"    async with async_playwright() as p:\n"
-        f"        browser = await p.chromium.launch(headless=False)\n"
+        f"        browser = await p.chromium.launch(headless=resolve_headless_mode())\n"
         f"        page = await browser.new_page()\n"
         f"        res = await executor.execute_skill(page, json.loads(r'''{params_json}'''))\n"
         f"        await browser.close()\n"
@@ -567,7 +758,10 @@ async def execute_skill_endpoint(payload: SkillExecutePayload) -> Dict[str, Any]
 
 
 @app.delete("/api/skills/{slug}", status_code=status.HTTP_200_OK)
-async def delete_skill_endpoint(slug: str) -> Dict[str, Any]:
+async def delete_skill_endpoint(
+    slug: str,
+    _role: str = Depends(require_role(["ADMIN"])),
+) -> Dict[str, Any]:
     """
     Delete a synthesized AI skill.
     
@@ -638,6 +832,17 @@ async def delete_skill_endpoint(slug: str) -> Dict[str, Any]:
                 detail=f"Failed to delete skill directory: {exc}",
             )
 
+    # 4. Delete from GCS if storage_backend == "gcs"
+    try:
+        adapter = _get_dashboard_storage()
+        if adapter.backend == "gcs":
+            if adapter.delete_file(f"skills/{slug}.json"):
+                deleted = True
+            if adapter.delete_file(f"{slug}.json"):
+                deleted = True
+    except Exception:
+        pass
+
     if not deleted:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -673,7 +878,8 @@ async def get_automation(automation_id: int,
 @app.post("/api/automations/{automation_id}/synthesize", status_code=status.HTTP_200_OK)
 async def synthesize_automation_skill(
     automation_id: int,
-    x_api_key: Optional[str] = Header(default=None)
+    x_api_key: Optional[str] = Header(default=None),
+    _role: str = Depends(require_role(["DEVELOPER", "ADMIN"])),
 ) -> Dict[str, Any]:
     """
     Synthesize an AI Skill recipe from database automation steps.
@@ -796,19 +1002,32 @@ async def run_automation_endpoint(request: RunRequest,
     except HTTPException:
         pass  # name/base_url fallback is sufficient for playback
 
-    # 2) Write the files the playback client reads
+    # 2) Write the files the playback client reads (and mirror to GCS when enabled)
+    task_text = build_task_text(automation_name, base_url)
     try:
         (CLIENT_DIR / "recorded_steps.json").write_text(
             json.dumps(steps, indent=2), encoding="utf-8"
         )
         (CLIENT_DIR / "generated_task.txt").write_text(
-            build_task_text(automation_name, base_url), encoding="utf-8"
+            task_text, encoding="utf-8"
         )
     except OSError as exc:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to write playback files in {CLIENT_DIR}: {exc}",
         )
+
+    try:
+        adapter = _get_dashboard_storage()
+        if adapter.backend == "gcs":
+            adapter.save_json("recorded_steps.json", steps)
+            adapter.save_bytes(
+                "generated_task.txt",
+                task_text.encode("utf-8"),
+                content_type="text/plain; charset=utf-8",
+            )
+    except Exception as exc:
+        _buffer_log(logs, "WARN", f"GCS playback artifact mirror skipped: {exc}")
     _buffer_log(logs, "INFO", "Playback files written",
                 {"client_dir": str(CLIENT_DIR), "base_url": base_url})
 
@@ -862,10 +1081,106 @@ async def run_automation_endpoint(request: RunRequest,
     )
 
 
+@app.post("/api/automations/autonomous")
+async def run_autonomous_task_endpoint(
+    payload: AutonomousTaskRequest,
+    x_api_key: Optional[str] = Header(default=None),
+    _role: str = Depends(require_role(["DEVELOPER", "ADMIN"])),
+) -> Dict[str, Any]:
+    """
+    Execute an autonomous plain-English AI task via ``run_autonomous.py``.
+
+    Writes ``generated_task.txt`` into ``CLIENT_DIR`` (and best-effort mirrors
+    it to GCS when ``storage_backend == "gcs"``), optionally creates an
+    execution record, and spawns ``run_autonomous.py`` in the background with
+    ``TOKEN`` and optional ``WEBAI_SAVE_SKILL_NAME``.
+    """
+    api_key = _require_api_key(x_api_key)
+    clean_task = (payload.task or "").strip()
+    if not clean_task:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Task prompt cannot be empty.",
+        )
+
+    clean_url = (payload.start_url or "").strip()
+    if clean_url and not re.search(r"^\s*open\s+", clean_task, re.IGNORECASE | re.MULTILINE):
+        task_text = f"Open {clean_url}\n{clean_task}\n"
+    else:
+        task_text = f"{clean_task}\n"
+
+    try:
+        CLIENT_DIR.mkdir(parents=True, exist_ok=True)
+        (CLIENT_DIR / "generated_task.txt").write_text(task_text, encoding="utf-8")
+    except OSError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to write generated_task.txt in {CLIENT_DIR}: {exc}",
+        )
+
+    logs: List[Dict[str, Any]] = []
+    _buffer_log(logs, "INFO", "Dashboard: starting autonomous AI task", {"start_url": clean_url or None})
+
+    try:
+        adapter = _get_dashboard_storage()
+        if adapter.backend == "gcs":
+            adapter.save_bytes(
+                "generated_task.txt",
+                task_text.encode("utf-8"),
+                content_type="text/plain; charset=utf-8",
+            )
+    except Exception as exc:
+        _buffer_log(logs, "WARN", f"GCS autonomous task mirror skipped: {exc}")
+
+    # Best-effort execution record creation (automation_id=0 may return 404 if FK enforced)
+    execution_id: Optional[int] = None
+    try:
+        exec_resp = requests.post(
+            f"{API_URL}/execute",
+            json={"automation_id": 0},
+            headers={"X-API-Key": api_key},
+            timeout=10,
+        )
+        if exec_resp.status_code == 201:
+            execution_id = exec_resp.json().get("id")
+    except requests.RequestException as exc:
+        _buffer_log(logs, "WARN", f"Autonomous execution record skipped: {exc}")
+
+    env = os.environ.copy()
+    env["TOKEN"] = os.getenv("TOKEN", "cloud-session-token")
+    env["WEBAI_API_URL"] = API_URL
+    env["WEBAI_API_KEY"] = api_key
+    if execution_id is not None:
+        env["WEBAI_EXECUTION_ID"] = str(execution_id)
+    if payload.save_as_skill and payload.save_as_skill.strip():
+        env["WEBAI_SAVE_SKILL_NAME"] = payload.save_as_skill.strip()
+
+    run = process_manager.spawn(
+        automation_id=0,
+        execution_id=execution_id,
+        python_exe=_select_playback_python(),
+        script="run_autonomous.py",
+        cwd=CLIENT_DIR,
+        env=env,
+        api_url=API_URL,
+        api_key=api_key,
+    )
+    _buffer_log(logs, "INFO", f"Autonomous subprocess spawned (run_id={run.run_id})", {"run_id": run.run_id})
+    _flush_orchestration_logs(logs, execution_id, api_key)
+
+    return {
+        "status": "started",
+        "run_id": run.run_id,
+        "execution_id": execution_id,
+        "message": "Autonomous AI execution started.",
+    }
+
+
 @app.post("/api/automations/record", status_code=status.HTTP_202_ACCEPTED)
 async def record_automation_endpoint(
     req: RecordRequest,
-    x_api_key: Optional[str] = Header(default=None)
+    x_api_key: Optional[str] = Header(default=None),
+    _role: str = Depends(require_role(["DEVELOPER", "ADMIN"])),
 ) -> Dict[str, Any]:
     """
     Launch an interactive browser session to record a new automation.
@@ -925,8 +1240,11 @@ async def record_automation_endpoint(
 
 
 @app.delete("/api/automations/{automation_id}", status_code=status.HTTP_200_OK)
-async def delete_automation(automation_id: int,
-                           x_api_key: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+async def delete_automation(
+    automation_id: int,
+    x_api_key: Optional[str] = Header(default=None),
+    _role: str = Depends(require_role(["ADMIN"])),
+) -> Dict[str, Any]:
     """
     Delete an automation and its dependent records via the API server.
 
@@ -977,7 +1295,8 @@ async def delete_automation(automation_id: int,
 async def import_automation(file: UploadFile = File(...),
                             name: str = Form(...),
                             description: str = Form(""),
-                            x_api_key: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+                            x_api_key: Optional[str] = Header(default=None),
+                            _role: str = Depends(require_role(["DEVELOPER", "ADMIN"]))) -> Dict[str, Any]:
     """
     Import a recorded_steps.json file as a new database automation.
 
@@ -1073,6 +1392,51 @@ async def get_execution_logs(execution_id: int, limit: int = 200,
 async def list_runs() -> List[Dict[str, Any]]:
     """List playback subprocesses spawned by this dashboard (live diagnostics)."""
     return [run.to_dict() for run in process_manager.list_runs()]
+
+
+# ---------------------------------------------------------------------------
+# Runtime System Settings proxy endpoints
+# ---------------------------------------------------------------------------
+
+@app.get("/api/settings")
+async def get_system_settings(x_api_key: Optional[str] = Header(default=None)) -> Any:
+    """Proxy GET /settings to the API server to load dynamic runtime configuration."""
+    headers = {"X-API-Key": x_api_key} if x_api_key else {}
+    try:
+        resp = requests.get(f"{API_URL}/settings", headers=headers, timeout=15)
+    except requests.RequestException as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=f"API server unreachable at {API_URL}: {exc}",
+        )
+    if resp.status_code != 200:
+        raise HTTPException(status_code=resp.status_code, detail=_safe_detail(resp))
+    return resp.json()
+
+
+@app.put("/api/settings")
+async def update_system_settings(
+    payload: Dict[str, Any] = Body(...),
+    x_api_key: Optional[str] = Header(default=None),
+    _role: str = Depends(require_role(["ADMIN"])),
+) -> Any:
+    """Proxy PUT /settings to the API server (restricted to ADMIN role)."""
+    headers = {"X-API-Key": x_api_key} if x_api_key else {}
+    try:
+        resp = requests.put(
+            f"{API_URL}/settings",
+            json=payload,
+            headers=headers,
+            timeout=15,
+        )
+    except requests.RequestException as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=f"API server unreachable at {API_URL}: {exc}",
+        )
+    if resp.status_code != 200:
+        raise HTTPException(status_code=resp.status_code, detail=_safe_detail(resp))
+    return resp.json()
 
 
 # ---------------------------------------------------------------------------

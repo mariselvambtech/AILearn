@@ -22,7 +22,13 @@
                 <span class="badge" id="badgeOllama" title="Ollama :11434"><i class="dot"></i>Ollama</span>
             </div>
             <div class="auth-area" id="authArea">
-                <span class="user-chip hidden" id="userChip"></span>
+                <div class="user-chip hidden" id="userChip">
+                    <span id="userDisplayName"></span>
+                    <span class="role-badge hidden" id="userRoleBadge"></span>
+                    <span class="user-dept hidden" id="userDept"></span>
+                    <span class="user-dn hidden" id="userLdapDn"></span>
+                </div>
+                <button class="btn btn-ghost btn-sm hidden" id="settingsBtn" title="System Runtime Settings">⚙ System Settings</button>
                 <button class="btn btn-ghost" id="logoutBtn" hidden>Log out</button>
                 <button class="btn btn-primary" id="loginBtn">Log in</button>
             </div>
@@ -36,6 +42,7 @@
                 <h2>Automations</h2>
                 <div class="toolbar-actions">
                     <button class="btn btn-ghost" id="refreshBtn" title="Refresh automations">↻ Refresh</button>
+                    <button class="btn btn-primary" id="autonomousBtn">✨ Run AI Prompt</button>
                     <button class="btn btn-danger" id="recordBtn">🔴 Record New</button>
                     <button class="btn btn-accent" id="importBtn">⬆ Import Recording</button>
                 </div>
@@ -94,11 +101,23 @@
                 <button class="modal-close" data-close="authModal">×</button>
             </div>
             <div class="tabs">
-                <button class="tab active" id="tabLogin">Login</button>
+                <button class="tab active" id="tabSso">Corporate LDAP / SSO Sign-In</button>
+                <button class="tab" id="tabLogin">Legacy Login</button>
                 <button class="tab" id="tabRegister">Register</button>
             </div>
             <div class="modal-body">
-                <form id="loginForm">
+                <form id="ssoForm">
+                    <div class="demo-chips">
+                        <span class="demo-chips-label">Quick-fill corporate demo identity:</span>
+                        <button type="button" class="demo-chip" data-sso-email="admin.priya@acmecorp.in">admin.priya@acmecorp.in (ADMIN)</button>
+                        <button type="button" class="demo-chip" data-sso-email="dev.arjun@acmecorp.in">dev.arjun@acmecorp.in (DEVELOPER)</button>
+                        <button type="button" class="demo-chip" data-sso-email="ops.karthik@acmecorp.in">ops.karthik@acmecorp.in (OPERATOR)</button>
+                    </div>
+                    <label>Corporate Email<input type="email" id="ssoEmail" required autocomplete="email" placeholder="user@acmecorp.in" /></label>
+                    <label>LDAP / SSO Password<input type="password" id="ssoPassword" required autocomplete="current-password" /></label>
+                    <button type="submit" class="btn btn-primary btn-block" id="ssoSubmitBtn">Sign in with Corporate SSO</button>
+                </form>
+                <form id="loginForm" class="hidden">
                     <label>Username<input type="text" id="loginUsername" required autocomplete="username" /></label>
                     <label>Password<input type="password" id="loginPassword" required
                             autocomplete="current-password" /></label>
@@ -227,6 +246,87 @@
             </div>
             <div class="modal-body">
                 <div class="logs-list" id="logsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== System Settings Modal ===== -->
+    <div class="modal-backdrop hidden" id="settingsModal">
+        <div class="modal modal-lg">
+            <div class="modal-header">
+                <h3>⚙ System Runtime Settings</h3>
+                <button class="modal-close" data-close="settingsModal">×</button>
+            </div>
+            <div class="modal-body">
+                <p class="muted" id="settingsRbacNotice" style="margin-bottom: 0.75rem;"></p>
+                <form id="settingsForm" class="settings-grid">
+                    <label>Vision LLM Provider
+                        <select id="settingVisionProvider">
+                            <option value="kimi_k3">kimi_k3</option>
+                            <option value="gemini">gemini</option>
+                            <option value="openai">openai</option>
+                            <option value="ollama">ollama</option>
+                        </select>
+                    </label>
+                    <label>Vision Model Name
+                        <input type="text" id="settingVisionModel" placeholder="kimi-k3" required />
+                    </label>
+                    <label>Action Timeout (ms)
+                        <input type="number" id="settingActionTimeoutMs" min="1000" step="500" required />
+                    </label>
+                    <label>Page Load Timeout (ms)
+                        <input type="number" id="settingPageLoadTimeoutMs" min="1000" step="1000" required />
+                    </label>
+                    <label>Max LLM Rounds
+                        <input type="number" id="settingMaxLlmRounds" min="1" max="100" required />
+                    </label>
+                    <label>HITL Threshold
+                        <input type="number" id="settingHitlThreshold" min="1" max="20" required />
+                    </label>
+                    <label>Voice Model
+                        <select id="settingVoiceModel">
+                            <option value="whisper">whisper</option>
+                            <option value="sensevoice">sensevoice</option>
+                        </select>
+                    </label>
+                    <label>Storage Backend
+                        <select id="settingStorageBackend">
+                            <option value="local">local</option>
+                            <option value="gcs">gcs</option>
+                        </select>
+                    </label>
+                </form>
+                <p class="form-error hidden" id="settingsError"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" data-close="settingsModal">Close</button>
+                <button class="btn btn-primary" id="saveSettingsBtn">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Autonomous AI Prompt Modal ===== -->
+    <div class="modal-backdrop hidden" id="autonomousModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>✨ Run Autonomous AI Task</h3>
+                <button class="modal-close" data-close="autonomousModal">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="autonomousForm">
+                    <label>Start URL (optional)
+                        <input type="url" id="autonomousStartUrl" placeholder="https://www.google.com" />
+                    </label>
+                    <label>Plain-English Instructions
+                        <textarea id="autonomousTaskText" rows="5" required
+                            placeholder="Describe what you want the AI agent to do in plain English..."></textarea>
+                    </label>
+                    <label>Save as reusable skill name (optional)
+                        <input type="text" id="autonomousSkillName" placeholder="e.g. Daily Price Check" />
+                    </label>
+                    <button type="submit" class="btn btn-primary btn-block" id="autonomousSubmitBtn">✨ Start Autonomous Run</button>
+                </form>
+                <p class="form-error hidden" id="autonomousError"></p>
             </div>
         </div>
     </div>

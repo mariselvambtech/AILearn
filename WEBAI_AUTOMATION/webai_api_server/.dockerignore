@@ -1,0 +1,32 @@
+# Virtual environments
+.venv
+*/.venv
+**/.venv
+venv
+*/venv
+**/venv
+
+# Python caches & tests
+__pycache__
+**/__pycache__
+*.py[cod]
+.pytest_cache
+**/.pytest_cache
+
+# Knowledge graphs, logs & audio artifacts
+graphify-out
+*.wav
+**/*.wav
+*.log
+
+# Secrets & local env files
+.env
+**/.env
+.env.*
+
+# Version control & scratch
+.git
+.gitignore
+scratch
+*.db
+*.sqlite*

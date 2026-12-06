@@ -326,6 +326,109 @@ class TestRunEndpoint:
         assert spawned["env"]["WEBAI_API_KEY"] == API_KEY
 
 
+class TestAutonomousEndpoint:
+    """Autonomous AI prompt execution endpoint, RBAC, and Cloud Run container readiness."""
+
+    def test_autonomous_requires_api_key(self) -> None:
+        resp = client.post("/api/automations/autonomous", json={"task": "Search flights"})
+        assert resp.status_code == 401
+
+    def test_autonomous_blocks_operator_with_403(self) -> None:
+        resp = client.post(
+            "/api/automations/autonomous",
+            json={"task": "Search flights"},
+            headers={**AUTH_HEADERS, "X-User-Role": "OPERATOR"},
+        )
+        assert resp.status_code == 403
+
+    def test_autonomous_rejects_blank_task(self) -> None:
+        resp = client.post(
+            "/api/automations/autonomous",
+            json={"task": "   "},
+            headers={**AUTH_HEADERS, "X-User-Role": "DEVELOPER"},
+        )
+        assert resp.status_code == 422
+
+    @pytest.mark.parametrize("role", ["DEVELOPER", "ADMIN"])
+    def test_autonomous_spawns_runner_for_developer_and_admin(
+        self,
+        role: str,
+        monkeypatch: pytest.MonkeyPatch,
+        tmp_path: Any,
+    ) -> None:
+        spawned: Dict[str, Any] = {}
+
+        def fake_post(url: str, **kwargs: Any) -> FakeResponse:
+            return FakeResponse(404, {"detail": "Automation not found"})
+
+        class FakeRun:
+            run_id = 12
+            process = type("P", (), {"pid": 9876})()
+
+        def fake_spawn(**kwargs: Any) -> FakeRun:
+            spawned.update(kwargs)
+            return FakeRun()
+
+        monkeypatch.setattr(requests, "post", fake_post)
+        monkeypatch.setattr(dashboard_server.process_manager, "spawn", fake_spawn)
+        monkeypatch.setattr(dashboard_server, "CLIENT_DIR", tmp_path)
+
+        resp = client.post(
+            "/api/automations/autonomous",
+            json={
+                "task": "Find top laptops under 50000",
+                "start_url": "https://example.com/shop",
+                "save_as_skill": "Daily Price Check",
+            },
+            headers={**AUTH_HEADERS, "X-User-Role": role},
+        )
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["status"] == "started"
+        assert body["run_id"] == 12
+        assert body["execution_id"] is None
+        assert "Autonomous AI execution started" in body["message"]
+
+        generated_task = (tmp_path / "generated_task.txt").read_text(encoding="utf-8")
+        assert generated_task.startswith("Open https://example.com/shop\n")
+        assert "Find top laptops under 50000" in generated_task
+
+        assert spawned["script"] == "run_autonomous.py"
+        assert spawned["env"]["TOKEN"]
+        assert spawned["env"]["WEBAI_API_KEY"] == API_KEY
+        assert spawned["env"]["WEBAI_SAVE_SKILL_NAME"] == "Daily Price Check"
+
+    def test_local_server_dockerfile_includes_runners_chromium_and_token(self) -> None:
+        repo_root = dashboard_server.REPO_ROOT
+        dockerfile_text = (repo_root / "webai_local_server" / "Dockerfile").read_text(encoding="utf-8")
+        for runner in (
+            "run_autonomous.py",
+            "run_from_task_txt_guided.py",
+            "run_skill.py",
+            "dash_synthesize.py",
+        ):
+            assert runner in dockerfile_text
+        assert "playwright install --with-deps chromium" in dockerfile_text
+        assert "TOKEN=cloud-session-token" in dockerfile_text
+        assert "WEBAI_HEADLESS=true" in dockerfile_text
+
+    def test_run_autonomous_supports_non_interactive_skill_save(self) -> None:
+        repo_root = dashboard_server.REPO_ROOT
+        src = (repo_root / "webai_playwright_python" / "run_autonomous.py").read_text(encoding="utf-8")
+        assert "WEBAI_SAVE_SKILL_NAME" in src
+
+    def test_dashboard_ui_contains_autonomous_prompt_modal(self) -> None:
+        static_dir = dashboard_server.STATIC_DIR
+        index_html = (static_dir / "index.html").read_text(encoding="utf-8")
+        app_js = (static_dir / "app.js").read_text(encoding="utf-8")
+        assert "autonomousBtn" in index_html
+        assert "autonomousModal" in index_html
+        assert "autonomousStartUrl" in index_html
+        assert "autonomousTaskText" in index_html
+        assert "autonomousSkillName" in index_html
+        assert "/api/automations/autonomous" in app_js
+
+
 # ---------------------------------------------------------------------------
 # Integration tests — require a live API server (auto-skip otherwise)
 # ---------------------------------------------------------------------------
