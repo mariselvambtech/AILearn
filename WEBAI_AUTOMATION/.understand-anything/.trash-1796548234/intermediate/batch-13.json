@@ -1,0 +1,222 @@
+{
+  "batchIndex": 13,
+  "nodes": [
+    {
+      "id": "document:webai_playwright_python/README_QUICK_START.md",
+      "type": "document",
+      "name": "README_QUICK_START.md",
+      "filePath": "webai_playwright_python/README_QUICK_START.md",
+      "language": "markdown",
+      "lineRange": [
+        1,
+        34
+      ],
+      "summary": "Quick-start guide documenting commands to record automations, import recordings to the database, and run database-backed playback.",
+      "tags": [
+        "quick-start",
+        "documentation",
+        "cli-commands",
+        "playwright-client"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:webai_playwright_python/extracted_data.txt",
+      "type": "document",
+      "name": "extracted_data.txt",
+      "filePath": "webai_playwright_python/extracted_data.txt",
+      "language": "txt",
+      "lineRange": [
+        1,
+        10
+      ],
+      "summary": "Sample extracted data output log showing a captured product price value and source URL.",
+      "tags": [
+        "extracted-data",
+        "sample-output",
+        "automation-artifact"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:webai_playwright_python/generated_task.txt",
+      "type": "document",
+      "name": "generated_task.txt",
+      "filePath": "webai_playwright_python/generated_task.txt",
+      "language": "txt",
+      "lineRange": [
+        1,
+        1
+      ],
+      "summary": "Generated natural-language task prompt instructing the autonomous agent to extract UG/PG courses from sastra.edu into Excel or Word.",
+      "tags": [
+        "task-prompt",
+        "autonomous-input",
+        "data-extraction"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:webai_playwright_python/pyproject.toml",
+      "type": "config",
+      "name": "pyproject.toml",
+      "filePath": "webai_playwright_python/pyproject.toml",
+      "language": "toml",
+      "lineRange": [
+        1,
+        10
+      ],
+      "summary": "Python package metadata and setuptools configuration defining the webai-playwright package and core Playwright/WebSockets dependencies.",
+      "tags": [
+        "pyproject-config",
+        "packaging",
+        "setuptools",
+        "dependencies"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:webai_playwright_python/recorded_steps.json",
+      "type": "config",
+      "name": "recorded_steps.json",
+      "filePath": "webai_playwright_python/recorded_steps.json",
+      "language": "json",
+      "lineRange": [
+        1,
+        365
+      ],
+      "summary": "Recorded browser interaction sequence capturing Flipkart navigation, clicks, locators, and metadata for playback or skill synthesis.",
+      "tags": [
+        "recorded-steps",
+        "automation-recipe",
+        "json-artifact",
+        "locators"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:webai_playwright_python/requirements.txt",
+      "type": "document",
+      "name": "requirements.txt",
+      "filePath": "webai_playwright_python/requirements.txt",
+      "language": "txt",
+      "lineRange": [
+        1,
+        4
+      ],
+      "summary": "Pip dependency specification listing playwright, websockets, httpx, and google-cloud-storage for the Playwright runner client.",
+      "tags": [
+        "python-dependencies",
+        "requirements",
+        "playwright",
+        "gcs-client"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:webai_playwright_python/synthesized_skill.json",
+      "type": "config",
+      "name": "synthesized_skill.json",
+      "filePath": "webai_playwright_python/synthesized_skill.json",
+      "language": "json",
+      "lineRange": [
+        1,
+        375
+      ],
+      "summary": "Synthesized reusable skill JSON generated from recorded steps with trigger phrases, parameter schema, and parameterized actions.",
+      "tags": [
+        "synthesized-skill",
+        "json-skill",
+        "reusable-automation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:webai_playwright_python/tests_e2e_page.html",
+      "type": "file",
+      "name": "tests_e2e_page.html",
+      "filePath": "webai_playwright_python/tests_e2e_page.html",
+      "language": "html",
+      "lineRange": [
+        1,
+        55
+      ],
+      "summary": "Local HTML fixture containing native select and portal-rendered custom combobox/listbox widgets for Playwright dropdown E2E testing.",
+      "tags": [
+        "html-fixture",
+        "e2e-test-page",
+        "dropdown-widgets"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:webai_playwright_python/webai.config.json",
+      "type": "config",
+      "name": "webai.config.json",
+      "filePath": "webai_playwright_python/webai.config.json",
+      "language": "json",
+      "lineRange": [
+        1,
+        5
+      ],
+      "summary": "Runtime JSON configuration specifying local WebSocket protocol, host/port, and development token for the Playwright client.",
+      "tags": [
+        "client-config",
+        "websocket-settings",
+        "json-config"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "document:webai_playwright_python/README_QUICK_START.md",
+      "target": "file:webai_playwright_python/record_then_run.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:webai_playwright_python/README_QUICK_START.md",
+      "target": "file:webai_playwright_python/import_to_database.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:webai_playwright_python/README_QUICK_START.md",
+      "target": "file:webai_playwright_python/run_from_database.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:webai_playwright_python/webai.config.json",
+      "target": "file:webai_playwright_python/webai_playwright/config.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:webai_playwright_python/pyproject.toml",
+      "target": "file:webai_playwright_python/webai_playwright/__init__.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:webai_playwright_python/requirements.txt",
+      "target": "file:webai_playwright_python/webai_playwright/ai.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:webai_playwright_python/tests_e2e_page.html",
+      "target": "file:webai_playwright_python/test_e2e_dropdowns.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

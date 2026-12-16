@@ -1,0 +1,1278 @@
+{
+  "nodes": [
+    {
+      "id": "file:webai_local_server/webai_local_server/intent_router.py",
+      "type": "file",
+      "name": "intent_router.py",
+      "filePath": "webai_local_server/webai_local_server/intent_router.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        346
+      ],
+      "summary": "Semantic intent router matching user goals to local synthesized skills, extracting parameterized arguments, and managing agentic handoff.",
+      "tags": [
+        "intent-router",
+        "skill-matching",
+        "agentic-handoff"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:webai_local_server/webai_local_server/intent_router.py:IntentRouter",
+      "type": "class",
+      "name": "IntentRouter",
+      "filePath": "webai_local_server/webai_local_server/intent_router.py",
+      "language": "python",
+      "lineRange": [
+        20,
+        288
+      ],
+      "summary": "Matches user tasks against loaded skills via keyword scoring or LLM fallback and extracts structured parameter values.",
+      "tags": [
+        "intent-router",
+        "parameter-extraction",
+        "llm-routing"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/intent_router.py:load_local_skills",
+      "type": "function",
+      "name": "load_local_skills",
+      "filePath": "webai_local_server/webai_local_server/intent_router.py",
+      "language": "python",
+      "lineRange": [
+        291,
+        346
+      ],
+      "summary": "Discovers and loads synthesized skill recipes from workspace skill directories and synthesized_skill.json.",
+      "tags": [
+        "skill-discovery",
+        "json-loader",
+        "skill-registry"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:webai_local_server/webai_local_server/kimi_client.py",
+      "type": "file",
+      "name": "kimi_client.py",
+      "filePath": "webai_local_server/webai_local_server/kimi_client.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        156
+      ],
+      "summary": "Asynchronous OpenAI-compatible client for Kimi K3 multimodal vision chat completions with reasoning envelope support.",
+      "tags": [
+        "kimi-k3",
+        "vision-client",
+        "async-httpx"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/kimi_client.py:format_vision_message",
+      "type": "function",
+      "name": "format_vision_message",
+      "filePath": "webai_local_server/webai_local_server/kimi_client.py",
+      "language": "python",
+      "lineRange": [
+        23,
+        56
+      ],
+      "summary": "Constructs an OpenAI-compatible multimodal user message containing prompt text and base64 JPEG screenshot URI.",
+      "tags": [
+        "vision-payload",
+        "multimodal-format",
+        "openai-schema"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/kimi_client.py:preserve_reasoning_envelope",
+      "type": "function",
+      "name": "preserve_reasoning_envelope",
+      "filePath": "webai_local_server/webai_local_server/kimi_client.py",
+      "language": "python",
+      "lineRange": [
+        59,
+        75
+      ],
+      "summary": "Preserves reasoning_content and tool_calls from assistant messages across multi-turn Kimi K3 conversations.",
+      "tags": [
+        "reasoning-envelope",
+        "multi-turn-chat",
+        "assistant-state"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/kimi_client.py:kimi_chat",
+      "type": "function",
+      "name": "kimi_chat",
+      "filePath": "webai_local_server/webai_local_server/kimi_client.py",
+      "language": "python",
+      "lineRange": [
+        78,
+        156
+      ],
+      "summary": "Posts async multimodal chat completions to Kimi K3 API using httpx and returns parsed response text.",
+      "tags": [
+        "kimi-api",
+        "async-completion",
+        "vision-chat"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:webai_local_server/webai_local_server/server_logger.py",
+      "type": "file",
+      "name": "server_logger.py",
+      "filePath": "webai_local_server/webai_local_server/server_logger.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        167
+      ],
+      "summary": "Server-side log buffering and batch HTTP shipping utility for the WebAI local WebSocket server.",
+      "tags": [
+        "server-logger",
+        "log-buffering",
+        "batch-shipping"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:webai_local_server/webai_local_server/server_logger.py:ServerLogger",
+      "type": "class",
+      "name": "ServerLogger",
+      "filePath": "webai_local_server/webai_local_server/server_logger.py",
+      "language": "python",
+      "lineRange": [
+        15,
+        149
+      ],
+      "summary": "Buffers structured execution logs on the AI server and flushes them in batches to the central API server.",
+      "tags": [
+        "log-buffer",
+        "api-shipping",
+        "telemetry-class"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:webai_local_server/webai_local_server/server_logger.py:ActionTimer",
+      "type": "class",
+      "name": "ActionTimer",
+      "filePath": "webai_local_server/webai_local_server/server_logger.py",
+      "language": "python",
+      "lineRange": [
+        153,
+        167
+      ],
+      "summary": "Context manager measuring elapsed execution duration of individual AI server actions.",
+      "tags": [
+        "action-timer",
+        "context-manager",
+        "latency-metrics"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_local_server/webai_local_server/vision_llm_router.py",
+      "type": "file",
+      "name": "vision_llm_router.py",
+      "filePath": "webai_local_server/webai_local_server/vision_llm_router.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        292
+      ],
+      "summary": "Unified Vision LLM Router dispatching multimodal planning requests to Gemini, Kimi K3, OpenAI, or Ollama using TTL-cached /settings.",
+      "tags": [
+        "vision-router",
+        "multi-provider-llm",
+        "runtime-settings"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/vision_llm_router.py:_env_fallback_settings",
+      "type": "function",
+      "name": "_env_fallback_settings",
+      "filePath": "webai_local_server/webai_local_server/vision_llm_router.py",
+      "language": "python",
+      "lineRange": [
+        35,
+        64
+      ],
+      "summary": "Constructs fallback runtime LLM and storage settings from environment variables when the API server is unreachable.",
+      "tags": [
+        "env-fallback",
+        "default-settings",
+        "resilience"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/vision_llm_router.py:fetch_runtime_settings",
+      "type": "function",
+      "name": "fetch_runtime_settings",
+      "filePath": "webai_local_server/webai_local_server/vision_llm_router.py",
+      "language": "python",
+      "lineRange": [
+        67,
+        109
+      ],
+      "summary": "Fetches live runtime settings from GET /settings with a 15-second TTL cache and env fallback on failure.",
+      "tags": [
+        "ttl-cache",
+        "settings-client",
+        "http-fetch"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/vision_llm_router.py:_gemini_vision_chat",
+      "type": "function",
+      "name": "_gemini_vision_chat",
+      "filePath": "webai_local_server/webai_local_server/vision_llm_router.py",
+      "language": "python",
+      "lineRange": [
+        119,
+        161
+      ],
+      "summary": "Calls the Google Gemini REST generateContent endpoint with optional inline JPEG screenshot payload.",
+      "tags": [
+        "gemini-api",
+        "vision-chat",
+        "async-httpx"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/vision_llm_router.py:_openai_vision_chat",
+      "type": "function",
+      "name": "_openai_vision_chat",
+      "filePath": "webai_local_server/webai_local_server/vision_llm_router.py",
+      "language": "python",
+      "lineRange": [
+        164,
+        212
+      ],
+      "summary": "Calls OpenAI-compatible /v1/chat/completions with optional base64 image_url content.",
+      "tags": [
+        "openai-api",
+        "vision-chat",
+        "async-httpx"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/vision_llm_router.py:_ollama_vision_chat",
+      "type": "function",
+      "name": "_ollama_vision_chat",
+      "filePath": "webai_local_server/webai_local_server/vision_llm_router.py",
+      "language": "python",
+      "lineRange": [
+        215,
+        253
+      ],
+      "summary": "Calls the local Ollama /api/chat endpoint with optional base64 image payloads.",
+      "tags": [
+        "ollama-api",
+        "local-llm",
+        "vision-chat"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/vision_llm_router.py:vision_plan_chat",
+      "type": "function",
+      "name": "vision_plan_chat",
+      "filePath": "webai_local_server/webai_local_server/vision_llm_router.py",
+      "language": "python",
+      "lineRange": [
+        256,
+        292
+      ],
+      "summary": "Routes multimodal planning prompts to gemini, kimi_k3, openai, or ollama based on live runtime settings.",
+      "tags": [
+        "provider-dispatch",
+        "vision-planning",
+        "llm-router"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:webai_playwright_python/add_test_docs.py",
+      "type": "file",
+      "name": "add_test_docs.py",
+      "filePath": "webai_playwright_python/add_test_docs.py",
+      "language": "python",
+      "lineRange": [
+        0,
+        0
+      ],
+      "summary": "Empty placeholder Python file in webai_playwright_python.",
+      "tags": [
+        "placeholder-file",
+        "empty-module",
+        "playwright-client"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_playwright_python/dash_synthesize.py",
+      "type": "file",
+      "name": "dash_synthesize.py",
+      "filePath": "webai_playwright_python/dash_synthesize.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        101
+      ],
+      "summary": "CLI helper invoked by the dashboard server to synthesize an AI Skill recipe from a database automation ID.",
+      "tags": [
+        "skill-synthesis-cli",
+        "api-client",
+        "dashboard-helper"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/dash_synthesize.py:fetch_automation",
+      "type": "function",
+      "name": "fetch_automation",
+      "filePath": "webai_playwright_python/dash_synthesize.py",
+      "language": "python",
+      "lineRange": [
+        24,
+        50
+      ],
+      "summary": "Fetches an automation record and its recorded steps JSON from the API server via httpx.",
+      "tags": [
+        "automation-fetch",
+        "httpx-client",
+        "api-integration"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/dash_synthesize.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "webai_playwright_python/dash_synthesize.py",
+      "language": "python",
+      "lineRange": [
+        53,
+        97
+      ],
+      "summary": "Parses CLI arguments, retrieves automation steps, runs SkillSynthesizer, and writes the synthesized skill JSON.",
+      "tags": [
+        "cli-entrypoint",
+        "skill-synthesis",
+        "json-export"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:webai_playwright_python/import_to_database.py",
+      "type": "file",
+      "name": "import_to_database.py",
+      "filePath": "webai_playwright_python/import_to_database.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        216
+      ],
+      "summary": "Interactive CLI tool to register/authenticate a user and upload recorded_steps.json into the WebAI API database.",
+      "tags": [
+        "recording-import",
+        "api-upload",
+        "cli-tool"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/import_to_database.py:register_user",
+      "type": "function",
+      "name": "register_user",
+      "filePath": "webai_playwright_python/import_to_database.py",
+      "language": "python",
+      "lineRange": [
+        24,
+        56
+      ],
+      "summary": "Registers a new WebAI API user account and returns the issued API key.",
+      "tags": [
+        "user-registration",
+        "api-client",
+        "auth-cli"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/import_to_database.py:login_user",
+      "type": "function",
+      "name": "login_user",
+      "filePath": "webai_playwright_python/import_to_database.py",
+      "language": "python",
+      "lineRange": [
+        59,
+        93
+      ],
+      "summary": "Authenticates an existing user against /auth/login and retrieves their API key.",
+      "tags": [
+        "user-login",
+        "api-client",
+        "auth-cli"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/import_to_database.py:import_recording",
+      "type": "function",
+      "name": "import_recording",
+      "filePath": "webai_playwright_python/import_to_database.py",
+      "language": "python",
+      "lineRange": [
+        96,
+        136
+      ],
+      "summary": "Posts recorded browser steps and metadata to /automations/import in the API server.",
+      "tags": [
+        "automation-import",
+        "steps-upload",
+        "api-client"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/import_to_database.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "webai_playwright_python/import_to_database.py",
+      "language": "python",
+      "lineRange": [
+        139,
+        213
+      ],
+      "summary": "Interactive CLI workflow loading recorded_steps.json, authenticating, and importing the recording into the database.",
+      "tags": [
+        "cli-entrypoint",
+        "interactive-import",
+        "database-sync"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:webai_playwright_python/run_autonomous.py",
+      "type": "file",
+      "name": "run_autonomous.py",
+      "filePath": "webai_playwright_python/run_autonomous.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        235
+      ],
+      "summary": "Autonomous blank-slate AI browser runner that executes natural-language tasks and auto-saves synthesized skills.",
+      "tags": [
+        "autonomous-runner",
+        "skill-auto-save",
+        "playwright-ai"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_playwright_python/run_autonomous.py:save_synthesized_skill",
+      "type": "function",
+      "name": "save_synthesized_skill",
+      "filePath": "webai_playwright_python/run_autonomous.py",
+      "language": "python",
+      "lineRange": [
+        46,
+        129
+      ],
+      "summary": "Writes synthesized skill JSON, recorded_steps.json, and updates skills_registry.json from an executed action history.",
+      "tags": [
+        "skill-persistence",
+        "registry-update",
+        "artifact-writer"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_playwright_python/run_autonomous.py:_resolve_task_file",
+      "type": "function",
+      "name": "_resolve_task_file",
+      "filePath": "webai_playwright_python/run_autonomous.py",
+      "language": "python",
+      "lineRange": [
+        132,
+        142
+      ],
+      "summary": "Resolves the task prompt text file path by checking current and parent directories.",
+      "tags": [
+        "task-file-resolver",
+        "path-lookup",
+        "cli-helper"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/run_autonomous.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "webai_playwright_python/run_autonomous.py",
+      "language": "python",
+      "lineRange": [
+        145,
+        231
+      ],
+      "summary": "Launches Playwright Chromium, runs the autonomous AI command loop for the task prompt, and saves the resulting skill.",
+      "tags": [
+        "cli-entrypoint",
+        "autonomous-loop",
+        "playwright-launch"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:webai_playwright_python/run_from_database.py",
+      "type": "file",
+      "name": "run_from_database.py",
+      "filePath": "webai_playwright_python/run_from_database.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        335
+      ],
+      "summary": "Database-backed automation runner fetching variable-substituted steps, creating execution records, running playback, and shipping logs.",
+      "tags": [
+        "database-runner",
+        "playback-orchestrator",
+        "log-shipping"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_playwright_python/run_from_database.py:flush_logs",
+      "type": "function",
+      "name": "flush_logs",
+      "filePath": "webai_playwright_python/run_from_database.py",
+      "language": "python",
+      "lineRange": [
+        42,
+        68
+      ],
+      "summary": "Ships buffered execution log entries in a batch POST request to /logs/batch.",
+      "tags": [
+        "batch-logging",
+        "api-shipping",
+        "telemetry"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/run_from_database.py:fetch_automation_steps",
+      "type": "function",
+      "name": "fetch_automation_steps",
+      "filePath": "webai_playwright_python/run_from_database.py",
+      "language": "python",
+      "lineRange": [
+        76,
+        109
+      ],
+      "summary": "Fetches automation steps with substituted configuration variables from GET /execute/{id}/steps.",
+      "tags": [
+        "steps-fetch",
+        "variable-substitution",
+        "api-client"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/run_from_database.py:save_steps_to_file",
+      "type": "function",
+      "name": "save_steps_to_file",
+      "filePath": "webai_playwright_python/run_from_database.py",
+      "language": "python",
+      "lineRange": [
+        112,
+        132
+      ],
+      "summary": "Writes fetched automation steps JSON to disk for Playwright playback consumption.",
+      "tags": [
+        "json-export",
+        "steps-persistence",
+        "file-io"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/run_from_database.py:create_execution_record",
+      "type": "function",
+      "name": "create_execution_record",
+      "filePath": "webai_playwright_python/run_from_database.py",
+      "language": "python",
+      "lineRange": [
+        135,
+        164
+      ],
+      "summary": "Creates a new execution_history record via POST /execute and returns the assigned execution ID.",
+      "tags": [
+        "execution-record",
+        "api-client",
+        "run-tracking"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/run_from_database.py:run_playback",
+      "type": "function",
+      "name": "run_playback",
+      "filePath": "webai_playwright_python/run_from_database.py",
+      "language": "python",
+      "lineRange": [
+        167,
+        214
+      ],
+      "summary": "Spawns the Playwright playback subprocess and captures exit status, output, and error tracebacks.",
+      "tags": [
+        "subprocess-playback",
+        "playwright-runner",
+        "error-capture"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/run_from_database.py:run_automation",
+      "type": "function",
+      "name": "run_automation",
+      "filePath": "webai_playwright_python/run_from_database.py",
+      "language": "python",
+      "lineRange": [
+        217,
+        295
+      ],
+      "summary": "Orchestrates fetching steps, creating execution record, running playback, updating status, and flushing logs.",
+      "tags": [
+        "automation-orchestrator",
+        "execution-lifecycle",
+        "api-sync"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_playwright_python/run_from_database.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "webai_playwright_python/run_from_database.py",
+      "language": "python",
+      "lineRange": [
+        298,
+        329
+      ],
+      "summary": "Interactive CLI entrypoint prompting for automation ID and API key to invoke run_automation.",
+      "tags": [
+        "cli-entrypoint",
+        "interactive-runner",
+        "database-playback"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:webai_playwright_python/skills/sastra_courses/recorded_steps.json",
+      "type": "config",
+      "name": "recorded_steps.json",
+      "filePath": "webai_playwright_python/skills/sastra_courses/recorded_steps.json",
+      "language": "json",
+      "lineRange": [
+        1,
+        114
+      ],
+      "summary": "Recorded browser step sequence for the SASTRA courses workflow captured during recording.",
+      "tags": [
+        "recorded-steps",
+        "sastra-courses",
+        "skill-steps"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:webai_playwright_python/skills/updated_sastra_courses/recorded_steps.json",
+      "type": "config",
+      "name": "recorded_steps.json",
+      "filePath": "webai_playwright_python/skills/updated_sastra_courses/recorded_steps.json",
+      "language": "json",
+      "lineRange": [
+        1,
+        52
+      ],
+      "summary": "Updated recorded browser step sequence for the SASTRA courses skill.",
+      "tags": [
+        "recorded-steps",
+        "sastra-courses",
+        "updated-skill"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_playwright_python/synthesize_from_db.py",
+      "type": "file",
+      "name": "synthesize_from_db.py",
+      "filePath": "webai_playwright_python/synthesize_from_db.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        144
+      ],
+      "summary": "CLI script fetching recorded steps from the API server and synthesizing a reusable skill JSON via SkillSynthesizer.",
+      "tags": [
+        "skill-synthesis-cli",
+        "database-steps",
+        "skill-generator"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/synthesize_from_db.py:fetch_steps_from_api",
+      "type": "function",
+      "name": "fetch_steps_from_api",
+      "filePath": "webai_playwright_python/synthesize_from_db.py",
+      "language": "python",
+      "lineRange": [
+        64,
+        97
+      ],
+      "summary": "Retrieves recorded steps for a given automation ID from the API server using urllib.",
+      "tags": [
+        "api-fetch",
+        "steps-retrieval",
+        "urllib-client"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/synthesize_from_db.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "webai_playwright_python/synthesize_from_db.py",
+      "language": "python",
+      "lineRange": [
+        100,
+        140
+      ],
+      "summary": "Loads automation steps from the API and invokes SkillSynthesizer to generate and save a skill recipe.",
+      "tags": [
+        "cli-entrypoint",
+        "skill-synthesis",
+        "json-export"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:webai_playwright_python/synthesize_latest.py",
+      "type": "file",
+      "name": "synthesize_latest.py",
+      "filePath": "webai_playwright_python/synthesize_latest.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        48
+      ],
+      "summary": "Quick CLI script synthesizing a skill recipe from the local recorded_steps.json file.",
+      "tags": [
+        "local-synthesis",
+        "skill-generator",
+        "cli-script"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/synthesize_latest.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "webai_playwright_python/synthesize_latest.py",
+      "language": "python",
+      "lineRange": [
+        17,
+        45
+      ],
+      "summary": "Reads recorded_steps.json, instantiates SkillSynthesizer, and saves synthesized_skill.json.",
+      "tags": [
+        "cli-entrypoint",
+        "skill-synthesis",
+        "local-steps"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:webai_local_server/webai_local_server/intent_router.py",
+      "target": "class:webai_local_server/webai_local_server/intent_router.py:IntentRouter",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/intent_router.py",
+      "target": "function:webai_local_server/webai_local_server/intent_router.py:load_local_skills",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/kimi_client.py",
+      "target": "function:webai_local_server/webai_local_server/kimi_client.py:format_vision_message",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/kimi_client.py",
+      "target": "function:webai_local_server/webai_local_server/kimi_client.py:preserve_reasoning_envelope",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/kimi_client.py",
+      "target": "function:webai_local_server/webai_local_server/kimi_client.py:kimi_chat",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/server_logger.py",
+      "target": "class:webai_local_server/webai_local_server/server_logger.py:ServerLogger",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/server_logger.py",
+      "target": "class:webai_local_server/webai_local_server/server_logger.py:ActionTimer",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/vision_llm_router.py",
+      "target": "function:webai_local_server/webai_local_server/vision_llm_router.py:_env_fallback_settings",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/vision_llm_router.py",
+      "target": "function:webai_local_server/webai_local_server/vision_llm_router.py:fetch_runtime_settings",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/vision_llm_router.py",
+      "target": "function:webai_local_server/webai_local_server/vision_llm_router.py:_gemini_vision_chat",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/vision_llm_router.py",
+      "target": "function:webai_local_server/webai_local_server/vision_llm_router.py:_openai_vision_chat",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/vision_llm_router.py",
+      "target": "function:webai_local_server/webai_local_server/vision_llm_router.py:_ollama_vision_chat",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/vision_llm_router.py",
+      "target": "function:webai_local_server/webai_local_server/vision_llm_router.py:vision_plan_chat",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/dash_synthesize.py",
+      "target": "function:webai_playwright_python/dash_synthesize.py:fetch_automation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/dash_synthesize.py",
+      "target": "function:webai_playwright_python/dash_synthesize.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/import_to_database.py",
+      "target": "function:webai_playwright_python/import_to_database.py:register_user",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/import_to_database.py",
+      "target": "function:webai_playwright_python/import_to_database.py:login_user",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/import_to_database.py",
+      "target": "function:webai_playwright_python/import_to_database.py:import_recording",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/import_to_database.py",
+      "target": "function:webai_playwright_python/import_to_database.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/run_autonomous.py",
+      "target": "function:webai_playwright_python/run_autonomous.py:save_synthesized_skill",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/run_autonomous.py",
+      "target": "function:webai_playwright_python/run_autonomous.py:_resolve_task_file",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/run_autonomous.py",
+      "target": "function:webai_playwright_python/run_autonomous.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/run_from_database.py",
+      "target": "function:webai_playwright_python/run_from_database.py:flush_logs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/run_from_database.py",
+      "target": "function:webai_playwright_python/run_from_database.py:fetch_automation_steps",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/run_from_database.py",
+      "target": "function:webai_playwright_python/run_from_database.py:save_steps_to_file",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/run_from_database.py",
+      "target": "function:webai_playwright_python/run_from_database.py:create_execution_record",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/run_from_database.py",
+      "target": "function:webai_playwright_python/run_from_database.py:run_playback",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/run_from_database.py",
+      "target": "function:webai_playwright_python/run_from_database.py:run_automation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/run_from_database.py",
+      "target": "function:webai_playwright_python/run_from_database.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/synthesize_from_db.py",
+      "target": "function:webai_playwright_python/synthesize_from_db.py:fetch_steps_from_api",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/synthesize_from_db.py",
+      "target": "function:webai_playwright_python/synthesize_from_db.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/synthesize_latest.py",
+      "target": "function:webai_playwright_python/synthesize_latest.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "function:webai_local_server/webai_local_server/kimi_client.py:kimi_chat",
+      "target": "function:webai_local_server/webai_local_server/kimi_client.py:format_vision_message",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_local_server/vision_llm_router.py:fetch_runtime_settings",
+      "target": "function:webai_local_server/webai_local_server/vision_llm_router.py:_env_fallback_settings",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_local_server/vision_llm_router.py:vision_plan_chat",
+      "target": "function:webai_local_server/webai_local_server/vision_llm_router.py:fetch_runtime_settings",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_local_server/vision_llm_router.py:vision_plan_chat",
+      "target": "function:webai_local_server/webai_local_server/vision_llm_router.py:_gemini_vision_chat",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_local_server/vision_llm_router.py:vision_plan_chat",
+      "target": "function:webai_local_server/webai_local_server/vision_llm_router.py:_openai_vision_chat",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_local_server/vision_llm_router.py:vision_plan_chat",
+      "target": "function:webai_local_server/webai_local_server/vision_llm_router.py:_ollama_vision_chat",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/dash_synthesize.py:main",
+      "target": "function:webai_playwright_python/dash_synthesize.py:fetch_automation",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/import_to_database.py:main",
+      "target": "function:webai_playwright_python/import_to_database.py:register_user",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/import_to_database.py:main",
+      "target": "function:webai_playwright_python/import_to_database.py:login_user",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/import_to_database.py:main",
+      "target": "function:webai_playwright_python/import_to_database.py:import_recording",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/run_autonomous.py:main",
+      "target": "function:webai_playwright_python/run_autonomous.py:_resolve_task_file",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/run_autonomous.py:main",
+      "target": "function:webai_playwright_python/run_autonomous.py:save_synthesized_skill",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/run_from_database.py:main",
+      "target": "function:webai_playwright_python/run_from_database.py:run_automation",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/run_from_database.py:run_automation",
+      "target": "function:webai_playwright_python/run_from_database.py:fetch_automation_steps",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/run_from_database.py:run_automation",
+      "target": "function:webai_playwright_python/run_from_database.py:save_steps_to_file",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/run_from_database.py:run_automation",
+      "target": "function:webai_playwright_python/run_from_database.py:create_execution_record",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/run_from_database.py:run_automation",
+      "target": "function:webai_playwright_python/run_from_database.py:run_playback",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/run_from_database.py:run_automation",
+      "target": "function:webai_playwright_python/run_from_database.py:flush_logs",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/synthesize_from_db.py:main",
+      "target": "function:webai_playwright_python/synthesize_from_db.py:fetch_steps_from_api",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:webai_playwright_python/dash_synthesize.py",
+      "target": "file:webai_playwright_python/webai_playwright/skill_synthesizer.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "function:webai_playwright_python/dash_synthesize.py:main",
+      "target": "class:webai_playwright_python/webai_playwright/skill_synthesizer.py:SkillSynthesizer",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/vision_llm_router.py",
+      "target": "file:webai_local_server/webai_local_server/kimi_client.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "function:webai_local_server/webai_local_server/vision_llm_router.py:vision_plan_chat",
+      "target": "function:webai_local_server/webai_local_server/kimi_client.py:kimi_chat",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:webai_playwright_python/synthesize_from_db.py",
+      "target": "file:webai_playwright_python/webai_playwright/skill_synthesizer.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/synthesize_from_db.py",
+      "target": "file:webai_playwright_python/webai_playwright/recorder.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "function:webai_playwright_python/synthesize_from_db.py:main",
+      "target": "class:webai_playwright_python/webai_playwright/skill_synthesizer.py:SkillSynthesizer",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:webai_playwright_python/synthesize_latest.py",
+      "target": "file:webai_playwright_python/webai_playwright/skill_synthesizer.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/synthesize_latest.py",
+      "target": "file:webai_playwright_python/webai_playwright/recorder.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "function:webai_playwright_python/synthesize_latest.py:main",
+      "target": "class:webai_playwright_python/webai_playwright/skill_synthesizer.py:SkillSynthesizer",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:webai_playwright_python/run_autonomous.py",
+      "target": "file:webai_playwright_python/webai_playwright/ai.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/run_autonomous.py",
+      "target": "file:webai_playwright_python/webai_playwright/skill_executor.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "function:webai_playwright_python/run_autonomous.py:main",
+      "target": "file:webai_playwright_python/webai_playwright/ai.py",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "config:webai_playwright_python/skills/sastra_courses/recorded_steps.json",
+      "target": "config:webai_playwright_python/skills/sastra_courses.json",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:webai_playwright_python/skills/updated_sastra_courses/recorded_steps.json",
+      "target": "config:webai_playwright_python/skills/updated_sastra_courses.json",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    }
+  ]
+}

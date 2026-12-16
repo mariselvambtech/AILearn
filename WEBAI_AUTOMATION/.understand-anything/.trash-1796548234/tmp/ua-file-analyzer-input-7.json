@@ -1,0 +1,14 @@
+{
+  "projectRoot": "D:\\AI\\AILearn\\WEBAI_AUTOMATION",
+  "batchFiles": [
+    {
+      "path": "webai_local_server/Dockerfile",
+      "language": "dockerfile",
+      "sizeLines": 42,
+      "fileCategory": "infra"
+    }
+  ],
+  "batchImportData": {
+    "webai_local_server/Dockerfile": []
+  }
+}

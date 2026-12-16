@@ -1,0 +1,310 @@
+{
+  "totalFileNodes": 165,
+  "layersSummary": [
+    {
+      "id": "layer:browser-core",
+      "name": "Browser Automation & Recording Core",
+      "count": 34,
+      "containers": [
+        "CLI & Task Runners",
+        "Skill & Cloud Core",
+        "Recorder & Plugins",
+        "DOM & Self-Healing"
+      ]
+    },
+    {
+      "id": "layer:ai-brain",
+      "name": "AI Planning & WebSocket Server",
+      "count": 8,
+      "containers": [
+        "Compatibility & Module Shims",
+        "WebSocket & Vision Brain"
+      ]
+    },
+    {
+      "id": "layer:dashboard-ui",
+      "name": "Enterprise Dashboard & SSO Portal",
+      "count": 6,
+      "containers": []
+    },
+    {
+      "id": "layer:api-platform",
+      "name": "FastAPI Backend & PostgreSQL Platform",
+      "count": 21,
+      "containers": [
+        "Schema Migrations & Ops",
+        "API Gateway & Auth",
+        "ORM Models & CRUD"
+      ]
+    },
+    {
+      "id": "layer:infrastructure",
+      "name": "Cloud Run Containers & Deployment",
+      "count": 9,
+      "containers": [
+        "Container Images & Runtime",
+        "Deployment & Graph Scripts"
+      ]
+    },
+    {
+      "id": "layer:config-and-recipes",
+      "name": "Configuration & Skill Recipes",
+      "count": 15,
+      "containers": [
+        "Skill & HITL Recipes",
+        "Package & Client Config"
+      ]
+    },
+    {
+      "id": "layer:tests",
+      "name": "Verification & Enterprise Test Suites",
+      "count": 42,
+      "containers": [
+        "API Endpoint Smoke Tests",
+        "Cloud & RBAC Suites",
+        "Brain & Core Unit Tests",
+        "Playwright & CDP Suites"
+      ]
+    },
+    {
+      "id": "layer:documentation",
+      "name": "Documentation, Memory Bank & Logs",
+      "count": 30,
+      "containers": [
+        "Agent & Graphify Rules",
+        "Architecture & Runbooks",
+        "Sample Data & Snapshots",
+        "Memory Bank Knowledge"
+      ]
+    }
+  ],
+  "topFanIn": [
+    {
+      "id": "file:webai_api_server/crud.py",
+      "count": 32,
+      "summary": "SQLAlchemy CRUD operations for users, automations, encrypted configs, executions, schedules, HITL memories, and runtime system settings."
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "count": 24,
+      "summary": "Browser action execution layer translating AI commands into Playwright and CDP interactions, smart dropdown handling, semantic locators, extraction, and snapshots."
+    },
+    {
+      "id": "file:webai_api_server/database.py",
+      "count": 23,
+      "summary": "Database engine, session factory, and dialect normalization supporting PostgreSQL (with PgBouncer NullPool), SQLite, and MSSQL."
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/ai.py",
+      "count": 21,
+      "summary": "High-level WebAI Playwright entrypoint managing WebSocket task-start handshakes, DOM/screenshot snapshots, HITL fallback hooks, and command dispatch."
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "count": 20,
+      "summary": "Self-healing 13-strategy locator fallback engine implementing prioritized click, type, select, drag-and-drop, table pagination extraction, and URL validation."
+    },
+    {
+      "id": "file:webai_api_server/models.py",
+      "count": 20,
+      "summary": "SQLAlchemy ORM model definitions for users, automations, configs, executions, logs, schedules, HITL memories, and system settings."
+    },
+    {
+      "id": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "count": 19,
+      "summary": "Core WebSocket AI planning server implementing guided/autonomous execution, Vision LLM routing, DOM pruning, HITL escalation, circuit breaker, plan caching, and multi-format extraction export."
+    },
+    {
+      "id": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "count": 16,
+      "summary": "FastAPI dashboard orchestration server serving the SPA UI and proxying/managing auth, Corporate SSO, RBAC, skills, automations, playback runs, autonomous tasks, logs, and runtime settings."
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/recorder.py",
+      "count": 15,
+      "summary": "Core browser recording engine and Event Bus injecting DOM listeners across tabs, capturing 13-strategy locators, auto-attaching plugins, and exporting JSON/task text."
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/skill_executor.py",
+      "count": 13,
+      "summary": "Synthesized skill replay engine supporting parameter substitution, rich element semantic verification, HITL memory self-healing, and live HITL recovery."
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/cdp.py",
+      "count": 10,
+      "summary": "Chrome DevTools Protocol wrapper caching CDPSessions per page and providing DOM snapshots, layout metrics, content quads, and interactive element extraction."
+    },
+    {
+      "id": "file:webai_api_server/main.py",
+      "count": 10,
+      "summary": "FastAPI application entry point exposing REST endpoints for auth, automations, configs, executions, schedules, logs, HITL memory, and settings."
+    },
+    {
+      "id": "file:webai_api_server/auth.py",
+      "count": 9,
+      "summary": "Authentication and authorization utilities providing bcrypt password hashing, JWT issuance/verification, and API key lookup dependencies."
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/skill_synthesizer.py",
+      "count": 9,
+      "summary": "Synthesizes recorded browser steps and voice context into parameterized AI Skill recipes using Gemini or Ollama."
+    },
+    {
+      "id": "file:webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "count": 9,
+      "summary": "Comprehensive test suite covering multi-action history steps, HITL voice alignment, HITL memory CRUD/fallback, drag-drop, and DOM pruning."
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/config.py",
+      "count": 8,
+      "summary": "Client configuration loader resolving TOKEN/AI_TOKEN, WebSocket host/protocol, logging flags, and task limits from environment variables and webai.config.json."
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/plugins/hitl_plugin.py",
+      "count": 8,
+      "summary": "Human-in-the-Loop Observer Mode plugin speaking TTS cues, injecting a cross-tab Resume AI panel, capturing mic explanations, and aligning telemetry."
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/audio_transcriber.py",
+      "count": 8,
+      "summary": "Strategy pattern and factory module providing pluggable speech-to-text backends for faster-whisper and FunASR SenseVoice."
+    },
+    {
+      "id": "file:webai_local_server/webai_local_server/local_webai_server.py",
+      "count": 7,
+      "summary": "Backwards-compatibility proxy module re-exporting public and internal helper symbols from local_webai_server_guided."
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/storage_adapter.py",
+      "count": 7,
+      "summary": "Unified stateless artifact storage abstraction supporting local filesystem and Google Cloud Storage (GCS) backends."
+    },
+    {
+      "id": "file:webai_playwright_python/run_from_database.py",
+      "count": 7,
+      "summary": "Database-backed automation runner fetching variable-substituted steps, creating execution records, running playback, and shipping logs."
+    },
+    {
+      "id": "file:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py",
+      "count": 7,
+      "summary": "Phase 5 enterprise readiness suite testing concurrent API throughput, RBAC matrix, live LLM/storage hot-swap, zero-token guided playback, and Cloud Run readiness."
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/__init__.py",
+      "count": 6,
+      "summary": "Package initializer re-exporting ai, ai_sync, and close entrypoints from webai_playwright.ai."
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/websocket_client.py",
+      "count": 6,
+      "summary": "Async WebSocket transport managing a shared connection lock, version-agnostic close detection, 401 auth errors, and task message streaming."
+    },
+    {
+      "id": "file:webai_api_server/encryption.py",
+      "count": 6,
+      "summary": "Fernet symmetric encryption manager and key generator protecting sensitive automation credentials at rest."
+    }
+  ],
+  "topFanOut": [
+    {
+      "id": "file:webai_api_server/main.py",
+      "count": 52,
+      "summary": "FastAPI application entry point exposing REST endpoints for auth, automations, configs, executions, schedules, logs, HITL memory, and settings."
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/ai.py",
+      "count": 29,
+      "summary": "High-level WebAI Playwright entrypoint managing WebSocket task-start handshakes, DOM/screenshot snapshots, HITL fallback hooks, and command dispatch."
+    },
+    {
+      "id": "document:walkthrough.md",
+      "count": 19,
+      "summary": "Comprehensive beginner-friendly platform walkthrough explaining the three-component architecture (webai_api_server, webai_local_server, webai_playwright_python), REST/WebSocket flows, self-healing locators, setup, and data extraction."
+    },
+    {
+      "id": "document:memory-bank/systemPatterns.md",
+      "count": 19,
+      "summary": "Technical architecture reference detailing component communication (WebSocket/REST), 10 core design patterns, critical execution paths, database ER schema, key file locations, supported actions, and anti-loop/HITL patterns."
+    },
+    {
+      "id": "file:webai_api_server/crud.py",
+      "count": 13,
+      "summary": "SQLAlchemy CRUD operations for users, automations, encrypted configs, executions, schedules, HITL memories, and runtime system settings."
+    },
+    {
+      "id": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "count": 13,
+      "summary": "Core WebSocket AI planning server implementing guided/autonomous execution, Vision LLM routing, DOM pruning, HITL escalation, circuit breaker, plan caching, and multi-format extraction export."
+    },
+    {
+      "id": "document:memory-bank/activeContext.md",
+      "count": 12,
+      "summary": "Chronological active session log tracking implementation phases 1-31 and Enterprise Cloud Phases 1-5 including Supabase PgBouncer, Corporate SSO/RBAC, GCS StorageAdapter, VisionLLMRouter, Cloud Run Dockerfiles, and autonomous prompt execution."
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "count": 10,
+      "summary": "Browser action execution layer translating AI commands into Playwright and CDP interactions, smart dropdown handling, semantic locators, extraction, and snapshots."
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/skill_executor.py",
+      "count": 9,
+      "summary": "Synthesized skill replay engine supporting parameter substitution, rich element semantic verification, HITL memory self-healing, and live HITL recovery."
+    },
+    {
+      "id": "file:webai_playwright_python/test_webai.py",
+      "count": 9,
+      "summary": "Core client unit test suite covering snapshot capture, _execute_command dispatch, WebSocket command responses, config URL derivation, and CDP fallbacks."
+    },
+    {
+      "id": "document:memory-bank/decisionLog.md",
+      "count": 9,
+      "summary": "Architectural decision log recording Decisions 1-31 with context, alternatives, rationale, and impact across multi-locator fallback, LLM bypass, Fernet encryption, dashboard orchestration, HITL learned memory, Supabase, and Cloud Run."
+    },
+    {
+      "id": "document:memory-bank/how_to_run.md",
+      "count": 9,
+      "summary": "Operational runbook detailing terminal commands to launch the API server, AI WebSocket server, Ollama, Dashboard UI, client scripts, autonomous runner, and Graphify/Mermaid diagram updates."
+    },
+    {
+      "id": "file:webai_local_server/webai_local_server/local_webai_server.py",
+      "count": 8,
+      "summary": "Backwards-compatibility proxy module re-exporting public and internal helper symbols from local_webai_server_guided."
+    },
+    {
+      "id": "file:webai_playwright_python/record_then_run.py",
+      "count": 8,
+      "summary": "Interactive record-and-replay CLI orchestrating WebRecorder capture, AudioAligner voice alignment, SkillSynthesizer skill generation, optional ai() check, and DB import."
+    },
+    {
+      "id": "file:webai_playwright_python/test_audio_transcriber.py",
+      "count": 8,
+      "summary": "Unit and integration tests for get_transcriber factory switching, FasterWhisperTranscriber, SenseVoiceTranscriber, AudioAligner, and HITLPlugin transcription."
+    },
+    {
+      "id": "file:run_hybrid.py",
+      "count": 8,
+      "summary": "Hybrid skill-first CLI runner that routes user tasks to synthesized local skills via IntentRouter and executes them with SkillExecutor."
+    },
+    {
+      "id": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "count": 7,
+      "summary": "FastAPI dashboard orchestration server serving the SPA UI and proxying/managing auth, Corporate SSO, RBAC, skills, automations, playback runs, autonomous tasks, logs, and runtime settings."
+    },
+    {
+      "id": "file:webai_playwright_python/test_agentic_extraction.py",
+      "count": 6,
+      "summary": "Pytest unit test suite verifying target resolution for extract_text and extract_table, Locator evaluation in extract_table_data, and _dispatch_command routing."
+    },
+    {
+      "id": "document:CLIENT_DEMO_RUNBOOK.md",
+      "count": 6,
+      "summary": "Production Cloud Run client demo runbook documenting live GCP endpoints, Supabase PgBouncer and Auth architecture, GCS artifacts, 10-minute RBAC/LLM hot-swap/zero-token playback script, and pytest verification commands."
+    },
+    {
+      "id": "document:implementation_plan.md",
+      "count": 6,
+      "summary": "Completed architectural implementation plan for the WebAI Front-End Automation Dashboard covering port-8080 orchestrator design, REST API contract, CLI refactoring, SPA UI, and QA plan."
+    }
+  ]
+}

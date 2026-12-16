@@ -1,0 +1,182 @@
+{
+  "projectRoot": "D:\\AI\\AILearn\\WEBAI_AUTOMATION",
+  "batchFiles": [
+    {
+      "path": ".agents/AGENTS.md",
+      "language": "markdown",
+      "sizeLines": 15,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".agents/rules/graphify.md",
+      "language": "markdown",
+      "sizeLines": 14,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".agents/workflows/graphify.md",
+      "language": "markdown",
+      "sizeLines": 10,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".clinerules",
+      "language": "unknown",
+      "sizeLines": 14,
+      "fileCategory": "code"
+    },
+    {
+      "path": "e",
+      "language": "unknown",
+      "sizeLines": 239,
+      "fileCategory": "code"
+    },
+    {
+      "path": "memory-bank/activeContext",
+      "language": "unknown",
+      "sizeLines": 276,
+      "fileCategory": "code"
+    },
+    {
+      "path": "run_hybrid.py",
+      "language": "python",
+      "sizeLines": 195,
+      "fileCategory": "code"
+    },
+    {
+      "path": "scripts/deploy_gcp_cloudrun.ps1",
+      "language": "powershell",
+      "sizeLines": 157,
+      "fileCategory": "script"
+    },
+    {
+      "path": "scripts/deploy_gcp_cloudrun.sh",
+      "language": "shell",
+      "sizeLines": 113,
+      "fileCategory": "script"
+    },
+    {
+      "path": "scripts/graphify_to_mermaid.py",
+      "language": "python",
+      "sizeLines": 217,
+      "fileCategory": "code"
+    },
+    {
+      "path": "web",
+      "language": "unknown",
+      "sizeLines": 76,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/__init__.py",
+      "language": "python",
+      "sizeLines": 3,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/check_executions.py",
+      "language": "python",
+      "sizeLines": 35,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/run.py",
+      "language": "python",
+      "sizeLines": 26,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/test_connection.py",
+      "language": "python",
+      "sizeLines": 42,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/test_endpoint.py",
+      "language": "python",
+      "sizeLines": 13,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/test_endpoints.py",
+      "language": "python",
+      "sizeLines": 67,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/test_full_flow.py",
+      "language": "python",
+      "sizeLines": 86,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/test_logging.py",
+      "language": "python",
+      "sizeLines": 107,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/test_phase1_config_and_postgres.py",
+      "language": "python",
+      "sizeLines": 266,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/test_schema_changes.py",
+      "language": "python",
+      "sizeLines": 72,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/timezone_fix.py",
+      "language": "python",
+      "sizeLines": 29,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/extracted_output.txt",
+      "language": "txt",
+      "sizeLines": 57,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "webai_local_server/pytest.ini",
+      "language": "config",
+      "sizeLines": 3,
+      "fileCategory": "config"
+    },
+    {
+      "path": "webai_local_server/start_cloud_services.py",
+      "language": "python",
+      "sizeLines": 105,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    ".agents/AGENTS.md": [],
+    ".agents/rules/graphify.md": [],
+    ".agents/workflows/graphify.md": [],
+    ".clinerules": [],
+    "e": [],
+    "memory-bank/activeContext": [],
+    "run_hybrid.py": [],
+    "scripts/deploy_gcp_cloudrun.ps1": [],
+    "scripts/deploy_gcp_cloudrun.sh": [],
+    "scripts/graphify_to_mermaid.py": [],
+    "web": [],
+    "webai_api_server/__init__.py": [],
+    "webai_api_server/check_executions.py": [],
+    "webai_api_server/run.py": [],
+    "webai_api_server/test_connection.py": [],
+    "webai_api_server/test_endpoint.py": [],
+    "webai_api_server/test_endpoints.py": [],
+    "webai_api_server/test_full_flow.py": [],
+    "webai_api_server/test_logging.py": [],
+    "webai_api_server/test_phase1_config_and_postgres.py": [],
+    "webai_api_server/test_schema_changes.py": [],
+    "webai_api_server/timezone_fix.py": [],
+    "webai_local_server/extracted_output.txt": [],
+    "webai_local_server/pytest.ini": [],
+    "webai_local_server/start_cloud_services.py": []
+  }
+}

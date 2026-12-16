@@ -1,0 +1,43 @@
+{
+  "projectRoot": "D:\\AI\\AILearn\\WEBAI_AUTOMATION",
+  "batchFiles": [
+    {
+      "path": "webai_playwright_python/test_audio_transcriber.py",
+      "language": "python",
+      "sizeLines": 148,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/audio_aligner.py",
+      "language": "python",
+      "sizeLines": 111,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/audio_transcriber.py",
+      "language": "python",
+      "sizeLines": 220,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/plugins/hitl_plugin.py",
+      "language": "python",
+      "sizeLines": 949,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "webai_playwright_python/test_audio_transcriber.py": [
+      "webai_playwright_python/webai_playwright/audio_aligner.py",
+      "webai_playwright_python/webai_playwright/audio_transcriber.py",
+      "webai_playwright_python/webai_playwright/plugins/hitl_plugin.py"
+    ],
+    "webai_playwright_python/webai_playwright/audio_aligner.py": [
+      "webai_playwright_python/webai_playwright/audio_transcriber.py"
+    ],
+    "webai_playwright_python/webai_playwright/audio_transcriber.py": [],
+    "webai_playwright_python/webai_playwright/plugins/hitl_plugin.py": [
+      "webai_playwright_python/webai_playwright/audio_transcriber.py"
+    ]
+  }
+}

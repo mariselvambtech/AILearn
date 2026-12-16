@@ -1,0 +1,1005 @@
+{
+  "nodes": [
+    {
+      "id": "file:webai_playwright_python/test_cdp_fixes.py",
+      "type": "file",
+      "name": "test_cdp_fixes.py",
+      "filePath": "webai_playwright_python/test_cdp_fixes.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        153
+      ],
+      "summary": "Playwright integration tests verifying CDP and playwright_actions DOM snapshot and interactive element extraction.",
+      "tags": [
+        "cdp-tests",
+        "dom-snapshot",
+        "playwright-integration"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/test_cdp_fixes.py:test_cdp_get_dom_snapshot",
+      "type": "function",
+      "name": "test_cdp_get_dom_snapshot",
+      "filePath": "webai_playwright_python/test_cdp_fixes.py",
+      "language": "python",
+      "lineRange": [
+        10,
+        24
+      ],
+      "summary": "Tests cdp.get_dom_snapshot returns non-empty HTML snapshot on a live Playwright Chromium page.",
+      "tags": [
+        "cdp-snapshot",
+        "browser-test",
+        "dom-capture"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/test_cdp_fixes.py:test_cdp_get_interactive_elements",
+      "type": "function",
+      "name": "test_cdp_get_interactive_elements",
+      "filePath": "webai_playwright_python/test_cdp_fixes.py",
+      "language": "python",
+      "lineRange": [
+        28,
+        60
+      ],
+      "summary": "Tests cdp.get_interactive_elements extracts interactive inputs and buttons with backend node identifiers.",
+      "tags": [
+        "cdp-elements",
+        "interactive-dom",
+        "browser-test"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/test_cdp_fixes.py:test_playwright_actions_get_dom_snapshot",
+      "type": "function",
+      "name": "test_playwright_actions_get_dom_snapshot",
+      "filePath": "webai_playwright_python/test_cdp_fixes.py",
+      "language": "python",
+      "lineRange": [
+        64,
+        79
+      ],
+      "summary": "Tests playwright_actions.get_dom_snapshot returns a structured DOM snapshot on a live page.",
+      "tags": [
+        "playwright-actions",
+        "dom-snapshot",
+        "browser-test"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/test_cdp_fixes.py:test_playwright_actions_get_interactive_elements",
+      "type": "function",
+      "name": "test_playwright_actions_get_interactive_elements",
+      "filePath": "webai_playwright_python/test_cdp_fixes.py",
+      "language": "python",
+      "lineRange": [
+        83,
+        108
+      ],
+      "summary": "Tests playwright_actions.get_interactive_elements detects rendered form and button elements.",
+      "tags": [
+        "playwright-actions",
+        "interactive-elements",
+        "browser-test"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/test_cdp_fixes.py:test_playwright_actions_get_snapshot",
+      "type": "function",
+      "name": "test_playwright_actions_get_snapshot",
+      "filePath": "webai_playwright_python/test_cdp_fixes.py",
+      "language": "python",
+      "lineRange": [
+        112,
+        131
+      ],
+      "summary": "Tests playwright_actions.get_snapshot returns combined page snapshot metadata.",
+      "tags": [
+        "playwright-actions",
+        "page-snapshot",
+        "browser-test"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_playwright_python/test_cdp_ids.py",
+      "type": "file",
+      "name": "test_cdp_ids.py",
+      "filePath": "webai_playwright_python/test_cdp_ids.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        76
+      ],
+      "summary": "Unit tests for webai_playwright.cdp element ID resolution across objectId and backendNodeId paths.",
+      "tags": [
+        "cdp-ids",
+        "unit-test",
+        "mock-cdp"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:webai_playwright_python/test_cdp_ids.py:FakeCDP",
+      "type": "class",
+      "name": "FakeCDP",
+      "filePath": "webai_playwright_python/test_cdp_ids.py",
+      "language": "python",
+      "lineRange": [
+        13,
+        29
+      ],
+      "summary": "Fake CDP session double recording send() calls and returning stubbed DOM.resolveNode, getContentQuads, and callFunctionOn results.",
+      "tags": [
+        "cdp-stub",
+        "test-double",
+        "mock-session"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/test_cdp_ids.py:test_run_function_on_object_id_no_resolve",
+      "type": "function",
+      "name": "test_run_function_on_object_id_no_resolve",
+      "filePath": "webai_playwright_python/test_cdp_ids.py",
+      "language": "python",
+      "lineRange": [
+        32,
+        41
+      ],
+      "summary": "Asserts cdp.run_function_on skips DOM.resolveNode when given an objectId directly.",
+      "tags": [
+        "object-id",
+        "cdp-dispatch",
+        "unit-test"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/test_cdp_ids.py:test_run_function_on_backend_node_id_resolves",
+      "type": "function",
+      "name": "test_run_function_on_backend_node_id_resolves",
+      "filePath": "webai_playwright_python/test_cdp_ids.py",
+      "language": "python",
+      "lineRange": [
+        44,
+        55
+      ],
+      "summary": "Asserts cdp.run_function_on calls DOM.resolveNode with integer backendNodeId before invoking Runtime.callFunctionOn.",
+      "tags": [
+        "backend-node-id",
+        "node-resolution",
+        "unit-test"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_playwright_python/test_error_logging.py",
+      "type": "file",
+      "name": "test_error_logging.py",
+      "filePath": "webai_playwright_python/test_error_logging.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        53
+      ],
+      "summary": "Manual verification script testing run_from_database error log capture and traceback recording on missing automation IDs.",
+      "tags": [
+        "error-logging",
+        "traceback-test",
+        "database-runner"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/test_error_logging.py:test_error_logging",
+      "type": "function",
+      "name": "test_error_logging",
+      "filePath": "webai_playwright_python/test_error_logging.py",
+      "language": "python",
+      "lineRange": [
+        12,
+        50
+      ],
+      "summary": "Invokes run_from_database.fetch_automation_from_api with an invalid ID and verifies error entries in logs_buffer.",
+      "tags": [
+        "error-capture",
+        "logs-buffer",
+        "manual-test"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_playwright_python/test_phase1_locators.py",
+      "type": "file",
+      "name": "test_phase1_locators.py",
+      "filePath": "webai_playwright_python/test_phase1_locators.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        61
+      ],
+      "summary": "Verification script checking that recorded_steps.json contains rich multi-strategy locator candidates per step.",
+      "tags": [
+        "locator-verification",
+        "recorded-steps",
+        "phase1-test"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/test_phase1_locators.py:test_locators_captured",
+      "type": "function",
+      "name": "test_locators_captured",
+      "filePath": "webai_playwright_python/test_phase1_locators.py",
+      "language": "python",
+      "lineRange": [
+        7,
+        50
+      ],
+      "summary": "Parses recorded_steps.json and reports step types and captured locator candidate counts.",
+      "tags": [
+        "locator-candidates",
+        "json-inspection",
+        "verification"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_playwright_python/test_quick.py",
+      "type": "file",
+      "name": "test_quick.py",
+      "filePath": "webai_playwright_python/test_quick.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        105
+      ],
+      "summary": "Quick smoke check validating recorded_steps.json schema and generated_task.txt prompt generation.",
+      "tags": [
+        "smoke-test",
+        "recorded-steps",
+        "task-generation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/test_quick.py:test_recorded_steps_structure",
+      "type": "function",
+      "name": "test_recorded_steps_structure",
+      "filePath": "webai_playwright_python/test_quick.py",
+      "language": "python",
+      "lineRange": [
+        7,
+        54
+      ],
+      "summary": "Inspects recorded_steps.json structure, action counts, and locator format.",
+      "tags": [
+        "steps-schema",
+        "json-validation",
+        "smoke-test"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/test_quick.py:test_task_text_generation",
+      "type": "function",
+      "name": "test_task_text_generation",
+      "filePath": "webai_playwright_python/test_quick.py",
+      "language": "python",
+      "lineRange": [
+        57,
+        83
+      ],
+      "summary": "Verifies generated_task.txt exists and reports its prompt length and preview.",
+      "tags": [
+        "task-prompt",
+        "file-check",
+        "smoke-test"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_playwright_python/test_semantic_commands.py",
+      "type": "file",
+      "name": "test_semantic_commands.py",
+      "filePath": "webai_playwright_python/test_semantic_commands.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        39
+      ],
+      "summary": "Unit test verifying webai_playwright.ai._execute_command dispatches clickByRole and typeByLabel commands.",
+      "tags": [
+        "semantic-commands",
+        "command-dispatch",
+        "unit-test"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/test_semantic_commands.py:test_execute_command_semantic_dispatch",
+      "type": "function",
+      "name": "test_execute_command_semantic_dispatch",
+      "filePath": "webai_playwright_python/test_semantic_commands.py",
+      "language": "python",
+      "lineRange": [
+        17,
+        39
+      ],
+      "summary": "Monkeypatches playwright_actions helpers to verify ai._execute_command routes semantic clickByRole and typeByLabel calls.",
+      "tags": [
+        "command-routing",
+        "monkeypatch-test",
+        "ai-dispatch"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/cdp_interactive_elements.js",
+      "type": "file",
+      "name": "cdp_interactive_elements.js",
+      "filePath": "webai_playwright_python/webai_playwright/cdp_interactive_elements.js",
+      "language": "javascript",
+      "lineRange": [
+        1,
+        33
+      ],
+      "summary": "Browser-injected IIFE extracting up to 100 visible interactive DOM elements with tag, role, aria-label, placeholder, and text.",
+      "tags": [
+        "dom-extraction",
+        "interactive-elements",
+        "browser-script"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/crawl_helper.py",
+      "type": "file",
+      "name": "crawl_helper.py",
+      "filePath": "webai_playwright_python/webai_playwright/crawl_helper.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        81
+      ],
+      "summary": "HTML-to-Markdown conversion, page summarization, and semantic element fingerprinting helper for LLM page understanding.",
+      "tags": [
+        "crawl-helper",
+        "html-markdown",
+        "element-fingerprint"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/crawl_helper.py:html_to_llm_markdown",
+      "type": "function",
+      "name": "html_to_llm_markdown",
+      "filePath": "webai_playwright_python/webai_playwright/crawl_helper.py",
+      "language": "python",
+      "lineRange": [
+        18,
+        42
+      ],
+      "summary": "Converts raw HTML DOM into compact LLM-friendly Markdown via html2text with script/style stripping and whitespace cleanup.",
+      "tags": [
+        "html2text",
+        "markdown-conversion",
+        "dom-cleaning"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/crawl_helper.py:generate_page_summary",
+      "type": "function",
+      "name": "generate_page_summary",
+      "filePath": "webai_playwright_python/webai_playwright/crawl_helper.py",
+      "language": "python",
+      "lineRange": [
+        45,
+        64
+      ],
+      "summary": "Extracts a concise 1-2 sentence summary from LLM Markdown headings and content lines.",
+      "tags": [
+        "page-summary",
+        "markdown-parsing",
+        "context-extraction"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/crawl_helper.py:build_element_fingerprint",
+      "type": "function",
+      "name": "build_element_fingerprint",
+      "filePath": "webai_playwright_python/webai_playwright/crawl_helper.py",
+      "language": "python",
+      "lineRange": [
+        67,
+        81
+      ],
+      "summary": "Builds a structured semantic fingerprint dictionary (tag, role, name, placeholder, context) for recorded DOM elements.",
+      "tags": [
+        "element-fingerprint",
+        "semantic-metadata",
+        "recorder-helper"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/hitl_memory_store.py",
+      "type": "file",
+      "name": "hitl_memory_store.py",
+      "filePath": "webai_playwright_python/webai_playwright/hitl_memory_store.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        162
+      ],
+      "summary": "Client/server HITL learned memory store persisting recovery steps to the API database with local JSON fallback.",
+      "tags": [
+        "hitl-memory",
+        "recovery-store",
+        "json-fallback"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/hitl_memory_store.py:_save_to_local_file",
+      "type": "function",
+      "name": "_save_to_local_file",
+      "filePath": "webai_playwright_python/webai_playwright/hitl_memory_store.py",
+      "language": "python",
+      "lineRange": [
+        30,
+        48
+      ],
+      "summary": "Appends a learned HITL recovery record to the local skills/hitl_memory.json fallback file.",
+      "tags": [
+        "local-persistence",
+        "hitl-json",
+        "fallback-store"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/hitl_memory_store.py:_lookup_from_local_file",
+      "type": "function",
+      "name": "_lookup_from_local_file",
+      "filePath": "webai_playwright_python/webai_playwright/hitl_memory_store.py",
+      "language": "python",
+      "lineRange": [
+        51,
+        91
+      ],
+      "summary": "Searches local hitl_memory.json records matching domain, failed target, and optional path pattern.",
+      "tags": [
+        "local-lookup",
+        "hitl-json",
+        "pattern-matching"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/hitl_memory_store.py:save_hitl_memory",
+      "type": "function",
+      "name": "save_hitl_memory",
+      "filePath": "webai_playwright_python/webai_playwright/hitl_memory_store.py",
+      "language": "python",
+      "lineRange": [
+        94,
+        133
+      ],
+      "summary": "Saves a learned HITL intervention record to the API server POST /hitl-memory endpoint with local JSON fallback.",
+      "tags": [
+        "hitl-save",
+        "api-persistence",
+        "resilience"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/hitl_memory_store.py:lookup_hitl_memory",
+      "type": "function",
+      "name": "lookup_hitl_memory",
+      "filePath": "webai_playwright_python/webai_playwright/hitl_memory_store.py",
+      "language": "python",
+      "lineRange": [
+        136,
+        162
+      ],
+      "summary": "Queries learned HITL recovery memories from GET /hitl-memory and falls back to local JSON if unreachable.",
+      "tags": [
+        "hitl-lookup",
+        "api-query",
+        "resilience"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/plugins/audio_plugin.py",
+      "type": "file",
+      "name": "audio_plugin.py",
+      "filePath": "webai_playwright_python/webai_playwright/plugins/audio_plugin.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        124
+      ],
+      "summary": "WebRecorder plugin capturing background microphone audio via sounddevice and persisting WAV files for voice alignment.",
+      "tags": [
+        "audio-plugin",
+        "voice-capture",
+        "recorder-plugin"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:webai_playwright_python/webai_playwright/plugins/audio_plugin.py:AudioCapturePlugin",
+      "type": "class",
+      "name": "AudioCapturePlugin",
+      "filePath": "webai_playwright_python/webai_playwright/plugins/audio_plugin.py",
+      "language": "python",
+      "lineRange": [
+        19,
+        124
+      ],
+      "summary": "Subscribes to WebRecorder lifecycle events to record audio streams in a background thread and save WAV artifacts.",
+      "tags": [
+        "audio-recording",
+        "recorder-plugin",
+        "sounddevice"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/plugins/hitl_plugin copy.py",
+      "type": "file",
+      "name": "hitl_plugin copy.py",
+      "filePath": "webai_playwright_python/webai_playwright/plugins/hitl_plugin copy.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        202
+      ],
+      "summary": "Backup copy of the Human-in-the-Loop (HITL) plugin providing TTS prompts, Whisper voice capture, and interactive browser intervention.",
+      "tags": [
+        "hitl-plugin",
+        "voice-intervention",
+        "backup-copy"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:webai_playwright_python/webai_playwright/plugins/hitl_plugin copy.py:HITLPlugin",
+      "type": "class",
+      "name": "HITLPlugin",
+      "filePath": "webai_playwright_python/webai_playwright/plugins/hitl_plugin copy.py",
+      "language": "python",
+      "lineRange": [
+        40,
+        202
+      ],
+      "summary": "Manages HITL browser intervention popups, optional TTS guidance, and Whisper-based user voice recording.",
+      "tags": [
+        "hitl-manager",
+        "tts-whisper",
+        "intervention-ui"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/skill_synthesizer.py",
+      "type": "file",
+      "name": "skill_synthesizer.py",
+      "filePath": "webai_playwright_python/webai_playwright/skill_synthesizer.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        308
+      ],
+      "summary": "Synthesizes recorded browser steps and voice context into parameterized AI Skill recipes using Gemini or Ollama.",
+      "tags": [
+        "skill-synthesizer",
+        "llm-synthesis",
+        "recipe-generator"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:webai_playwright_python/webai_playwright/skill_synthesizer.py:SkillSynthesizer",
+      "type": "class",
+      "name": "SkillSynthesizer",
+      "filePath": "webai_playwright_python/webai_playwright/skill_synthesizer.py",
+      "language": "python",
+      "lineRange": [
+        20,
+        308
+      ],
+      "summary": "Converts raw recorded actions and voice transcripts into structured skill JSON recipes and optionally mirrors them to GCS.",
+      "tags": [
+        "skill-synthesis",
+        "parameterization",
+        "gcs-mirroring"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/storage_adapter.py",
+      "type": "file",
+      "name": "storage_adapter.py",
+      "filePath": "webai_playwright_python/webai_playwright/storage_adapter.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        238
+      ],
+      "summary": "Unified stateless artifact storage abstraction supporting local filesystem and Google Cloud Storage (GCS) backends.",
+      "tags": [
+        "storage-adapter",
+        "gcs-client",
+        "stateless-artifacts"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:webai_playwright_python/webai_playwright/storage_adapter.py:StorageAdapter",
+      "type": "class",
+      "name": "StorageAdapter",
+      "filePath": "webai_playwright_python/webai_playwright/storage_adapter.py",
+      "language": "python",
+      "lineRange": [
+        28,
+        198
+      ],
+      "summary": "Provides consistent read, write, list, exists, and delete operations across local directories and GCS buckets.",
+      "tags": [
+        "storage-abstraction",
+        "gcs-operations",
+        "local-io"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/storage_adapter.py:get_storage_adapter",
+      "type": "function",
+      "name": "get_storage_adapter",
+      "filePath": "webai_playwright_python/webai_playwright/storage_adapter.py",
+      "language": "python",
+      "lineRange": [
+        201,
+        238
+      ],
+      "summary": "Constructs a StorageAdapter configured from live API /settings with environment-variable fallback.",
+      "tags": [
+        "factory-function",
+        "runtime-settings",
+        "storage-config"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:webai_playwright_python/test_cdp_fixes.py",
+      "target": "function:webai_playwright_python/test_cdp_fixes.py:test_cdp_get_dom_snapshot",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_cdp_fixes.py",
+      "target": "function:webai_playwright_python/test_cdp_fixes.py:test_cdp_get_interactive_elements",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_cdp_fixes.py",
+      "target": "function:webai_playwright_python/test_cdp_fixes.py:test_playwright_actions_get_dom_snapshot",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_cdp_fixes.py",
+      "target": "function:webai_playwright_python/test_cdp_fixes.py:test_playwright_actions_get_interactive_elements",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_cdp_fixes.py",
+      "target": "function:webai_playwright_python/test_cdp_fixes.py:test_playwright_actions_get_snapshot",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_cdp_ids.py",
+      "target": "class:webai_playwright_python/test_cdp_ids.py:FakeCDP",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_cdp_ids.py",
+      "target": "function:webai_playwright_python/test_cdp_ids.py:test_run_function_on_object_id_no_resolve",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_cdp_ids.py",
+      "target": "function:webai_playwright_python/test_cdp_ids.py:test_run_function_on_backend_node_id_resolves",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_error_logging.py",
+      "target": "function:webai_playwright_python/test_error_logging.py:test_error_logging",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_phase1_locators.py",
+      "target": "function:webai_playwright_python/test_phase1_locators.py:test_locators_captured",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_quick.py",
+      "target": "function:webai_playwright_python/test_quick.py:test_recorded_steps_structure",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_quick.py",
+      "target": "function:webai_playwright_python/test_quick.py:test_task_text_generation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_semantic_commands.py",
+      "target": "function:webai_playwright_python/test_semantic_commands.py:test_execute_command_semantic_dispatch",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/crawl_helper.py",
+      "target": "function:webai_playwright_python/webai_playwright/crawl_helper.py:html_to_llm_markdown",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/crawl_helper.py",
+      "target": "function:webai_playwright_python/webai_playwright/crawl_helper.py:generate_page_summary",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/crawl_helper.py",
+      "target": "function:webai_playwright_python/webai_playwright/crawl_helper.py:build_element_fingerprint",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/hitl_memory_store.py",
+      "target": "function:webai_playwright_python/webai_playwright/hitl_memory_store.py:_save_to_local_file",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/hitl_memory_store.py",
+      "target": "function:webai_playwright_python/webai_playwright/hitl_memory_store.py:_lookup_from_local_file",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/hitl_memory_store.py",
+      "target": "function:webai_playwright_python/webai_playwright/hitl_memory_store.py:save_hitl_memory",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/hitl_memory_store.py",
+      "target": "function:webai_playwright_python/webai_playwright/hitl_memory_store.py:lookup_hitl_memory",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/plugins/audio_plugin.py",
+      "target": "class:webai_playwright_python/webai_playwright/plugins/audio_plugin.py:AudioCapturePlugin",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/plugins/hitl_plugin copy.py",
+      "target": "class:webai_playwright_python/webai_playwright/plugins/hitl_plugin copy.py:HITLPlugin",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/skill_synthesizer.py",
+      "target": "class:webai_playwright_python/webai_playwright/skill_synthesizer.py:SkillSynthesizer",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/storage_adapter.py",
+      "target": "class:webai_playwright_python/webai_playwright/storage_adapter.py:StorageAdapter",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/storage_adapter.py",
+      "target": "function:webai_playwright_python/webai_playwright/storage_adapter.py:get_storage_adapter",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/hitl_memory_store.py:save_hitl_memory",
+      "target": "function:webai_playwright_python/webai_playwright/hitl_memory_store.py:_save_to_local_file",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/hitl_memory_store.py:lookup_hitl_memory",
+      "target": "function:webai_playwright_python/webai_playwright/hitl_memory_store.py:_lookup_from_local_file",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/skill_synthesizer.py",
+      "target": "file:webai_playwright_python/webai_playwright/storage_adapter.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "class:webai_playwright_python/webai_playwright/skill_synthesizer.py:SkillSynthesizer",
+      "target": "function:webai_playwright_python/webai_playwright/storage_adapter.py:get_storage_adapter",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/plugins/audio_plugin.py",
+      "target": "file:webai_playwright_python/webai_playwright/recorder.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/plugins/hitl_plugin copy.py",
+      "target": "file:webai_playwright_python/webai_playwright/recorder.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/test_cdp_fixes.py",
+      "target": "file:webai_playwright_python/webai_playwright/cdp.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/test_cdp_fixes.py",
+      "target": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/test_cdp_ids.py",
+      "target": "file:webai_playwright_python/webai_playwright/cdp.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/test_error_logging.py",
+      "target": "file:webai_playwright_python/run_from_database.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/test_semantic_commands.py",
+      "target": "file:webai_playwright_python/webai_playwright/ai.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/cdp.py",
+      "target": "file:webai_playwright_python/test_cdp_fixes.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "target": "file:webai_playwright_python/test_cdp_fixes.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/cdp.py",
+      "target": "file:webai_playwright_python/test_cdp_ids.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_playwright_python/run_from_database.py",
+      "target": "file:webai_playwright_python/test_error_logging.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:webai_playwright_python/recorded_steps.json",
+      "target": "file:webai_playwright_python/test_phase1_locators.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/recorder.py",
+      "target": "file:webai_playwright_python/test_phase1_locators.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:webai_playwright_python/recorded_steps.json",
+      "target": "file:webai_playwright_python/test_quick.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:webai_playwright_python/generated_task.txt",
+      "target": "file:webai_playwright_python/test_quick.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/ai.py",
+      "target": "file:webai_playwright_python/test_semantic_commands.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

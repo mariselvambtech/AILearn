@@ -1,0 +1,14 @@
+{
+  "valid": true,
+  "schemaValid": true,
+  "schemaWarnings": [],
+  "issueCount": 0,
+  "issues": [],
+  "counts": {
+    "nodes": 590,
+    "edges": 1086,
+    "layers": 8,
+    "tour": 10,
+    "fileLevelNodes": 165
+  }
+}

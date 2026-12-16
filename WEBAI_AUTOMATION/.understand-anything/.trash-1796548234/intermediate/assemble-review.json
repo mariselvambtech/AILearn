@@ -1,0 +1,13 @@
+{
+  "fixedSectionOk": true,
+  "nodesRecovered": 0,
+  "edgesRestored": 0,
+  "crossBatchEdgesAdded": 0,
+  "typesRemapped": 0,
+  "complexityRemapped": 0,
+  "notes": [
+    "Merged 22 batch files covering 165/165 scanned files with 0 missing scan paths and 0 missing import-map edges.",
+    "Post-merge graph contains 590 nodes (118 file, 373 function, 52 class, 13 config, 4 service, 30 document) and 1086 edges.",
+    "All 165 file-level nodes have valid canonical types and complexity levels; 9 duplicate node IDs and 12 dangling tested_by edges were already cleaned during merge."
+  ]
+}

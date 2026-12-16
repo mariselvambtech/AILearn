@@ -1,0 +1,35 @@
+{
+  "projectRoot": "D:\\AI\\AILearn\\WEBAI_AUTOMATION",
+  "batchFiles": [
+    {
+      "path": "webai_playwright_python/skills/hitl_memory.json",
+      "language": "json",
+      "sizeLines": 114,
+      "fileCategory": "config"
+    },
+    {
+      "path": "webai_playwright_python/skills/sastra_courses.json",
+      "language": "json",
+      "sizeLines": 123,
+      "fileCategory": "config"
+    },
+    {
+      "path": "webai_playwright_python/skills/skills_registry.json",
+      "language": "json",
+      "sizeLines": 15,
+      "fileCategory": "config"
+    },
+    {
+      "path": "webai_playwright_python/skills/updated_sastra_courses.json",
+      "language": "json",
+      "sizeLines": 61,
+      "fileCategory": "config"
+    }
+  ],
+  "batchImportData": {
+    "webai_playwright_python/skills/hitl_memory.json": [],
+    "webai_playwright_python/skills/sastra_courses.json": [],
+    "webai_playwright_python/skills/skills_registry.json": [],
+    "webai_playwright_python/skills/updated_sastra_courses.json": []
+  }
+}

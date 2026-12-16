@@ -1,0 +1,4330 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 7,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 7,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 7,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "webai_local_server/tests/test_dash_synthesize.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 54,
+      "nonEmptyLines": 43,
+      "functions": [
+        {
+          "name": "test_synthesize_endpoint_spawns_subprocess",
+          "startLine": 19,
+          "endLine": 37,
+          "params": []
+        },
+        {
+          "name": "test_synthesize_endpoint_handles_called_process_error",
+          "startLine": 40,
+          "endLine": 54,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "test_synthesize_endpoint_spawns_subprocess",
+          "line": 19,
+          "isDefault": false
+        },
+        {
+          "name": "test_synthesize_endpoint_handles_called_process_error",
+          "line": 40,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "test_synthesize_endpoint_spawns_subprocess",
+          "callee": "patch",
+          "lineNumber": 21
+        },
+        {
+          "caller": "test_synthesize_endpoint_spawns_subprocess",
+          "callee": "patch",
+          "lineNumber": 22
+        },
+        {
+          "caller": "test_synthesize_endpoint_spawns_subprocess",
+          "callee": "MagicMock",
+          "lineNumber": 24
+        },
+        {
+          "caller": "test_synthesize_endpoint_spawns_subprocess",
+          "callee": "asyncio.run",
+          "lineNumber": 27
+        },
+        {
+          "caller": "test_synthesize_endpoint_spawns_subprocess",
+          "callee": "synthesize_automation_skill",
+          "lineNumber": 27
+        },
+        {
+          "caller": "test_synthesize_endpoint_spawns_subprocess",
+          "callee": "mock_run.assert_called_once",
+          "lineNumber": 30
+        },
+        {
+          "caller": "test_synthesize_endpoint_spawns_subprocess",
+          "callee": "env.get",
+          "lineNumber": 37
+        },
+        {
+          "caller": "test_synthesize_endpoint_handles_called_process_error",
+          "callee": "patch",
+          "lineNumber": 42
+        },
+        {
+          "caller": "test_synthesize_endpoint_handles_called_process_error",
+          "callee": "subprocess.CalledProcessError",
+          "lineNumber": 43
+        },
+        {
+          "caller": "test_synthesize_endpoint_handles_called_process_error",
+          "callee": "pytest.raises",
+          "lineNumber": 50
+        },
+        {
+          "caller": "test_synthesize_endpoint_handles_called_process_error",
+          "callee": "asyncio.run",
+          "lineNumber": 51
+        },
+        {
+          "caller": "test_synthesize_endpoint_handles_called_process_error",
+          "callee": "synthesize_automation_skill",
+          "lineNumber": 51
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 2,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "webai_local_server/tests/test_dashboard_api.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 474,
+      "nonEmptyLines": 372,
+      "functions": [
+        {
+          "name": "_api_server_online",
+          "startLine": 436,
+          "endLine": 441,
+          "params": []
+        }
+      ],
+      "classes": [
+        {
+          "name": "FakeResponse",
+          "startLine": 53,
+          "endLine": 62,
+          "methods": [
+            "__init__",
+            "json"
+          ],
+          "properties": []
+        },
+        {
+          "name": "TestValidateStepsPayload",
+          "startLine": 69,
+          "endLine": 88,
+          "methods": [
+            "test_valid_steps_pass_through",
+            "test_rejects_non_list",
+            "test_rejects_empty_list",
+            "test_rejects_step_without_action"
+          ],
+          "properties": []
+        },
+        {
+          "name": "TestDeriveBaseUrl",
+          "startLine": 91,
+          "endLine": 103,
+          "methods": [
+            "test_first_http_url_wins",
+            "test_returns_none_without_urls",
+            "test_ignores_non_http_urls"
+          ],
+          "properties": []
+        },
+        {
+          "name": "TestBuildTaskText",
+          "startLine": 106,
+          "endLine": 118,
+          "methods": [
+            "test_includes_open_line_with_base_url",
+            "test_omits_open_line_without_base_url"
+          ],
+          "properties": []
+        },
+        {
+          "name": "TestAuthEnforcement",
+          "startLine": 125,
+          "endLine": 143,
+          "methods": [
+            "test_automations_requires_api_key",
+            "test_executions_requires_api_key",
+            "test_run_requires_api_key",
+            "test_import_requires_api_key"
+          ],
+          "properties": []
+        },
+        {
+          "name": "TestHealthEndpoint",
+          "startLine": 146,
+          "endLine": 155,
+          "methods": [
+            "test_health_shape"
+          ],
+          "properties": []
+        },
+        {
+          "name": "TestProxyBehavior",
+          "startLine": 158,
+          "endLine": 206,
+          "methods": [
+            "test_list_automations_success",
+            "test_list_automations_upstream_error_propagates",
+            "test_list_automations_unreachable_upstream_gives_502",
+            "test_login_forwards_credentials",
+            "test_login_failure_propagates_401"
+          ],
+          "properties": []
+        },
+        {
+          "name": "TestImportValidation",
+          "startLine": 209,
+          "endLine": 256,
+          "methods": [
+            "test_rejects_invalid_json_file",
+            "test_rejects_steps_missing_action",
+            "test_import_success_calls_api_server"
+          ],
+          "properties": []
+        },
+        {
+          "name": "TestRunEndpoint",
+          "startLine": 259,
+          "endLine": 326,
+          "methods": [
+            "test_run_unknown_automation_propagates_404",
+            "test_run_empty_steps_gives_422",
+            "test_run_success_spawns_playback"
+          ],
+          "properties": []
+        },
+        {
+          "name": "TestAutonomousEndpoint",
+          "startLine": 329,
+          "endLine": 429,
+          "methods": [
+            "test_autonomous_requires_api_key",
+            "test_autonomous_blocks_operator_with_403",
+            "test_autonomous_rejects_blank_task",
+            "test_autonomous_spawns_runner_for_developer_and_admin",
+            "test_local_server_dockerfile_includes_runners_chromium_and_token",
+            "test_run_autonomous_supports_non_interactive_skill_save",
+            "test_dashboard_ui_contains_autonomous_prompt_modal"
+          ],
+          "properties": []
+        },
+        {
+          "name": "TestLiveApiServer",
+          "startLine": 451,
+          "endLine": 474,
+          "methods": [
+            "test_live_health_reports_api_online",
+            "test_live_list_automations",
+            "test_live_list_executions",
+            "test_live_run_unknown_automation_is_404"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "FakeResponse",
+          "line": 53,
+          "isDefault": false
+        },
+        {
+          "name": "TestValidateStepsPayload",
+          "line": 69,
+          "isDefault": false
+        },
+        {
+          "name": "TestDeriveBaseUrl",
+          "line": 91,
+          "isDefault": false
+        },
+        {
+          "name": "TestBuildTaskText",
+          "line": 106,
+          "isDefault": false
+        },
+        {
+          "name": "TestAuthEnforcement",
+          "line": 125,
+          "isDefault": false
+        },
+        {
+          "name": "TestHealthEndpoint",
+          "line": 146,
+          "isDefault": false
+        },
+        {
+          "name": "TestProxyBehavior",
+          "line": 158,
+          "isDefault": false
+        },
+        {
+          "name": "TestImportValidation",
+          "line": 209,
+          "isDefault": false
+        },
+        {
+          "name": "TestRunEndpoint",
+          "line": 259,
+          "isDefault": false
+        },
+        {
+          "name": "TestAutonomousEndpoint",
+          "line": 329,
+          "isDefault": false
+        },
+        {
+          "name": "_api_server_online",
+          "line": 436,
+          "isDefault": false
+        },
+        {
+          "name": "TestLiveApiServer",
+          "line": 450,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "__init__",
+          "callee": "json.dumps",
+          "lineNumber": 59
+        },
+        {
+          "caller": "test_valid_steps_pass_through",
+          "callee": "validate_steps_payload",
+          "lineNumber": 73
+        },
+        {
+          "caller": "test_rejects_non_list",
+          "callee": "pytest.raises",
+          "lineNumber": 76
+        },
+        {
+          "caller": "test_rejects_non_list",
+          "callee": "validate_steps_payload",
+          "lineNumber": 77
+        },
+        {
+          "caller": "test_rejects_non_list",
+          "callee": "getattr",
+          "lineNumber": 78
+        },
+        {
+          "caller": "test_rejects_empty_list",
+          "callee": "pytest.raises",
+          "lineNumber": 81
+        },
+        {
+          "caller": "test_rejects_empty_list",
+          "callee": "validate_steps_payload",
+          "lineNumber": 82
+        },
+        {
+          "caller": "test_rejects_empty_list",
+          "callee": "getattr",
+          "lineNumber": 83
+        },
+        {
+          "caller": "test_rejects_step_without_action",
+          "callee": "pytest.raises",
+          "lineNumber": 86
+        },
+        {
+          "caller": "test_rejects_step_without_action",
+          "callee": "validate_steps_payload",
+          "lineNumber": 87
+        },
+        {
+          "caller": "test_rejects_step_without_action",
+          "callee": "getattr",
+          "lineNumber": 88
+        },
+        {
+          "caller": "test_first_http_url_wins",
+          "callee": "derive_base_url",
+          "lineNumber": 95
+        },
+        {
+          "caller": "test_returns_none_without_urls",
+          "callee": "derive_base_url",
+          "lineNumber": 99
+        },
+        {
+          "caller": "test_ignores_non_http_urls",
+          "callee": "derive_base_url",
+          "lineNumber": 103
+        },
+        {
+          "caller": "test_includes_open_line_with_base_url",
+          "callee": "build_task_text",
+          "lineNumber": 110
+        },
+        {
+          "caller": "test_includes_open_line_with_base_url",
+          "callee": "text.startswith",
+          "lineNumber": 111
+        },
+        {
+          "caller": "test_includes_open_line_with_base_url",
+          "callee": "text.endswith",
+          "lineNumber": 113
+        },
+        {
+          "caller": "test_omits_open_line_without_base_url",
+          "callee": "build_task_text",
+          "lineNumber": 116
+        },
+        {
+          "caller": "test_omits_open_line_without_base_url",
+          "callee": "text.startswith",
+          "lineNumber": 117
+        },
+        {
+          "caller": "test_automations_requires_api_key",
+          "callee": "client.get",
+          "lineNumber": 129
+        },
+        {
+          "caller": "test_executions_requires_api_key",
+          "callee": "client.get",
+          "lineNumber": 133
+        },
+        {
+          "caller": "test_run_requires_api_key",
+          "callee": "client.post",
+          "lineNumber": 137
+        },
+        {
+          "caller": "test_import_requires_api_key",
+          "callee": "io.BytesIO",
+          "lineNumber": 141
+        },
+        {
+          "caller": "test_import_requires_api_key",
+          "callee": "client.post",
+          "lineNumber": 142
+        },
+        {
+          "caller": "test_health_shape",
+          "callee": "client.get",
+          "lineNumber": 150
+        },
+        {
+          "caller": "test_health_shape",
+          "callee": "resp.json",
+          "lineNumber": 152
+        },
+        {
+          "caller": "test_health_shape",
+          "callee": "set",
+          "lineNumber": 154
+        },
+        {
+          "caller": "test_health_shape",
+          "callee": "body.keys",
+          "lineNumber": 154
+        },
+        {
+          "caller": "fake_get",
+          "callee": "FakeResponse",
+          "lineNumber": 164
+        },
+        {
+          "caller": "test_list_automations_success",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 166
+        },
+        {
+          "caller": "test_list_automations_success",
+          "callee": "client.get",
+          "lineNumber": 167
+        },
+        {
+          "caller": "test_list_automations_success",
+          "callee": "resp.json",
+          "lineNumber": 169
+        },
+        {
+          "caller": "fake_get",
+          "callee": "FakeResponse",
+          "lineNumber": 173
+        },
+        {
+          "caller": "test_list_automations_upstream_error_propagates",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 175
+        },
+        {
+          "caller": "test_list_automations_upstream_error_propagates",
+          "callee": "client.get",
+          "lineNumber": 176
+        },
+        {
+          "caller": "fake_get",
+          "callee": "requests.ConnectionError",
+          "lineNumber": 181
+        },
+        {
+          "caller": "test_list_automations_unreachable_upstream_gives_502",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 183
+        },
+        {
+          "caller": "test_list_automations_unreachable_upstream_gives_502",
+          "callee": "client.get",
+          "lineNumber": 184
+        },
+        {
+          "caller": "fake_post",
+          "callee": "captured.update",
+          "lineNumber": 191
+        },
+        {
+          "caller": "fake_post",
+          "callee": "kwargs.get",
+          "lineNumber": 191
+        },
+        {
+          "caller": "fake_post",
+          "callee": "FakeResponse",
+          "lineNumber": 192
+        },
+        {
+          "caller": "test_login_forwards_credentials",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 194
+        },
+        {
+          "caller": "test_login_forwards_credentials",
+          "callee": "client.post",
+          "lineNumber": 195
+        },
+        {
+          "caller": "test_login_forwards_credentials",
+          "callee": "resp.json",
+          "lineNumber": 197
+        },
+        {
+          "caller": "fake_post",
+          "callee": "FakeResponse",
+          "lineNumber": 202
+        },
+        {
+          "caller": "test_login_failure_propagates_401",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 204
+        },
+        {
+          "caller": "test_login_failure_propagates_401",
+          "callee": "client.post",
+          "lineNumber": 205
+        },
+        {
+          "caller": "test_rejects_invalid_json_file",
+          "callee": "io.BytesIO",
+          "lineNumber": 213
+        },
+        {
+          "caller": "test_rejects_invalid_json_file",
+          "callee": "client.post",
+          "lineNumber": 214
+        },
+        {
+          "caller": "test_rejects_steps_missing_action",
+          "callee": "json.dumps([{\"url\": \"https://example.com\"}]).encode",
+          "lineNumber": 223
+        },
+        {
+          "caller": "test_rejects_steps_missing_action",
+          "callee": "json.dumps",
+          "lineNumber": 223
+        },
+        {
+          "caller": "test_rejects_steps_missing_action",
+          "callee": "io.BytesIO",
+          "lineNumber": 224
+        },
+        {
+          "caller": "test_rejects_steps_missing_action",
+          "callee": "client.post",
+          "lineNumber": 225
+        },
+        {
+          "caller": "fake_post",
+          "callee": "kwargs.get",
+          "lineNumber": 238
+        },
+        {
+          "caller": "fake_post",
+          "callee": "FakeResponse",
+          "lineNumber": 239
+        },
+        {
+          "caller": "test_import_success_calls_api_server",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 241
+        },
+        {
+          "caller": "test_import_success_calls_api_server",
+          "callee": "json.dumps(SAMPLE_STEPS).encode",
+          "lineNumber": 242
+        },
+        {
+          "caller": "test_import_success_calls_api_server",
+          "callee": "json.dumps",
+          "lineNumber": 242
+        },
+        {
+          "caller": "test_import_success_calls_api_server",
+          "callee": "io.BytesIO",
+          "lineNumber": 243
+        },
+        {
+          "caller": "test_import_success_calls_api_server",
+          "callee": "client.post",
+          "lineNumber": 244
+        },
+        {
+          "caller": "test_import_success_calls_api_server",
+          "callee": "resp.json",
+          "lineNumber": 251
+        },
+        {
+          "caller": "test_import_success_calls_api_server",
+          "callee": "len",
+          "lineNumber": 253
+        },
+        {
+          "caller": "fake_get",
+          "callee": "FakeResponse",
+          "lineNumber": 264
+        },
+        {
+          "caller": "test_run_unknown_automation_propagates_404",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 266
+        },
+        {
+          "caller": "test_run_unknown_automation_propagates_404",
+          "callee": "client.post",
+          "lineNumber": 267
+        },
+        {
+          "caller": "fake_get",
+          "callee": "FakeResponse",
+          "lineNumber": 272
+        },
+        {
+          "caller": "test_run_empty_steps_gives_422",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 274
+        },
+        {
+          "caller": "test_run_empty_steps_gives_422",
+          "callee": "client.post",
+          "lineNumber": 275
+        },
+        {
+          "caller": "fake_get",
+          "callee": "url.endswith",
+          "lineNumber": 282
+        },
+        {
+          "caller": "fake_get",
+          "callee": "FakeResponse",
+          "lineNumber": 283
+        },
+        {
+          "caller": "fake_get",
+          "callee": "FakeResponse",
+          "lineNumber": 288
+        },
+        {
+          "caller": "fake_post",
+          "callee": "url.endswith",
+          "lineNumber": 291
+        },
+        {
+          "caller": "fake_post",
+          "callee": "FakeResponse",
+          "lineNumber": 292
+        },
+        {
+          "caller": "fake_post",
+          "callee": "FakeResponse",
+          "lineNumber": 293
+        },
+        {
+          "caller": "test_run_success_spawns_playback",
+          "callee": "type",
+          "lineNumber": 297
+        },
+        {
+          "caller": "fake_spawn",
+          "callee": "spawned.update",
+          "lineNumber": 300
+        },
+        {
+          "caller": "fake_spawn",
+          "callee": "FakeRun",
+          "lineNumber": 301
+        },
+        {
+          "caller": "test_run_success_spawns_playback",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 303
+        },
+        {
+          "caller": "test_run_success_spawns_playback",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 304
+        },
+        {
+          "caller": "test_run_success_spawns_playback",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 305
+        },
+        {
+          "caller": "test_run_success_spawns_playback",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 307
+        },
+        {
+          "caller": "test_run_success_spawns_playback",
+          "callee": "(tmp_path / dashboard_server.PLAYBACK_SCRIPT).write_text",
+          "lineNumber": 308
+        },
+        {
+          "caller": "test_run_success_spawns_playback",
+          "callee": "client.post",
+          "lineNumber": 310
+        },
+        {
+          "caller": "test_run_success_spawns_playback",
+          "callee": "resp.json",
+          "lineNumber": 312
+        },
+        {
+          "caller": "test_run_success_spawns_playback",
+          "callee": "len",
+          "lineNumber": 315
+        },
+        {
+          "caller": "test_run_success_spawns_playback",
+          "callee": "json.loads",
+          "lineNumber": 318
+        },
+        {
+          "caller": "test_run_success_spawns_playback",
+          "callee": "(tmp_path / \"recorded_steps.json\").read_text",
+          "lineNumber": 318
+        },
+        {
+          "caller": "test_run_success_spawns_playback",
+          "callee": "(tmp_path / \"generated_task.txt\").read_text",
+          "lineNumber": 320
+        },
+        {
+          "caller": "test_autonomous_requires_api_key",
+          "callee": "client.post",
+          "lineNumber": 333
+        },
+        {
+          "caller": "test_autonomous_blocks_operator_with_403",
+          "callee": "client.post",
+          "lineNumber": 337
+        },
+        {
+          "caller": "test_autonomous_rejects_blank_task",
+          "callee": "client.post",
+          "lineNumber": 345
+        },
+        {
+          "caller": "fake_post",
+          "callee": "FakeResponse",
+          "lineNumber": 362
+        },
+        {
+          "caller": "test_autonomous_spawns_runner_for_developer_and_admin",
+          "callee": "type",
+          "lineNumber": 366
+        },
+        {
+          "caller": "fake_spawn",
+          "callee": "spawned.update",
+          "lineNumber": 369
+        },
+        {
+          "caller": "fake_spawn",
+          "callee": "FakeRun",
+          "lineNumber": 370
+        },
+        {
+          "caller": "test_autonomous_spawns_runner_for_developer_and_admin",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 372
+        },
+        {
+          "caller": "test_autonomous_spawns_runner_for_developer_and_admin",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 373
+        },
+        {
+          "caller": "test_autonomous_spawns_runner_for_developer_and_admin",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 374
+        },
+        {
+          "caller": "test_autonomous_spawns_runner_for_developer_and_admin",
+          "callee": "client.post",
+          "lineNumber": 376
+        },
+        {
+          "caller": "test_autonomous_spawns_runner_for_developer_and_admin",
+          "callee": "resp.json",
+          "lineNumber": 386
+        },
+        {
+          "caller": "test_autonomous_spawns_runner_for_developer_and_admin",
+          "callee": "(tmp_path / \"generated_task.txt\").read_text",
+          "lineNumber": 392
+        },
+        {
+          "caller": "test_autonomous_spawns_runner_for_developer_and_admin",
+          "callee": "generated_task.startswith",
+          "lineNumber": 393
+        },
+        {
+          "caller": "test_local_server_dockerfile_includes_runners_chromium_and_token",
+          "callee": "(repo_root / \"webai_local_server\" / \"Dockerfile\").read_text",
+          "lineNumber": 403
+        },
+        {
+          "caller": "test_run_autonomous_supports_non_interactive_skill_save",
+          "callee": "(repo_root / \"webai_playwright_python\" / \"run_autonomous.py\").read_text",
+          "lineNumber": 417
+        },
+        {
+          "caller": "test_dashboard_ui_contains_autonomous_prompt_modal",
+          "callee": "(static_dir / \"index.html\").read_text",
+          "lineNumber": 422
+        },
+        {
+          "caller": "test_dashboard_ui_contains_autonomous_prompt_modal",
+          "callee": "(static_dir / \"app.js\").read_text",
+          "lineNumber": 423
+        },
+        {
+          "caller": "_api_server_online",
+          "callee": "requests.get",
+          "lineNumber": 439
+        },
+        {
+          "caller": "test_live_health_reports_api_online",
+          "callee": "client.get",
+          "lineNumber": 455
+        },
+        {
+          "caller": "test_live_health_reports_api_online",
+          "callee": "resp.json",
+          "lineNumber": 457
+        },
+        {
+          "caller": "test_live_list_automations",
+          "callee": "client.get",
+          "lineNumber": 460
+        },
+        {
+          "caller": "test_live_list_automations",
+          "callee": "isinstance",
+          "lineNumber": 462
+        },
+        {
+          "caller": "test_live_list_automations",
+          "callee": "resp.json",
+          "lineNumber": 462
+        },
+        {
+          "caller": "test_live_list_executions",
+          "callee": "client.get",
+          "lineNumber": 465
+        },
+        {
+          "caller": "test_live_list_executions",
+          "callee": "resp.json",
+          "lineNumber": 467
+        },
+        {
+          "caller": "test_live_list_executions",
+          "callee": "isinstance",
+          "lineNumber": 468
+        },
+        {
+          "caller": "test_live_run_unknown_automation_is_404",
+          "callee": "client.post",
+          "lineNumber": 473
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 12,
+        "functionCount": 1,
+        "classCount": 11
+      }
+    },
+    {
+      "path": "webai_local_server/tests/test_dashboard_skill_delete.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 113,
+      "nonEmptyLines": 93,
+      "functions": [
+        {
+          "name": "mock_skill_environment",
+          "startLine": 17,
+          "endLine": 74,
+          "params": [
+            "monkeypatch",
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "test_delete_skill_success",
+          "startLine": 77,
+          "endLine": 98,
+          "params": [
+            "mock_skill_environment"
+          ]
+        },
+        {
+          "name": "test_delete_skill_not_found",
+          "startLine": 101,
+          "endLine": 105,
+          "params": [
+            "mock_skill_environment"
+          ]
+        },
+        {
+          "name": "test_delete_skill_invalid_slug",
+          "startLine": 108,
+          "endLine": 112,
+          "params": [
+            "mock_skill_environment"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "mock_skill_environment",
+          "line": 16,
+          "isDefault": false
+        },
+        {
+          "name": "test_delete_skill_success",
+          "line": 77,
+          "isDefault": false
+        },
+        {
+          "name": "test_delete_skill_not_found",
+          "line": 101,
+          "isDefault": false
+        },
+        {
+          "name": "test_delete_skill_invalid_slug",
+          "line": 108,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "mock_skill_environment",
+          "callee": "skills_dir.mkdir",
+          "lineNumber": 20
+        },
+        {
+          "caller": "mock_skill_environment",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 24
+        },
+        {
+          "caller": "mock_skill_environment",
+          "callee": "skill_file.write_text",
+          "lineNumber": 29
+        },
+        {
+          "caller": "mock_skill_environment",
+          "callee": "json.dumps",
+          "lineNumber": 30
+        },
+        {
+          "caller": "mock_skill_environment",
+          "callee": "slug_dir.mkdir",
+          "lineNumber": 39
+        },
+        {
+          "caller": "mock_skill_environment",
+          "callee": "recorded_steps_file.write_text",
+          "lineNumber": 41
+        },
+        {
+          "caller": "mock_skill_environment",
+          "callee": "json.dumps",
+          "lineNumber": 42
+        },
+        {
+          "caller": "mock_skill_environment",
+          "callee": "registry_file.write_text",
+          "lineNumber": 47
+        },
+        {
+          "caller": "mock_skill_environment",
+          "callee": "json.dumps",
+          "lineNumber": 48
+        },
+        {
+          "caller": "test_delete_skill_success",
+          "callee": "env[\"skill_file\"].exists",
+          "lineNumber": 82
+        },
+        {
+          "caller": "test_delete_skill_success",
+          "callee": "env[\"slug_dir\"].is_dir",
+          "lineNumber": 83
+        },
+        {
+          "caller": "test_delete_skill_success",
+          "callee": "client.delete",
+          "lineNumber": 85
+        },
+        {
+          "caller": "test_delete_skill_success",
+          "callee": "resp.json",
+          "lineNumber": 87
+        },
+        {
+          "caller": "test_delete_skill_success",
+          "callee": "env[\"skill_file\"].exists",
+          "lineNumber": 92
+        },
+        {
+          "caller": "test_delete_skill_success",
+          "callee": "env[\"slug_dir\"].exists",
+          "lineNumber": 93
+        },
+        {
+          "caller": "test_delete_skill_success",
+          "callee": "json.loads",
+          "lineNumber": 96
+        },
+        {
+          "caller": "test_delete_skill_success",
+          "callee": "env[\"registry_file\"].read_text",
+          "lineNumber": 96
+        },
+        {
+          "caller": "test_delete_skill_success",
+          "callee": "len",
+          "lineNumber": 97
+        },
+        {
+          "caller": "test_delete_skill_not_found",
+          "callee": "client.delete",
+          "lineNumber": 103
+        },
+        {
+          "caller": "test_delete_skill_not_found",
+          "callee": "resp.json()[\"detail\"].lower",
+          "lineNumber": 105
+        },
+        {
+          "caller": "test_delete_skill_not_found",
+          "callee": "resp.json",
+          "lineNumber": 105
+        },
+        {
+          "caller": "test_delete_skill_invalid_slug",
+          "callee": "client.delete",
+          "lineNumber": 110
+        },
+        {
+          "caller": "test_delete_skill_invalid_slug",
+          "callee": "resp.json()[\"detail\"].lower",
+          "lineNumber": 112
+        },
+        {
+          "caller": "test_delete_skill_invalid_slug",
+          "callee": "resp.json",
+          "lineNumber": 112
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 4,
+        "functionCount": 4,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 283,
+      "nonEmptyLines": 234,
+      "functions": [
+        {
+          "name": "_make_fake_jwt",
+          "startLine": 41,
+          "endLine": 45,
+          "params": [
+            "claims"
+          ]
+        },
+        {
+          "name": "test_sso_login_authenticates_against_supabase_and_extracts_metadata",
+          "startLine": 48,
+          "endLine": 96,
+          "params": [
+            "monkeypatch"
+          ]
+        },
+        {
+          "name": "test_sso_login_defaults_role_to_operator_and_propagates_400",
+          "startLine": 99,
+          "endLine": 137,
+          "params": [
+            "monkeypatch"
+          ]
+        },
+        {
+          "name": "test_rbac_operator_blocked_on_admin_and_dev_endpoints",
+          "startLine": 140,
+          "endLine": 166,
+          "params": [
+            "monkeypatch"
+          ]
+        },
+        {
+          "name": "test_rbac_developer_and_admin_permissions",
+          "startLine": 169,
+          "endLine": 207,
+          "params": [
+            "monkeypatch",
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "test_settings_proxy_get_and_put",
+          "startLine": 210,
+          "endLine": 259,
+          "params": [
+            "monkeypatch"
+          ]
+        },
+        {
+          "name": "test_init_db_step2_is_dialect_safe_for_postgresql",
+          "startLine": 262,
+          "endLine": 268,
+          "params": []
+        },
+        {
+          "name": "test_dashboard_spa_includes_sso_rbac_and_settings_ui",
+          "startLine": 271,
+          "endLine": 283,
+          "params": []
+        }
+      ],
+      "classes": [
+        {
+          "name": "FakeResponse",
+          "startLine": 29,
+          "endLine": 38,
+          "methods": [
+            "__init__",
+            "json"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "FakeResponse",
+          "line": 29,
+          "isDefault": false
+        },
+        {
+          "name": "_make_fake_jwt",
+          "line": 41,
+          "isDefault": false
+        },
+        {
+          "name": "test_sso_login_authenticates_against_supabase_and_extracts_metadata",
+          "line": 48,
+          "isDefault": false
+        },
+        {
+          "name": "test_sso_login_defaults_role_to_operator_and_propagates_400",
+          "line": 99,
+          "isDefault": false
+        },
+        {
+          "name": "test_rbac_operator_blocked_on_admin_and_dev_endpoints",
+          "line": 140,
+          "isDefault": false
+        },
+        {
+          "name": "test_rbac_developer_and_admin_permissions",
+          "line": 169,
+          "isDefault": false
+        },
+        {
+          "name": "test_settings_proxy_get_and_put",
+          "line": 210,
+          "isDefault": false
+        },
+        {
+          "name": "test_init_db_step2_is_dialect_safe_for_postgresql",
+          "line": 262,
+          "isDefault": false
+        },
+        {
+          "name": "test_dashboard_spa_includes_sso_rbac_and_settings_ui",
+          "line": 271,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "__init__",
+          "callee": "json.dumps",
+          "lineNumber": 35
+        },
+        {
+          "caller": "_make_fake_jwt",
+          "callee": "base64.urlsafe_b64encode(json.dumps({\"alg\": \"HS256\", \"typ\": \"JWT\"}).encode()).decode().rstrip",
+          "lineNumber": 43
+        },
+        {
+          "caller": "_make_fake_jwt",
+          "callee": "base64.urlsafe_b64encode(json.dumps({\"alg\": \"HS256\", \"typ\": \"JWT\"}).encode()).decode",
+          "lineNumber": 43
+        },
+        {
+          "caller": "_make_fake_jwt",
+          "callee": "base64.urlsafe_b64encode",
+          "lineNumber": 43
+        },
+        {
+          "caller": "_make_fake_jwt",
+          "callee": "json.dumps({\"alg\": \"HS256\", \"typ\": \"JWT\"}).encode",
+          "lineNumber": 43
+        },
+        {
+          "caller": "_make_fake_jwt",
+          "callee": "json.dumps",
+          "lineNumber": 43
+        },
+        {
+          "caller": "_make_fake_jwt",
+          "callee": "base64.urlsafe_b64encode(json.dumps(claims).encode()).decode().rstrip",
+          "lineNumber": 44
+        },
+        {
+          "caller": "_make_fake_jwt",
+          "callee": "base64.urlsafe_b64encode(json.dumps(claims).encode()).decode",
+          "lineNumber": 44
+        },
+        {
+          "caller": "_make_fake_jwt",
+          "callee": "base64.urlsafe_b64encode",
+          "lineNumber": 44
+        },
+        {
+          "caller": "_make_fake_jwt",
+          "callee": "json.dumps(claims).encode",
+          "lineNumber": 44
+        },
+        {
+          "caller": "_make_fake_jwt",
+          "callee": "json.dumps",
+          "lineNumber": 44
+        },
+        {
+          "caller": "test_sso_login_authenticates_against_supabase_and_extracts_metadata",
+          "callee": "monkeypatch.setenv",
+          "lineNumber": 50
+        },
+        {
+          "caller": "test_sso_login_authenticates_against_supabase_and_extracts_metadata",
+          "callee": "monkeypatch.setenv",
+          "lineNumber": 51
+        },
+        {
+          "caller": "test_sso_login_authenticates_against_supabase_and_extracts_metadata",
+          "callee": "monkeypatch.setenv",
+          "lineNumber": 52
+        },
+        {
+          "caller": "fake_post",
+          "callee": "kwargs.get",
+          "lineNumber": 58
+        },
+        {
+          "caller": "fake_post",
+          "callee": "kwargs.get",
+          "lineNumber": 59
+        },
+        {
+          "caller": "fake_post",
+          "callee": "FakeResponse",
+          "lineNumber": 60
+        },
+        {
+          "caller": "test_sso_login_authenticates_against_supabase_and_extracts_metadata",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 76
+        },
+        {
+          "caller": "test_sso_login_authenticates_against_supabase_and_extracts_metadata",
+          "callee": "client.post",
+          "lineNumber": 78
+        },
+        {
+          "caller": "test_sso_login_authenticates_against_supabase_and_extracts_metadata",
+          "callee": "resp.json",
+          "lineNumber": 87
+        },
+        {
+          "caller": "test_sso_login_defaults_role_to_operator_and_propagates_400",
+          "callee": "monkeypatch.setenv",
+          "lineNumber": 101
+        },
+        {
+          "caller": "test_sso_login_defaults_role_to_operator_and_propagates_400",
+          "callee": "monkeypatch.setenv",
+          "lineNumber": 102
+        },
+        {
+          "caller": "test_sso_login_defaults_role_to_operator_and_propagates_400",
+          "callee": "monkeypatch.setenv",
+          "lineNumber": 103
+        },
+        {
+          "caller": "fake_post_no_role",
+          "callee": "FakeResponse",
+          "lineNumber": 106
+        },
+        {
+          "caller": "test_sso_login_defaults_role_to_operator_and_propagates_400",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 121
+        },
+        {
+          "caller": "test_sso_login_defaults_role_to_operator_and_propagates_400",
+          "callee": "client.post",
+          "lineNumber": 122
+        },
+        {
+          "caller": "test_sso_login_defaults_role_to_operator_and_propagates_400",
+          "callee": "resp.json",
+          "lineNumber": 127
+        },
+        {
+          "caller": "fake_post_fail",
+          "callee": "FakeResponse",
+          "lineNumber": 130
+        },
+        {
+          "caller": "test_sso_login_defaults_role_to_operator_and_propagates_400",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 132
+        },
+        {
+          "caller": "test_sso_login_defaults_role_to_operator_and_propagates_400",
+          "callee": "client.post",
+          "lineNumber": 133
+        },
+        {
+          "caller": "test_rbac_operator_blocked_on_admin_and_dev_endpoints",
+          "callee": "client.delete",
+          "lineNumber": 145
+        },
+        {
+          "caller": "test_rbac_operator_blocked_on_admin_and_dev_endpoints",
+          "callee": "client.delete",
+          "lineNumber": 146
+        },
+        {
+          "caller": "test_rbac_operator_blocked_on_admin_and_dev_endpoints",
+          "callee": "client.put",
+          "lineNumber": 147
+        },
+        {
+          "caller": "test_rbac_operator_blocked_on_admin_and_dev_endpoints",
+          "callee": "client.post",
+          "lineNumber": 148
+        },
+        {
+          "caller": "test_rbac_operator_blocked_on_admin_and_dev_endpoints",
+          "callee": "io.BytesIO",
+          "lineNumber": 150
+        },
+        {
+          "caller": "test_rbac_operator_blocked_on_admin_and_dev_endpoints",
+          "callee": "client.post",
+          "lineNumber": 151
+        },
+        {
+          "caller": "test_rbac_operator_blocked_on_admin_and_dev_endpoints",
+          "callee": "_make_fake_jwt",
+          "lineNumber": 154
+        },
+        {
+          "caller": "test_rbac_operator_blocked_on_admin_and_dev_endpoints",
+          "callee": "client.put",
+          "lineNumber": 156
+        },
+        {
+          "caller": "test_rbac_operator_blocked_on_admin_and_dev_endpoints",
+          "callee": "client.delete",
+          "lineNumber": 157
+        },
+        {
+          "caller": "test_rbac_operator_blocked_on_admin_and_dev_endpoints",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 160
+        },
+        {
+          "caller": "test_rbac_operator_blocked_on_admin_and_dev_endpoints",
+          "callee": "FakeResponse",
+          "lineNumber": 163
+        },
+        {
+          "caller": "test_rbac_operator_blocked_on_admin_and_dev_endpoints",
+          "callee": "client.get",
+          "lineNumber": 165
+        },
+        {
+          "caller": "test_rbac_developer_and_admin_permissions",
+          "callee": "client.delete",
+          "lineNumber": 175
+        },
+        {
+          "caller": "test_rbac_developer_and_admin_permissions",
+          "callee": "client.delete",
+          "lineNumber": 176
+        },
+        {
+          "caller": "test_rbac_developer_and_admin_permissions",
+          "callee": "client.put",
+          "lineNumber": 177
+        },
+        {
+          "caller": "test_rbac_developer_and_admin_permissions",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 180
+        },
+        {
+          "caller": "test_rbac_developer_and_admin_permissions",
+          "callee": "client.post",
+          "lineNumber": 185
+        },
+        {
+          "caller": "test_rbac_developer_and_admin_permissions",
+          "callee": "synth_resp.json",
+          "lineNumber": 187
+        },
+        {
+          "caller": "test_rbac_developer_and_admin_permissions",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 190
+        },
+        {
+          "caller": "test_rbac_developer_and_admin_permissions",
+          "callee": "FakeResponse",
+          "lineNumber": 193
+        },
+        {
+          "caller": "test_rbac_developer_and_admin_permissions",
+          "callee": "client.delete",
+          "lineNumber": 195
+        },
+        {
+          "caller": "test_rbac_developer_and_admin_permissions",
+          "callee": "del_auto.json",
+          "lineNumber": 197
+        },
+        {
+          "caller": "test_rbac_developer_and_admin_permissions",
+          "callee": "skills_dir.mkdir",
+          "lineNumber": 201
+        },
+        {
+          "caller": "test_rbac_developer_and_admin_permissions",
+          "callee": "(skills_dir / \"demo_skill.json\").write_text",
+          "lineNumber": 202
+        },
+        {
+          "caller": "test_rbac_developer_and_admin_permissions",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 203
+        },
+        {
+          "caller": "test_rbac_developer_and_admin_permissions",
+          "callee": "client.delete",
+          "lineNumber": 205
+        },
+        {
+          "caller": "test_rbac_developer_and_admin_permissions",
+          "callee": "del_skill.json",
+          "lineNumber": 207
+        },
+        {
+          "caller": "fake_get",
+          "callee": "FakeResponse",
+          "lineNumber": 222
+        },
+        {
+          "caller": "fake_put",
+          "callee": "kwargs.get",
+          "lineNumber": 226
+        },
+        {
+          "caller": "fake_put",
+          "callee": "FakeResponse",
+          "lineNumber": 227
+        },
+        {
+          "caller": "test_settings_proxy_get_and_put",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 237
+        },
+        {
+          "caller": "test_settings_proxy_get_and_put",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 238
+        },
+        {
+          "caller": "test_settings_proxy_get_and_put",
+          "callee": "client.get",
+          "lineNumber": 240
+        },
+        {
+          "caller": "test_settings_proxy_get_and_put",
+          "callee": "captured[\"get_url\"].endswith",
+          "lineNumber": 242
+        },
+        {
+          "caller": "test_settings_proxy_get_and_put",
+          "callee": "get_resp.json",
+          "lineNumber": 243
+        },
+        {
+          "caller": "test_settings_proxy_get_and_put",
+          "callee": "client.put",
+          "lineNumber": 251
+        },
+        {
+          "caller": "test_settings_proxy_get_and_put",
+          "callee": "captured[\"put_url\"].endswith",
+          "lineNumber": 257
+        },
+        {
+          "caller": "test_settings_proxy_get_and_put",
+          "callee": "put_resp.json",
+          "lineNumber": 259
+        },
+        {
+          "caller": "test_init_db_step2_is_dialect_safe_for_postgresql",
+          "callee": "init_db_path.read_text",
+          "lineNumber": 265
+        },
+        {
+          "caller": "test_dashboard_spa_includes_sso_rbac_and_settings_ui",
+          "callee": "(static_dir / \"index.html\").read_text",
+          "lineNumber": 274
+        },
+        {
+          "caller": "test_dashboard_spa_includes_sso_rbac_and_settings_ui",
+          "callee": "(static_dir / \"app.js\").read_text",
+          "lineNumber": 275
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 9,
+        "functionCount": 8,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "webai_local_server/webai_dashboard/__init__.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 1,
+      "nonEmptyLines": 1,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 1457,
+      "nonEmptyLines": 1227,
+      "functions": [
+        {
+          "name": "sanitize_skill_filename",
+          "startLine": 145,
+          "endLine": 150,
+          "params": [
+            "filename"
+          ]
+        },
+        {
+          "name": "_require_api_key",
+          "startLine": 164,
+          "endLine": 182,
+          "params": [
+            "x_api_key"
+          ]
+        },
+        {
+          "name": "_decode_jwt_claims",
+          "startLine": 185,
+          "endLine": 197,
+          "params": [
+            "token"
+          ]
+        },
+        {
+          "name": "_resolve_user_role",
+          "startLine": 200,
+          "endLine": 222,
+          "params": [
+            "x_user_role",
+            "authorization"
+          ]
+        },
+        {
+          "name": "require_role",
+          "startLine": 225,
+          "endLine": 249,
+          "params": [
+            "allowed_roles"
+          ]
+        },
+        {
+          "name": "_safe_detail",
+          "startLine": 252,
+          "endLine": 265,
+          "params": [
+            "response"
+          ]
+        },
+        {
+          "name": "_proxy_get",
+          "startLine": 268,
+          "endLine": 298,
+          "params": [
+            "path",
+            "api_key",
+            "params"
+          ]
+        },
+        {
+          "name": "_probe_tcp",
+          "startLine": 301,
+          "endLine": 307,
+          "params": [
+            "host",
+            "port",
+            "timeout"
+          ]
+        },
+        {
+          "name": "_probe_ws",
+          "startLine": 310,
+          "endLine": 341,
+          "params": [
+            "host",
+            "port",
+            "timeout"
+          ]
+        },
+        {
+          "name": "_probe_http",
+          "startLine": 344,
+          "endLine": 349,
+          "params": [
+            "url",
+            "timeout"
+          ]
+        },
+        {
+          "name": "validate_steps_payload",
+          "startLine": 352,
+          "endLine": 377,
+          "params": [
+            "steps"
+          ]
+        },
+        {
+          "name": "derive_base_url",
+          "startLine": 380,
+          "endLine": 394,
+          "params": [
+            "steps"
+          ]
+        },
+        {
+          "name": "build_task_text",
+          "startLine": 397,
+          "endLine": 416,
+          "params": [
+            "automation_name",
+            "base_url"
+          ]
+        },
+        {
+          "name": "_select_playback_python",
+          "startLine": 419,
+          "endLine": 431,
+          "params": []
+        },
+        {
+          "name": "_flush_orchestration_logs",
+          "startLine": 434,
+          "endLine": 458,
+          "params": [
+            "logs",
+            "execution_id",
+            "api_key"
+          ]
+        },
+        {
+          "name": "_buffer_log",
+          "startLine": 461,
+          "endLine": 470,
+          "params": [
+            "logs",
+            "level",
+            "message",
+            "metadata"
+          ]
+        },
+        {
+          "name": "dashboard_health",
+          "startLine": 478,
+          "endLine": 493,
+          "params": []
+        },
+        {
+          "name": "login",
+          "startLine": 497,
+          "endLine": 518,
+          "params": [
+            "payload"
+          ]
+        },
+        {
+          "name": "sso_login",
+          "startLine": 522,
+          "endLine": 579,
+          "params": [
+            "payload"
+          ]
+        },
+        {
+          "name": "register",
+          "startLine": 583,
+          "endLine": 602,
+          "params": [
+            "payload"
+          ]
+        },
+        {
+          "name": "_get_dashboard_storage",
+          "startLine": 609,
+          "endLine": 611,
+          "params": []
+        },
+        {
+          "name": "list_skills",
+          "startLine": 615,
+          "endLine": 690,
+          "params": []
+        },
+        {
+          "name": "execute_skill_endpoint",
+          "startLine": 694,
+          "endLine": 757,
+          "params": [
+            "payload"
+          ]
+        },
+        {
+          "name": "delete_skill_endpoint",
+          "startLine": 761,
+          "endLine": 856,
+          "params": [
+            "slug",
+            "_role"
+          ]
+        },
+        {
+          "name": "list_automations",
+          "startLine": 864,
+          "endLine": 867,
+          "params": [
+            "x_api_key"
+          ]
+        },
+        {
+          "name": "get_automation",
+          "startLine": 871,
+          "endLine": 875,
+          "params": [
+            "automation_id",
+            "x_api_key"
+          ]
+        },
+        {
+          "name": "synthesize_automation_skill",
+          "startLine": 879,
+          "endLine": 932,
+          "params": [
+            "automation_id",
+            "x_api_key",
+            "_role"
+          ]
+        },
+        {
+          "name": "run_automation_endpoint",
+          "startLine": 936,
+          "endLine": 1081,
+          "params": [
+            "request",
+            "x_api_key"
+          ]
+        },
+        {
+          "name": "run_autonomous_task_endpoint",
+          "startLine": 1085,
+          "endLine": 1176,
+          "params": [
+            "payload",
+            "x_api_key",
+            "_role"
+          ]
+        },
+        {
+          "name": "record_automation_endpoint",
+          "startLine": 1180,
+          "endLine": 1239,
+          "params": [
+            "req",
+            "x_api_key",
+            "_role"
+          ]
+        },
+        {
+          "name": "delete_automation",
+          "startLine": 1243,
+          "endLine": 1291,
+          "params": [
+            "automation_id",
+            "x_api_key",
+            "_role"
+          ]
+        },
+        {
+          "name": "import_automation",
+          "startLine": 1295,
+          "endLine": 1358,
+          "params": [
+            "file",
+            "name",
+            "description",
+            "x_api_key",
+            "_role"
+          ]
+        },
+        {
+          "name": "list_executions",
+          "startLine": 1366,
+          "endLine": 1380,
+          "params": [
+            "limit",
+            "x_api_key"
+          ]
+        },
+        {
+          "name": "get_execution_logs",
+          "startLine": 1384,
+          "endLine": 1388,
+          "params": [
+            "execution_id",
+            "limit",
+            "x_api_key"
+          ]
+        },
+        {
+          "name": "list_runs",
+          "startLine": 1392,
+          "endLine": 1394,
+          "params": []
+        },
+        {
+          "name": "get_system_settings",
+          "startLine": 1402,
+          "endLine": 1414,
+          "params": [
+            "x_api_key"
+          ]
+        },
+        {
+          "name": "update_system_settings",
+          "startLine": 1418,
+          "endLine": 1439,
+          "params": [
+            "payload",
+            "x_api_key",
+            "_role"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "LoginPayload",
+          "startLine": 97,
+          "endLine": 100,
+          "methods": [],
+          "properties": [
+            "username",
+            "password"
+          ]
+        },
+        {
+          "name": "SSOLoginPayload",
+          "startLine": 103,
+          "endLine": 106,
+          "methods": [],
+          "properties": [
+            "email",
+            "password"
+          ]
+        },
+        {
+          "name": "RegisterPayload",
+          "startLine": 109,
+          "endLine": 113,
+          "methods": [],
+          "properties": [
+            "username",
+            "email",
+            "password"
+          ]
+        },
+        {
+          "name": "RunRequest",
+          "startLine": 116,
+          "endLine": 118,
+          "methods": [],
+          "properties": [
+            "automation_id"
+          ]
+        },
+        {
+          "name": "AutonomousTaskRequest",
+          "startLine": 121,
+          "endLine": 125,
+          "methods": [],
+          "properties": [
+            "task",
+            "start_url",
+            "save_as_skill"
+          ]
+        },
+        {
+          "name": "RecordRequest",
+          "startLine": 128,
+          "endLine": 132,
+          "methods": [],
+          "properties": [
+            "name",
+            "start_url",
+            "description"
+          ]
+        },
+        {
+          "name": "RunResponse",
+          "startLine": 135,
+          "endLine": 142,
+          "methods": [],
+          "properties": [
+            "execution_id",
+            "run_id",
+            "automation_id",
+            "step_count",
+            "status",
+            "message"
+          ]
+        },
+        {
+          "name": "SkillExecutePayload",
+          "startLine": 153,
+          "endLine": 157,
+          "methods": [],
+          "properties": [
+            "skill_id",
+            "filename",
+            "parameters"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "LoginPayload",
+          "line": 97,
+          "isDefault": false
+        },
+        {
+          "name": "SSOLoginPayload",
+          "line": 103,
+          "isDefault": false
+        },
+        {
+          "name": "RegisterPayload",
+          "line": 109,
+          "isDefault": false
+        },
+        {
+          "name": "RunRequest",
+          "line": 116,
+          "isDefault": false
+        },
+        {
+          "name": "AutonomousTaskRequest",
+          "line": 121,
+          "isDefault": false
+        },
+        {
+          "name": "RecordRequest",
+          "line": 128,
+          "isDefault": false
+        },
+        {
+          "name": "RunResponse",
+          "line": 135,
+          "isDefault": false
+        },
+        {
+          "name": "sanitize_skill_filename",
+          "line": 145,
+          "isDefault": false
+        },
+        {
+          "name": "SkillExecutePayload",
+          "line": 153,
+          "isDefault": false
+        },
+        {
+          "name": "_require_api_key",
+          "line": 164,
+          "isDefault": false
+        },
+        {
+          "name": "_decode_jwt_claims",
+          "line": 185,
+          "isDefault": false
+        },
+        {
+          "name": "_resolve_user_role",
+          "line": 200,
+          "isDefault": false
+        },
+        {
+          "name": "require_role",
+          "line": 225,
+          "isDefault": false
+        },
+        {
+          "name": "_safe_detail",
+          "line": 252,
+          "isDefault": false
+        },
+        {
+          "name": "_proxy_get",
+          "line": 268,
+          "isDefault": false
+        },
+        {
+          "name": "_probe_tcp",
+          "line": 301,
+          "isDefault": false
+        },
+        {
+          "name": "_probe_ws",
+          "line": 310,
+          "isDefault": false
+        },
+        {
+          "name": "_probe_http",
+          "line": 344,
+          "isDefault": false
+        },
+        {
+          "name": "validate_steps_payload",
+          "line": 352,
+          "isDefault": false
+        },
+        {
+          "name": "derive_base_url",
+          "line": 380,
+          "isDefault": false
+        },
+        {
+          "name": "build_task_text",
+          "line": 397,
+          "isDefault": false
+        },
+        {
+          "name": "_select_playback_python",
+          "line": 419,
+          "isDefault": false
+        },
+        {
+          "name": "_flush_orchestration_logs",
+          "line": 434,
+          "isDefault": false
+        },
+        {
+          "name": "_buffer_log",
+          "line": 461,
+          "isDefault": false
+        },
+        {
+          "name": "dashboard_health",
+          "line": 477,
+          "isDefault": false
+        },
+        {
+          "name": "login",
+          "line": 496,
+          "isDefault": false
+        },
+        {
+          "name": "sso_login",
+          "line": 521,
+          "isDefault": false
+        },
+        {
+          "name": "register",
+          "line": 582,
+          "isDefault": false
+        },
+        {
+          "name": "_get_dashboard_storage",
+          "line": 609,
+          "isDefault": false
+        },
+        {
+          "name": "list_skills",
+          "line": 614,
+          "isDefault": false
+        },
+        {
+          "name": "execute_skill_endpoint",
+          "line": 693,
+          "isDefault": false
+        },
+        {
+          "name": "delete_skill_endpoint",
+          "line": 760,
+          "isDefault": false
+        },
+        {
+          "name": "list_automations",
+          "line": 863,
+          "isDefault": false
+        },
+        {
+          "name": "get_automation",
+          "line": 870,
+          "isDefault": false
+        },
+        {
+          "name": "synthesize_automation_skill",
+          "line": 878,
+          "isDefault": false
+        },
+        {
+          "name": "run_automation_endpoint",
+          "line": 935,
+          "isDefault": false
+        },
+        {
+          "name": "run_autonomous_task_endpoint",
+          "line": 1084,
+          "isDefault": false
+        },
+        {
+          "name": "record_automation_endpoint",
+          "line": 1179,
+          "isDefault": false
+        },
+        {
+          "name": "delete_automation",
+          "line": 1242,
+          "isDefault": false
+        },
+        {
+          "name": "import_automation",
+          "line": 1294,
+          "isDefault": false
+        },
+        {
+          "name": "list_executions",
+          "line": 1365,
+          "isDefault": false
+        },
+        {
+          "name": "get_execution_logs",
+          "line": 1383,
+          "isDefault": false
+        },
+        {
+          "name": "list_runs",
+          "line": 1391,
+          "isDefault": false
+        },
+        {
+          "name": "get_system_settings",
+          "line": 1401,
+          "isDefault": false
+        },
+        {
+          "name": "update_system_settings",
+          "line": 1417,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "sanitize_skill_filename",
+          "callee": "os.path.basename(str(filename).replace(\"\\\\\", \"/\")).strip",
+          "lineNumber": 149
+        },
+        {
+          "caller": "sanitize_skill_filename",
+          "callee": "os.path.basename",
+          "lineNumber": 149
+        },
+        {
+          "caller": "sanitize_skill_filename",
+          "callee": "str(filename).replace",
+          "lineNumber": 149
+        },
+        {
+          "caller": "sanitize_skill_filename",
+          "callee": "str",
+          "lineNumber": 149
+        },
+        {
+          "caller": "_require_api_key",
+          "callee": "x_api_key.strip",
+          "lineNumber": 177
+        },
+        {
+          "caller": "_require_api_key",
+          "callee": "HTTPException",
+          "lineNumber": 178
+        },
+        {
+          "caller": "_require_api_key",
+          "callee": "x_api_key.strip",
+          "lineNumber": 182
+        },
+        {
+          "caller": "_decode_jwt_claims",
+          "callee": "token.split",
+          "lineNumber": 187
+        },
+        {
+          "caller": "_decode_jwt_claims",
+          "callee": "len",
+          "lineNumber": 188
+        },
+        {
+          "caller": "_decode_jwt_claims",
+          "callee": "len",
+          "lineNumber": 191
+        },
+        {
+          "caller": "_decode_jwt_claims",
+          "callee": "base64.urlsafe_b64decode",
+          "lineNumber": 193
+        },
+        {
+          "caller": "_decode_jwt_claims",
+          "callee": "padded.encode",
+          "lineNumber": 193
+        },
+        {
+          "caller": "_decode_jwt_claims",
+          "callee": "json.loads",
+          "lineNumber": 194
+        },
+        {
+          "caller": "_decode_jwt_claims",
+          "callee": "raw.decode",
+          "lineNumber": 194
+        },
+        {
+          "caller": "_decode_jwt_claims",
+          "callee": "isinstance",
+          "lineNumber": 195
+        },
+        {
+          "caller": "_resolve_user_role",
+          "callee": "x_user_role.strip",
+          "lineNumber": 211
+        },
+        {
+          "caller": "_resolve_user_role",
+          "callee": "x_user_role.strip().upper",
+          "lineNumber": 212
+        },
+        {
+          "caller": "_resolve_user_role",
+          "callee": "x_user_role.strip",
+          "lineNumber": 212
+        },
+        {
+          "caller": "_resolve_user_role",
+          "callee": "authorization.lower().startswith",
+          "lineNumber": 214
+        },
+        {
+          "caller": "_resolve_user_role",
+          "callee": "authorization.lower",
+          "lineNumber": 214
+        },
+        {
+          "caller": "_resolve_user_role",
+          "callee": "authorization[7:].strip",
+          "lineNumber": 215
+        },
+        {
+          "caller": "_resolve_user_role",
+          "callee": "_decode_jwt_claims",
+          "lineNumber": 216
+        },
+        {
+          "caller": "_resolve_user_role",
+          "callee": "claims.get",
+          "lineNumber": 217
+        },
+        {
+          "caller": "_resolve_user_role",
+          "callee": "claims.get",
+          "lineNumber": 218
+        },
+        {
+          "caller": "_resolve_user_role",
+          "callee": "user_meta.get",
+          "lineNumber": 219
+        },
+        {
+          "caller": "_resolve_user_role",
+          "callee": "app_meta.get",
+          "lineNumber": 219
+        },
+        {
+          "caller": "_resolve_user_role",
+          "callee": "claims.get",
+          "lineNumber": 219
+        },
+        {
+          "caller": "_resolve_user_role",
+          "callee": "str(role).strip().upper",
+          "lineNumber": 220
+        },
+        {
+          "caller": "_resolve_user_role",
+          "callee": "str(role).strip",
+          "lineNumber": 220
+        },
+        {
+          "caller": "_resolve_user_role",
+          "callee": "str",
+          "lineNumber": 220
+        },
+        {
+          "caller": "require_role",
+          "callee": "r.strip().upper",
+          "lineNumber": 235
+        },
+        {
+          "caller": "require_role",
+          "callee": "r.strip",
+          "lineNumber": 235
+        },
+        {
+          "caller": "_role_dependency",
+          "callee": "Header",
+          "lineNumber": 238
+        },
+        {
+          "caller": "_role_dependency",
+          "callee": "Header",
+          "lineNumber": 239
+        },
+        {
+          "caller": "_role_dependency",
+          "callee": "_resolve_user_role",
+          "lineNumber": 241
+        },
+        {
+          "caller": "_role_dependency",
+          "callee": "HTTPException",
+          "lineNumber": 243
+        },
+        {
+          "caller": "_role_dependency",
+          "callee": "sorted",
+          "lineNumber": 245
+        },
+        {
+          "caller": "_safe_detail",
+          "callee": "response.json",
+          "lineNumber": 263
+        },
+        {
+          "caller": "_proxy_get",
+          "callee": "requests.get",
+          "lineNumber": 285
+        },
+        {
+          "caller": "_proxy_get",
+          "callee": "HTTPException",
+          "lineNumber": 292
+        },
+        {
+          "caller": "_proxy_get",
+          "callee": "HTTPException",
+          "lineNumber": 297
+        },
+        {
+          "caller": "_proxy_get",
+          "callee": "_safe_detail",
+          "lineNumber": 297
+        },
+        {
+          "caller": "_proxy_get",
+          "callee": "resp.json",
+          "lineNumber": 298
+        },
+        {
+          "caller": "_probe_tcp",
+          "callee": "socket.create_connection",
+          "lineNumber": 304
+        },
+        {
+          "caller": "_probe_ws",
+          "callee": "socket.create_connection",
+          "lineNumber": 329
+        },
+        {
+          "caller": "_probe_ws",
+          "callee": "sock.settimeout",
+          "lineNumber": 330
+        },
+        {
+          "caller": "_probe_ws",
+          "callee": "sock.sendall",
+          "lineNumber": 335
+        },
+        {
+          "caller": "_probe_ws",
+          "callee": "host.encode",
+          "lineNumber": 336
+        },
+        {
+          "caller": "_probe_ws",
+          "callee": "sock.recv",
+          "lineNumber": 338
+        },
+        {
+          "caller": "_probe_ws",
+          "callee": "bool",
+          "lineNumber": 339
+        },
+        {
+          "caller": "_probe_http",
+          "callee": "requests.get",
+          "lineNumber": 347
+        },
+        {
+          "caller": "validate_steps_payload",
+          "callee": "isinstance",
+          "lineNumber": 366
+        },
+        {
+          "caller": "validate_steps_payload",
+          "callee": "HTTPException",
+          "lineNumber": 367
+        },
+        {
+          "caller": "validate_steps_payload",
+          "callee": "enumerate",
+          "lineNumber": 371
+        },
+        {
+          "caller": "validate_steps_payload",
+          "callee": "isinstance",
+          "lineNumber": 372
+        },
+        {
+          "caller": "validate_steps_payload",
+          "callee": "HTTPException",
+          "lineNumber": 373
+        },
+        {
+          "caller": "derive_base_url",
+          "callee": "step.get",
+          "lineNumber": 391
+        },
+        {
+          "caller": "derive_base_url",
+          "callee": "isinstance",
+          "lineNumber": 392
+        },
+        {
+          "caller": "derive_base_url",
+          "callee": "url.startswith",
+          "lineNumber": 392
+        },
+        {
+          "caller": "build_task_text",
+          "callee": "lines.append",
+          "lineNumber": 413
+        },
+        {
+          "caller": "build_task_text",
+          "callee": "lines.append",
+          "lineNumber": 414
+        },
+        {
+          "caller": "build_task_text",
+          "callee": "lines.append",
+          "lineNumber": 415
+        },
+        {
+          "caller": "build_task_text",
+          "callee": "\"\\n\".join",
+          "lineNumber": 416
+        },
+        {
+          "caller": "_select_playback_python",
+          "callee": "VENV_PYTHON.exists",
+          "lineNumber": 429
+        },
+        {
+          "caller": "_select_playback_python",
+          "callee": "Path",
+          "lineNumber": 431
+        },
+        {
+          "caller": "_flush_orchestration_logs",
+          "callee": "requests.post",
+          "lineNumber": 449
+        },
+        {
+          "caller": "_flush_orchestration_logs",
+          "callee": "print",
+          "lineNumber": 456
+        },
+        {
+          "caller": "_flush_orchestration_logs",
+          "callee": "logs.clear",
+          "lineNumber": 458
+        },
+        {
+          "caller": "_buffer_log",
+          "callee": "logs.append",
+          "lineNumber": 464
+        },
+        {
+          "caller": "_buffer_log",
+          "callee": "datetime.now().isoformat",
+          "lineNumber": 465
+        },
+        {
+          "caller": "_buffer_log",
+          "callee": "datetime.now",
+          "lineNumber": 465
+        },
+        {
+          "caller": "dashboard_health",
+          "callee": "_probe_http",
+          "lineNumber": 487
+        },
+        {
+          "caller": "dashboard_health",
+          "callee": "_probe_ws",
+          "lineNumber": 491
+        },
+        {
+          "caller": "dashboard_health",
+          "callee": "_probe_http",
+          "lineNumber": 492
+        },
+        {
+          "caller": "login",
+          "callee": "requests.post",
+          "lineNumber": 506
+        },
+        {
+          "caller": "login",
+          "callee": "HTTPException",
+          "lineNumber": 512
+        },
+        {
+          "caller": "login",
+          "callee": "HTTPException",
+          "lineNumber": 517
+        },
+        {
+          "caller": "login",
+          "callee": "_safe_detail",
+          "lineNumber": 517
+        },
+        {
+          "caller": "login",
+          "callee": "resp.json",
+          "lineNumber": 518
+        },
+        {
+          "caller": "sso_login",
+          "callee": "(os.getenv(\"SUPABASE_URL\") or SUPABASE_URL).strip().rstrip",
+          "lineNumber": 531
+        },
+        {
+          "caller": "sso_login",
+          "callee": "(os.getenv(\"SUPABASE_URL\") or SUPABASE_URL).strip",
+          "lineNumber": 531
+        },
+        {
+          "caller": "sso_login",
+          "callee": "os.getenv",
+          "lineNumber": 531
+        },
+        {
+          "caller": "sso_login",
+          "callee": "(os.getenv(\"SUPABASE_ANON_KEY\") or SUPABASE_ANON_KEY).strip",
+          "lineNumber": 532
+        },
+        {
+          "caller": "sso_login",
+          "callee": "os.getenv",
+          "lineNumber": 532
+        },
+        {
+          "caller": "sso_login",
+          "callee": "HTTPException",
+          "lineNumber": 535
+        },
+        {
+          "caller": "sso_login",
+          "callee": "requests.post",
+          "lineNumber": 541
+        },
+        {
+          "caller": "sso_login",
+          "callee": "HTTPException",
+          "lineNumber": 551
+        },
+        {
+          "caller": "sso_login",
+          "callee": "HTTPException",
+          "lineNumber": 557
+        },
+        {
+          "caller": "sso_login",
+          "callee": "_safe_detail",
+          "lineNumber": 557
+        },
+        {
+          "caller": "sso_login",
+          "callee": "resp.json",
+          "lineNumber": 559
+        },
+        {
+          "caller": "sso_login",
+          "callee": "data.get",
+          "lineNumber": 560
+        },
+        {
+          "caller": "sso_login",
+          "callee": "user_obj.get",
+          "lineNumber": 561
+        },
+        {
+          "caller": "sso_login",
+          "callee": "user_obj.get",
+          "lineNumber": 562
+        },
+        {
+          "caller": "sso_login",
+          "callee": "str(meta.get(\"role\") or \"OPERATOR\").strip().upper",
+          "lineNumber": 563
+        },
+        {
+          "caller": "sso_login",
+          "callee": "str(meta.get(\"role\") or \"OPERATOR\").strip",
+          "lineNumber": 563
+        },
+        {
+          "caller": "sso_login",
+          "callee": "str",
+          "lineNumber": 563
+        },
+        {
+          "caller": "sso_login",
+          "callee": "meta.get",
+          "lineNumber": 563
+        },
+        {
+          "caller": "sso_login",
+          "callee": "meta.get",
+          "lineNumber": 564
+        },
+        {
+          "caller": "sso_login",
+          "callee": "email.split",
+          "lineNumber": 564
+        },
+        {
+          "caller": "sso_login",
+          "callee": "meta.get",
+          "lineNumber": 565
+        },
+        {
+          "caller": "sso_login",
+          "callee": "meta.get",
+          "lineNumber": 566
+        },
+        {
+          "caller": "sso_login",
+          "callee": "meta.get",
+          "lineNumber": 567
+        },
+        {
+          "caller": "sso_login",
+          "callee": "os.getenv",
+          "lineNumber": 567
+        },
+        {
+          "caller": "sso_login",
+          "callee": "data.get",
+          "lineNumber": 570
+        },
+        {
+          "caller": "register",
+          "callee": "requests.post",
+          "lineNumber": 586
+        },
+        {
+          "caller": "register",
+          "callee": "HTTPException",
+          "lineNumber": 596
+        },
+        {
+          "caller": "register",
+          "callee": "HTTPException",
+          "lineNumber": 601
+        },
+        {
+          "caller": "register",
+          "callee": "_safe_detail",
+          "lineNumber": 601
+        },
+        {
+          "caller": "register",
+          "callee": "resp.json",
+          "lineNumber": 602
+        },
+        {
+          "caller": "_get_dashboard_storage",
+          "callee": "get_storage_adapter",
+          "lineNumber": 611
+        },
+        {
+          "caller": "list_skills",
+          "callee": "set",
+          "lineNumber": 618
+        },
+        {
+          "caller": "list_skills",
+          "callee": "skills_dir.is_dir",
+          "lineNumber": 622
+        },
+        {
+          "caller": "list_skills",
+          "callee": "candidate_files.extend",
+          "lineNumber": 623
+        },
+        {
+          "caller": "list_skills",
+          "callee": "sorted",
+          "lineNumber": 623
+        },
+        {
+          "caller": "list_skills",
+          "callee": "skills_dir.glob",
+          "lineNumber": 623
+        },
+        {
+          "caller": "list_skills",
+          "callee": "default_file.exists",
+          "lineNumber": 627
+        },
+        {
+          "caller": "list_skills",
+          "callee": "candidate_files.append",
+          "lineNumber": 628
+        },
+        {
+          "caller": "list_skills",
+          "callee": "CLIENT_DIR.glob",
+          "lineNumber": 630
+        },
+        {
+          "caller": "list_skills",
+          "callee": "candidate_files.append",
+          "lineNumber": 632
+        },
+        {
+          "caller": "list_skills",
+          "callee": "json.loads",
+          "lineNumber": 636
+        },
+        {
+          "caller": "list_skills",
+          "callee": "sf.read_text",
+          "lineNumber": 636
+        },
+        {
+          "caller": "list_skills",
+          "callee": "isinstance",
+          "lineNumber": 637
+        },
+        {
+          "caller": "list_skills",
+          "callee": "(data.get(\"skill_name\") or sf.stem).strip",
+          "lineNumber": 638
+        },
+        {
+          "caller": "list_skills",
+          "callee": "data.get",
+          "lineNumber": 638
+        },
+        {
+          "caller": "list_skills",
+          "callee": "name.lower",
+          "lineNumber": 639
+        },
+        {
+          "caller": "list_skills",
+          "callee": "seen_names.add",
+          "lineNumber": 643
+        },
+        {
+          "caller": "list_skills",
+          "callee": "skills.append",
+          "lineNumber": 645
+        },
+        {
+          "caller": "list_skills",
+          "callee": "data.get",
+          "lineNumber": 648
+        },
+        {
+          "caller": "list_skills",
+          "callee": "data.get",
+          "lineNumber": 649
+        },
+        {
+          "caller": "list_skills",
+          "callee": "data.get",
+          "lineNumber": 650
+        },
+        {
+          "caller": "list_skills",
+          "callee": "len",
+          "lineNumber": 651
+        },
+        {
+          "caller": "list_skills",
+          "callee": "data.get",
+          "lineNumber": 651
+        },
+        {
+          "caller": "list_skills",
+          "callee": "data.get",
+          "lineNumber": 653
+        },
+        {
+          "caller": "list_skills",
+          "callee": "_get_dashboard_storage",
+          "lineNumber": 660
+        },
+        {
+          "caller": "list_skills",
+          "callee": "adapter.list_files",
+          "lineNumber": 662
+        },
+        {
+          "caller": "list_skills",
+          "callee": "blob_key.endswith",
+          "lineNumber": 663
+        },
+        {
+          "caller": "list_skills",
+          "callee": "blob_key.endswith",
+          "lineNumber": 663
+        },
+        {
+          "caller": "list_skills",
+          "callee": "adapter.load_json",
+          "lineNumber": 666
+        },
+        {
+          "caller": "list_skills",
+          "callee": "isinstance",
+          "lineNumber": 667
+        },
+        {
+          "caller": "list_skills",
+          "callee": "Path",
+          "lineNumber": 669
+        },
+        {
+          "caller": "list_skills",
+          "callee": "(data.get(\"skill_name\") or stem).strip",
+          "lineNumber": 670
+        },
+        {
+          "caller": "list_skills",
+          "callee": "data.get",
+          "lineNumber": 670
+        },
+        {
+          "caller": "list_skills",
+          "callee": "name.lower",
+          "lineNumber": 671
+        },
+        {
+          "caller": "list_skills",
+          "callee": "seen_names.add",
+          "lineNumber": 674
+        },
+        {
+          "caller": "list_skills",
+          "callee": "skills.append",
+          "lineNumber": 675
+        },
+        {
+          "caller": "list_skills",
+          "callee": "data.get",
+          "lineNumber": 678
+        },
+        {
+          "caller": "list_skills",
+          "callee": "data.get",
+          "lineNumber": 679
+        },
+        {
+          "caller": "list_skills",
+          "callee": "data.get",
+          "lineNumber": 680
+        },
+        {
+          "caller": "list_skills",
+          "callee": "len",
+          "lineNumber": 681
+        },
+        {
+          "caller": "list_skills",
+          "callee": "data.get",
+          "lineNumber": 681
+        },
+        {
+          "caller": "list_skills",
+          "callee": "Path",
+          "lineNumber": 682
+        },
+        {
+          "caller": "list_skills",
+          "callee": "data.get",
+          "lineNumber": 683
+        },
+        {
+          "caller": "execute_skill_endpoint",
+          "callee": "sanitize_skill_filename",
+          "lineNumber": 697
+        },
+        {
+          "caller": "execute_skill_endpoint",
+          "callee": "skill_path.exists",
+          "lineNumber": 701
+        },
+        {
+          "caller": "execute_skill_endpoint",
+          "callee": "skill_path.exists",
+          "lineNumber": 704
+        },
+        {
+          "caller": "execute_skill_endpoint",
+          "callee": "HTTPException",
+          "lineNumber": 705
+        },
+        {
+          "caller": "execute_skill_endpoint",
+          "callee": "venv_python.exists",
+          "lineNumber": 711
+        },
+        {
+          "caller": "execute_skill_endpoint",
+          "callee": "Path",
+          "lineNumber": 712
+        },
+        {
+          "caller": "execute_skill_endpoint",
+          "callee": "json.dumps",
+          "lineNumber": 714
+        },
+        {
+          "caller": "execute_skill_endpoint",
+          "callee": "subprocess.run",
+          "lineNumber": 734
+        },
+        {
+          "caller": "execute_skill_endpoint",
+          "callee": "str",
+          "lineNumber": 735
+        },
+        {
+          "caller": "execute_skill_endpoint",
+          "callee": "str",
+          "lineNumber": 740
+        },
+        {
+          "caller": "execute_skill_endpoint",
+          "callee": "proc.stderr.strip",
+          "lineNumber": 744
+        },
+        {
+          "caller": "execute_skill_endpoint",
+          "callee": "proc.stdout.strip",
+          "lineNumber": 744
+        },
+        {
+          "caller": "execute_skill_endpoint",
+          "callee": "Exception",
+          "lineNumber": 745
+        },
+        {
+          "caller": "execute_skill_endpoint",
+          "callee": "proc.stdout.splitlines",
+          "lineNumber": 747
+        },
+        {
+          "caller": "execute_skill_endpoint",
+          "callee": "line.startswith",
+          "lineNumber": 748
+        },
+        {
+          "caller": "execute_skill_endpoint",
+          "callee": "json.loads",
+          "lineNumber": 749
+        },
+        {
+          "caller": "execute_skill_endpoint",
+          "callee": "HTTPException",
+          "lineNumber": 754
+        },
+        {
+          "caller": "delete_skill_endpoint",
+          "callee": "Depends",
+          "lineNumber": 763
+        },
+        {
+          "caller": "delete_skill_endpoint",
+          "callee": "require_role",
+          "lineNumber": 763
+        },
+        {
+          "caller": "delete_skill_endpoint",
+          "callee": "re.match",
+          "lineNumber": 772
+        },
+        {
+          "caller": "delete_skill_endpoint",
+          "callee": "HTTPException",
+          "lineNumber": 773
+        },
+        {
+          "caller": "delete_skill_endpoint",
+          "callee": "registry_file.exists",
+          "lineNumber": 786
+        },
+        {
+          "caller": "delete_skill_endpoint",
+          "callee": "json.loads",
+          "lineNumber": 788
+        },
+        {
+          "caller": "delete_skill_endpoint",
+          "callee": "registry_file.read_text",
+          "lineNumber": 788
+        },
+        {
+          "caller": "delete_skill_endpoint",
+          "callee": "isinstance",
+          "lineNumber": 789
+        },
+        {
+          "caller": "delete_skill_endpoint",
+          "callee": "len",
+          "lineNumber": 790
+        },
+        {
+          "caller": "delete_skill_endpoint",
+          "callee": "entry.get",
+          "lineNumber": 793
+        },
+        {
+          "caller": "delete_skill_endpoint",
+          "callee": "entry.get",
+          "lineNumber": 793
+        },
+        {
+          "caller": "delete_skill_endpoint",
+          "callee": "len",
+          "lineNumber": 795
+        },
+        {
+          "caller": "delete_skill_endpoint",
+          "callee": "registry_file.write_text",
+          "lineNumber": 797
+        },
+        {
+          "caller": "delete_skill_endpoint",
+          "callee": "json.dumps",
+          "lineNumber": 798
+        },
+        {
+          "caller": "delete_skill_endpoint",
+          "callee": "skill_file.exists",
+          "lineNumber": 805
+        },
+        {
+          "caller": "delete_skill_endpoint",
+          "callee": "os.remove",
+          "lineNumber": 807
+        },
+        {
+          "caller": "delete_skill_endpoint",
+          "callee": "HTTPException",
+          "lineNumber": 810
+        },
+        {
+          "caller": "delete_skill_endpoint",
+          "callee": "legacy_file.exists",
+          "lineNumber": 817
+        },
+        {
+          "caller": "delete_skill_endpoint",
+          "callee": "os.remove",
+          "lineNumber": 819
+        },
+        {
+          "caller": "delete_skill_endpoint",
+          "callee": "slug_dir.exists",
+          "lineNumber": 825
+        },
+        {
+          "caller": "delete_skill_endpoint",
+          "callee": "slug_dir.is_dir",
+          "lineNumber": 825
+        },
+        {
+          "caller": "delete_skill_endpoint",
+          "callee": "shutil.rmtree",
+          "lineNumber": 827
+        },
+        {
+          "caller": "delete_skill_endpoint",
+          "callee": "HTTPException",
+          "lineNumber": 830
+        },
+        {
+          "caller": "delete_skill_endpoint",
+          "callee": "_get_dashboard_storage",
+          "lineNumber": 837
+        },
+        {
+          "caller": "delete_skill_endpoint",
+          "callee": "adapter.delete_file",
+          "lineNumber": 839
+        },
+        {
+          "caller": "delete_skill_endpoint",
+          "callee": "adapter.delete_file",
+          "lineNumber": 841
+        },
+        {
+          "caller": "delete_skill_endpoint",
+          "callee": "HTTPException",
+          "lineNumber": 847
+        },
+        {
+          "caller": "list_automations",
+          "callee": "Header",
+          "lineNumber": 864
+        },
+        {
+          "caller": "list_automations",
+          "callee": "_require_api_key",
+          "lineNumber": 866
+        },
+        {
+          "caller": "list_automations",
+          "callee": "_proxy_get",
+          "lineNumber": 867
+        },
+        {
+          "caller": "get_automation",
+          "callee": "Header",
+          "lineNumber": 872
+        },
+        {
+          "caller": "get_automation",
+          "callee": "_require_api_key",
+          "lineNumber": 874
+        },
+        {
+          "caller": "get_automation",
+          "callee": "_proxy_get",
+          "lineNumber": 875
+        },
+        {
+          "caller": "synthesize_automation_skill",
+          "callee": "Header",
+          "lineNumber": 881
+        },
+        {
+          "caller": "synthesize_automation_skill",
+          "callee": "Depends",
+          "lineNumber": 882
+        },
+        {
+          "caller": "synthesize_automation_skill",
+          "callee": "require_role",
+          "lineNumber": 882
+        },
+        {
+          "caller": "synthesize_automation_skill",
+          "callee": "x_api_key.strip",
+          "lineNumber": 900
+        },
+        {
+          "caller": "synthesize_automation_skill",
+          "callee": "x_api_key.strip",
+          "lineNumber": 900
+        },
+        {
+          "caller": "synthesize_automation_skill",
+          "callee": "os.getenv",
+          "lineNumber": 900
+        },
+        {
+          "caller": "synthesize_automation_skill",
+          "callee": "_require_api_key",
+          "lineNumber": 902
+        },
+        {
+          "caller": "synthesize_automation_skill",
+          "callee": "_select_playback_python",
+          "lineNumber": 904
+        },
+        {
+          "caller": "synthesize_automation_skill",
+          "callee": "subprocess.run",
+          "lineNumber": 912
+        },
+        {
+          "caller": "synthesize_automation_skill",
+          "callee": "str",
+          "lineNumber": 913
+        },
+        {
+          "caller": "synthesize_automation_skill",
+          "callee": "str",
+          "lineNumber": 913
+        },
+        {
+          "caller": "synthesize_automation_skill",
+          "callee": "(exc.stderr or exc.stdout or str(exc)).strip",
+          "lineNumber": 923
+        },
+        {
+          "caller": "synthesize_automation_skill",
+          "callee": "str",
+          "lineNumber": 923
+        },
+        {
+          "caller": "synthesize_automation_skill",
+          "callee": "HTTPException",
+          "lineNumber": 924
+        },
+        {
+          "caller": "synthesize_automation_skill",
+          "callee": "HTTPException",
+          "lineNumber": 929
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "Header",
+          "lineNumber": 937
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "_require_api_key",
+          "lineNumber": 956
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "playback_path.exists",
+          "lineNumber": 961
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "HTTPException",
+          "lineNumber": 962
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "_buffer_log",
+          "lineNumber": 968
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "requests.get",
+          "lineNumber": 971
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "HTTPException",
+          "lineNumber": 977
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "HTTPException",
+          "lineNumber": 982
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "_safe_detail",
+          "lineNumber": 982
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "resp.json",
+          "lineNumber": 984
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "payload.get",
+          "lineNumber": 985
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "payload.get",
+          "lineNumber": 986
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "HTTPException",
+          "lineNumber": 988
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "_buffer_log",
+          "lineNumber": 992
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "len",
+          "lineNumber": 992
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "len",
+          "lineNumber": 993
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "_proxy_get",
+          "lineNumber": 998
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "meta.get",
+          "lineNumber": 999
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "meta.get",
+          "lineNumber": 1001
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "build_task_text",
+          "lineNumber": 1006
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "(CLIENT_DIR / \"recorded_steps.json\").write_text",
+          "lineNumber": 1008
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "json.dumps",
+          "lineNumber": 1009
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "(CLIENT_DIR / \"generated_task.txt\").write_text",
+          "lineNumber": 1011
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "HTTPException",
+          "lineNumber": 1015
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "_get_dashboard_storage",
+          "lineNumber": 1021
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "adapter.save_json",
+          "lineNumber": 1023
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "adapter.save_bytes",
+          "lineNumber": 1024
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "task_text.encode",
+          "lineNumber": 1026
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "_buffer_log",
+          "lineNumber": 1030
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "_buffer_log",
+          "lineNumber": 1031
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "str",
+          "lineNumber": 1032
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "requests.post",
+          "lineNumber": 1037
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "exec_resp.json().get",
+          "lineNumber": 1044
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "exec_resp.json",
+          "lineNumber": 1044
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "_buffer_log",
+          "lineNumber": 1045
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "_buffer_log",
+          "lineNumber": 1048
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "_buffer_log",
+          "lineNumber": 1051
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "os.environ.copy",
+          "lineNumber": 1054
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "str",
+          "lineNumber": 1056
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "process_manager.spawn",
+          "lineNumber": 1060
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "_select_playback_python",
+          "lineNumber": 1063
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "_buffer_log",
+          "lineNumber": 1070
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "_flush_orchestration_logs",
+          "lineNumber": 1072
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "RunResponse",
+          "lineNumber": 1074
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "len",
+          "lineNumber": 1078
+        },
+        {
+          "caller": "run_automation_endpoint",
+          "callee": "len",
+          "lineNumber": 1080
+        },
+        {
+          "caller": "run_autonomous_task_endpoint",
+          "callee": "Header",
+          "lineNumber": 1087
+        },
+        {
+          "caller": "run_autonomous_task_endpoint",
+          "callee": "Depends",
+          "lineNumber": 1088
+        },
+        {
+          "caller": "run_autonomous_task_endpoint",
+          "callee": "require_role",
+          "lineNumber": 1088
+        },
+        {
+          "caller": "run_autonomous_task_endpoint",
+          "callee": "_require_api_key",
+          "lineNumber": 1098
+        },
+        {
+          "caller": "run_autonomous_task_endpoint",
+          "callee": "(payload.task or \"\").strip",
+          "lineNumber": 1099
+        },
+        {
+          "caller": "run_autonomous_task_endpoint",
+          "callee": "HTTPException",
+          "lineNumber": 1101
+        },
+        {
+          "caller": "run_autonomous_task_endpoint",
+          "callee": "(payload.start_url or \"\").strip",
+          "lineNumber": 1106
+        },
+        {
+          "caller": "run_autonomous_task_endpoint",
+          "callee": "re.search",
+          "lineNumber": 1107
+        },
+        {
+          "caller": "run_autonomous_task_endpoint",
+          "callee": "CLIENT_DIR.mkdir",
+          "lineNumber": 1113
+        },
+        {
+          "caller": "run_autonomous_task_endpoint",
+          "callee": "(CLIENT_DIR / \"generated_task.txt\").write_text",
+          "lineNumber": 1114
+        },
+        {
+          "caller": "run_autonomous_task_endpoint",
+          "callee": "HTTPException",
+          "lineNumber": 1116
+        },
+        {
+          "caller": "run_autonomous_task_endpoint",
+          "callee": "_buffer_log",
+          "lineNumber": 1122
+        },
+        {
+          "caller": "run_autonomous_task_endpoint",
+          "callee": "_get_dashboard_storage",
+          "lineNumber": 1125
+        },
+        {
+          "caller": "run_autonomous_task_endpoint",
+          "callee": "adapter.save_bytes",
+          "lineNumber": 1127
+        },
+        {
+          "caller": "run_autonomous_task_endpoint",
+          "callee": "task_text.encode",
+          "lineNumber": 1129
+        },
+        {
+          "caller": "run_autonomous_task_endpoint",
+          "callee": "_buffer_log",
+          "lineNumber": 1133
+        },
+        {
+          "caller": "run_autonomous_task_endpoint",
+          "callee": "requests.post",
+          "lineNumber": 1138
+        },
+        {
+          "caller": "run_autonomous_task_endpoint",
+          "callee": "exec_resp.json().get",
+          "lineNumber": 1145
+        },
+        {
+          "caller": "run_autonomous_task_endpoint",
+          "callee": "exec_resp.json",
+          "lineNumber": 1145
+        },
+        {
+          "caller": "run_autonomous_task_endpoint",
+          "callee": "_buffer_log",
+          "lineNumber": 1147
+        },
+        {
+          "caller": "run_autonomous_task_endpoint",
+          "callee": "os.environ.copy",
+          "lineNumber": 1149
+        },
+        {
+          "caller": "run_autonomous_task_endpoint",
+          "callee": "os.getenv",
+          "lineNumber": 1150
+        },
+        {
+          "caller": "run_autonomous_task_endpoint",
+          "callee": "str",
+          "lineNumber": 1154
+        },
+        {
+          "caller": "run_autonomous_task_endpoint",
+          "callee": "payload.save_as_skill.strip",
+          "lineNumber": 1155
+        },
+        {
+          "caller": "run_autonomous_task_endpoint",
+          "callee": "payload.save_as_skill.strip",
+          "lineNumber": 1156
+        },
+        {
+          "caller": "run_autonomous_task_endpoint",
+          "callee": "process_manager.spawn",
+          "lineNumber": 1158
+        },
+        {
+          "caller": "run_autonomous_task_endpoint",
+          "callee": "_select_playback_python",
+          "lineNumber": 1161
+        },
+        {
+          "caller": "run_autonomous_task_endpoint",
+          "callee": "_buffer_log",
+          "lineNumber": 1168
+        },
+        {
+          "caller": "run_autonomous_task_endpoint",
+          "callee": "_flush_orchestration_logs",
+          "lineNumber": 1169
+        },
+        {
+          "caller": "record_automation_endpoint",
+          "callee": "Header",
+          "lineNumber": 1182
+        },
+        {
+          "caller": "record_automation_endpoint",
+          "callee": "Depends",
+          "lineNumber": 1183
+        },
+        {
+          "caller": "record_automation_endpoint",
+          "callee": "require_role",
+          "lineNumber": 1183
+        },
+        {
+          "caller": "record_automation_endpoint",
+          "callee": "_require_api_key",
+          "lineNumber": 1199
+        },
+        {
+          "caller": "record_automation_endpoint",
+          "callee": "_buffer_log",
+          "lineNumber": 1201
+        },
+        {
+          "caller": "record_automation_endpoint",
+          "callee": "_probe_http",
+          "lineNumber": 1204
+        },
+        {
+          "caller": "record_automation_endpoint",
+          "callee": "_buffer_log",
+          "lineNumber": 1205
+        },
+        {
+          "caller": "record_automation_endpoint",
+          "callee": "_flush_orchestration_logs",
+          "lineNumber": 1206
+        },
+        {
+          "caller": "record_automation_endpoint",
+          "callee": "HTTPException",
+          "lineNumber": 1207
+        },
+        {
+          "caller": "record_automation_endpoint",
+          "callee": "_select_playback_python",
+          "lineNumber": 1212
+        },
+        {
+          "caller": "record_automation_endpoint",
+          "callee": "os.environ.copy",
+          "lineNumber": 1214
+        },
+        {
+          "caller": "record_automation_endpoint",
+          "callee": "process_manager.spawn",
+          "lineNumber": 1222
+        },
+        {
+          "caller": "record_automation_endpoint",
+          "callee": "_buffer_log",
+          "lineNumber": 1232
+        },
+        {
+          "caller": "record_automation_endpoint",
+          "callee": "_flush_orchestration_logs",
+          "lineNumber": 1233
+        },
+        {
+          "caller": "delete_automation",
+          "callee": "Header",
+          "lineNumber": 1245
+        },
+        {
+          "caller": "delete_automation",
+          "callee": "Depends",
+          "lineNumber": 1246
+        },
+        {
+          "caller": "delete_automation",
+          "callee": "require_role",
+          "lineNumber": 1246
+        },
+        {
+          "caller": "delete_automation",
+          "callee": "_require_api_key",
+          "lineNumber": 1263
+        },
+        {
+          "caller": "delete_automation",
+          "callee": "_buffer_log",
+          "lineNumber": 1265
+        },
+        {
+          "caller": "delete_automation",
+          "callee": "requests.delete",
+          "lineNumber": 1269
+        },
+        {
+          "caller": "delete_automation",
+          "callee": "HTTPException",
+          "lineNumber": 1275
+        },
+        {
+          "caller": "delete_automation",
+          "callee": "HTTPException",
+          "lineNumber": 1281
+        },
+        {
+          "caller": "delete_automation",
+          "callee": "_safe_detail",
+          "lineNumber": 1281
+        },
+        {
+          "caller": "delete_automation",
+          "callee": "_buffer_log",
+          "lineNumber": 1283
+        },
+        {
+          "caller": "import_automation",
+          "callee": "File",
+          "lineNumber": 1295
+        },
+        {
+          "caller": "import_automation",
+          "callee": "Form",
+          "lineNumber": 1296
+        },
+        {
+          "caller": "import_automation",
+          "callee": "Form",
+          "lineNumber": 1297
+        },
+        {
+          "caller": "import_automation",
+          "callee": "Header",
+          "lineNumber": 1298
+        },
+        {
+          "caller": "import_automation",
+          "callee": "Depends",
+          "lineNumber": 1299
+        },
+        {
+          "caller": "import_automation",
+          "callee": "require_role",
+          "lineNumber": 1299
+        },
+        {
+          "caller": "import_automation",
+          "callee": "_require_api_key",
+          "lineNumber": 1316
+        },
+        {
+          "caller": "import_automation",
+          "callee": "file.read",
+          "lineNumber": 1318
+        },
+        {
+          "caller": "import_automation",
+          "callee": "json.loads",
+          "lineNumber": 1320
+        },
+        {
+          "caller": "import_automation",
+          "callee": "raw.decode",
+          "lineNumber": 1320
+        },
+        {
+          "caller": "import_automation",
+          "callee": "HTTPException",
+          "lineNumber": 1322
+        },
+        {
+          "caller": "import_automation",
+          "callee": "validate_steps_payload",
+          "lineNumber": 1327
+        },
+        {
+          "caller": "import_automation",
+          "callee": "derive_base_url",
+          "lineNumber": 1328
+        },
+        {
+          "caller": "import_automation",
+          "callee": "requests.post",
+          "lineNumber": 1331
+        },
+        {
+          "caller": "import_automation",
+          "callee": "HTTPException",
+          "lineNumber": 1344
+        },
+        {
+          "caller": "import_automation",
+          "callee": "HTTPException",
+          "lineNumber": 1349
+        },
+        {
+          "caller": "import_automation",
+          "callee": "_safe_detail",
+          "lineNumber": 1349
+        },
+        {
+          "caller": "import_automation",
+          "callee": "resp.json",
+          "lineNumber": 1351
+        },
+        {
+          "caller": "import_automation",
+          "callee": "created.get",
+          "lineNumber": 1354
+        },
+        {
+          "caller": "import_automation",
+          "callee": "len",
+          "lineNumber": 1356
+        },
+        {
+          "caller": "list_executions",
+          "callee": "Header",
+          "lineNumber": 1367
+        },
+        {
+          "caller": "list_executions",
+          "callee": "_require_api_key",
+          "lineNumber": 1375
+        },
+        {
+          "caller": "list_executions",
+          "callee": "_proxy_get",
+          "lineNumber": 1376
+        },
+        {
+          "caller": "list_executions",
+          "callee": "process_manager.get_by_execution",
+          "lineNumber": 1378
+        },
+        {
+          "caller": "list_executions",
+          "callee": "execution.get",
+          "lineNumber": 1378
+        },
+        {
+          "caller": "get_execution_logs",
+          "callee": "Header",
+          "lineNumber": 1385
+        },
+        {
+          "caller": "get_execution_logs",
+          "callee": "_require_api_key",
+          "lineNumber": 1387
+        },
+        {
+          "caller": "get_execution_logs",
+          "callee": "_proxy_get",
+          "lineNumber": 1388
+        },
+        {
+          "caller": "list_runs",
+          "callee": "run.to_dict",
+          "lineNumber": 1394
+        },
+        {
+          "caller": "list_runs",
+          "callee": "process_manager.list_runs",
+          "lineNumber": 1394
+        },
+        {
+          "caller": "get_system_settings",
+          "callee": "Header",
+          "lineNumber": 1402
+        },
+        {
+          "caller": "get_system_settings",
+          "callee": "requests.get",
+          "lineNumber": 1406
+        },
+        {
+          "caller": "get_system_settings",
+          "callee": "HTTPException",
+          "lineNumber": 1408
+        },
+        {
+          "caller": "get_system_settings",
+          "callee": "HTTPException",
+          "lineNumber": 1413
+        },
+        {
+          "caller": "get_system_settings",
+          "callee": "_safe_detail",
+          "lineNumber": 1413
+        },
+        {
+          "caller": "get_system_settings",
+          "callee": "resp.json",
+          "lineNumber": 1414
+        },
+        {
+          "caller": "update_system_settings",
+          "callee": "Body",
+          "lineNumber": 1419
+        },
+        {
+          "caller": "update_system_settings",
+          "callee": "Header",
+          "lineNumber": 1420
+        },
+        {
+          "caller": "update_system_settings",
+          "callee": "Depends",
+          "lineNumber": 1421
+        },
+        {
+          "caller": "update_system_settings",
+          "callee": "require_role",
+          "lineNumber": 1421
+        },
+        {
+          "caller": "update_system_settings",
+          "callee": "requests.put",
+          "lineNumber": 1426
+        },
+        {
+          "caller": "update_system_settings",
+          "callee": "HTTPException",
+          "lineNumber": 1433
+        },
+        {
+          "caller": "update_system_settings",
+          "callee": "HTTPException",
+          "lineNumber": 1438
+        },
+        {
+          "caller": "update_system_settings",
+          "callee": "_safe_detail",
+          "lineNumber": 1438
+        },
+        {
+          "caller": "update_system_settings",
+          "callee": "resp.json",
+          "lineNumber": 1439
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 45,
+        "functionCount": 37,
+        "classCount": 8
+      }
+    },
+    {
+      "path": "webai_local_server/webai_dashboard/process_manager.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 227,
+      "nonEmptyLines": 195,
+      "classes": [
+        {
+          "name": "PlaybackRun",
+          "startLine": 24,
+          "endLine": 54,
+          "methods": [
+            "__init__",
+            "status",
+            "to_dict"
+          ],
+          "properties": []
+        },
+        {
+          "name": "PlaybackProcessManager",
+          "startLine": 57,
+          "endLine": 227,
+          "methods": [
+            "__init__",
+            "spawn",
+            "list_runs",
+            "get_by_execution",
+            "has_active_runs",
+            "active_execution_ids",
+            "reconcile_stale_executions",
+            "_watch",
+            "_finalize_execution"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "PlaybackRun",
+          "line": 24,
+          "isDefault": false
+        },
+        {
+          "name": "PlaybackProcessManager",
+          "line": 57,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "__init__",
+          "callee": "datetime.utcnow",
+          "lineNumber": 33
+        },
+        {
+          "caller": "status",
+          "callee": "self.process.poll",
+          "lineNumber": 40
+        },
+        {
+          "caller": "to_dict",
+          "callee": "self.started_at.isoformat",
+          "lineNumber": 51
+        },
+        {
+          "caller": "to_dict",
+          "callee": "self.finished_at.isoformat",
+          "lineNumber": 52
+        },
+        {
+          "caller": "__init__",
+          "callee": "threading.Lock",
+          "lineNumber": 62
+        },
+        {
+          "caller": "spawn",
+          "callee": "subprocess.Popen",
+          "lineNumber": 69
+        },
+        {
+          "caller": "spawn",
+          "callee": "str",
+          "lineNumber": 70
+        },
+        {
+          "caller": "spawn",
+          "callee": "str",
+          "lineNumber": 71
+        },
+        {
+          "caller": "spawn",
+          "callee": "PlaybackRun",
+          "lineNumber": 76
+        },
+        {
+          "caller": "spawn",
+          "callee": "threading.Thread",
+          "lineNumber": 80
+        },
+        {
+          "caller": "spawn",
+          "callee": "watcher.start",
+          "lineNumber": 86
+        },
+        {
+          "caller": "list_runs",
+          "callee": "list",
+          "lineNumber": 92
+        },
+        {
+          "caller": "list_runs",
+          "callee": "self._runs.values",
+          "lineNumber": 92
+        },
+        {
+          "caller": "get_by_execution",
+          "callee": "self._runs.values",
+          "lineNumber": 97
+        },
+        {
+          "caller": "has_active_runs",
+          "callee": "any",
+          "lineNumber": 104
+        },
+        {
+          "caller": "has_active_runs",
+          "callee": "self.list_runs",
+          "lineNumber": 104
+        },
+        {
+          "caller": "active_execution_ids",
+          "callee": "self._runs.values",
+          "lineNumber": 109
+        },
+        {
+          "caller": "reconcile_stale_executions",
+          "callee": "requests.get",
+          "lineNumber": 131
+        },
+        {
+          "caller": "reconcile_stale_executions",
+          "callee": "print",
+          "lineNumber": 138
+        },
+        {
+          "caller": "reconcile_stale_executions",
+          "callee": "print",
+          "lineNumber": 142
+        },
+        {
+          "caller": "reconcile_stale_executions",
+          "callee": "resp.json",
+          "lineNumber": 145
+        },
+        {
+          "caller": "reconcile_stale_executions",
+          "callee": "set",
+          "lineNumber": 146
+        },
+        {
+          "caller": "reconcile_stale_executions",
+          "callee": "self.active_execution_ids",
+          "lineNumber": 146
+        },
+        {
+          "caller": "reconcile_stale_executions",
+          "callee": "execution.get",
+          "lineNumber": 150
+        },
+        {
+          "caller": "reconcile_stale_executions",
+          "callee": "(execution.get(\"status\") or \"\").lower",
+          "lineNumber": 151
+        },
+        {
+          "caller": "reconcile_stale_executions",
+          "callee": "execution.get",
+          "lineNumber": 151
+        },
+        {
+          "caller": "reconcile_stale_executions",
+          "callee": "(execution.get(\"live_status\") or \"\").lower",
+          "lineNumber": 152
+        },
+        {
+          "caller": "reconcile_stale_executions",
+          "callee": "execution.get",
+          "lineNumber": 152
+        },
+        {
+          "caller": "reconcile_stale_executions",
+          "callee": "requests.put",
+          "lineNumber": 162
+        },
+        {
+          "caller": "reconcile_stale_executions",
+          "callee": "print",
+          "lineNumber": 173
+        },
+        {
+          "caller": "reconcile_stale_executions",
+          "callee": "print",
+          "lineNumber": 175
+        },
+        {
+          "caller": "reconcile_stale_executions",
+          "callee": "print",
+          "lineNumber": 178
+        },
+        {
+          "caller": "_watch",
+          "callee": "run.process.wait",
+          "lineNumber": 183
+        },
+        {
+          "caller": "_watch",
+          "callee": "datetime.utcnow",
+          "lineNumber": 184
+        },
+        {
+          "caller": "_watch",
+          "callee": "self._finalize_execution",
+          "lineNumber": 186
+        },
+        {
+          "caller": "_finalize_execution",
+          "callee": "requests.put",
+          "lineNumber": 196
+        },
+        {
+          "caller": "_finalize_execution",
+          "callee": "print",
+          "lineNumber": 203
+        },
+        {
+          "caller": "_finalize_execution",
+          "callee": "requests.post",
+          "lineNumber": 207
+        },
+        {
+          "caller": "_finalize_execution",
+          "callee": "datetime.now().isoformat",
+          "lineNumber": 212
+        },
+        {
+          "caller": "_finalize_execution",
+          "callee": "datetime.now",
+          "lineNumber": 212
+        },
+        {
+          "caller": "_finalize_execution",
+          "callee": "print",
+          "lineNumber": 227
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 0,
+        "classCount": 2
+      }
+    }
+  ]
+}

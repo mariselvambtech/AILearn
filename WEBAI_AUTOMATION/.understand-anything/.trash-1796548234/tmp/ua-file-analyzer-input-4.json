@@ -1,0 +1,51 @@
+{
+  "projectRoot": "D:\\AI\\AILearn\\WEBAI_AUTOMATION",
+  "batchFiles": [
+    {
+      "path": "webai_playwright_python/record_then_run.py",
+      "language": "python",
+      "sizeLines": 152,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/test_event_bus_core.py",
+      "language": "python",
+      "sizeLines": 122,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/plugins/__init__.py",
+      "language": "python",
+      "sizeLines": 6,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/plugins/data_extraction_plugin.py",
+      "language": "python",
+      "sizeLines": 841,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/recorder.py",
+      "language": "python",
+      "sizeLines": 1067,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "webai_playwright_python/record_then_run.py": [
+      "webai_playwright_python/webai_playwright/__init__.py",
+      "webai_playwright_python/webai_playwright/ai.py",
+      "webai_playwright_python/webai_playwright/recorder.py"
+    ],
+    "webai_playwright_python/test_event_bus_core.py": [
+      "webai_playwright_python/webai_playwright/plugins/data_extraction_plugin.py",
+      "webai_playwright_python/webai_playwright/recorder.py"
+    ],
+    "webai_playwright_python/webai_playwright/plugins/__init__.py": [
+      "webai_playwright_python/webai_playwright/plugins/data_extraction_plugin.py"
+    ],
+    "webai_playwright_python/webai_playwright/plugins/data_extraction_plugin.py": [],
+    "webai_playwright_python/webai_playwright/recorder.py": []
+  }
+}

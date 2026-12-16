@@ -1,0 +1,455 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 4,
+  "filesSkipped": [
+    "webai_api_server/requirements.txt"
+  ],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 4,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 4
+    }
+  },
+  "results": [
+    {
+      "path": "webai_api_server/QUICK_START.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 406,
+      "nonEmptyLines": 328,
+      "sections": [
+        {
+          "heading": "WebAI API Server - Quick Start Guide",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "✅ What You Now Have",
+          "level": 2,
+          "line": 3
+        },
+        {
+          "heading": "**Core Features**",
+          "level": 3,
+          "line": 7
+        },
+        {
+          "heading": "🚀 Start the Server",
+          "level": 2,
+          "line": 18
+        },
+        {
+          "heading": "📖 API Endpoints Overview",
+          "level": 2,
+          "line": 31
+        },
+        {
+          "heading": "**Authentication**",
+          "level": 3,
+          "line": 33
+        },
+        {
+          "heading": "**Automations (CRUD)**",
+          "level": 3,
+          "line": 37
+        },
+        {
+          "heading": "**Templates**",
+          "level": 3,
+          "line": 44
+        },
+        {
+          "heading": "**Configs (Variables & Secrets)**",
+          "level": 3,
+          "line": 48
+        },
+        {
+          "heading": "**Execution**",
+          "level": 3,
+          "line": 53
+        },
+        {
+          "heading": "**Scheduling**",
+          "level": 3,
+          "line": 60
+        },
+        {
+          "heading": "**Migration**",
+          "level": 3,
+          "line": 64
+        },
+        {
+          "heading": "🔑 How to Use the API",
+          "level": 2,
+          "line": 69
+        },
+        {
+          "heading": "Step 1: Register User",
+          "level": 3,
+          "line": 71
+        },
+        {
+          "heading": "Step 2: Login (Get API Key)",
+          "level": 3,
+          "line": 94
+        },
+        {
+          "heading": "Step 3: Create Automation",
+          "level": 3,
+          "line": 116
+        },
+        {
+          "heading": "Step 4: Create Config (Variables + Secrets)",
+          "level": 3,
+          "line": 162
+        },
+        {
+          "heading": "Step 5: Execute Automation",
+          "level": 3,
+          "line": 185
+        },
+        {
+          "heading": "🔐 Variable Substitution Example",
+          "level": 2,
+          "line": 215
+        },
+        {
+          "heading": "**Recording Phase:**",
+          "level": 3,
+          "line": 217
+        },
+        {
+          "heading": "**Playback Phase:**",
+          "level": 3,
+          "line": 236
+        },
+        {
+          "heading": "📊 Migration from JSON Files",
+          "level": 2,
+          "line": 259
+        },
+        {
+          "heading": "Import Existing `recorded_steps.json`:",
+          "level": 3,
+          "line": 261
+        },
+        {
+          "heading": "🔄 Client Integration (Next Step)",
+          "level": 2,
+          "line": 296
+        },
+        {
+          "heading": "**Recorder Changes:**",
+          "level": 3,
+          "line": 298
+        },
+        {
+          "heading": "**Playback Changes:**",
+          "level": 3,
+          "line": 313
+        },
+        {
+          "heading": "🧪 Test Your Server",
+          "level": 2,
+          "line": 330
+        },
+        {
+          "heading": "1. Health Check",
+          "level": 3,
+          "line": 332
+        },
+        {
+          "heading": "2. Interactive API Docs",
+          "level": 3,
+          "line": 346
+        },
+        {
+          "heading": "📁 Final File Structure",
+          "level": 2,
+          "line": 353
+        },
+        {
+          "heading": "🎯 Next Steps",
+          "level": 2,
+          "line": 374
+        },
+        {
+          "heading": "Immediate:",
+          "level": 3,
+          "line": 376
+        },
+        {
+          "heading": "Soon:",
+          "level": 3,
+          "line": 381
+        },
+        {
+          "heading": "❓ Common Questions",
+          "level": 2,
+          "line": 389
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 34
+      }
+    },
+    {
+      "path": "webai_api_server/RESTART_INSTRUCTIONS.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 48,
+      "nonEmptyLines": 37,
+      "sections": [
+        {
+          "heading": "Server Restart Instructions",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. Stop the API Server",
+          "level": 2,
+          "line": 3
+        },
+        {
+          "heading": "2. Start the API Server",
+          "level": 2,
+          "line": 7
+        },
+        {
+          "heading": "3. Test Execution Record Creation",
+          "level": 2,
+          "line": 16
+        },
+        {
+          "heading": "4. Test Client Logging",
+          "level": 2,
+          "line": 27
+        },
+        {
+          "heading": "5. Verify in Database",
+          "level": 2,
+          "line": 41
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 6
+      }
+    },
+    {
+      "path": "webai_api_server/SETUP_GUIDE.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 267,
+      "nonEmptyLines": 198,
+      "sections": [
+        {
+          "heading": "WebAI API Server - Database Integration Setup Guide",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "✅ What's Been Created",
+          "level": 2,
+          "line": 3
+        },
+        {
+          "heading": "Project Structure",
+          "level": 3,
+          "line": 5
+        },
+        {
+          "heading": "Database Models Created",
+          "level": 3,
+          "line": 18
+        },
+        {
+          "heading": "🚀 Next Steps",
+          "level": 2,
+          "line": 27
+        },
+        {
+          "heading": "Step 1: Install Dependencies",
+          "level": 3,
+          "line": 29
+        },
+        {
+          "heading": "Step 2: Generate Encryption Key",
+          "level": 3,
+          "line": 40
+        },
+        {
+          "heading": "Step 3: Create Database",
+          "level": 3,
+          "line": 52
+        },
+        {
+          "heading": "Step 4: Test Database Connection",
+          "level": 3,
+          "line": 64
+        },
+        {
+          "heading": "Step 5: Create Tables",
+          "level": 3,
+          "line": 73
+        },
+        {
+          "heading": "📊 Database Schema",
+          "level": 2,
+          "line": 84
+        },
+        {
+          "heading": "Entity-Relationship Diagram",
+          "level": 3,
+          "line": 86
+        },
+        {
+          "heading": "Example Data Flow",
+          "level": 3,
+          "line": 99
+        },
+        {
+          "heading": "🔐 Security Features",
+          "level": 2,
+          "line": 119
+        },
+        {
+          "heading": "1. Password Hashing",
+          "level": 3,
+          "line": 121
+        },
+        {
+          "heading": "2. Encrypted Credentials",
+          "level": 3,
+          "line": 125
+        },
+        {
+          "heading": "3. API Key Authentication",
+          "level": 3,
+          "line": 130
+        },
+        {
+          "heading": "4. Variable Substitution",
+          "level": 3,
+          "line": 135
+        },
+        {
+          "heading": "🎯 Key Additions Explained",
+          "level": 2,
+          "line": 153
+        },
+        {
+          "heading": "1. Encrypted Credentials",
+          "level": 3,
+          "line": 155
+        },
+        {
+          "heading": "2. Execution History",
+          "level": 3,
+          "line": 170
+        },
+        {
+          "heading": "3. Template System",
+          "level": 3,
+          "line": 184
+        },
+        {
+          "heading": "4. Scheduled Runs",
+          "level": 3,
+          "line": 196
+        },
+        {
+          "heading": "5. Variable Substitution",
+          "level": 3,
+          "line": 207
+        },
+        {
+          "heading": "🔧 What's Next",
+          "level": 2,
+          "line": 220
+        },
+        {
+          "heading": "📝 Connection String Details",
+          "level": 2,
+          "line": 233
+        },
+        {
+          "heading": "❓ Common Issues",
+          "level": 2,
+          "line": 251
+        },
+        {
+          "heading": "Issue: \"pyodbc.InterfaceError: ('IM002', ...)\"",
+          "level": 3,
+          "line": 253
+        },
+        {
+          "heading": "Issue: \"Cannot open database 'webai_automation'\"",
+          "level": 3,
+          "line": 256
+        },
+        {
+          "heading": "Issue: \"Login failed for user 'sa'\"",
+          "level": 3,
+          "line": 259
+        },
+        {
+          "heading": "Issue: \"Encryption key error\"",
+          "level": 3,
+          "line": 262
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 31
+      }
+    },
+    {
+      "path": "webai_api_server/START_SERVER.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 7,
+      "nonEmptyLines": 5,
+      "sections": [
+        {
+          "heading": "Quick start scripts for Windows",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Activate virtual environment",
+          "level": 2,
+          "line": 3
+        },
+        {
+          "heading": "Start server",
+          "level": 2,
+          "line": 6
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 3
+      }
+    }
+  ]
+}

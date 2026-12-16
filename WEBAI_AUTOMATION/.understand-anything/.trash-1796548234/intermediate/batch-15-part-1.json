@@ -1,0 +1,1511 @@
+{
+  "nodes": [
+    {
+      "id": "file:webai_local_server/tests/conftest.py",
+      "type": "file",
+      "name": "conftest.py",
+      "filePath": "webai_local_server/tests/conftest.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        6
+      ],
+      "summary": "Pytest configuration adding webai_local_server to sys.path so test modules can import server packages consistently.",
+      "tags": [
+        "pytest-conftest",
+        "sys-path-setup",
+        "test-configuration"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_local_server/tests/test_action_normalization.py",
+      "type": "file",
+      "name": "test_action_normalization.py",
+      "filePath": "webai_local_server/tests/test_action_normalization.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        99
+      ],
+      "summary": "Unit test verifying LLM-emitted by='name' target locators are normalized to by='text' for click and type actions.",
+      "tags": [
+        "unit-test",
+        "action-normalization",
+        "locator-validation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_action_normalization.py:test_normalize_action_converts_by_name_to_by_text",
+      "type": "function",
+      "name": "test_normalize_action_converts_by_name_to_by_text",
+      "filePath": "webai_local_server/tests/test_action_normalization.py",
+      "language": "python",
+      "lineRange": [
+        10,
+        80
+      ],
+      "summary": "Exercises normalize_action with by='name', by='text', and by='role' payloads to confirm safe target normalization.",
+      "tags": [
+        "locator-normalization",
+        "unit-test",
+        "target-validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:webai_local_server/tests/test_agentic_data_extraction.py",
+      "type": "file",
+      "name": "test_agentic_data_extraction.py",
+      "filePath": "webai_local_server/tests/test_agentic_data_extraction.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        161
+      ],
+      "summary": "Unit tests for guided server system prompt actions, TXT/Excel/Word extraction writers, history normalization, and TaskDone handling.",
+      "tags": [
+        "unit-test",
+        "data-extraction",
+        "guided-server"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_agentic_data_extraction.py:test_save_txt_extraction_direct",
+      "type": "function",
+      "name": "test_save_txt_extraction_direct",
+      "filePath": "webai_local_server/tests/test_agentic_data_extraction.py",
+      "language": "python",
+      "lineRange": [
+        36,
+        54
+      ],
+      "summary": "Verifies _save_txt_extraction writes labeled extracted data entries to a temporary text log file.",
+      "tags": [
+        "txt-extraction",
+        "file-output",
+        "unit-test"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_agentic_data_extraction.py:test_save_excel_extraction_direct",
+      "type": "function",
+      "name": "test_save_excel_extraction_direct",
+      "filePath": "webai_local_server/tests/test_agentic_data_extraction.py",
+      "language": "python",
+      "lineRange": [
+        57,
+        70
+      ],
+      "summary": "Verifies _save_excel_extraction generates a non-empty Excel workbook from extracted data.",
+      "tags": [
+        "excel-extraction",
+        "openpyxl-output",
+        "unit-test"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_agentic_data_extraction.py:test_normalize_history_step_extraction",
+      "type": "function",
+      "name": "test_normalize_history_step_extraction",
+      "filePath": "webai_local_server/tests/test_agentic_data_extraction.py",
+      "language": "python",
+      "lineRange": [
+        73,
+        91
+      ],
+      "summary": "Asserts _normalize_history_step preserves extract_text and extract_table action metadata and extracted payloads.",
+      "tags": [
+        "history-normalization",
+        "extraction-steps",
+        "unit-test"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_agentic_data_extraction.py:test_execution_loop_short_circuit_logic",
+      "type": "function",
+      "name": "test_execution_loop_short_circuit_logic",
+      "filePath": "webai_local_server/tests/test_agentic_data_extraction.py",
+      "language": "python",
+      "lineRange": [
+        94,
+        116
+      ],
+      "summary": "Simulates TaskDone short-circuiting so subsequent queued steps are skipped cleanly once a task finishes.",
+      "tags": [
+        "task-done-control",
+        "short-circuit",
+        "unit-test"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_agentic_data_extraction.py:test_save_extraction_custom_nested_filepath",
+      "type": "function",
+      "name": "test_save_extraction_custom_nested_filepath",
+      "filePath": "webai_local_server/tests/test_agentic_data_extraction.py",
+      "language": "python",
+      "lineRange": [
+        119,
+        136
+      ],
+      "summary": "Ensures TXT, Excel, and Word extraction helpers automatically create nested output directories.",
+      "tags": [
+        "nested-directories",
+        "extraction-writers",
+        "unit-test"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_agentic_data_extraction.py:test_task_done_exception_not_treated_as_failure",
+      "type": "function",
+      "name": "test_task_done_exception_not_treated_as_failure",
+      "filePath": "webai_local_server/tests/test_agentic_data_extraction.py",
+      "language": "python",
+      "lineRange": [
+        139,
+        161
+      ],
+      "summary": "Confirms TaskDone raised mid-loop is treated as successful completion rather than a step failure.",
+      "tags": [
+        "task-done-exception",
+        "control-flow",
+        "unit-test"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "type": "file",
+      "name": "test_hitl_memory_and_multi_action.py",
+      "filePath": "webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        530
+      ],
+      "summary": "Comprehensive test suite covering multi-action history steps, HITL voice alignment, HITL memory CRUD/fallback, drag-drop, and DOM pruning.",
+      "tags": [
+        "hitl-tests",
+        "multi-action",
+        "dom-pruning"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_hitl_memory_and_multi_action.py:test_normalize_history_step_multi_action_and_voice",
+      "type": "function",
+      "name": "test_normalize_history_step_multi_action_and_voice",
+      "filePath": "webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "language": "python",
+      "lineRange": [
+        28,
+        87
+      ],
+      "summary": "Tests _normalize_history_step for drag_and_drop, multi-action steps, and voice_instruction preservation.",
+      "tags": [
+        "history-step",
+        "multi-action",
+        "voice-context"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_hitl_memory_and_multi_action.py:test_hitl_simultaneous_voice_segment_alignment",
+      "type": "function",
+      "name": "test_hitl_simultaneous_voice_segment_alignment",
+      "filePath": "webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "language": "python",
+      "lineRange": [
+        95,
+        136
+      ],
+      "summary": "Verifies HITLPlugin aligns recorded user actions with concurrent Whisper voice transcription segments.",
+      "tags": [
+        "hitl-plugin",
+        "voice-alignment",
+        "unit-test"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_hitl_memory_and_multi_action.py:test_hitl_memory_model_and_crud",
+      "type": "function",
+      "name": "test_hitl_memory_model_and_crud",
+      "filePath": "webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "language": "python",
+      "lineRange": [
+        143,
+        193
+      ],
+      "summary": "Tests HITLMemory SQLAlchemy model and crud.create_hitl_memory/get_hitl_memories against an in-memory SQLite DB.",
+      "tags": [
+        "hitl-memory",
+        "sqlalchemy-crud",
+        "database-test"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_hitl_memory_and_multi_action.py:test_hitl_memory_store_helper",
+      "type": "function",
+      "name": "test_hitl_memory_store_helper",
+      "filePath": "webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "language": "python",
+      "lineRange": [
+        196,
+        220
+      ],
+      "summary": "Tests hitl_memory_store.save_hitl_memory and lookup_hitl_memory local JSON fallback when the API server is offline.",
+      "tags": [
+        "hitl-memory-store",
+        "json-fallback",
+        "unit-test"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_hitl_memory_and_multi_action.py:test_drag_and_drop_with_fallback",
+      "type": "function",
+      "name": "test_drag_and_drop_with_fallback",
+      "filePath": "webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "language": "python",
+      "lineRange": [
+        228,
+        260
+      ],
+      "summary": "Verifies drag_and_drop_with_fallback uses Playwright drag_to first and falls back to mouse move/down/up coordinates.",
+      "tags": [
+        "drag-and-drop",
+        "fallback-helpers",
+        "playwright-mock"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_hitl_memory_and_multi_action.py:test_skill_executor_recovers_with_hitl_memory",
+      "type": "function",
+      "name": "test_skill_executor_recovers_with_hitl_memory",
+      "filePath": "webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "language": "python",
+      "lineRange": [
+        268,
+        299
+      ],
+      "summary": "Tests SkillExecutor recovery by consulting learned HITL memory steps when a locator fails.",
+      "tags": [
+        "skill-executor",
+        "hitl-recovery",
+        "unit-test"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_hitl_memory_and_multi_action.py:test_hitl_second_popup_resumes_cleanly",
+      "type": "function",
+      "name": "test_hitl_second_popup_resumes_cleanly",
+      "filePath": "webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "language": "python",
+      "lineRange": [
+        307,
+        371
+      ],
+      "summary": "Verifies HITLPlugin handles consecutive intervention popups and resumes playback cleanly without stale state.",
+      "tags": [
+        "hitl-plugin",
+        "popup-lifecycle",
+        "async-test"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_hitl_memory_and_multi_action.py:test_ai_server_imports_hitl_memory_store",
+      "type": "function",
+      "name": "test_ai_server_imports_hitl_memory_store",
+      "filePath": "webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "language": "python",
+      "lineRange": [
+        374,
+        384
+      ],
+      "summary": "Confirms webai_playwright.ai imports lookup_hitl_memory and save_hitl_memory from hitl_memory_store.",
+      "tags": [
+        "import-verification",
+        "hitl-memory",
+        "ai-module"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_hitl_memory_and_multi_action.py:test_informational_and_post_hitl_includes_pruned_dom_text",
+      "type": "function",
+      "name": "test_informational_and_post_hitl_includes_pruned_dom_text",
+      "filePath": "webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "language": "python",
+      "lineRange": [
+        387,
+        420
+      ],
+      "summary": "Asserts post-HITL and informational prompt payloads include pruned DOM text context.",
+      "tags": [
+        "dom-context",
+        "post-hitl",
+        "prompt-builder"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_hitl_memory_and_multi_action.py:test_hitl_same_tab_navigation_preserves_telemetry_and_reinjects_panel",
+      "type": "function",
+      "name": "test_hitl_same_tab_navigation_preserves_telemetry_and_reinjects_panel",
+      "filePath": "webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "language": "python",
+      "lineRange": [
+        424,
+        493
+      ],
+      "summary": "Tests HITLPlugin re-injects the control panel and preserves recorded telemetry across same-tab navigations.",
+      "tags": [
+        "hitl-plugin",
+        "same-tab-navigation",
+        "panel-reinjection"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_hitl_memory_and_multi_action.py:test_prune_dom_snapshot_strips_header_nav_and_preserves_tables",
+      "type": "function",
+      "name": "test_prune_dom_snapshot_strips_header_nav_and_preserves_tables",
+      "filePath": "webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "language": "python",
+      "lineRange": [
+        496,
+        528
+      ],
+      "summary": "Verifies _prune_dom_snapshot strips noisy header/nav markup while retaining table content.",
+      "tags": [
+        "dom-pruning",
+        "table-preservation",
+        "unit-test"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+      "type": "file",
+      "name": "test_phase3_gcs_storage_and_vision_router.py",
+      "filePath": "webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        352
+      ],
+      "summary": "Phase 3 test suite verifying local/GCS StorageAdapter modes, vision_llm_router provider routing, guided bypass invariants, and GCS skill mirroring.",
+      "tags": [
+        "phase3-tests",
+        "gcs-storage",
+        "vision-router"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py:_FakeBlob",
+      "type": "class",
+      "name": "_FakeBlob",
+      "filePath": "webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+      "language": "python",
+      "lineRange": [
+        24,
+        51
+      ],
+      "summary": "In-memory mock of a Google Cloud Storage Blob supporting upload, download, delete, and existence checks.",
+      "tags": [
+        "gcs-mock",
+        "blob-stub",
+        "test-double"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py:_FakeBucket",
+      "type": "class",
+      "name": "_FakeBucket",
+      "filePath": "webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+      "language": "python",
+      "lineRange": [
+        54,
+        62
+      ],
+      "summary": "In-memory mock of a GCS Bucket mapping blob names to _FakeBlob instances.",
+      "tags": [
+        "gcs-mock",
+        "bucket-stub",
+        "test-double"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py:_FakeGCSClient",
+      "type": "class",
+      "name": "_FakeGCSClient",
+      "filePath": "webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+      "language": "python",
+      "lineRange": [
+        65,
+        83
+      ],
+      "summary": "In-memory mock of google.cloud.storage.Client managing buckets and prefix-filtered blob listings.",
+      "tags": [
+        "gcs-mock",
+        "client-stub",
+        "test-double"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py:test_storage_adapter_local_mode",
+      "type": "function",
+      "name": "test_storage_adapter_local_mode",
+      "filePath": "webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+      "language": "python",
+      "lineRange": [
+        86,
+        108
+      ],
+      "summary": "Verifies StorageAdapter read/write/list/delete operations in local filesystem mode.",
+      "tags": [
+        "storage-adapter",
+        "local-backend",
+        "unit-test"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py:test_storage_adapter_gcs_mode_with_mocked_client",
+      "type": "function",
+      "name": "test_storage_adapter_gcs_mode_with_mocked_client",
+      "filePath": "webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+      "language": "python",
+      "lineRange": [
+        111,
+        136
+      ],
+      "summary": "Verifies StorageAdapter read/write/list/delete operations in GCS mode using _FakeGCSClient.",
+      "tags": [
+        "storage-adapter",
+        "gcs-backend",
+        "mock-test"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py:test_fetch_runtime_settings_caches_and_falls_back_to_env",
+      "type": "function",
+      "name": "test_fetch_runtime_settings_caches_and_falls_back_to_env",
+      "filePath": "webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+      "language": "python",
+      "lineRange": [
+        139,
+        202
+      ],
+      "summary": "Tests vision_llm_router.fetch_runtime_settings 15-second TTL caching and environment-variable fallback when offline.",
+      "tags": [
+        "runtime-settings",
+        "ttl-cache",
+        "env-fallback"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py:test_vision_plan_chat_routes_all_four_providers",
+      "type": "function",
+      "name": "test_vision_plan_chat_routes_all_four_providers",
+      "filePath": "webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+      "language": "python",
+      "lineRange": [
+        205,
+        300
+      ],
+      "summary": "Tests vision_plan_chat dispatches correctly across gemini, kimi_k3, openai, and ollama providers.",
+      "tags": [
+        "vision-routing",
+        "multi-provider",
+        "async-test"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py:test_guided_mode_locator_bypass_invariant",
+      "type": "function",
+      "name": "test_guided_mode_locator_bypass_invariant",
+      "filePath": "webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+      "language": "python",
+      "lineRange": [
+        303,
+        325
+      ],
+      "summary": "Ensures guided mode preserves 10-strategy locator execution without routing through vision LLMs.",
+      "tags": [
+        "guided-mode",
+        "locator-invariant",
+        "zero-token"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py:test_skill_synthesizer_mirrors_to_gcs_when_enabled",
+      "type": "function",
+      "name": "test_skill_synthesizer_mirrors_to_gcs_when_enabled",
+      "filePath": "webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+      "language": "python",
+      "lineRange": [
+        328,
+        352
+      ],
+      "summary": "Verifies SkillSynthesizer mirrors synthesized skill JSON files to StorageAdapter when GCS storage is enabled.",
+      "tags": [
+        "skill-synthesizer",
+        "gcs-mirroring",
+        "unit-test"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_local_server/tests/test_phase4_containers_and_cloudrun.py",
+      "type": "file",
+      "name": "test_phase4_containers_and_cloudrun.py",
+      "filePath": "webai_local_server/tests/test_phase4_containers_and_cloudrun.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        136
+      ],
+      "summary": "Phase 4 test suite auditing .dockerignore, API/Local/Playwright Dockerfiles, start_cloud_services.py, headless safeguards, and deploy scripts.",
+      "tags": [
+        "phase4-tests",
+        "docker-audit",
+        "cloud-run"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_phase4_containers_and_cloudrun.py:test_api_server_dockerfile_configuration",
+      "type": "function",
+      "name": "test_api_server_dockerfile_configuration",
+      "filePath": "webai_local_server/tests/test_phase4_containers_and_cloudrun.py",
+      "language": "python",
+      "lineRange": [
+        30,
+        39
+      ],
+      "summary": "Asserts webai_api_server/Dockerfile uses python:3.11-slim, installs requirements.txt, and binds uvicorn to $PORT (8000).",
+      "tags": [
+        "dockerfile-audit",
+        "api-server",
+        "container-config"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_phase4_containers_and_cloudrun.py:test_local_server_dockerfile_and_cloud_entrypoint",
+      "type": "function",
+      "name": "test_local_server_dockerfile_and_cloud_entrypoint",
+      "filePath": "webai_local_server/tests/test_phase4_containers_and_cloudrun.py",
+      "language": "python",
+      "lineRange": [
+        42,
+        69
+      ],
+      "summary": "Validates webai_local_server/Dockerfile and start_cloud_services.py port bindings and environment construction.",
+      "tags": [
+        "dockerfile-audit",
+        "cloud-entrypoint",
+        "port-config"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_phase4_containers_and_cloudrun.py:test_playwright_dockerfile_and_headless_safeguard",
+      "type": "function",
+      "name": "test_playwright_dockerfile_and_headless_safeguard",
+      "filePath": "webai_local_server/tests/test_phase4_containers_and_cloudrun.py",
+      "language": "python",
+      "lineRange": [
+        72,
+        100
+      ],
+      "summary": "Checks webai_playwright_python/Dockerfile Jammy base image and verifies resolve_headless_mode respects WEBAI_HEADLESS and Linux DISPLAY.",
+      "tags": [
+        "playwright-docker",
+        "headless-mode",
+        "container-safety"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_phase4_containers_and_cloudrun.py:test_gcp_cloudrun_deploy_scripts_configure_secrets_and_caps",
+      "type": "function",
+      "name": "test_gcp_cloudrun_deploy_scripts_configure_secrets_and_caps",
+      "filePath": "webai_local_server/tests/test_phase4_containers_and_cloudrun.py",
+      "language": "python",
+      "lineRange": [
+        103,
+        136
+      ],
+      "summary": "Audits deploy_gcp_cloudrun.ps1 and .sh for Secret Manager keys, asia-south1 region, concurrency, and max-instances <= 5.",
+      "tags": [
+        "deploy-script-audit",
+        "secret-manager",
+        "cloud-run-caps"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py",
+      "type": "file",
+      "name": "test_phase5_enterprise_load_and_demo.py",
+      "filePath": "webai_local_server/tests/test_phase5_enterprise_load_and_demo.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        432
+      ],
+      "summary": "Phase 5 enterprise readiness suite testing concurrent API throughput, RBAC matrix, live LLM/storage hot-swap, zero-token guided playback, and Cloud Run readiness.",
+      "tags": [
+        "phase5-tests",
+        "load-testing",
+        "rbac-matrix"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py:_FakeResp",
+      "type": "class",
+      "name": "_FakeResp",
+      "filePath": "webai_local_server/tests/test_phase5_enterprise_load_and_demo.py",
+      "language": "python",
+      "lineRange": [
+        36,
+        45
+      ],
+      "summary": "Minimal HTTP response stub returning status code and JSON body for mocked Supabase/LLM calls.",
+      "tags": [
+        "http-stub",
+        "mock-response",
+        "test-double"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py:_setup_isolated_api_server",
+      "type": "function",
+      "name": "_setup_isolated_api_server",
+      "filePath": "webai_local_server/tests/test_phase5_enterprise_load_and_demo.py",
+      "language": "python",
+      "lineRange": [
+        48,
+        128
+      ],
+      "summary": "Configures an isolated SQLite-backed FastAPI TestClient for API server load and RBAC integration tests.",
+      "tags": [
+        "test-harness",
+        "sqlite-isolation",
+        "fastapi-client"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py:test_concurrent_api_throughput_and_rate_limiting",
+      "type": "function",
+      "name": "test_concurrent_api_throughput_and_rate_limiting",
+      "filePath": "webai_local_server/tests/test_phase5_enterprise_load_and_demo.py",
+      "language": "python",
+      "lineRange": [
+        131,
+        178
+      ],
+      "summary": "Fires concurrent requests across API endpoints and verifies throughput plus X-RateLimit header enforcement.",
+      "tags": [
+        "concurrency-test",
+        "rate-limiting",
+        "throughput"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py:test_full_corporate_sso_and_rbac_role_matrix",
+      "type": "function",
+      "name": "test_full_corporate_sso_and_rbac_role_matrix",
+      "filePath": "webai_local_server/tests/test_phase5_enterprise_load_and_demo.py",
+      "language": "python",
+      "lineRange": [
+        181,
+        254
+      ],
+      "summary": "Exercises ADMIN, DEVELOPER, and OPERATOR role permissions across dashboard and API endpoints.",
+      "tags": [
+        "sso-auth",
+        "rbac-matrix",
+        "security-test"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py:test_live_vision_llm_and_storage_hot_swap",
+      "type": "function",
+      "name": "test_live_vision_llm_and_storage_hot_swap",
+      "filePath": "webai_local_server/tests/test_phase5_enterprise_load_and_demo.py",
+      "language": "python",
+      "lineRange": [
+        257,
+        363
+      ],
+      "summary": "Tests hot-swapping active vision LLM provider and storage backend via live /settings updates.",
+      "tags": [
+        "hot-swap",
+        "vision-router",
+        "storage-adapter"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py:test_zero_token_guided_execution_invariant",
+      "type": "function",
+      "name": "test_zero_token_guided_execution_invariant",
+      "filePath": "webai_local_server/tests/test_phase5_enterprise_load_and_demo.py",
+      "language": "python",
+      "lineRange": [
+        366,
+        406
+      ],
+      "summary": "Confirms guided playback executes deterministically with zero vision LLM calls.",
+      "tags": [
+        "zero-token",
+        "guided-execution",
+        "invariant-test"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py:test_cloudrun_and_secret_manager_readiness_audit",
+      "type": "function",
+      "name": "test_cloudrun_and_secret_manager_readiness_audit",
+      "filePath": "webai_local_server/tests/test_phase5_enterprise_load_and_demo.py",
+      "language": "python",
+      "lineRange": [
+        409,
+        432
+      ],
+      "summary": "Audits Cloud Run deployment configuration and Secret Manager bindings across repo artifacts.",
+      "tags": [
+        "cloud-run-audit",
+        "readiness-check",
+        "deployment-test"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_local_server/tests/test_skill_synthesis_auto_save.py",
+      "type": "file",
+      "name": "test_skill_synthesis_auto_save.py",
+      "filePath": "webai_local_server/tests/test_skill_synthesis_auto_save.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        131
+      ],
+      "summary": "Unit tests for history step normalization and automatic skill artifact/registry saving via save_synthesized_skill.",
+      "tags": [
+        "skill-synthesis-test",
+        "auto-save",
+        "registry-update"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_skill_synthesis_auto_save.py:test_normalize_history_step",
+      "type": "function",
+      "name": "test_normalize_history_step",
+      "filePath": "webai_local_server/tests/test_skill_synthesis_auto_save.py",
+      "language": "python",
+      "lineRange": [
+        7,
+        39
+      ],
+      "summary": "Tests _normalize_history_step converts raw action history into structured steps with locators.",
+      "tags": [
+        "history-normalization",
+        "locator-mapping",
+        "unit-test"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_skill_synthesis_auto_save.py:test_save_synthesized_skill_creates_expected_artifacts",
+      "type": "function",
+      "name": "test_save_synthesized_skill_creates_expected_artifacts",
+      "filePath": "webai_local_server/tests/test_skill_synthesis_auto_save.py",
+      "language": "python",
+      "lineRange": [
+        42,
+        92
+      ],
+      "summary": "Verifies save_synthesized_skill creates the skill JSON, recorded_steps.json, and skills_registry.json entry.",
+      "tags": [
+        "skill-artifacts",
+        "registry-creation",
+        "unit-test"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_skill_synthesis_auto_save.py:test_save_synthesized_skill_updates_existing_entry",
+      "type": "function",
+      "name": "test_save_synthesized_skill_updates_existing_entry",
+      "filePath": "webai_local_server/tests/test_skill_synthesis_auto_save.py",
+      "language": "python",
+      "lineRange": [
+        95,
+        130
+      ],
+      "summary": "Asserts save_synthesized_skill updates an existing skill entry in skills_registry.json without creating duplicates.",
+      "tags": [
+        "registry-upsert",
+        "deduplication",
+        "unit-test"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:webai_local_server/tests/test_action_normalization.py",
+      "target": "function:webai_local_server/tests/test_action_normalization.py:test_normalize_action_converts_by_name_to_by_text",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_agentic_data_extraction.py",
+      "target": "function:webai_local_server/tests/test_agentic_data_extraction.py:test_save_txt_extraction_direct",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_agentic_data_extraction.py",
+      "target": "function:webai_local_server/tests/test_agentic_data_extraction.py:test_save_excel_extraction_direct",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_agentic_data_extraction.py",
+      "target": "function:webai_local_server/tests/test_agentic_data_extraction.py:test_normalize_history_step_extraction",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_agentic_data_extraction.py",
+      "target": "function:webai_local_server/tests/test_agentic_data_extraction.py:test_execution_loop_short_circuit_logic",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_agentic_data_extraction.py",
+      "target": "function:webai_local_server/tests/test_agentic_data_extraction.py:test_save_extraction_custom_nested_filepath",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_agentic_data_extraction.py",
+      "target": "function:webai_local_server/tests/test_agentic_data_extraction.py:test_task_done_exception_not_treated_as_failure",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "target": "function:webai_local_server/tests/test_hitl_memory_and_multi_action.py:test_normalize_history_step_multi_action_and_voice",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "target": "function:webai_local_server/tests/test_hitl_memory_and_multi_action.py:test_hitl_simultaneous_voice_segment_alignment",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "target": "function:webai_local_server/tests/test_hitl_memory_and_multi_action.py:test_hitl_memory_model_and_crud",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "target": "function:webai_local_server/tests/test_hitl_memory_and_multi_action.py:test_hitl_memory_store_helper",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "target": "function:webai_local_server/tests/test_hitl_memory_and_multi_action.py:test_drag_and_drop_with_fallback",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "target": "function:webai_local_server/tests/test_hitl_memory_and_multi_action.py:test_skill_executor_recovers_with_hitl_memory",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "target": "function:webai_local_server/tests/test_hitl_memory_and_multi_action.py:test_hitl_second_popup_resumes_cleanly",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "target": "function:webai_local_server/tests/test_hitl_memory_and_multi_action.py:test_ai_server_imports_hitl_memory_store",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "target": "function:webai_local_server/tests/test_hitl_memory_and_multi_action.py:test_informational_and_post_hitl_includes_pruned_dom_text",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "target": "function:webai_local_server/tests/test_hitl_memory_and_multi_action.py:test_hitl_same_tab_navigation_preserves_telemetry_and_reinjects_panel",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "target": "function:webai_local_server/tests/test_hitl_memory_and_multi_action.py:test_prune_dom_snapshot_strips_header_nav_and_preserves_tables",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+      "target": "class:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py:_FakeBlob",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+      "target": "class:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py:_FakeBucket",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+      "target": "class:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py:_FakeGCSClient",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+      "target": "function:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py:test_storage_adapter_local_mode",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+      "target": "function:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py:test_storage_adapter_gcs_mode_with_mocked_client",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+      "target": "function:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py:test_fetch_runtime_settings_caches_and_falls_back_to_env",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+      "target": "function:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py:test_vision_plan_chat_routes_all_four_providers",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+      "target": "function:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py:test_guided_mode_locator_bypass_invariant",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+      "target": "function:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py:test_skill_synthesizer_mirrors_to_gcs_when_enabled",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase4_containers_and_cloudrun.py",
+      "target": "function:webai_local_server/tests/test_phase4_containers_and_cloudrun.py:test_api_server_dockerfile_configuration",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase4_containers_and_cloudrun.py",
+      "target": "function:webai_local_server/tests/test_phase4_containers_and_cloudrun.py:test_local_server_dockerfile_and_cloud_entrypoint",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase4_containers_and_cloudrun.py",
+      "target": "function:webai_local_server/tests/test_phase4_containers_and_cloudrun.py:test_playwright_dockerfile_and_headless_safeguard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase4_containers_and_cloudrun.py",
+      "target": "function:webai_local_server/tests/test_phase4_containers_and_cloudrun.py:test_gcp_cloudrun_deploy_scripts_configure_secrets_and_caps",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py",
+      "target": "class:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py:_FakeResp",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py",
+      "target": "function:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py:_setup_isolated_api_server",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py",
+      "target": "function:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py:test_concurrent_api_throughput_and_rate_limiting",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py",
+      "target": "function:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py:test_full_corporate_sso_and_rbac_role_matrix",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py",
+      "target": "function:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py:test_live_vision_llm_and_storage_hot_swap",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py",
+      "target": "function:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py:test_zero_token_guided_execution_invariant",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py",
+      "target": "function:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py:test_cloudrun_and_secret_manager_readiness_audit",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_skill_synthesis_auto_save.py",
+      "target": "function:webai_local_server/tests/test_skill_synthesis_auto_save.py:test_normalize_history_step",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_skill_synthesis_auto_save.py",
+      "target": "function:webai_local_server/tests/test_skill_synthesis_auto_save.py:test_save_synthesized_skill_creates_expected_artifacts",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_skill_synthesis_auto_save.py",
+      "target": "function:webai_local_server/tests/test_skill_synthesis_auto_save.py:test_save_synthesized_skill_updates_existing_entry",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "function:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py:test_concurrent_api_throughput_and_rate_limiting",
+      "target": "function:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py:_setup_isolated_api_server",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py:test_live_vision_llm_and_storage_hot_swap",
+      "target": "function:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py:_setup_isolated_api_server",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:webai_local_server/tests/test_agentic_data_extraction.py",
+      "target": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "target": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "target": "file:webai_playwright_python/webai_playwright/plugins/hitl_plugin.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "target": "file:webai_api_server/models.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "target": "file:webai_api_server/schemas.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "target": "file:webai_api_server/crud.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+      "target": "file:webai_playwright_python/webai_playwright/storage_adapter.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+      "target": "file:webai_local_server/webai_local_server/vision_llm_router.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+      "target": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+      "target": "file:webai_playwright_python/webai_playwright/skill_synthesizer.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase4_containers_and_cloudrun.py",
+      "target": "file:webai_local_server/start_cloud_services.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase4_containers_and_cloudrun.py",
+      "target": "file:webai_playwright_python/webai_playwright/skill_executor.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_local_server/tests/test_skill_synthesis_auto_save.py",
+      "target": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_local_server/tests/test_skill_synthesis_auto_save.py",
+      "target": "file:webai_playwright_python/run_autonomous.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server.py",
+      "target": "file:webai_local_server/tests/test_action_normalization.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "file:webai_local_server/tests/test_agentic_data_extraction.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "file:webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/plugins/hitl_plugin.py",
+      "target": "file:webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_api_server/models.py",
+      "target": "file:webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_api_server/schemas.py",
+      "target": "file:webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_api_server/crud.py",
+      "target": "file:webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/hitl_memory_store.py",
+      "target": "file:webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "target": "file:webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/skill_executor.py",
+      "target": "file:webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/ai.py",
+      "target": "file:webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/storage_adapter.py",
+      "target": "file:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/vision_llm_router.py",
+      "target": "file:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "file:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/skill_synthesizer.py",
+      "target": "file:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "service:.dockerignore",
+      "target": "file:webai_local_server/tests/test_phase4_containers_and_cloudrun.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "service:webai_api_server/Dockerfile",
+      "target": "file:webai_local_server/tests/test_phase4_containers_and_cloudrun.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "service:webai_local_server/Dockerfile",
+      "target": "file:webai_local_server/tests/test_phase4_containers_and_cloudrun.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "service:webai_playwright_python/Dockerfile",
+      "target": "file:webai_local_server/tests/test_phase4_containers_and_cloudrun.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_local_server/start_cloud_services.py",
+      "target": "file:webai_local_server/tests/test_phase4_containers_and_cloudrun.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/skill_executor.py",
+      "target": "file:webai_local_server/tests/test_phase4_containers_and_cloudrun.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:scripts/deploy_gcp_cloudrun.ps1",
+      "target": "file:webai_local_server/tests/test_phase4_containers_and_cloudrun.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:scripts/deploy_gcp_cloudrun.sh",
+      "target": "file:webai_local_server/tests/test_phase4_containers_and_cloudrun.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "file:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_api_server/database.py",
+      "target": "file:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_api_server/models.py",
+      "target": "file:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "file:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/vision_llm_router.py",
+      "target": "file:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "file:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/storage_adapter.py",
+      "target": "file:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "file:webai_local_server/tests/test_skill_synthesis_auto_save.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_playwright_python/run_autonomous.py",
+      "target": "file:webai_local_server/tests/test_skill_synthesis_auto_save.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

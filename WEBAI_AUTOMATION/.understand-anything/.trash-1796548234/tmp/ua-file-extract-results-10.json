@@ -1,0 +1,2293 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 9,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 9,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 9
+    }
+  },
+  "results": [
+    {
+      "path": "memory-bank/AI_RULES.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 102,
+      "nonEmptyLines": 71,
+      "sections": [
+        {
+          "heading": "AI Assistant Core Rules & Operational Vibe Protocol",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. Documentation & Code Synchronization",
+          "level": 2,
+          "line": 7
+        },
+        {
+          "heading": "2. Memory Bank Maintenance",
+          "level": 2,
+          "line": 17
+        },
+        {
+          "heading": "3. Code Quality & Style",
+          "level": 2,
+          "line": 25
+        },
+        {
+          "heading": "4. Testing & Verification",
+          "level": 2,
+          "line": 32
+        },
+        {
+          "heading": "5. Dependency Management",
+          "level": 2,
+          "line": 38
+        },
+        {
+          "heading": "6. Safety & Permissions",
+          "level": 2,
+          "line": 44
+        },
+        {
+          "heading": "VIBE CODING & AUTONOMOUS STABILITY PROTOCOL",
+          "level": 1,
+          "line": 50
+        },
+        {
+          "heading": "7. Test-Driven Vibe Coding (TDVC)",
+          "level": 2,
+          "line": 56
+        },
+        {
+          "heading": "8. The Context Diet (Graphify Integration)",
+          "level": 2,
+          "line": 65
+        },
+        {
+          "heading": "9. The Plugin Architecture Pattern",
+          "level": 2,
+          "line": 74
+        },
+        {
+          "heading": "10. Strict Prompting Contracts",
+          "level": 2,
+          "line": 83
+        },
+        {
+          "heading": "11. Autonomous E2E Validation Loop (Self-Healing)",
+          "level": 2,
+          "line": 93
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 13
+      }
+    },
+    {
+      "path": "memory-bank/activeContext.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 786,
+      "nonEmptyLines": 670,
+      "sections": [
+        {
+          "heading": "Active Context  WebAI Platform",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Current Session (2026-12-06)",
+          "level": 2,
+          "line": 5
+        },
+        {
+          "heading": "Autonomous AI Prompt Execution & Cloud Run Headless Chromium Readiness (Rule 7 TDVC) ✅",
+          "level": 3,
+          "line": 7
+        },
+        {
+          "heading": "Previous Session (2026-12-05)",
+          "level": 2,
+          "line": 21
+        },
+        {
+          "heading": "Enterprise Cloud & Supabase Scaling Roadmap — Phase 5: Industrial Verification, Concurrent Load Benchmarking & Client Demo Readiness (Rule 7 TDVC) ✅",
+          "level": 3,
+          "line": 23
+        },
+        {
+          "heading": "Enterprise Cloud & Supabase Scaling Roadmap — Phase 4: Cloud Run Containerization, Headless Safeguards & GCP Secret Manager Deployment (Rule 7 TDVC) ✅",
+          "level": 3,
+          "line": 39
+        },
+        {
+          "heading": "Enterprise Cloud & Supabase Scaling Roadmap — Phase 3: Stateless `StorageAdapter` (GCS + Local) & Unified `VisionLLMRouter` (Rule 7 TDVC) ✅",
+          "level": 3,
+          "line": 54
+        },
+        {
+          "heading": "Enterprise Cloud & Supabase Scaling Roadmap — Phase 2: Corporate LDAP / SSO Auth (Supabase Auth), RBAC, Dialect-Safe `init_db.py` & System Settings UI (Rule 7 TDVC) ✅",
+          "level": 3,
+          "line": 68
+        },
+        {
+          "heading": "Enterprise Cloud & Supabase Scaling Roadmap — Phase 1: Supabase PostgreSQL, PgBouncer Pooling, Rate Limiting & Dynamic `SystemSetting` Engine (Rule 7 TDVC) ✅",
+          "level": 3,
+          "line": 84
+        },
+        {
+          "heading": "Previous Session (2026-10-24)",
+          "level": 2,
+          "line": 105
+        },
+        {
+          "heading": "Phase 29 Hotfix 2: Same-Tab Navigation HITL Panel & Telemetry Persistence + Anti-Scroll Extraction Directives (Rule 7 TDVC, Rule 11) ✅",
+          "level": 3,
+          "line": 107
+        },
+        {
+          "heading": "Phase 29: Simultaneous Voice + Multi-Action HITL Recording, MSSQL HITL Learned Memory Store & Voice+DOM Self-Healing (Decision 21, Rule 7 TDVC) ✅",
+          "level": 3,
+          "line": 152
+        },
+        {
+          "heading": "Phase 31: Custom Filepaths for Data Extraction & TaskDone Control-Flow (Decision 23, Rule 7 TDVC) ✅",
+          "level": 3,
+          "line": 176
+        },
+        {
+          "heading": "Phase 30: Execution Loop Short-Circuiting & Locator-Based Table Extraction (Decision 22, Rule 7 TDVC) ✅",
+          "level": 3,
+          "line": 190
+        },
+        {
+          "heading": "Phase 29: Agentic Tool Use for Data Extraction (Decision 21, Rule 7 TDVC) ✅",
+          "level": 3,
+          "line": 205
+        },
+        {
+          "heading": "Phase 28: Transcriber Strategy Pattern & SenseVoice Support (Decision 20, Rule 7 TDVC) ✅",
+          "level": 3,
+          "line": 227
+        },
+        {
+          "heading": "Phase 27: Dashboard Skill Management (Delete Functionality) (Decision 19, Rule 7 TDVC) ✅",
+          "level": 3,
+          "line": 242
+        },
+        {
+          "heading": "Phase 26: Skill Synthesis (Auto-Saving Successful Agentic Workflows) (Decision 18, Rule 7 TDVC) ✅",
+          "level": 3,
+          "line": 258
+        },
+        {
+          "heading": "Phase 25: Autonomous Navigation Engine Hardening (Decision 16, Decision 17, Rule 7 TDVC) ✅",
+          "level": 3,
+          "line": 279
+        },
+        {
+          "heading": "Phase 24: Pure Autonomous AI Navigation Entry Point (`run_autonomous.py`) (Rule 3) ✅",
+          "level": 3,
+          "line": 297
+        },
+        {
+          "heading": "Phase 23: Windows Console UTF-8 & Global `safe_print` Wrapper (`skill_executor.py`, `dashboard_server.py`) (Rule 3) ✅",
+          "level": 3,
+          "line": 303
+        },
+        {
+          "heading": "Phase 22: Decoupled Skill Synthesis Subprocess Execution (`dash_synthesize.py`) (Rule 3, Rule 7 TDVC) ✅",
+          "level": 3,
+          "line": 310
+        },
+        {
+          "heading": "Phase 21: Automation-to-Skill Mapping & Nested Dashboard Rendering (Rule 7 TDVC, Rule 3) ✅",
+          "level": 3,
+          "line": 316
+        },
+        {
+          "heading": "Phase 20: Semantic Verification HITL Interception & Auto-Resumption (Rule 7 TDVC, Rule 9) ✅",
+          "level": 3,
+          "line": 327
+        },
+        {
+          "heading": "Phase 19: New Tab Automatic Context Switching (`skill_executor.py`) (Rule 7 TDVC) ✅",
+          "level": 3,
+          "line": 332
+        },
+        {
+          "heading": "Phase 18: Semantic Verification & Conditional Assertions (Decision 14, Rule 7 TDVC) ✅",
+          "level": 3,
+          "line": 337
+        },
+        {
+          "heading": "Phase 17: Distil-Whisper Transcription & Vocabulary Priming Upgrade (`audio_aligner.py`) ✅",
+          "level": 3,
+          "line": 344
+        },
+        {
+          "heading": "Previous Session (2026-09-18)",
+          "level": 2,
+          "line": 350
+        },
+        {
+          "heading": "Phase 16: Multi-Skill Library Integration & Catalog Scanner (Rule 7 TDVC) ✅",
+          "level": 3,
+          "line": 352
+        },
+        {
+          "heading": "Phase 15: Kimi K3 Provider Integration & Multimodal Visual-DOM Planning (Rule 7 TDVC) ✅",
+          "level": 3,
+          "line": 361
+        },
+        {
+          "heading": "Previous Session (2026-09-09)",
+          "level": 2,
+          "line": 368
+        },
+        {
+          "heading": "Phase 14: Audio Transcription VAD & Anti-Hallucination Upgrade (Rule 7 TDVC) ✅",
+          "level": 3,
+          "line": 370
+        },
+        {
+          "heading": "Phase 13: Dynamic Popup & Delayed DOM Re-hydration (Rule 7 TDVC) ✅",
+          "level": 3,
+          "line": 375
+        },
+        {
+          "heading": "Phase 12: JS Telemetry Injector (Shield 1: Smart Filtering & Shield 2: Mutation Verification) ✅",
+          "level": 3,
+          "line": 380
+        },
+        {
+          "heading": "Client & Server Multi-Locator Priority Unification (13 Strategies) ✅",
+          "level": 3,
+          "line": 386
+        },
+        {
+          "heading": "Previous Session (2026-08-29)",
+          "level": 2,
+          "line": 391
+        },
+        {
+          "heading": "Phase 11: Continuous Observer Mode & Advanced HITL Control ✅",
+          "level": 3,
+          "line": 393
+        },
+        {
+          "heading": "Phase 10: Human-in-the-Loop (HITL) Interactive Learning & Execution Fixes ✅",
+          "level": 3,
+          "line": 399
+        },
+        {
+          "heading": "Hybrid E2E Test Orchestrator (`run_hybrid.py`) & Handoff Fix ✅",
+          "level": 3,
+          "line": 407
+        },
+        {
+          "heading": "Phase 8: Autonomous Continuation & Spatial Graph Routing ✅",
+          "level": 3,
+          "line": 414
+        },
+        {
+          "heading": "Phase 7: The Browser Handoff Engine (The Bridge) ✅",
+          "level": 3,
+          "line": 421
+        },
+        {
+          "heading": "Phase 6: Semantic Intent Router & Agentic Handoff Engine ✅",
+          "level": 3,
+          "line": 426
+        },
+        {
+          "heading": "System Architecture & Workflow Documentation Generated ✅",
+          "level": 3,
+          "line": 431
+        },
+        {
+          "heading": "Previous Session (2026-08-27)",
+          "level": 2,
+          "line": 434
+        },
+        {
+          "heading": "Phase 5: Dashboard UI Integration & Skill Management ✅",
+          "level": 3,
+          "line": 436
+        },
+        {
+          "heading": "Phase 4: Skill Execution Engine & Dynamic Replay ✅",
+          "level": 3,
+          "line": 441
+        },
+        {
+          "heading": "Phase 3: AI Skill Synthesis & Auto-Parameterization ✅",
+          "level": 3,
+          "line": 446
+        },
+        {
+          "heading": "Phase 2: Local Transcription & Alignment ✅",
+          "level": 3,
+          "line": 452
+        },
+        {
+          "heading": "Phase 1: Audio Capture & Event Synchronization ✅",
+          "level": 3,
+          "line": 459
+        },
+        {
+          "heading": "Documentation Update: Virtual Environment Activation in `how_to_run.md` ✅",
+          "level": 3,
+          "line": 465
+        },
+        {
+          "heading": "Previous Session (2026-08-03)",
+          "level": 2,
+          "line": 468
+        },
+        {
+          "heading": "Plugin Architecture Refactoring: `recorder.py` & `DataExtractionPlugin` ✅",
+          "level": 3,
+          "line": 470
+        },
+        {
+          "heading": "WebSocket Handshake Error Fix (AI Server :8765) ✅",
+          "level": 3,
+          "line": 483
+        },
+        {
+          "heading": "Dashboard Enhancements & Performance Optimization",
+          "level": 3,
+          "line": 494
+        },
+        {
+          "heading": "Previous Session (2026-07-18)",
+          "level": 2,
+          "line": 501
+        },
+        {
+          "heading": "Active Context  WebAI Platform",
+          "level": 1,
+          "line": 503
+        },
+        {
+          "heading": "Current Session (2026-07-29)",
+          "level": 2,
+          "line": 507
+        },
+        {
+          "heading": "Dashboard Enhancements & Performance Optimization",
+          "level": 3,
+          "line": 509
+        },
+        {
+          "heading": "Previous Session (2026-07-18)",
+          "level": 2,
+          "line": 516
+        },
+        {
+          "heading": "Active Context  WebAI Platform",
+          "level": 1,
+          "line": 518
+        },
+        {
+          "heading": "Current Session (2026-07-29)",
+          "level": 2,
+          "line": 522
+        },
+        {
+          "heading": "Dashboard Enhancements & Performance Optimization",
+          "level": 3,
+          "line": 524
+        },
+        {
+          "heading": "Previous Session (2026-07-18)",
+          "level": 2,
+          "line": 531
+        },
+        {
+          "heading": "Active Context — WebAI Platform",
+          "level": 1,
+          "line": 533
+        },
+        {
+          "heading": "Current Session (2026-07-18)",
+          "level": 2,
+          "line": 537
+        },
+        {
+          "heading": "What Was Done Today",
+          "level": 3,
+          "line": 539
+        },
+        {
+          "heading": "Current State of the Codebase",
+          "level": 3,
+          "line": 547
+        },
+        {
+          "heading": "Running Services Status",
+          "level": 2,
+          "line": 550
+        },
+        {
+          "heading": "Recent Work Completed",
+          "level": 2,
+          "line": 562
+        },
+        {
+          "heading": "Web UI Automation Dashboard (Enterprise Frontend Fleet Workflow) ✅",
+          "level": 3,
+          "line": 564
+        },
+        {
+          "heading": "Browser-driven UI verification (2026-07-29) ✅",
+          "level": 4,
+          "line": 574
+        },
+        {
+          "heading": "Native Agentic Enterprise Framework Workflow (.agents/workflows/enterprise_frontend_fleet.md) ✅",
+          "level": 3,
+          "line": 580
+        },
+        {
+          "heading": "Mermaid.js Visual Representation & Graphify Export Integration ✅",
+          "level": 3,
+          "line": 586
+        },
+        {
+          "heading": "7 Web Failure Scenario Fortification & Test Suite Verification ✅",
+          "level": 3,
+          "line": 594
+        },
+        {
+          "heading": "`<label>` Button Click Locator Fix & Hermes 3 Self-Healing ✅",
+          "level": 3,
+          "line": 607
+        },
+        {
+          "heading": "Modal Popup & Custom Card Button Capture ✅",
+          "level": 3,
+          "line": 612
+        },
+        {
+          "heading": "Locator Fallback & Visible Element Resolution Fix ✅",
+          "level": 3,
+          "line": 618
+        },
+        {
+          "heading": "Multi-Tab \"Stop Recording\" Overlay Fix ✅",
+          "level": 3,
+          "line": 625
+        },
+        {
+          "heading": "Multi-Tab & Multi-Window Recording Support ✅",
+          "level": 3,
+          "line": 630
+        },
+        {
+          "heading": "Crawl4AI Integration & Semantic DOM Fingerprinting ✅",
+          "level": 3,
+          "line": 636
+        },
+        {
+          "heading": "Auto SQL Upload in `record_then_run.py` ✅",
+          "level": 3,
+          "line": 643
+        },
+        {
+          "heading": "Playwright Strict Mode Resilience & E2E Verification ✅",
+          "level": 3,
+          "line": 647
+        },
+        {
+          "heading": "Graphify Knowledge Graph Integration ✅",
+          "level": 3,
+          "line": 653
+        },
+        {
+          "heading": "Hermes 3 Model Integration ✅",
+          "level": 3,
+          "line": 659
+        },
+        {
+          "heading": "API Server Startup Bug Fixes ✅",
+          "level": 3,
+          "line": 663
+        },
+        {
+          "heading": "Phase 8.2: Save Extracted Data ✅",
+          "level": 3,
+          "line": 668
+        },
+        {
+          "heading": "Phase 8.3: Table Extraction ✅",
+          "level": 3,
+          "line": 675
+        },
+        {
+          "heading": "Phase 9.1: Add Delay ✅",
+          "level": 3,
+          "line": 684
+        },
+        {
+          "heading": "Database Migrations ✅",
+          "level": 3,
+          "line": 690
+        },
+        {
+          "heading": "Pagination Config Ranges (from `recorder.py` lines 943-959)",
+          "level": 2,
+          "line": 695
+        },
+        {
+          "heading": "Open Questions / Decisions Pending",
+          "level": 2,
+          "line": 704
+        },
+        {
+          "heading": "1. Conditional Branching (Future Enhancement)",
+          "level": 3,
+          "line": 706
+        },
+        {
+          "heading": "2. Variable Storage for Conditions",
+          "level": 3,
+          "line": 718
+        },
+        {
+          "heading": "3. Explicit Page Validation",
+          "level": 3,
+          "line": 723
+        },
+        {
+          "heading": "4. LOCATOR_PRIORITY Inconsistency",
+          "level": 3,
+          "line": 728
+        },
+        {
+          "heading": "5. Shim Module Bug",
+          "level": 3,
+          "line": 733
+        },
+        {
+          "heading": "Immediate Next Steps (If User Requests)",
+          "level": 2,
+          "line": 737
+        },
+        {
+          "heading": "Option A: Implement Conditional Branching",
+          "level": 3,
+          "line": 739
+        },
+        {
+          "heading": "Option B: Fix Known Issues",
+          "level": 3,
+          "line": 746
+        },
+        {
+          "heading": "Option C: Testing & Stabilization",
+          "level": 3,
+          "line": 753
+        },
+        {
+          "heading": "Active Files (Most Recently Modified)",
+          "level": 2,
+          "line": 760
+        },
+        {
+          "heading": "Key Context for Next Session",
+          "level": 2,
+          "line": 771
+        },
+        {
+          "heading": "Related Documents",
+          "level": 2,
+          "line": 783
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 103
+      }
+    },
+    {
+      "path": "memory-bank/decisionLog.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 926,
+      "nonEmptyLines": 696,
+      "sections": [
+        {
+          "heading": "Decision Log — WebAI Platform",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Decision: Refactoring `recorder.py` to Event Bus & Plugin Isolation",
+          "level": 2,
+          "line": 5
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 10
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 13
+        },
+        {
+          "heading": "Impact",
+          "level": 3,
+          "line": 16
+        },
+        {
+          "heading": "Decision 1: Multi-Locator Fallback vs Single Selector",
+          "level": 2,
+          "line": 23
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 28
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 31
+        },
+        {
+          "heading": "Alternatives Considered",
+          "level": 3,
+          "line": 34
+        },
+        {
+          "heading": "Rationale",
+          "level": 3,
+          "line": 40
+        },
+        {
+          "heading": "Impact",
+          "level": 3,
+          "line": 47
+        },
+        {
+          "heading": "Implementation",
+          "level": 3,
+          "line": 52
+        },
+        {
+          "heading": "Decision 2: LLM Bypass for Click/Type When Locators Exist",
+          "level": 2,
+          "line": 59
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 64
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 67
+        },
+        {
+          "heading": "Alternatives Considered",
+          "level": 3,
+          "line": 70
+        },
+        {
+          "heading": "Rationale",
+          "level": 3,
+          "line": 75
+        },
+        {
+          "heading": "Impact",
+          "level": 3,
+          "line": 80
+        },
+        {
+          "heading": "Code Location",
+          "level": 3,
+          "line": 85
+        },
+        {
+          "heading": "Decision 3: Local Ollama vs Cloud LLM API",
+          "level": 2,
+          "line": 96
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 101
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 104
+        },
+        {
+          "heading": "Alternatives Considered",
+          "level": 3,
+          "line": 107
+        },
+        {
+          "heading": "Rationale",
+          "level": 3,
+          "line": 113
+        },
+        {
+          "heading": "Impact",
+          "level": 3,
+          "line": 119
+        },
+        {
+          "heading": "Decision 4: Fernet Symmetric Encryption for Credentials",
+          "level": 2,
+          "line": 127
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 132
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 135
+        },
+        {
+          "heading": "Alternatives Considered",
+          "level": 3,
+          "line": 138
+        },
+        {
+          "heading": "Rationale",
+          "level": 3,
+          "line": 145
+        },
+        {
+          "heading": "Impact",
+          "level": 3,
+          "line": 151
+        },
+        {
+          "heading": "Decision 5: IST Timezone Computed Columns",
+          "level": 2,
+          "line": 159
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 164
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 167
+        },
+        {
+          "heading": "Alternatives Considered",
+          "level": 3,
+          "line": 170
+        },
+        {
+          "heading": "Rationale",
+          "level": 3,
+          "line": 176
+        },
+        {
+          "heading": "Impact",
+          "level": 3,
+          "line": 181
+        },
+        {
+          "heading": "Decision 6: Batch Logging vs Individual Log Entries",
+          "level": 2,
+          "line": 188
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 193
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 196
+        },
+        {
+          "heading": "Alternatives Considered",
+          "level": 3,
+          "line": 199
+        },
+        {
+          "heading": "Rationale",
+          "level": 3,
+          "line": 205
+        },
+        {
+          "heading": "Impact",
+          "level": 3,
+          "line": 210
+        },
+        {
+          "heading": "Decision 7: WebSocket for AI Server vs HTTP Polling",
+          "level": 2,
+          "line": 218
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 223
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 226
+        },
+        {
+          "heading": "Alternatives Considered",
+          "level": 3,
+          "line": 229
+        },
+        {
+          "heading": "Rationale",
+          "level": 3,
+          "line": 235
+        },
+        {
+          "heading": "Impact",
+          "level": 3,
+          "line": 240
+        },
+        {
+          "heading": "Decision 8: Task Normalization Before LLM",
+          "level": 2,
+          "line": 248
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 253
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 256
+        },
+        {
+          "heading": "Alternatives Considered",
+          "level": 3,
+          "line": 259
+        },
+        {
+          "heading": "Rationale",
+          "level": 3,
+          "line": 265
+        },
+        {
+          "heading": "Impact",
+          "level": 3,
+          "line": 272
+        },
+        {
+          "heading": "Decision 9: Action Normalization (LLM Tolerance)",
+          "level": 2,
+          "line": 280
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 285
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 288
+        },
+        {
+          "heading": "Alternatives Considered",
+          "level": 3,
+          "line": 291
+        },
+        {
+          "heading": "Rationale",
+          "level": 3,
+          "line": 297
+        },
+        {
+          "heading": "Impact",
+          "level": 3,
+          "line": 302
+        },
+        {
+          "heading": "Decision 10: Plan Caching Disabled",
+          "level": 2,
+          "line": 310
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 315
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 318
+        },
+        {
+          "heading": "Alternatives Considered",
+          "level": 3,
+          "line": 321
+        },
+        {
+          "heading": "Rationale",
+          "level": 3,
+          "line": 326
+        },
+        {
+          "heading": "Impact",
+          "level": 3,
+          "line": 331
+        },
+        {
+          "heading": "Decision 11: Right-Click Context Menu for Extraction",
+          "level": 2,
+          "line": 338
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 343
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 346
+        },
+        {
+          "heading": "Alternatives Considered",
+          "level": 3,
+          "line": 349
+        },
+        {
+          "heading": "Rationale",
+          "level": 3,
+          "line": 355
+        },
+        {
+          "heading": "Impact",
+          "level": 3,
+          "line": 361
+        },
+        {
+          "heading": "Decision 12: Table Extraction via Injected JavaScript",
+          "level": 2,
+          "line": 369
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 374
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 377
+        },
+        {
+          "heading": "Alternatives Considered",
+          "level": 3,
+          "line": 380
+        },
+        {
+          "heading": "Rationale",
+          "level": 3,
+          "line": 385
+        },
+        {
+          "heading": "Impact",
+          "level": 3,
+          "line": 391
+        },
+        {
+          "heading": "Decision 13: Database-Backed Orchestration vs File-Based",
+          "level": 2,
+          "line": 399
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 404
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 407
+        },
+        {
+          "heading": "Alternatives Considered",
+          "level": 3,
+          "line": 410
+        },
+        {
+          "heading": "Rationale",
+          "level": 3,
+          "line": 416
+        },
+        {
+          "heading": "Impact",
+          "level": 3,
+          "line": 421
+        },
+        {
+          "heading": "Decision 17: Front-End Dashboard as Orchestration Layer (Not API Server Extension)",
+          "level": 2,
+          "line": 429
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 434
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 439
+        },
+        {
+          "heading": "Alternatives Considered",
+          "level": 3,
+          "line": 444
+        },
+        {
+          "heading": "Rationale",
+          "level": 3,
+          "line": 453
+        },
+        {
+          "heading": "Impact",
+          "level": 3,
+          "line": 461
+        },
+        {
+          "heading": "Decision 18: Probe-Tolerant WebSocket Server (process_request + logging filter)",
+          "level": 2,
+          "line": 471
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 476
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 485
+        },
+        {
+          "heading": "Alternatives Considered",
+          "level": 3,
+          "line": 501
+        },
+        {
+          "heading": "Impact",
+          "level": 3,
+          "line": 511
+        },
+        {
+          "heading": "Decision 14: Semantic Verification & Conditional Assertions",
+          "level": 2,
+          "line": 521
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 526
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 529
+        },
+        {
+          "heading": "Impact",
+          "level": 3,
+          "line": 536
+        },
+        {
+          "heading": "Decision 16: Read-First System Prompting & Anti-Loop Directives",
+          "level": 2,
+          "line": 543
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 548
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 551
+        },
+        {
+          "heading": "Impact",
+          "level": 3,
+          "line": 558
+        },
+        {
+          "heading": "Decision 17: Action Deduplication Circuit Breaker & Proactive HITL Escalation",
+          "level": 2,
+          "line": 564
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 569
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 572
+        },
+        {
+          "heading": "Impact",
+          "level": 3,
+          "line": 580
+        },
+        {
+          "heading": "Decision 18: Skill Synthesis (Auto-Saving Successful Agentic Workflows)",
+          "level": 2,
+          "line": 588
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 593
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 596
+        },
+        {
+          "heading": "Impact",
+          "level": 3,
+          "line": 615
+        },
+        {
+          "heading": "Decision 19: Dashboard Skill Management (Delete Functionality)",
+          "level": 2,
+          "line": 621
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 626
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 629
+        },
+        {
+          "heading": "Impact",
+          "level": 3,
+          "line": 642
+        },
+        {
+          "heading": "Decision 20: Transcriber Strategy Pattern & SenseVoice Support",
+          "level": 2,
+          "line": 648
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 653
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 656
+        },
+        {
+          "heading": "Decision 21: Agentic Tool Use for Data Extraction",
+          "level": 2,
+          "line": 679
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 684
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 687
+        },
+        {
+          "heading": "Impact",
+          "level": 3,
+          "line": 703
+        },
+        {
+          "heading": "Decision 22: Execution Loop Short-Circuiting & Locator-Based Table Extraction",
+          "level": 2,
+          "line": 710
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 715
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 720
+        },
+        {
+          "heading": "Impact",
+          "level": 3,
+          "line": 730
+        },
+        {
+          "heading": "Decision 23: Custom Filepaths in Agentic Extraction & TaskDone Control-Flow Handling",
+          "level": 2,
+          "line": 737
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 742
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 746
+        },
+        {
+          "heading": "Impact",
+          "level": 3,
+          "line": 755
+        },
+        {
+          "heading": "Decision 24: Simultaneous Voice + Multi-Action HITL Recording, MSSQL HITL Learned Memory Store & Voice+DOM Self-Healing",
+          "level": 2,
+          "line": 762
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 767
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 770
+        },
+        {
+          "heading": "Impact",
+          "level": 3,
+          "line": 791
+        },
+        {
+          "heading": "Decision 26: Multi-Backend Database Layer (Supabase PgBouncer + Legacy MSSQL) & Dynamic `SystemSetting` Runtime Config",
+          "level": 2,
+          "line": 797
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 802
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 805
+        },
+        {
+          "heading": "Impact",
+          "level": 3,
+          "line": 810
+        },
+        {
+          "heading": "Decision 27: Corporate LDAP / SSO (Supabase Auth) & Role-Based Access Control (RBAC) in Dashboard",
+          "level": 2,
+          "line": 816
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 821
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 824
+        },
+        {
+          "heading": "Impact",
+          "level": 3,
+          "line": 829
+        },
+        {
+          "heading": "Decision 28: Stateless Artifact `StorageAdapter` (GCS + Local) & Unified `VisionLLMRouter`",
+          "level": 2,
+          "line": 834
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 839
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 842
+        },
+        {
+          "heading": "Impact",
+          "level": 3,
+          "line": 847
+        },
+        {
+          "heading": "Decision 29: Google Cloud Run Containerization, Headless Safeguards & Secret Manager Bootstrap",
+          "level": 2,
+          "line": 852
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 857
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 860
+        },
+        {
+          "heading": "Impact",
+          "level": 3,
+          "line": 865
+        },
+        {
+          "heading": "Decision 30: Concurrency-Safe Cold-Start Settings Seeding & Enterprise Demo Readiness Verification",
+          "level": 2,
+          "line": 870
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 875
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 878
+        },
+        {
+          "heading": "Impact",
+          "level": 3,
+          "line": 882
+        },
+        {
+          "heading": "Decision 31: Dashboard Autonomous AI Prompt Execution & Cloud Run Chromium Bundling",
+          "level": 2,
+          "line": 887
+        },
+        {
+          "heading": "Context",
+          "level": 3,
+          "line": 892
+        },
+        {
+          "heading": "Decision",
+          "level": 3,
+          "line": 895
+        },
+        {
+          "heading": "Impact",
+          "level": 3,
+          "line": 900
+        },
+        {
+          "heading": "Future Decisions Pending",
+          "level": 2,
+          "line": 905
+        },
+        {
+          "heading": "Decision 25: Jira Integration Approach (Pending)",
+          "level": 3,
+          "line": 907
+        },
+        {
+          "heading": "Decision 24: Variable Persistence Model (Pending)",
+          "level": 3,
+          "line": 915
+        },
+        {
+          "heading": "Related Documents",
+          "level": 2,
+          "line": 923
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 163
+      }
+    },
+    {
+      "path": "memory-bank/how_to_run.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 163,
+      "nonEmptyLines": 129,
+      "sections": [
+        {
+          "heading": "How to Run the WebAI Automation Project",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. Start the API Server (Terminal 1)",
+          "level": 2,
+          "line": 9
+        },
+        {
+          "heading": "2. Start the AI Server (Terminal 2)",
+          "level": 2,
+          "line": 31
+        },
+        {
+          "heading": "3. Start the Ollama Server (Terminal 3)",
+          "level": 2,
+          "line": 53
+        },
+        {
+          "heading": "4. Run the Client Script (Terminal 4)",
+          "level": 2,
+          "line": 65
+        },
+        {
+          "heading": "Available Client Scripts:",
+          "level": 3,
+          "line": 84
+        },
+        {
+          "heading": "Running Event Bus & Plugin Tests:",
+          "level": 3,
+          "line": 90
+        },
+        {
+          "heading": "5. (Optional) Start the Web UI Dashboard (Terminal 5)",
+          "level": 2,
+          "line": 100
+        },
+        {
+          "heading": "6. (Optional) Graphify update and mermaid diagram update",
+          "level": 2,
+          "line": 122
+        },
+        {
+          "heading": "7. Run a Pure Autonomous Freeform TaskNote:",
+          "level": 2,
+          "line": 155
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 10
+      }
+    },
+    {
+      "path": "memory-bank/productContext.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 163,
+      "nonEmptyLines": 137,
+      "sections": [
+        {
+          "heading": "Product Context — WebAI Platform",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Why This Project Exists",
+          "level": 2,
+          "line": 3
+        },
+        {
+          "heading": "The Problem with Traditional Web Automation (UiPath)",
+          "level": 3,
+          "line": 5
+        },
+        {
+          "heading": "The WebAI Solution",
+          "level": 3,
+          "line": 12
+        },
+        {
+          "heading": "Problems Solved",
+          "level": 2,
+          "line": 18
+        },
+        {
+          "heading": "1. Brittle Selectors → Self-Healing Automation",
+          "level": 3,
+          "line": 20
+        },
+        {
+          "heading": "2. File-Based Recordings → Database Orchestration",
+          "level": 3,
+          "line": 24
+        },
+        {
+          "heading": "3. Hardcoded Credentials → Encrypted Secret Management",
+          "level": 3,
+          "line": 35
+        },
+        {
+          "heading": "4. No Audit Trail → Full Execution Logging",
+          "level": 3,
+          "line": 39
+        },
+        {
+          "heading": "5. Manual Repetition → Scheduling",
+          "level": 3,
+          "line": 48
+        },
+        {
+          "heading": "Intended User Experience",
+          "level": 2,
+          "line": 52
+        },
+        {
+          "heading": "Flow 1: Record → Save → Replay (Primary Use Case)",
+          "level": 3,
+          "line": 54
+        },
+        {
+          "heading": "Flow 2: AI-Driven Freeform Execution",
+          "level": 3,
+          "line": 71
+        },
+        {
+          "heading": "Flow 3: Data Extraction (Web Scraping)",
+          "level": 3,
+          "line": 87
+        },
+        {
+          "heading": "Flow 4: Table Extraction with Pagination",
+          "level": 3,
+          "line": 105
+        },
+        {
+          "heading": "Target User Personas",
+          "level": 2,
+          "line": 124
+        },
+        {
+          "heading": "Persona 1: Mariselvam (Automation Engineer)",
+          "level": 3,
+          "line": 126
+        },
+        {
+          "heading": "Persona 2: QA Team Member",
+          "level": 3,
+          "line": 132
+        },
+        {
+          "heading": "Persona 3: Data Analyst",
+          "level": 3,
+          "line": 137
+        },
+        {
+          "heading": "Competitive Positioning",
+          "level": 2,
+          "line": 142
+        },
+        {
+          "heading": "Key Differentiator",
+          "level": 2,
+          "line": 156
+        },
+        {
+          "heading": "Related Documents",
+          "level": 2,
+          "line": 160
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 22
+      }
+    },
+    {
+      "path": "memory-bank/progress.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 287,
+      "nonEmptyLines": 247,
+      "sections": [
+        {
+          "heading": "Progress — WebAI Platform",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Feature Status Overview",
+          "level": 2,
+          "line": 5
+        },
+        {
+          "heading": "Project Milestones",
+          "level": 2,
+          "line": 98
+        },
+        {
+          "heading": "✅ Milestone 1: Basic Recording & Playback",
+          "level": 3,
+          "line": 100
+        },
+        {
+          "heading": "✅ Milestone 2: Database Integration",
+          "level": 3,
+          "line": 105
+        },
+        {
+          "heading": "✅ Milestone 3: Logging & Audit Trail",
+          "level": 3,
+          "line": 111
+        },
+        {
+          "heading": "✅ Milestone 4: Scheduling & Templates",
+          "level": 3,
+          "line": 118
+        },
+        {
+          "heading": "✅ Milestone 5: AI Integration",
+          "level": 3,
+          "line": 123
+        },
+        {
+          "heading": "✅ Milestone 6: Self-Healing Fallback",
+          "level": 3,
+          "line": 130
+        },
+        {
+          "heading": "✅ Milestone 7: Data Extraction (Phase 8.1-8.3)",
+          "level": 3,
+          "line": 136
+        },
+        {
+          "heading": "✅ Milestone 8: Delay/Wait Action (Phase 9.1)",
+          "level": 3,
+          "line": 143
+        },
+        {
+          "heading": "✅ Milestone 10: Front-End Automation Dashboard",
+          "level": 3,
+          "line": 148
+        },
+        {
+          "heading": "🔲 Milestone 9: Conditional Branching (Future)",
+          "level": 3,
+          "line": 153
+        },
+        {
+          "heading": "What Currently Works (End-to-End)",
+          "level": 2,
+          "line": 160
+        },
+        {
+          "heading": "Flow 1: Record → Database → Replay ✅",
+          "level": 3,
+          "line": 162
+        },
+        {
+          "heading": "Flow 2: AI Freeform Execution ✅",
+          "level": 3,
+          "line": 170
+        },
+        {
+          "heading": "Flow 3: Data Extraction ✅",
+          "level": 3,
+          "line": 177
+        },
+        {
+          "heading": "Known Issues",
+          "level": 2,
+          "line": 185
+        },
+        {
+          "heading": "1. Plan Caching Disabled",
+          "level": 3,
+          "line": 187
+        },
+        {
+          "heading": "2. No Explicit Navigation Validation",
+          "level": 3,
+          "line": 192
+        },
+        {
+          "heading": "3. Variable Persistence Limited",
+          "level": 3,
+          "line": 197
+        },
+        {
+          "heading": "4. LLM Sometimes Returns Invalid Actions",
+          "level": 3,
+          "line": 202
+        },
+        {
+          "heading": "5. Hardcoded API Key in Scripts",
+          "level": 3,
+          "line": 207
+        },
+        {
+          "heading": "6. Database Echo Enabled",
+          "level": 3,
+          "line": 212
+        },
+        {
+          "heading": "7. CORS Wide Open",
+          "level": 3,
+          "line": 217
+        },
+        {
+          "heading": "Test Coverage",
+          "level": 2,
+          "line": 222
+        },
+        {
+          "heading": "API Server Tests ✅",
+          "level": 3,
+          "line": 224
+        },
+        {
+          "heading": "Playwright Client Tests ✅",
+          "level": 3,
+          "line": 231
+        },
+        {
+          "heading": "Untested Areas",
+          "level": 3,
+          "line": 243
+        },
+        {
+          "heading": "Recently Fixed Issues",
+          "level": 2,
+          "line": 250
+        },
+        {
+          "heading": "What's Left to Build",
+          "level": 2,
+          "line": 266
+        },
+        {
+          "heading": "High Priority (User Requested)",
+          "level": 3,
+          "line": 268
+        },
+        {
+          "heading": "Medium Priority",
+          "level": 3,
+          "line": 273
+        },
+        {
+          "heading": "Low Priority",
+          "level": 3,
+          "line": 278
+        },
+        {
+          "heading": "Related Documents",
+          "level": 2,
+          "line": 284
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 35
+      }
+    },
+    {
+      "path": "memory-bank/projectbrief.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 101,
+      "nonEmptyLines": 86,
+      "sections": [
+        {
+          "heading": "Project Brief — WebAI Platform",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "One-Line Summary",
+          "level": 2,
+          "line": 3
+        },
+        {
+          "heading": "Core Purpose",
+          "level": 2,
+          "line": 6
+        },
+        {
+          "heading": "Goals",
+          "level": 2,
+          "line": 14
+        },
+        {
+          "heading": "Project Scope",
+          "level": 2,
+          "line": 19
+        },
+        {
+          "heading": "In Scope",
+          "level": 3,
+          "line": 21
+        },
+        {
+          "heading": "Out of Scope (Future Enhancements)",
+          "level": 3,
+          "line": 35
+        },
+        {
+          "heading": "Key Features",
+          "level": 2,
+          "line": 44
+        },
+        {
+          "heading": "1. Recording (UiPath Web Recorder Equivalent)",
+          "level": 3,
+          "line": 46
+        },
+        {
+          "heading": "2. Database-Backed Orchestration",
+          "level": 3,
+          "line": 54
+        },
+        {
+          "heading": "3. AI-Driven Playback",
+          "level": 3,
+          "line": 61
+        },
+        {
+          "heading": "4. Data Extraction",
+          "level": 3,
+          "line": 67
+        },
+        {
+          "heading": "Target Users",
+          "level": 2,
+          "line": 73
+        },
+        {
+          "heading": "Success Criteria",
+          "level": 2,
+          "line": 79
+        },
+        {
+          "heading": "Project Structure",
+          "level": 2,
+          "line": 86
+        },
+        {
+          "heading": "Related Documents",
+          "level": 2,
+          "line": 97
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 16
+      }
+    },
+    {
+      "path": "memory-bank/systemPatterns.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 465,
+      "nonEmptyLines": 385,
+      "sections": [
+        {
+          "heading": "System Patterns — WebAI Platform",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "High-Level Architecture",
+          "level": 2,
+          "line": 3
+        },
+        {
+          "heading": "Component Relationships",
+          "level": 2,
+          "line": 50
+        },
+        {
+          "heading": "1. Browser Robot ↔ AI Brain (WebSocket)",
+          "level": 3,
+          "line": 52
+        },
+        {
+          "heading": "2. Browser Robot ↔ API Server (HTTP REST)",
+          "level": 3,
+          "line": 61
+        },
+        {
+          "heading": "3. AI Brain ↔ API Server (HTTP REST)",
+          "level": 3,
+          "line": 67
+        },
+        {
+          "heading": "4. AI Brain ↔ Ollama (HTTP)",
+          "level": 3,
+          "line": 71
+        },
+        {
+          "heading": "Design Patterns",
+          "level": 2,
+          "line": 76
+        },
+        {
+          "heading": "Pattern 1: Multi-Locator Fallback Strategy (Core Innovation)",
+          "level": 3,
+          "line": 78
+        },
+        {
+          "heading": "Pattern 2: Guided Mode vs Freeform Mode",
+          "level": 3,
+          "line": 103
+        },
+        {
+          "heading": "Pattern 3: Task Normalization",
+          "level": 3,
+          "line": 126
+        },
+        {
+          "heading": "Pattern 4: Action Normalization (LLM Tolerance)",
+          "level": 3,
+          "line": 144
+        },
+        {
+          "heading": "Pattern 5: Confidence Scoring",
+          "level": 3,
+          "line": 154
+        },
+        {
+          "heading": "Pattern 6: Plan Caching (Disabled by Design)",
+          "level": 3,
+          "line": 172
+        },
+        {
+          "heading": "Pattern 7: Batch Logging",
+          "level": 3,
+          "line": 178
+        },
+        {
+          "heading": "Pattern 8: Encrypted Credential Management",
+          "level": 3,
+          "line": 193
+        },
+        {
+          "heading": "Pattern 9: Variable Substitution",
+          "level": 3,
+          "line": 206
+        },
+        {
+          "heading": "Pattern 10: Dashboard Orchestration & Execution Finalization",
+          "level": 3,
+          "line": 231
+        },
+        {
+          "heading": "Critical Implementation Paths",
+          "level": 2,
+          "line": 258
+        },
+        {
+          "heading": "Path 1: Recording → Storage",
+          "level": 3,
+          "line": 261
+        },
+        {
+          "heading": "Path 2: Database → Playback",
+          "level": 3,
+          "line": 271
+        },
+        {
+          "heading": "Path 3: Data Extraction",
+          "level": 3,
+          "line": 287
+        },
+        {
+          "heading": "Path 4: Table Extraction with Pagination",
+          "level": 3,
+          "line": 304
+        },
+        {
+          "heading": "Path 5: Continuous Observer Mode & JS Telemetry Injection",
+          "level": 3,
+          "line": 327
+        },
+        {
+          "heading": "Database Schema",
+          "level": 2,
+          "line": 351
+        },
+        {
+          "heading": "Key File Locations",
+          "level": 2,
+          "line": 396
+        },
+        {
+          "heading": "Supported Actions (AI Server → Browser)",
+          "level": 2,
+          "line": 417
+        },
+        {
+          "heading": "Autonomous Navigation Hardening Patterns",
+          "level": 2,
+          "line": 440
+        },
+        {
+          "heading": "Read-First & Anti-Loop Pattern (Decision 16)",
+          "level": 3,
+          "line": 442
+        },
+        {
+          "heading": "Action Deduplication Circuit Breaker Pattern (Decision 17)",
+          "level": 3,
+          "line": 448
+        },
+        {
+          "heading": "HITL Learned Memory Store & Voice+DOM Self-Healing Pattern (Decision 21)",
+          "level": 3,
+          "line": 455
+        },
+        {
+          "heading": "Related Documents",
+          "level": 2,
+          "line": 462
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 32
+      }
+    },
+    {
+      "path": "memory-bank/techContext.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 311,
+      "nonEmptyLines": 257,
+      "sections": [
+        {
+          "heading": "Tech Context — WebAI Platform",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Technology Stack",
+          "level": 2,
+          "line": 3
+        },
+        {
+          "heading": "Ports & Services",
+          "level": 2,
+          "line": 28
+        },
+        {
+          "heading": "Environment Variables",
+          "level": 2,
+          "line": 47
+        },
+        {
+          "heading": "`webai_api_server/.env`",
+          "level": 3,
+          "line": 49
+        },
+        {
+          "heading": "`webai_playwright_python/webai.config.json`",
+          "level": 3,
+          "line": 63
+        },
+        {
+          "heading": "Dashboard Server (optional env vars, with defaults)",
+          "level": 3,
+          "line": 72
+        },
+        {
+          "heading": "AI Server (optional env vars, with defaults)",
+          "level": 3,
+          "line": 80
+        },
+        {
+          "heading": "Dependencies",
+          "level": 2,
+          "line": 96
+        },
+        {
+          "heading": "`webai_api_server/requirements.txt`",
+          "level": 3,
+          "line": 98
+        },
+        {
+          "heading": "`webai_playwright_python/requirements.txt`",
+          "level": 3,
+          "line": 115
+        },
+        {
+          "heading": "Additional (for data extraction features)",
+          "level": 3,
+          "line": 121
+        },
+        {
+          "heading": "Development Setup",
+          "level": 2,
+          "line": 129
+        },
+        {
+          "heading": "One-Time Setup",
+          "level": 3,
+          "line": 131
+        },
+        {
+          "heading": "1. Install ODBC Driver 17 for SQL Server",
+          "level": 4,
+          "line": 133
+        },
+        {
+          "heading": "2. Create Database",
+          "level": 4,
+          "line": 137
+        },
+        {
+          "heading": "3. Install Python Dependencies",
+          "level": 4,
+          "line": 146
+        },
+        {
+          "heading": "4. Initialize Database Tables",
+          "level": 4,
+          "line": 161
+        },
+        {
+          "heading": "5. Pull Ollama Model",
+          "level": 4,
+          "line": 167
+        },
+        {
+          "heading": "Running the System (3 terminals + 1 for usage)",
+          "level": 3,
+          "line": 172
+        },
+        {
+          "heading": "Terminal 1: API Server",
+          "level": 4,
+          "line": 174
+        },
+        {
+          "heading": "Terminal 2: AI Server",
+          "level": 4,
+          "line": 183
+        },
+        {
+          "heading": "Terminal 3: Ollama",
+          "level": 4,
+          "line": 190
+        },
+        {
+          "heading": "Terminal 4: Usage",
+          "level": 4,
+          "line": 196
+        },
+        {
+          "heading": "Existing Credentials",
+          "level": 2,
+          "line": 206
+        },
+        {
+          "heading": "Database Connection Details",
+          "level": 2,
+          "line": 217
+        },
+        {
+          "heading": "Technical Constraints",
+          "level": 2,
+          "line": 231
+        },
+        {
+          "heading": "Testing",
+          "level": 2,
+          "line": 242
+        },
+        {
+          "heading": "Test Files",
+          "level": 3,
+          "line": 244
+        },
+        {
+          "heading": "Running Tests",
+          "level": 3,
+          "line": 280
+        },
+        {
+          "heading": "Migration Scripts",
+          "level": 2,
+          "line": 299
+        },
+        {
+          "heading": "Related Documents",
+          "level": 2,
+          "line": 308
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 32
+      }
+    }
+  ]
+}

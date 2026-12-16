@@ -1,0 +1,501 @@
+[
+  {
+    "id": "layer:browser-core",
+    "name": "Browser Automation & Recording Core",
+    "description": "Playwright browser engine, 13-locator self-healing fallback, DOM/CDP inspection, audio-aligned recorder, HITL memory, GCS storage adapter, and CLI task runners.",
+    "nodeIds": [
+      "file:run_hybrid.py",
+      "file:webai_playwright_python/add_test_docs.py",
+      "file:webai_playwright_python/dash_synthesize.py",
+      "file:webai_playwright_python/import_to_database.py",
+      "file:webai_playwright_python/record_then_run.py",
+      "file:webai_playwright_python/run_autonomous.py",
+      "file:webai_playwright_python/run_from_database.py",
+      "file:webai_playwright_python/run_from_task_txt.py",
+      "file:webai_playwright_python/run_from_task_txt_guided.py",
+      "file:webai_playwright_python/run_skill.py",
+      "file:webai_playwright_python/synthesize_from_db.py",
+      "file:webai_playwright_python/synthesize_latest.py",
+      "file:webai_playwright_python/webai_playwright/__init__.py",
+      "file:webai_playwright_python/webai_playwright/ai.py",
+      "file:webai_playwright_python/webai_playwright/audio_aligner.py",
+      "file:webai_playwright_python/webai_playwright/audio_transcriber.py",
+      "file:webai_playwright_python/webai_playwright/cdp.py",
+      "file:webai_playwright_python/webai_playwright/cdp_interactive_elements.js",
+      "file:webai_playwright_python/webai_playwright/config.py",
+      "file:webai_playwright_python/webai_playwright/crawl_helper.py",
+      "file:webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "file:webai_playwright_python/webai_playwright/hitl_memory_store.py",
+      "file:webai_playwright_python/webai_playwright/meta.py",
+      "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "file:webai_playwright_python/webai_playwright/plugins/__init__.py",
+      "file:webai_playwright_python/webai_playwright/plugins/audio_plugin.py",
+      "file:webai_playwright_python/webai_playwright/plugins/data_extraction_plugin.py",
+      "file:webai_playwright_python/webai_playwright/plugins/hitl_plugin copy.py",
+      "file:webai_playwright_python/webai_playwright/plugins/hitl_plugin.py",
+      "file:webai_playwright_python/webai_playwright/recorder.py",
+      "file:webai_playwright_python/webai_playwright/skill_executor.py",
+      "file:webai_playwright_python/webai_playwright/skill_synthesizer.py",
+      "file:webai_playwright_python/webai_playwright/storage_adapter.py",
+      "file:webai_playwright_python/webai_playwright/websocket_client.py"
+    ],
+    "containerLabels": [
+      {
+        "name": "CLI & Task Runners",
+        "nodeIds": [
+          "file:run_hybrid.py",
+          "file:webai_playwright_python/add_test_docs.py",
+          "file:webai_playwright_python/dash_synthesize.py",
+          "file:webai_playwright_python/import_to_database.py",
+          "file:webai_playwright_python/record_then_run.py",
+          "file:webai_playwright_python/run_autonomous.py",
+          "file:webai_playwright_python/run_from_database.py",
+          "file:webai_playwright_python/run_from_task_txt.py",
+          "file:webai_playwright_python/run_from_task_txt_guided.py",
+          "file:webai_playwright_python/run_skill.py",
+          "file:webai_playwright_python/synthesize_from_db.py",
+          "file:webai_playwright_python/synthesize_latest.py"
+        ]
+      },
+      {
+        "name": "Skill & Cloud Core",
+        "nodeIds": [
+          "file:webai_playwright_python/webai_playwright/__init__.py",
+          "file:webai_playwright_python/webai_playwright/ai.py",
+          "file:webai_playwright_python/webai_playwright/config.py",
+          "file:webai_playwright_python/webai_playwright/hitl_memory_store.py",
+          "file:webai_playwright_python/webai_playwright/meta.py",
+          "file:webai_playwright_python/webai_playwright/skill_executor.py",
+          "file:webai_playwright_python/webai_playwright/skill_synthesizer.py",
+          "file:webai_playwright_python/webai_playwright/storage_adapter.py",
+          "file:webai_playwright_python/webai_playwright/websocket_client.py"
+        ]
+      },
+      {
+        "name": "Recorder & Plugins",
+        "nodeIds": [
+          "file:webai_playwright_python/webai_playwright/audio_aligner.py",
+          "file:webai_playwright_python/webai_playwright/audio_transcriber.py",
+          "file:webai_playwright_python/webai_playwright/plugins/__init__.py",
+          "file:webai_playwright_python/webai_playwright/plugins/audio_plugin.py",
+          "file:webai_playwright_python/webai_playwright/plugins/data_extraction_plugin.py",
+          "file:webai_playwright_python/webai_playwright/plugins/hitl_plugin copy.py",
+          "file:webai_playwright_python/webai_playwright/plugins/hitl_plugin.py",
+          "file:webai_playwright_python/webai_playwright/recorder.py"
+        ]
+      },
+      {
+        "name": "DOM & Self-Healing",
+        "nodeIds": [
+          "file:webai_playwright_python/webai_playwright/cdp.py",
+          "file:webai_playwright_python/webai_playwright/cdp_interactive_elements.js",
+          "file:webai_playwright_python/webai_playwright/crawl_helper.py",
+          "file:webai_playwright_python/webai_playwright/fallback_helpers.py",
+          "file:webai_playwright_python/webai_playwright/playwright_actions.py"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "layer:ai-brain",
+    "name": "AI Planning & WebSocket Server",
+    "description": "Guided and autonomous WebSocket AI server orchestrating multi-provider VisionLLMRouter calls, circuit breakers, intent routing, and buffered log shipping.",
+    "nodeIds": [
+      "file:webai_local_server/local_webai_server.py",
+      "file:webai_local_server/webai_local_server/__init__.py",
+      "file:webai_local_server/webai_local_server/intent_router.py",
+      "file:webai_local_server/webai_local_server/kimi_client.py",
+      "file:webai_local_server/webai_local_server/local_webai_server.py",
+      "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "file:webai_local_server/webai_local_server/server_logger.py",
+      "file:webai_local_server/webai_local_server/vision_llm_router.py"
+    ],
+    "containerLabels": [
+      {
+        "name": "Compatibility & Module Shims",
+        "nodeIds": [
+          "file:webai_local_server/local_webai_server.py",
+          "file:webai_local_server/webai_local_server/__init__.py",
+          "file:webai_local_server/webai_local_server/local_webai_server.py"
+        ]
+      },
+      {
+        "name": "WebSocket & Vision Brain",
+        "nodeIds": [
+          "file:webai_local_server/webai_local_server/intent_router.py",
+          "file:webai_local_server/webai_local_server/kimi_client.py",
+          "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+          "file:webai_local_server/webai_local_server/server_logger.py",
+          "file:webai_local_server/webai_local_server/vision_llm_router.py"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "layer:dashboard-ui",
+    "name": "Enterprise Dashboard & SSO Portal",
+    "description": "FastAPI dashboard gateway and vanilla JS single-page application handling corporate SSO login, RBAC enforcement, live runtime settings, and headless subprocess orchestration.",
+    "nodeIds": [
+      "file:webai_local_server/webai_dashboard/__init__.py",
+      "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "file:webai_local_server/webai_dashboard/process_manager.py",
+      "file:webai_local_server/webai_dashboard/static/app.js",
+      "file:webai_local_server/webai_dashboard/static/index.html",
+      "file:webai_local_server/webai_dashboard/static/styles.css"
+    ]
+  },
+  {
+    "id": "layer:api-platform",
+    "name": "FastAPI Backend & PostgreSQL Platform",
+    "description": "Stateless REST API service managing JWT/API-key auth, RBAC roles, Fernet-encrypted credentials, skills/automations CRUD, log retention, and Supabase PostgreSQL models.",
+    "nodeIds": [
+      "file:web",
+      "file:webai_api_server/__init__.py",
+      "file:webai_api_server/add_log_retention_column.py",
+      "file:webai_api_server/auth.py",
+      "file:webai_api_server/check_executions.py",
+      "file:webai_api_server/crud.py",
+      "file:webai_api_server/database.py",
+      "file:webai_api_server/encryption.py",
+      "file:webai_api_server/init_db.py",
+      "file:webai_api_server/log_crud.py",
+      "file:webai_api_server/log_schemas.py",
+      "file:webai_api_server/main.py",
+      "file:webai_api_server/migrate_hitl_memory.py",
+      "file:webai_api_server/migrate_indexes.py",
+      "file:webai_api_server/migrate_ist_and_automation_id.py",
+      "file:webai_api_server/models.py",
+      "file:webai_api_server/run.py",
+      "file:webai_api_server/schemas.py",
+      "file:webai_api_server/timezone_fix.py",
+      "file:webai_api_server/utils.py",
+      "file:webai_api_server/view_database.py"
+    ],
+    "containerLabels": [
+      {
+        "name": "Schema Migrations & Ops",
+        "nodeIds": [
+          "file:web",
+          "file:webai_api_server/add_log_retention_column.py",
+          "file:webai_api_server/check_executions.py",
+          "file:webai_api_server/init_db.py",
+          "file:webai_api_server/migrate_hitl_memory.py",
+          "file:webai_api_server/migrate_indexes.py",
+          "file:webai_api_server/migrate_ist_and_automation_id.py"
+        ]
+      },
+      {
+        "name": "API Gateway & Auth",
+        "nodeIds": [
+          "file:webai_api_server/__init__.py",
+          "file:webai_api_server/auth.py",
+          "file:webai_api_server/encryption.py",
+          "file:webai_api_server/main.py",
+          "file:webai_api_server/run.py",
+          "file:webai_api_server/timezone_fix.py",
+          "file:webai_api_server/utils.py"
+        ]
+      },
+      {
+        "name": "ORM Models & CRUD",
+        "nodeIds": [
+          "file:webai_api_server/crud.py",
+          "file:webai_api_server/database.py",
+          "file:webai_api_server/log_crud.py",
+          "file:webai_api_server/log_schemas.py",
+          "file:webai_api_server/models.py",
+          "file:webai_api_server/schemas.py",
+          "file:webai_api_server/view_database.py"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "layer:infrastructure",
+    "name": "Cloud Run Containers & Deployment",
+    "description": "Dockerfiles, Cloud Run supervisor entrypoint, and GCP Secret Manager deployment scripts for serverless deployment in asia-south1.",
+    "nodeIds": [
+      "service:.dockerignore",
+      "file:scripts/deploy_gcp_cloudrun.ps1",
+      "file:scripts/deploy_gcp_cloudrun.sh",
+      "file:scripts/graphify_to_mermaid.py",
+      "config:webai_api_server/.dockerignore",
+      "service:webai_api_server/Dockerfile",
+      "service:webai_local_server/Dockerfile",
+      "file:webai_local_server/start_cloud_services.py",
+      "service:webai_playwright_python/Dockerfile"
+    ],
+    "containerLabels": [
+      {
+        "name": "Container Images & Runtime",
+        "nodeIds": [
+          "service:.dockerignore",
+          "config:webai_api_server/.dockerignore",
+          "service:webai_api_server/Dockerfile",
+          "service:webai_local_server/Dockerfile",
+          "file:webai_local_server/start_cloud_services.py",
+          "service:webai_playwright_python/Dockerfile"
+        ]
+      },
+      {
+        "name": "Deployment & Graph Scripts",
+        "nodeIds": [
+          "file:scripts/deploy_gcp_cloudrun.ps1",
+          "file:scripts/deploy_gcp_cloudrun.sh",
+          "file:scripts/graphify_to_mermaid.py"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "layer:config-and-recipes",
+    "name": "Configuration & Skill Recipes",
+    "description": "Package manifests, dependency requirements, client configs, HITL recovery caches, and synthesized automation skill JSON recipes.",
+    "nodeIds": [
+      "config:recorded_steps.json",
+      "document:webai_api_server/requirements.txt",
+      "config:webai_local_server/pytest.ini",
+      "document:webai_local_server/webai_dashboard/requirements.txt",
+      "config:webai_playwright_python/pyproject.toml",
+      "config:webai_playwright_python/recorded_steps.json",
+      "document:webai_playwright_python/requirements.txt",
+      "config:webai_playwright_python/skills/hitl_memory.json",
+      "config:webai_playwright_python/skills/sastra_courses.json",
+      "config:webai_playwright_python/skills/sastra_courses/recorded_steps.json",
+      "config:webai_playwright_python/skills/skills_registry.json",
+      "config:webai_playwright_python/skills/updated_sastra_courses.json",
+      "config:webai_playwright_python/skills/updated_sastra_courses/recorded_steps.json",
+      "config:webai_playwright_python/synthesized_skill.json",
+      "config:webai_playwright_python/webai.config.json"
+    ],
+    "containerLabels": [
+      {
+        "name": "Skill & HITL Recipes",
+        "nodeIds": [
+          "config:recorded_steps.json",
+          "config:webai_playwright_python/recorded_steps.json",
+          "config:webai_playwright_python/skills/hitl_memory.json",
+          "config:webai_playwright_python/skills/sastra_courses.json",
+          "config:webai_playwright_python/skills/sastra_courses/recorded_steps.json",
+          "config:webai_playwright_python/skills/skills_registry.json",
+          "config:webai_playwright_python/skills/updated_sastra_courses.json",
+          "config:webai_playwright_python/skills/updated_sastra_courses/recorded_steps.json",
+          "config:webai_playwright_python/synthesized_skill.json"
+        ]
+      },
+      {
+        "name": "Package & Client Config",
+        "nodeIds": [
+          "document:webai_api_server/requirements.txt",
+          "config:webai_local_server/pytest.ini",
+          "document:webai_local_server/webai_dashboard/requirements.txt",
+          "config:webai_playwright_python/pyproject.toml",
+          "document:webai_playwright_python/requirements.txt",
+          "config:webai_playwright_python/webai.config.json"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "layer:tests",
+    "name": "Verification & Enterprise Test Suites",
+    "description": "Unit, integration, end-to-end Playwright dropdown, RBAC, GCS/LLM router, Docker audit, and 50-worker concurrent load test suites.",
+    "nodeIds": [
+      "file:webai_api_server/test_connection.py",
+      "file:webai_api_server/test_endpoint.py",
+      "file:webai_api_server/test_endpoints.py",
+      "file:webai_api_server/test_full_flow.py",
+      "file:webai_api_server/test_logging.py",
+      "file:webai_api_server/test_phase1_config_and_postgres.py",
+      "file:webai_api_server/test_schema_changes.py",
+      "file:webai_local_server/tests/conftest.py",
+      "file:webai_local_server/tests/test_action_normalization.py",
+      "file:webai_local_server/tests/test_agentic_data_extraction.py",
+      "file:webai_local_server/tests/test_cache.py",
+      "file:webai_local_server/tests/test_circuit_breaker_anti_loop.py",
+      "file:webai_local_server/tests/test_confidence.py",
+      "file:webai_local_server/tests/test_dash_synthesize.py",
+      "file:webai_local_server/tests/test_dashboard_api.py",
+      "file:webai_local_server/tests/test_dashboard_skill_delete.py",
+      "file:webai_local_server/tests/test_hermes_features.py",
+      "file:webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "file:webai_local_server/tests/test_normalize_task.py",
+      "file:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py",
+      "file:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+      "file:webai_local_server/tests/test_phase4_containers_and_cloudrun.py",
+      "file:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py",
+      "file:webai_local_server/tests/test_retry_helpers.py",
+      "file:webai_local_server/tests/test_skill_synthesis_auto_save.py",
+      "file:webai_local_server/tests/test_success_rules.py",
+      "file:webai_local_server/tests/test_templates.py",
+      "file:webai_playwright_python/test_agentic_extraction.py",
+      "file:webai_playwright_python/test_audio_transcriber.py",
+      "file:webai_playwright_python/test_cdp_fixes.py",
+      "file:webai_playwright_python/test_cdp_ids.py",
+      "file:webai_playwright_python/test_context_elements.py",
+      "file:webai_playwright_python/test_e2e_dropdowns.py",
+      "file:webai_playwright_python/test_error_logging.py",
+      "file:webai_playwright_python/test_event_bus_core.py",
+      "file:webai_playwright_python/test_multi_tab.py",
+      "file:webai_playwright_python/test_phase1_locators.py",
+      "file:webai_playwright_python/test_quick.py",
+      "file:webai_playwright_python/test_select_smart.py",
+      "file:webai_playwright_python/test_semantic_commands.py",
+      "file:webai_playwright_python/test_webai.py",
+      "file:webai_playwright_python/tests_e2e_page.html"
+    ],
+    "containerLabels": [
+      {
+        "name": "API Endpoint Smoke Tests",
+        "nodeIds": [
+          "file:webai_api_server/test_connection.py",
+          "file:webai_api_server/test_endpoint.py",
+          "file:webai_api_server/test_endpoints.py",
+          "file:webai_api_server/test_full_flow.py",
+          "file:webai_api_server/test_logging.py",
+          "file:webai_api_server/test_schema_changes.py"
+        ]
+      },
+      {
+        "name": "Cloud & RBAC Suites",
+        "nodeIds": [
+          "file:webai_api_server/test_phase1_config_and_postgres.py",
+          "file:webai_local_server/tests/test_dash_synthesize.py",
+          "file:webai_local_server/tests/test_dashboard_api.py",
+          "file:webai_local_server/tests/test_dashboard_skill_delete.py",
+          "file:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py",
+          "file:webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+          "file:webai_local_server/tests/test_phase4_containers_and_cloudrun.py",
+          "file:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py",
+          "file:webai_playwright_python/test_phase1_locators.py"
+        ]
+      },
+      {
+        "name": "Brain & Core Unit Tests",
+        "nodeIds": [
+          "file:webai_local_server/tests/conftest.py",
+          "file:webai_local_server/tests/test_action_normalization.py",
+          "file:webai_local_server/tests/test_agentic_data_extraction.py",
+          "file:webai_local_server/tests/test_cache.py",
+          "file:webai_local_server/tests/test_circuit_breaker_anti_loop.py",
+          "file:webai_local_server/tests/test_confidence.py",
+          "file:webai_local_server/tests/test_hermes_features.py",
+          "file:webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+          "file:webai_local_server/tests/test_normalize_task.py",
+          "file:webai_local_server/tests/test_retry_helpers.py",
+          "file:webai_local_server/tests/test_skill_synthesis_auto_save.py",
+          "file:webai_local_server/tests/test_success_rules.py",
+          "file:webai_local_server/tests/test_templates.py"
+        ]
+      },
+      {
+        "name": "Playwright & CDP Suites",
+        "nodeIds": [
+          "file:webai_playwright_python/test_agentic_extraction.py",
+          "file:webai_playwright_python/test_audio_transcriber.py",
+          "file:webai_playwright_python/test_cdp_fixes.py",
+          "file:webai_playwright_python/test_cdp_ids.py",
+          "file:webai_playwright_python/test_context_elements.py",
+          "file:webai_playwright_python/test_e2e_dropdowns.py",
+          "file:webai_playwright_python/test_error_logging.py",
+          "file:webai_playwright_python/test_event_bus_core.py",
+          "file:webai_playwright_python/test_multi_tab.py",
+          "file:webai_playwright_python/test_quick.py",
+          "file:webai_playwright_python/test_select_smart.py",
+          "file:webai_playwright_python/test_semantic_commands.py",
+          "file:webai_playwright_python/test_webai.py",
+          "file:webai_playwright_python/tests_e2e_page.html"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "layer:documentation",
+    "name": "Documentation, Memory Bank & Logs",
+    "description": "Architectural memory-bank knowledge base, onboarding walkthroughs, Cloud Run client demo runbook, agent rules, and sample extraction text artifacts.",
+    "nodeIds": [
+      "document:.agents/AGENTS.md",
+      "document:.agents/rules/graphify.md",
+      "document:.agents/workflows/graphify.md",
+      "file:.clinerules",
+      "document:CLIENT_DEMO_RUNBOOK.md",
+      "file:e",
+      "document:extracted_data.txt",
+      "document:graphify update.txt",
+      "document:implementation_plan.md",
+      "document:memory-bank/AI_RULES.md",
+      "file:memory-bank/activeContext",
+      "document:memory-bank/activeContext.md",
+      "document:memory-bank/decisionLog.md",
+      "document:memory-bank/how_to_run.md",
+      "document:memory-bank/productContext.md",
+      "document:memory-bank/progress.md",
+      "document:memory-bank/projectbrief.md",
+      "document:memory-bank/systemPatterns.md",
+      "document:memory-bank/techContext.md",
+      "document:test.txt",
+      "document:test_output.txt",
+      "document:walkthrough.md",
+      "document:webai_api_server/QUICK_START.md",
+      "document:webai_api_server/RESTART_INSTRUCTIONS.md",
+      "document:webai_api_server/SETUP_GUIDE.md",
+      "document:webai_api_server/START_SERVER.md",
+      "document:webai_local_server/extracted_output.txt",
+      "document:webai_playwright_python/README_QUICK_START.md",
+      "document:webai_playwright_python/extracted_data.txt",
+      "document:webai_playwright_python/generated_task.txt"
+    ],
+    "containerLabels": [
+      {
+        "name": "Agent & Graphify Rules",
+        "nodeIds": [
+          "document:.agents/AGENTS.md",
+          "document:.agents/rules/graphify.md",
+          "document:.agents/workflows/graphify.md",
+          "file:.clinerules",
+          "document:graphify update.txt"
+        ]
+      },
+      {
+        "name": "Architecture & Runbooks",
+        "nodeIds": [
+          "document:CLIENT_DEMO_RUNBOOK.md",
+          "document:implementation_plan.md",
+          "document:walkthrough.md",
+          "document:webai_api_server/QUICK_START.md",
+          "document:webai_api_server/RESTART_INSTRUCTIONS.md",
+          "document:webai_api_server/SETUP_GUIDE.md",
+          "document:webai_api_server/START_SERVER.md",
+          "document:webai_local_server/extracted_output.txt",
+          "document:webai_playwright_python/README_QUICK_START.md",
+          "document:webai_playwright_python/extracted_data.txt",
+          "document:webai_playwright_python/generated_task.txt"
+        ]
+      },
+      {
+        "name": "Sample Data & Snapshots",
+        "nodeIds": [
+          "file:e",
+          "document:extracted_data.txt",
+          "document:test.txt",
+          "document:test_output.txt"
+        ]
+      },
+      {
+        "name": "Memory Bank Knowledge",
+        "nodeIds": [
+          "document:memory-bank/AI_RULES.md",
+          "file:memory-bank/activeContext",
+          "document:memory-bank/activeContext.md",
+          "document:memory-bank/decisionLog.md",
+          "document:memory-bank/how_to_run.md",
+          "document:memory-bank/productContext.md",
+          "document:memory-bank/progress.md",
+          "document:memory-bank/projectbrief.md",
+          "document:memory-bank/systemPatterns.md",
+          "document:memory-bank/techContext.md"
+        ]
+      }
+    ]
+  }
+]

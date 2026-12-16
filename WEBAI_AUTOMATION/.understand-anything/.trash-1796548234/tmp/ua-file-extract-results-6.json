@@ -1,0 +1,94 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 1,
+  "filesSkipped": [
+    "webai_api_server/.dockerignore"
+  ],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 1,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 1
+    }
+  },
+  "results": [
+    {
+      "path": "webai_api_server/Dockerfile",
+      "language": "dockerfile",
+      "fileCategory": "infra",
+      "totalLines": 23,
+      "nonEmptyLines": 16,
+      "services": [
+        {
+          "name": "python",
+          "image": "python:3.11-slim",
+          "ports": [
+            8000
+          ],
+          "startLine": 1,
+          "endLine": 24
+        }
+      ],
+      "steps": [
+        {
+          "name": "FROM python:3.11-slim",
+          "startLine": 1,
+          "endLine": 1
+        },
+        {
+          "name": "ENV PYTHONDONTWRITEBYTECODE=1 \\",
+          "startLine": 3,
+          "endLine": 3
+        },
+        {
+          "name": "WORKDIR /app",
+          "startLine": 7,
+          "endLine": 7
+        },
+        {
+          "name": "RUN apt-get update && apt-get install -y --no-install-recommends",
+          "startLine": 9,
+          "endLine": 9
+        },
+        {
+          "name": "COPY requirements.txt .",
+          "startLine": 16,
+          "endLine": 16
+        },
+        {
+          "name": "RUN pip install --no-cache-dir -r requirements.txt",
+          "startLine": 17,
+          "endLine": 17
+        },
+        {
+          "name": "COPY . .",
+          "startLine": 19,
+          "endLine": 19
+        },
+        {
+          "name": "EXPOSE 8000",
+          "startLine": 21,
+          "endLine": 21
+        },
+        {
+          "name": "CMD [\"sh\", \"-c\", \"uvicorn main:app --host 0.0.0.0 --port ${PORT:",
+          "startLine": 23,
+          "endLine": 23
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "serviceCount": 1,
+        "stepCount": 9
+      }
+    }
+  ]
+}

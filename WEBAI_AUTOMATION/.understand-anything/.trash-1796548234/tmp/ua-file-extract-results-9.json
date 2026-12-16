@@ -1,0 +1,387 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 4,
+  "filesSkipped": [
+    ".dockerignore",
+    "extracted_data.txt",
+    "graphify update.txt",
+    "test.txt",
+    "test_output.txt"
+  ],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 4,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 4
+    }
+  },
+  "results": [
+    {
+      "path": "CLIENT_DEMO_RUNBOOK.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 74,
+      "nonEmptyLines": 57,
+      "sections": [
+        {
+          "heading": "WebAI Enterprise Cloud — Client Demo Runbook",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. Live Production Endpoints & Infrastructure",
+          "level": 2,
+          "line": 7
+        },
+        {
+          "heading": "2. Cloud Architecture Overview",
+          "level": 2,
+          "line": 19
+        },
+        {
+          "heading": "3. 10-Minute Live Client Demo Script",
+          "level": 2,
+          "line": 34
+        },
+        {
+          "heading": "Step 1 — Corporate SSO & RBAC Separation (2 min)",
+          "level": 3,
+          "line": 36
+        },
+        {
+          "heading": "Step 2 — Live Vision LLM & Guardrail Hot-Swap (2 min)",
+          "level": 3,
+          "line": 43
+        },
+        {
+          "heading": "Step 3 — Zero-Token Deterministic Playback & HITL Self-Healing (3 min)",
+          "level": 3,
+          "line": 48
+        },
+        {
+          "heading": "Step 4 — GCS Stateless Artifacts & Cloud Run Cost Guardrails (3 min)",
+          "level": 3,
+          "line": 53
+        },
+        {
+          "heading": "4. Verification Commands",
+          "level": 2,
+          "line": 66
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 9
+      }
+    },
+    {
+      "path": "implementation_plan.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 112,
+      "nonEmptyLines": 86,
+      "sections": [
+        {
+          "heading": "Implementation Plan — WebAI Front-End Automation Dashboard",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. Objective",
+          "level": 2,
+          "line": 10
+        },
+        {
+          "heading": "2. Architecture",
+          "level": 2,
+          "line": 17
+        },
+        {
+          "heading": "3. API Contract (Dashboard Server)",
+          "level": 2,
+          "line": 37
+        },
+        {
+          "heading": "4. CLI Refactoring (Workflow Requirement)",
+          "level": 2,
+          "line": 57
+        },
+        {
+          "heading": "5. Front-End",
+          "level": 2,
+          "line": 66
+        },
+        {
+          "heading": "6. Environment & Dependencies",
+          "level": 2,
+          "line": 79
+        },
+        {
+          "heading": "7. QA Plan",
+          "level": 2,
+          "line": 87
+        },
+        {
+          "heading": "8. Documentation Plan (Doc Agent)",
+          "level": 2,
+          "line": 100
+        },
+        {
+          "heading": "9. Safety",
+          "level": 2,
+          "line": 108
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 10
+      }
+    },
+    {
+      "path": "recorded_steps.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 100,
+      "nonEmptyLines": 100,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 0
+      }
+    },
+    {
+      "path": "walkthrough.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 571,
+      "nonEmptyLines": 442,
+      "sections": [
+        {
+          "heading": "🤖 WebAI Platform — A Beginner's Guide",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "📌 Start Here: What Is WebAI?",
+          "level": 2,
+          "line": 9
+        },
+        {
+          "heading": "A real-world analogy",
+          "level": 3,
+          "line": 13
+        },
+        {
+          "heading": "Why does this exist?",
+          "level": 3,
+          "line": 22
+        },
+        {
+          "heading": "🗺️ Project Folder Map",
+          "level": 2,
+          "line": 34
+        },
+        {
+          "heading": "🏭 The Big Picture in 60 Seconds",
+          "level": 2,
+          "line": 91
+        },
+        {
+          "heading": "🤝 How the Three Workers Talk to Each Other",
+          "level": 2,
+          "line": 116
+        },
+        {
+          "heading": "1. REST API (like sending mail) 📮",
+          "level": 3,
+          "line": 120
+        },
+        {
+          "heading": "2. WebSocket (like a phone call) 📞",
+          "level": 3,
+          "line": 126
+        },
+        {
+          "heading": "📦 Component 1: The Warehouse (`webai_api_server`)",
+          "level": 2,
+          "line": 136
+        },
+        {
+          "heading": "What it stores (think of each as a drawer in a filing cabinet)",
+          "level": 3,
+          "line": 142
+        },
+        {
+          "heading": "The most important files",
+          "level": 3,
+          "line": 153
+        },
+        {
+          "heading": "Security, explained simply",
+          "level": 3,
+          "line": 165
+        },
+        {
+          "heading": "🧠 Component 2: The Brain (`webai_local_server`)",
+          "level": 2,
+          "line": 173
+        },
+        {
+          "heading": "The main file: [`local_webai_server_guided.py`](webai_local_server/webai_local_server/local_webai_server_guided.py:1)",
+          "level": 3,
+          "line": 184
+        },
+        {
+          "heading": "Two modes of thinking",
+          "level": 3,
+          "line": 188
+        },
+        {
+          "heading": "How the AI planning loop works",
+          "level": 3,
+          "line": 199
+        },
+        {
+          "heading": "Things the Brain can tell the Hands to do",
+          "level": 3,
+          "line": 230
+        },
+        {
+          "heading": "Data extraction (scraping)",
+          "level": 3,
+          "line": 247
+        },
+        {
+          "heading": "🤖 Component 3: The Hands (`webai_playwright_python`)",
+          "level": 2,
+          "line": 259
+        },
+        {
+          "heading": "A) Recording Mode — watching you",
+          "level": 3,
+          "line": 265
+        },
+        {
+          "heading": "B) Playback Mode — doing it for you",
+          "level": 3,
+          "line": 280
+        },
+        {
+          "heading": "🔑 The Secret Sauce: Self-Healing (Why WebAI Beats UiPath)",
+          "level": 2,
+          "line": 295
+        },
+        {
+          "heading": "The problem with old tools",
+          "level": 3,
+          "line": 299
+        },
+        {
+          "heading": "WebAI's solution: 10 spare keys",
+          "level": 3,
+          "line": 312
+        },
+        {
+          "heading": "📋 Step-by-Step: How to Actually Use It",
+          "level": 2,
+          "line": 337
+        },
+        {
+          "heading": "First-time setup (do this once)",
+          "level": 3,
+          "line": 341
+        },
+        {
+          "heading": "Starting the system (3 terminals, kept running)",
+          "level": 3,
+          "line": 377
+        },
+        {
+          "heading": "Using the system (a 4th terminal)",
+          "level": 3,
+          "line": 401
+        },
+        {
+          "heading": "Existing test credentials (already in the database)",
+          "level": 3,
+          "line": 422
+        },
+        {
+          "heading": "📊 Data Extraction, Made Simple",
+          "level": 2,
+          "line": 433
+        },
+        {
+          "heading": "While recording",
+          "level": 3,
+          "line": 437
+        },
+        {
+          "heading": "While replaying",
+          "level": 3,
+          "line": 446
+        },
+        {
+          "heading": "Table extraction with pagination",
+          "level": 3,
+          "line": 451
+        },
+        {
+          "heading": "✅ What's Built vs. 🔲 What's Coming",
+          "level": 2,
+          "line": 462
+        },
+        {
+          "heading": "✅ Already working",
+          "level": 3,
+          "line": 464
+        },
+        {
+          "heading": "🔲 Not yet built (future plans)",
+          "level": 3,
+          "line": 479
+        },
+        {
+          "heading": "🛠️ Common Problems & Fixes",
+          "level": 2,
+          "line": 490
+        },
+        {
+          "heading": "📖 Glossary (every technical term, defined in one line)",
+          "level": 2,
+          "line": 506
+        },
+        {
+          "heading": "🎯 TL;DR (Too Long; Didn't Read)",
+          "level": 2,
+          "line": 546
+        },
+        {
+          "heading": "📚 Where to Learn More",
+          "level": 2,
+          "line": 561
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 41
+      }
+    }
+  ]
+}

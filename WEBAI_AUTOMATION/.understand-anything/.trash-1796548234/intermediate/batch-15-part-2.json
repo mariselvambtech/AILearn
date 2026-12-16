@@ -1,0 +1,1199 @@
+{
+  "nodes": [
+    {
+      "id": "document:webai_local_server/webai_dashboard/requirements.txt",
+      "type": "document",
+      "name": "requirements.txt",
+      "filePath": "webai_local_server/webai_dashboard/requirements.txt",
+      "language": "txt",
+      "lineRange": [
+        1,
+        13
+      ],
+      "summary": "Python dependency specification for the WebAI Dashboard Server (FastAPI, uvicorn, httpx, websockets).",
+      "tags": [
+        "requirements-txt",
+        "dashboard-deps",
+        "python-packages"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_local_server/webai_dashboard/static/index.html",
+      "type": "file",
+      "name": "index.html",
+      "filePath": "webai_local_server/webai_dashboard/static/index.html",
+      "language": "html",
+      "lineRange": [
+        1,
+        339
+      ],
+      "summary": "Single-page dashboard markup defining service health badges, SSO/API-key auth modal, automations grid, skills, executions, and system settings modals.",
+      "tags": [
+        "dashboard-html",
+        "spa-markup",
+        "ui-modals"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:webai_local_server/webai_dashboard/static/styles.css",
+      "type": "file",
+      "name": "styles.css",
+      "filePath": "webai_local_server/webai_dashboard/static/styles.css",
+      "language": "css",
+      "lineRange": [
+        1,
+        829
+      ],
+      "summary": "Stylesheet for the WebAI Automation Dashboard defining dark-mode layout, cards, badges, tables, modals, and responsive styles.",
+      "tags": [
+        "dashboard-css",
+        "ui-styling",
+        "responsive-layout"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:webai_local_server/webai_dashboard/static/app.js",
+      "type": "file",
+      "name": "app.js",
+      "filePath": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "lineRange": [
+        1,
+        959
+      ],
+      "summary": "Dependency-free SPA front-end driving authentication/SSO, RBAC UI gating, automation CRUD/playback, skill synthesis/execution, live log polling, and settings.",
+      "tags": [
+        "dashboard-spa",
+        "rbac-ui",
+        "frontend-logic"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/static/app.js:api",
+      "type": "function",
+      "name": "api",
+      "filePath": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "lineRange": [
+        58,
+        78
+      ],
+      "summary": "Fetch wrapper attaching API key or JWT bearer headers and normalizing JSON error payloads from dashboard endpoints.",
+      "tags": [
+        "http-client",
+        "auth-headers",
+        "api-wrapper"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/static/app.js:refreshHealth",
+      "type": "function",
+      "name": "refreshHealth",
+      "filePath": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "lineRange": [
+        81,
+        92
+      ],
+      "summary": "Polls /api/health and updates header status badges for API, AI server, and Ollama.",
+      "tags": [
+        "health-check",
+        "status-badges",
+        "polling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/static/app.js:setSession",
+      "type": "function",
+      "name": "setSession",
+      "filePath": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "lineRange": [
+        117,
+        131
+      ],
+      "summary": "Persists authenticated API key, username, JWT token, and role claims to state and localStorage, then updates auth and RBAC UI.",
+      "tags": [
+        "session-state",
+        "local-storage",
+        "auth-flow"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/static/app.js:clearSession",
+      "type": "function",
+      "name": "clearSession",
+      "filePath": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "lineRange": [
+        133,
+        144
+      ],
+      "summary": "Clears stored session credentials and refreshes auth display and RBAC UI controls.",
+      "tags": [
+        "session-reset",
+        "logout",
+        "auth-flow"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/static/app.js:renderAuthArea",
+      "type": "function",
+      "name": "renderAuthArea",
+      "filePath": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "lineRange": [
+        146,
+        187
+      ],
+      "summary": "Renders login/logout buttons, user chip, RBAC role badge, department, and settings visibility based on current session.",
+      "tags": [
+        "auth-ui",
+        "role-badge",
+        "dom-render"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/static/app.js:applyRbacUI",
+      "type": "function",
+      "name": "applyRbacUI",
+      "filePath": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "lineRange": [
+        189,
+        211
+      ],
+      "summary": "Enforces ADMIN and DEVELOPER role visibility across delete, record, import, synthesize, and system settings controls.",
+      "tags": [
+        "rbac-gating",
+        "role-permissions",
+        "dom-ui"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/static/app.js:handleSsoLogin",
+      "type": "function",
+      "name": "handleSsoLogin",
+      "filePath": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "lineRange": [
+        213,
+        237
+      ],
+      "summary": "Submits corporate SSO credentials to /api/auth/sso-login and initializes session state on success.",
+      "tags": [
+        "sso-login",
+        "auth-handler",
+        "jwt-session"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/static/app.js:handleLogin",
+      "type": "function",
+      "name": "handleLogin",
+      "filePath": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "lineRange": [
+        239,
+        254
+      ],
+      "summary": "Submits username/password credentials to /api/auth/login and saves the returned API key session.",
+      "tags": [
+        "login-handler",
+        "auth-flow",
+        "api-call"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/static/app.js:handleRegister",
+      "type": "function",
+      "name": "handleRegister",
+      "filePath": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "lineRange": [
+        256,
+        279
+      ],
+      "summary": "Submits registration details to /api/auth/register and activates the newly created user session.",
+      "tags": [
+        "user-registration",
+        "auth-handler",
+        "api-call"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/static/app.js:loadAutomations",
+      "type": "function",
+      "name": "loadAutomations",
+      "filePath": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "lineRange": [
+        298,
+        312
+      ],
+      "summary": "Fetches the user's automations list from /api/automations and triggers grid rendering.",
+      "tags": [
+        "automations-fetch",
+        "api-call",
+        "dashboard-data"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/static/app.js:renderAutomations",
+      "type": "function",
+      "name": "renderAutomations",
+      "filePath": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "lineRange": [
+        314,
+        391
+      ],
+      "summary": "Renders automation cards with hostnames, step counts, Run/Steps/Synthesize/Delete actions, and RBAC visibility.",
+      "tags": [
+        "automation-cards",
+        "dom-render",
+        "ui-actions"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/static/app.js:openRunModal",
+      "type": "function",
+      "name": "openRunModal",
+      "filePath": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "lineRange": [
+        400,
+        421
+      ],
+      "summary": "Opens the automation run modal, loading step-derived variable placeholders or cached overrides.",
+      "tags": [
+        "run-modal",
+        "variable-inputs",
+        "ui-modal"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/static/app.js:confirmRun",
+      "type": "function",
+      "name": "confirmRun",
+      "filePath": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "lineRange": [
+        423,
+        440
+      ],
+      "summary": "Submits run parameters to /api/automations/{id}/run and starts fast execution polling.",
+      "tags": [
+        "automation-run",
+        "api-call",
+        "polling-trigger"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/static/app.js:openStepsModal",
+      "type": "function",
+      "name": "openStepsModal",
+      "filePath": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "lineRange": [
+        443,
+        463
+      ],
+      "summary": "Fetches and displays recorded JSON steps for a selected automation inside the steps inspection modal.",
+      "tags": [
+        "steps-modal",
+        "json-viewer",
+        "ui-modal"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/static/app.js:confirmDelete",
+      "type": "function",
+      "name": "confirmDelete",
+      "filePath": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "lineRange": [
+        475,
+        494
+      ],
+      "summary": "Deletes the selected automation via DELETE /api/automations/{id}, invalidates steps cache, and reloads the grid.",
+      "tags": [
+        "automation-delete",
+        "cache-invalidation",
+        "api-call"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/static/app.js:handleImport",
+      "type": "function",
+      "name": "handleImport",
+      "filePath": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "lineRange": [
+        497,
+        524
+      ],
+      "summary": "Parses JSON step payloads and imports a new automation via POST /api/automations/import.",
+      "tags": [
+        "automation-import",
+        "json-upload",
+        "api-call"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/static/app.js:handleRecord",
+      "type": "function",
+      "name": "handleRecord",
+      "filePath": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "lineRange": [
+        527,
+        557
+      ],
+      "summary": "Starts a live browser recording session via POST /api/automations/record and triggers execution polling.",
+      "tags": [
+        "live-recording",
+        "recorder-launch",
+        "api-call"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/static/app.js:loadExecutions",
+      "type": "function",
+      "name": "loadExecutions",
+      "filePath": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "lineRange": [
+        560,
+        601
+      ],
+      "summary": "Fetches recent execution records, detects active runs, reconciles stale rows, and renders the execution table.",
+      "tags": [
+        "executions-fetch",
+        "status-polling",
+        "table-update"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/static/app.js:renderExecutions",
+      "type": "function",
+      "name": "renderExecutions",
+      "filePath": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "lineRange": [
+        603,
+        625
+      ],
+      "summary": "Renders execution history rows with status pills, timestamps, and log modal triggers.",
+      "tags": [
+        "executions-table",
+        "dom-render",
+        "status-pills"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/static/app.js:openLogsModal",
+      "type": "function",
+      "name": "openLogsModal",
+      "filePath": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "lineRange": [
+        632,
+        647
+      ],
+      "summary": "Fetches execution logs from /api/executions/{id}/logs and displays formatted entries in the logs modal.",
+      "tags": [
+        "logs-modal",
+        "log-viewer",
+        "api-call"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/static/app.js:startExecutionsPolling",
+      "type": "function",
+      "name": "startExecutionsPolling",
+      "filePath": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "lineRange": [
+        650,
+        659
+      ],
+      "summary": "Configures adaptive interval polling for executions (fast when runs are active, slower when idle).",
+      "tags": [
+        "adaptive-polling",
+        "interval-timer",
+        "executions-sync"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/static/app.js:loadSkills",
+      "type": "function",
+      "name": "loadSkills",
+      "filePath": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "lineRange": [
+        669,
+        682
+      ],
+      "summary": "Fetches synthesized AI skills from /api/skills and renders the skills panel.",
+      "tags": [
+        "skills-fetch",
+        "api-call",
+        "dashboard-data"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/static/app.js:handleSynthesize",
+      "type": "function",
+      "name": "handleSynthesize",
+      "filePath": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "lineRange": [
+        684,
+        703
+      ],
+      "summary": "Triggers AI skill synthesis from a recorded automation via POST /api/automations/{id}/synthesize.",
+      "tags": [
+        "skill-synthesis",
+        "api-call",
+        "ui-action"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/static/app.js:renderSkills",
+      "type": "function",
+      "name": "renderSkills",
+      "filePath": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "lineRange": [
+        705,
+        750
+      ],
+      "summary": "Renders synthesized skill cards with parameter input forms, execute triggers, and delete buttons.",
+      "tags": [
+        "skills-cards",
+        "dom-render",
+        "parameter-forms"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/static/app.js:deleteSkill",
+      "type": "function",
+      "name": "deleteSkill",
+      "filePath": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "lineRange": [
+        752,
+        765
+      ],
+      "summary": "Prompts for confirmation and deletes a synthesized skill via DELETE /api/skills/{slug}.",
+      "tags": [
+        "skill-delete",
+        "api-call",
+        "ui-action"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/static/app.js:handleSkillExecute",
+      "type": "function",
+      "name": "handleSkillExecute",
+      "filePath": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "lineRange": [
+        767,
+        791
+      ],
+      "summary": "Collects skill parameters from the card form and runs POST /api/skills/{id}/execute.",
+      "tags": [
+        "skill-execution",
+        "form-submit",
+        "api-call"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/static/app.js:handleAutonomousRun",
+      "type": "function",
+      "name": "handleAutonomousRun",
+      "filePath": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "lineRange": [
+        794,
+        831
+      ],
+      "summary": "Dispatches an autonomous natural-language browser task via POST /api/autonomous/run and starts polling.",
+      "tags": [
+        "autonomous-run",
+        "task-dispatch",
+        "api-call"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/static/app.js:loadSystemSettings",
+      "type": "function",
+      "name": "loadSystemSettings",
+      "filePath": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "lineRange": [
+        841,
+        859
+      ],
+      "summary": "Loads runtime settings from /api/settings into the System Settings modal form fields.",
+      "tags": [
+        "system-settings",
+        "form-population",
+        "api-call"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/static/app.js:saveSystemSettings",
+      "type": "function",
+      "name": "saveSystemSettings",
+      "filePath": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "lineRange": [
+        861,
+        894
+      ],
+      "summary": "Validates ADMIN role and persists updated runtime settings via PUT /api/settings.",
+      "tags": [
+        "system-settings",
+        "admin-action",
+        "api-call"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/static/app.js:bindEvents",
+      "type": "function",
+      "name": "bindEvents",
+      "filePath": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "lineRange": [
+        896,
+        937
+      ],
+      "summary": "Attaches DOM event listeners for navigation tabs, auth modals, automation forms, autonomous runs, and settings.",
+      "tags": [
+        "event-binding",
+        "dom-listeners",
+        "spa-init"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:api",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:refreshHealth",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:setSession",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:clearSession",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:renderAuthArea",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:applyRbacUI",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:handleSsoLogin",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:handleLogin",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:handleRegister",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:loadAutomations",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:renderAutomations",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:openRunModal",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:confirmRun",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:openStepsModal",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:confirmDelete",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:handleImport",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:handleRecord",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:loadExecutions",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:renderExecutions",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:openLogsModal",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:startExecutionsPolling",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:loadSkills",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:handleSynthesize",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:renderSkills",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:deleteSkill",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:handleSkillExecute",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:handleAutonomousRun",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:loadSystemSettings",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:saveSystemSettings",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:bindEvents",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:bindEvents",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:clearSession",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:bindEvents",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:loadAutomations",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:bindEvents",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:loadExecutions",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:bindEvents",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:loadSkills",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:bindEvents",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:refreshHealth",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:clearSession",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:applyRbacUI",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:clearSession",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:renderAuthArea",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:confirmDelete",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:api",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:confirmDelete",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:loadAutomations",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:confirmRun",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:api",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:confirmRun",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:startExecutionsPolling",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:deleteSkill",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:api",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:deleteSkill",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:loadSkills",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:handleAutonomousRun",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:api",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:handleAutonomousRun",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:startExecutionsPolling",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:handleImport",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:api",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:handleImport",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:loadAutomations",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:handleLogin",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:api",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:handleLogin",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:setSession",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:handleRecord",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:api",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:handleRecord",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:startExecutionsPolling",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:handleRegister",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:api",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:handleRegister",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:setSession",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:handleSkillExecute",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:api",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:handleSsoLogin",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:api",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:handleSsoLogin",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:setSession",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:handleSynthesize",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:api",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:handleSynthesize",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:loadSkills",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:loadAutomations",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:api",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:loadAutomations",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:clearSession",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:loadAutomations",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:renderAutomations",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:loadExecutions",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:api",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:loadExecutions",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:loadAutomations",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:loadExecutions",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:renderExecutions",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:loadSkills",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:api",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:loadSkills",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:renderAutomations",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:loadSkills",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:renderSkills",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:loadSystemSettings",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:api",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:openLogsModal",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:api",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:openRunModal",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:api",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:openStepsModal",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:api",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:refreshHealth",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:api",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:renderAutomations",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:handleSynthesize",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:renderAutomations",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:openRunModal",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:renderAutomations",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:openStepsModal",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:renderExecutions",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:openLogsModal",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:saveSystemSettings",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:api",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:setSession",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:applyRbacUI",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:setSession",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:renderAuthArea",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/static/app.js:startExecutionsPolling",
+      "target": "function:webai_local_server/webai_dashboard/static/app.js:loadExecutions",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/index.html",
+      "target": "file:webai_local_server/webai_dashboard/static/app.js",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/index.html",
+      "target": "file:webai_local_server/webai_dashboard/static/styles.css",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "document:webai_local_server/webai_dashboard/requirements.txt",
+      "target": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

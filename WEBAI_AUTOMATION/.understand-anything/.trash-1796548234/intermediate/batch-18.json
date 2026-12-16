@@ -1,0 +1,124 @@
+{
+  "batchIndex": 18,
+  "nodes": [
+    {
+      "id": "config:webai_playwright_python/skills/hitl_memory.json",
+      "type": "config",
+      "name": "hitl_memory.json",
+      "filePath": "webai_playwright_python/skills/hitl_memory.json",
+      "language": "json",
+      "lineRange": [
+        1,
+        114
+      ],
+      "summary": "Local JSON fallback store of Human-in-the-Loop learned recovery entries keyed by URL pattern, domain, blocker context, and recorded recovery steps.",
+      "tags": [
+        "hitl-memory",
+        "recovery-knowledge",
+        "json-store",
+        "fallback-cache"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "config:webai_playwright_python/skills/sastra_courses.json",
+      "type": "config",
+      "name": "sastra_courses.json",
+      "filePath": "webai_playwright_python/skills/sastra_courses.json",
+      "language": "json",
+      "lineRange": [
+        1,
+        123
+      ],
+      "summary": "Synthesized AI skill recipe automating navigation of sastra.edu Academics/Schools pages to list university courses.",
+      "tags": [
+        "synthesized-skill",
+        "sastra-university",
+        "json-recipe",
+        "course-lookup"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "config:webai_playwright_python/skills/skills_registry.json",
+      "type": "config",
+      "name": "skills_registry.json",
+      "filePath": "webai_playwright_python/skills/skills_registry.json",
+      "language": "json",
+      "lineRange": [
+        1,
+        15
+      ],
+      "summary": "JSON registry indexing synthesized skills with skill names, slugs, descriptions, recipe paths, and recorded step paths.",
+      "tags": [
+        "skills-registry",
+        "skill-index",
+        "json-config"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:webai_playwright_python/skills/updated_sastra_courses.json",
+      "type": "config",
+      "name": "updated_sastra_courses.json",
+      "filePath": "webai_playwright_python/skills/updated_sastra_courses.json",
+      "language": "json",
+      "lineRange": [
+        1,
+        61
+      ],
+      "summary": "Updated synthesized AI skill recipe navigating sastra.edu Admissions using role-based locators to list courses.",
+      "tags": [
+        "synthesized-skill",
+        "sastra-university",
+        "json-recipe",
+        "updated-skill"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "config:webai_playwright_python/skills/hitl_memory.json",
+      "target": "file:webai_playwright_python/webai_playwright/hitl_memory_store.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:webai_playwright_python/skills/skills_registry.json",
+      "target": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:webai_playwright_python/skills/sastra_courses.json",
+      "target": "file:webai_playwright_python/run_skill.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:webai_playwright_python/skills/sastra_courses.json",
+      "target": "file:webai_local_server/webai_local_server/intent_router.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:webai_playwright_python/skills/updated_sastra_courses.json",
+      "target": "file:webai_playwright_python/run_skill.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:webai_playwright_python/skills/updated_sastra_courses.json",
+      "target": "file:webai_local_server/webai_local_server/intent_router.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    }
+  ]
+}

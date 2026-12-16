@@ -1,0 +1,70 @@
+{
+  "projectRoot": "D:\\AI\\AILearn\\WEBAI_AUTOMATION",
+  "batchFiles": [
+    {
+      "path": ".dockerignore",
+      "language": "unknown",
+      "sizeLines": 35,
+      "fileCategory": "infra"
+    },
+    {
+      "path": "CLIENT_DEMO_RUNBOOK.md",
+      "language": "markdown",
+      "sizeLines": 74,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "extracted_data.txt",
+      "language": "txt",
+      "sizeLines": 10,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "graphify update.txt",
+      "language": "txt",
+      "sizeLines": 4,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "implementation_plan.md",
+      "language": "markdown",
+      "sizeLines": 112,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "recorded_steps.json",
+      "language": "json",
+      "sizeLines": 99,
+      "fileCategory": "config"
+    },
+    {
+      "path": "test.txt",
+      "language": "txt",
+      "sizeLines": 10,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "test_output.txt",
+      "language": "txt",
+      "sizeLines": 122,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "walkthrough.md",
+      "language": "markdown",
+      "sizeLines": 571,
+      "fileCategory": "docs"
+    }
+  ],
+  "batchImportData": {
+    ".dockerignore": [],
+    "CLIENT_DEMO_RUNBOOK.md": [],
+    "extracted_data.txt": [],
+    "graphify update.txt": [],
+    "implementation_plan.md": [],
+    "recorded_steps.json": [],
+    "test.txt": [],
+    "test_output.txt": [],
+    "walkthrough.md": []
+  }
+}

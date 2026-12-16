@@ -1,0 +1,1330 @@
+{
+  "name": "WEBAI_AUTOMATION",
+  "description": "Enterprise AI-powered web automation platform combining multi-locator Playwright recording/playback, FastAPI REST/PostgreSQL/MSSQL orchestration, a SPA dashboard with Corporate SSO/RBAC, and a multi-provider Vision LLM brain deployable to Google Cloud Run. Note: this project has over 100 source files; consider scoping analysis to a subdirectory for faster results.",
+  "languages": [
+    "config",
+    "css",
+    "dockerfile",
+    "html",
+    "javascript",
+    "json",
+    "markdown",
+    "powershell",
+    "python",
+    "shell",
+    "toml",
+    "txt",
+    "unknown"
+  ],
+  "frameworks": [
+    "FastAPI",
+    "SQLAlchemy",
+    "Pydantic",
+    "Uvicorn",
+    "Playwright",
+    "Pytest",
+    "Docker"
+  ],
+  "files": [
+    {
+      "path": ".agents/AGENTS.md",
+      "language": "markdown",
+      "sizeLines": 15,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".agents/rules/graphify.md",
+      "language": "markdown",
+      "sizeLines": 14,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".agents/workflows/graphify.md",
+      "language": "markdown",
+      "sizeLines": 10,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".clinerules",
+      "language": "unknown",
+      "sizeLines": 14,
+      "fileCategory": "code"
+    },
+    {
+      "path": ".dockerignore",
+      "language": "unknown",
+      "sizeLines": 35,
+      "fileCategory": "infra"
+    },
+    {
+      "path": "CLIENT_DEMO_RUNBOOK.md",
+      "language": "markdown",
+      "sizeLines": 74,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "e",
+      "language": "unknown",
+      "sizeLines": 239,
+      "fileCategory": "code"
+    },
+    {
+      "path": "extracted_data.txt",
+      "language": "txt",
+      "sizeLines": 10,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "graphify update.txt",
+      "language": "txt",
+      "sizeLines": 4,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "implementation_plan.md",
+      "language": "markdown",
+      "sizeLines": 112,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "memory-bank/AI_RULES.md",
+      "language": "markdown",
+      "sizeLines": 101,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "memory-bank/activeContext",
+      "language": "unknown",
+      "sizeLines": 276,
+      "fileCategory": "code"
+    },
+    {
+      "path": "memory-bank/activeContext.md",
+      "language": "markdown",
+      "sizeLines": 785,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "memory-bank/decisionLog.md",
+      "language": "markdown",
+      "sizeLines": 925,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "memory-bank/how_to_run.md",
+      "language": "markdown",
+      "sizeLines": 162,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "memory-bank/productContext.md",
+      "language": "markdown",
+      "sizeLines": 162,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "memory-bank/progress.md",
+      "language": "markdown",
+      "sizeLines": 286,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "memory-bank/projectbrief.md",
+      "language": "markdown",
+      "sizeLines": 100,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "memory-bank/systemPatterns.md",
+      "language": "markdown",
+      "sizeLines": 464,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "memory-bank/techContext.md",
+      "language": "markdown",
+      "sizeLines": 310,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "recorded_steps.json",
+      "language": "json",
+      "sizeLines": 99,
+      "fileCategory": "config"
+    },
+    {
+      "path": "run_hybrid.py",
+      "language": "python",
+      "sizeLines": 195,
+      "fileCategory": "code"
+    },
+    {
+      "path": "scripts/deploy_gcp_cloudrun.ps1",
+      "language": "powershell",
+      "sizeLines": 157,
+      "fileCategory": "script"
+    },
+    {
+      "path": "scripts/deploy_gcp_cloudrun.sh",
+      "language": "shell",
+      "sizeLines": 113,
+      "fileCategory": "script"
+    },
+    {
+      "path": "scripts/graphify_to_mermaid.py",
+      "language": "python",
+      "sizeLines": 217,
+      "fileCategory": "code"
+    },
+    {
+      "path": "test.txt",
+      "language": "txt",
+      "sizeLines": 10,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "test_output.txt",
+      "language": "txt",
+      "sizeLines": 122,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "walkthrough.md",
+      "language": "markdown",
+      "sizeLines": 571,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "web",
+      "language": "unknown",
+      "sizeLines": 76,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/.dockerignore",
+      "language": "unknown",
+      "sizeLines": 32,
+      "fileCategory": "infra"
+    },
+    {
+      "path": "webai_api_server/Dockerfile",
+      "language": "dockerfile",
+      "sizeLines": 23,
+      "fileCategory": "infra"
+    },
+    {
+      "path": "webai_api_server/QUICK_START.md",
+      "language": "markdown",
+      "sizeLines": 406,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "webai_api_server/RESTART_INSTRUCTIONS.md",
+      "language": "markdown",
+      "sizeLines": 48,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "webai_api_server/SETUP_GUIDE.md",
+      "language": "markdown",
+      "sizeLines": 267,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "webai_api_server/START_SERVER.md",
+      "language": "markdown",
+      "sizeLines": 7,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "webai_api_server/__init__.py",
+      "language": "python",
+      "sizeLines": 3,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/add_log_retention_column.py",
+      "language": "python",
+      "sizeLines": 36,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/auth.py",
+      "language": "python",
+      "sizeLines": 276,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/check_executions.py",
+      "language": "python",
+      "sizeLines": 35,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/crud.py",
+      "language": "python",
+      "sizeLines": 832,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/database.py",
+      "language": "python",
+      "sizeLines": 173,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/encryption.py",
+      "language": "python",
+      "sizeLines": 149,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/init_db.py",
+      "language": "python",
+      "sizeLines": 106,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/log_crud.py",
+      "language": "python",
+      "sizeLines": 248,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/log_schemas.py",
+      "language": "python",
+      "sizeLines": 60,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/main.py",
+      "language": "python",
+      "sizeLines": 762,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/migrate_hitl_memory.py",
+      "language": "python",
+      "sizeLines": 46,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/migrate_indexes.py",
+      "language": "python",
+      "sizeLines": 71,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/migrate_ist_and_automation_id.py",
+      "language": "python",
+      "sizeLines": 120,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/models.py",
+      "language": "python",
+      "sizeLines": 342,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/requirements.txt",
+      "language": "txt",
+      "sizeLines": 16,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "webai_api_server/run.py",
+      "language": "python",
+      "sizeLines": 26,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/schemas.py",
+      "language": "python",
+      "sizeLines": 218,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/test_connection.py",
+      "language": "python",
+      "sizeLines": 42,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/test_endpoint.py",
+      "language": "python",
+      "sizeLines": 13,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/test_endpoints.py",
+      "language": "python",
+      "sizeLines": 67,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/test_full_flow.py",
+      "language": "python",
+      "sizeLines": 86,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/test_logging.py",
+      "language": "python",
+      "sizeLines": 107,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/test_phase1_config_and_postgres.py",
+      "language": "python",
+      "sizeLines": 266,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/test_schema_changes.py",
+      "language": "python",
+      "sizeLines": 72,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/timezone_fix.py",
+      "language": "python",
+      "sizeLines": 29,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/utils.py",
+      "language": "python",
+      "sizeLines": 134,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/view_database.py",
+      "language": "python",
+      "sizeLines": 59,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/Dockerfile",
+      "language": "dockerfile",
+      "sizeLines": 42,
+      "fileCategory": "infra"
+    },
+    {
+      "path": "webai_local_server/extracted_output.txt",
+      "language": "txt",
+      "sizeLines": 57,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "webai_local_server/local_webai_server.py",
+      "language": "python",
+      "sizeLines": 16,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/pytest.ini",
+      "language": "config",
+      "sizeLines": 3,
+      "fileCategory": "config"
+    },
+    {
+      "path": "webai_local_server/start_cloud_services.py",
+      "language": "python",
+      "sizeLines": 105,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/conftest.py",
+      "language": "python",
+      "sizeLines": 6,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_action_normalization.py",
+      "language": "python",
+      "sizeLines": 99,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_agentic_data_extraction.py",
+      "language": "python",
+      "sizeLines": 161,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_cache.py",
+      "language": "python",
+      "sizeLines": 6,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_circuit_breaker_anti_loop.py",
+      "language": "python",
+      "sizeLines": 189,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_confidence.py",
+      "language": "python",
+      "sizeLines": 14,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_dash_synthesize.py",
+      "language": "python",
+      "sizeLines": 54,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_dashboard_api.py",
+      "language": "python",
+      "sizeLines": 474,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_dashboard_skill_delete.py",
+      "language": "python",
+      "sizeLines": 113,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_hermes_features.py",
+      "language": "python",
+      "sizeLines": 43,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "language": "python",
+      "sizeLines": 530,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_normalize_task.py",
+      "language": "python",
+      "sizeLines": 14,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py",
+      "language": "python",
+      "sizeLines": 283,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+      "language": "python",
+      "sizeLines": 352,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_phase4_containers_and_cloudrun.py",
+      "language": "python",
+      "sizeLines": 136,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_phase5_enterprise_load_and_demo.py",
+      "language": "python",
+      "sizeLines": 432,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_retry_helpers.py",
+      "language": "python",
+      "sizeLines": 11,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_skill_synthesis_auto_save.py",
+      "language": "python",
+      "sizeLines": 131,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_success_rules.py",
+      "language": "python",
+      "sizeLines": 15,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_templates.py",
+      "language": "python",
+      "sizeLines": 15,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/webai_dashboard/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "language": "python",
+      "sizeLines": 1457,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/webai_dashboard/process_manager.py",
+      "language": "python",
+      "sizeLines": 226,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/webai_dashboard/requirements.txt",
+      "language": "txt",
+      "sizeLines": 13,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "sizeLines": 958,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/webai_dashboard/static/index.html",
+      "language": "html",
+      "sizeLines": 338,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "webai_local_server/webai_dashboard/static/styles.css",
+      "language": "css",
+      "sizeLines": 828,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "webai_local_server/webai_local_server/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/webai_local_server/intent_router.py",
+      "language": "python",
+      "sizeLines": 346,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/webai_local_server/kimi_client.py",
+      "language": "python",
+      "sizeLines": 156,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/webai_local_server/local_webai_server.py",
+      "language": "python",
+      "sizeLines": 12,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "language": "python",
+      "sizeLines": 2895,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/webai_local_server/server_logger.py",
+      "language": "python",
+      "sizeLines": 167,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/webai_local_server/vision_llm_router.py",
+      "language": "python",
+      "sizeLines": 292,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/Dockerfile",
+      "language": "dockerfile",
+      "sizeLines": 15,
+      "fileCategory": "infra"
+    },
+    {
+      "path": "webai_playwright_python/README_QUICK_START.md",
+      "language": "markdown",
+      "sizeLines": 34,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "webai_playwright_python/add_test_docs.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/dash_synthesize.py",
+      "language": "python",
+      "sizeLines": 101,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/extracted_data.txt",
+      "language": "txt",
+      "sizeLines": 10,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "webai_playwright_python/generated_task.txt",
+      "language": "txt",
+      "sizeLines": 1,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "webai_playwright_python/import_to_database.py",
+      "language": "python",
+      "sizeLines": 216,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/pyproject.toml",
+      "language": "toml",
+      "sizeLines": 10,
+      "fileCategory": "config"
+    },
+    {
+      "path": "webai_playwright_python/record_then_run.py",
+      "language": "python",
+      "sizeLines": 152,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/recorded_steps.json",
+      "language": "json",
+      "sizeLines": 365,
+      "fileCategory": "config"
+    },
+    {
+      "path": "webai_playwright_python/requirements.txt",
+      "language": "txt",
+      "sizeLines": 4,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "webai_playwright_python/run_autonomous.py",
+      "language": "python",
+      "sizeLines": 235,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/run_from_database.py",
+      "language": "python",
+      "sizeLines": 335,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/run_from_task_txt.py",
+      "language": "python",
+      "sizeLines": 46,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/run_from_task_txt_guided.py",
+      "language": "python",
+      "sizeLines": 61,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/run_skill.py",
+      "language": "python",
+      "sizeLines": 103,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/skills/hitl_memory.json",
+      "language": "json",
+      "sizeLines": 114,
+      "fileCategory": "config"
+    },
+    {
+      "path": "webai_playwright_python/skills/sastra_courses.json",
+      "language": "json",
+      "sizeLines": 123,
+      "fileCategory": "config"
+    },
+    {
+      "path": "webai_playwright_python/skills/sastra_courses/recorded_steps.json",
+      "language": "json",
+      "sizeLines": 113,
+      "fileCategory": "config"
+    },
+    {
+      "path": "webai_playwright_python/skills/skills_registry.json",
+      "language": "json",
+      "sizeLines": 15,
+      "fileCategory": "config"
+    },
+    {
+      "path": "webai_playwright_python/skills/updated_sastra_courses.json",
+      "language": "json",
+      "sizeLines": 61,
+      "fileCategory": "config"
+    },
+    {
+      "path": "webai_playwright_python/skills/updated_sastra_courses/recorded_steps.json",
+      "language": "json",
+      "sizeLines": 51,
+      "fileCategory": "config"
+    },
+    {
+      "path": "webai_playwright_python/synthesize_from_db.py",
+      "language": "python",
+      "sizeLines": 144,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/synthesize_latest.py",
+      "language": "python",
+      "sizeLines": 48,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/synthesized_skill.json",
+      "language": "json",
+      "sizeLines": 375,
+      "fileCategory": "config"
+    },
+    {
+      "path": "webai_playwright_python/test_agentic_extraction.py",
+      "language": "python",
+      "sizeLines": 132,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/test_audio_transcriber.py",
+      "language": "python",
+      "sizeLines": 148,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/test_cdp_fixes.py",
+      "language": "python",
+      "sizeLines": 153,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/test_cdp_ids.py",
+      "language": "python",
+      "sizeLines": 76,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/test_context_elements.py",
+      "language": "python",
+      "sizeLines": 26,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/test_e2e_dropdowns.py",
+      "language": "python",
+      "sizeLines": 42,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/test_error_logging.py",
+      "language": "python",
+      "sizeLines": 53,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/test_event_bus_core.py",
+      "language": "python",
+      "sizeLines": 122,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/test_multi_tab.py",
+      "language": "python",
+      "sizeLines": 38,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/test_phase1_locators.py",
+      "language": "python",
+      "sizeLines": 61,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/test_quick.py",
+      "language": "python",
+      "sizeLines": 105,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/test_select_smart.py",
+      "language": "python",
+      "sizeLines": 159,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/test_semantic_commands.py",
+      "language": "python",
+      "sizeLines": 39,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/test_webai.py",
+      "language": "python",
+      "sizeLines": 271,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/tests_e2e_page.html",
+      "language": "html",
+      "sizeLines": 55,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "webai_playwright_python/webai.config.json",
+      "language": "json",
+      "sizeLines": 5,
+      "fileCategory": "config"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/__init__.py",
+      "language": "python",
+      "sizeLines": 5,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/ai.py",
+      "language": "python",
+      "sizeLines": 525,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/audio_aligner.py",
+      "language": "python",
+      "sizeLines": 111,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/audio_transcriber.py",
+      "language": "python",
+      "sizeLines": 220,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/cdp.py",
+      "language": "python",
+      "sizeLines": 331,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/cdp_interactive_elements.js",
+      "language": "javascript",
+      "sizeLines": 33,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/config.py",
+      "language": "python",
+      "sizeLines": 63,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/crawl_helper.py",
+      "language": "python",
+      "sizeLines": 81,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "language": "python",
+      "sizeLines": 730,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/hitl_memory_store.py",
+      "language": "python",
+      "sizeLines": 162,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/meta.py",
+      "language": "python",
+      "sizeLines": 35,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/playwright_actions.py",
+      "language": "python",
+      "sizeLines": 692,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/plugins/__init__.py",
+      "language": "python",
+      "sizeLines": 6,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/plugins/audio_plugin.py",
+      "language": "python",
+      "sizeLines": 124,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/plugins/data_extraction_plugin.py",
+      "language": "python",
+      "sizeLines": 841,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/plugins/hitl_plugin copy.py",
+      "language": "python",
+      "sizeLines": 202,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/plugins/hitl_plugin.py",
+      "language": "python",
+      "sizeLines": 949,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/recorder.py",
+      "language": "python",
+      "sizeLines": 1067,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/skill_executor.py",
+      "language": "python",
+      "sizeLines": 548,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/skill_synthesizer.py",
+      "language": "python",
+      "sizeLines": 308,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/storage_adapter.py",
+      "language": "python",
+      "sizeLines": 238,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/websocket_client.py",
+      "language": "python",
+      "sizeLines": 113,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/job_recorder.py",
+      "category": "code",
+      "language": "python"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/live_screencast.py",
+      "category": "code",
+      "language": "python"
+    }
+  ],
+  "totalFiles": 165,
+  "filteredByIgnore": 51,
+  "estimatedComplexity": "large",
+  "importMap": {
+    ".agents/AGENTS.md": [],
+    ".agents/rules/graphify.md": [],
+    ".agents/workflows/graphify.md": [],
+    ".clinerules": [],
+    ".dockerignore": [],
+    "CLIENT_DEMO_RUNBOOK.md": [],
+    "e": [],
+    "extracted_data.txt": [],
+    "graphify update.txt": [],
+    "implementation_plan.md": [],
+    "memory-bank/AI_RULES.md": [],
+    "memory-bank/activeContext": [],
+    "memory-bank/activeContext.md": [],
+    "memory-bank/decisionLog.md": [],
+    "memory-bank/how_to_run.md": [],
+    "memory-bank/productContext.md": [],
+    "memory-bank/progress.md": [],
+    "memory-bank/projectbrief.md": [],
+    "memory-bank/systemPatterns.md": [],
+    "memory-bank/techContext.md": [],
+    "recorded_steps.json": [],
+    "run_hybrid.py": [],
+    "scripts/deploy_gcp_cloudrun.ps1": [],
+    "scripts/deploy_gcp_cloudrun.sh": [],
+    "scripts/graphify_to_mermaid.py": [],
+    "test.txt": [],
+    "test_output.txt": [],
+    "walkthrough.md": [],
+    "web": [],
+    "webai_api_server/.dockerignore": [],
+    "webai_api_server/Dockerfile": [],
+    "webai_api_server/QUICK_START.md": [],
+    "webai_api_server/RESTART_INSTRUCTIONS.md": [],
+    "webai_api_server/SETUP_GUIDE.md": [],
+    "webai_api_server/START_SERVER.md": [],
+    "webai_api_server/__init__.py": [],
+    "webai_api_server/add_log_retention_column.py": [
+      "webai_api_server/database.py"
+    ],
+    "webai_api_server/auth.py": [
+      "webai_api_server/database.py",
+      "webai_api_server/models.py"
+    ],
+    "webai_api_server/check_executions.py": [],
+    "webai_api_server/crud.py": [
+      "webai_api_server/auth.py",
+      "webai_api_server/encryption.py",
+      "webai_api_server/models.py",
+      "webai_api_server/schemas.py"
+    ],
+    "webai_api_server/database.py": [],
+    "webai_api_server/encryption.py": [],
+    "webai_api_server/init_db.py": [
+      "webai_api_server/database.py"
+    ],
+    "webai_api_server/log_crud.py": [
+      "webai_api_server/log_schemas.py",
+      "webai_api_server/models.py"
+    ],
+    "webai_api_server/log_schemas.py": [],
+    "webai_api_server/main.py": [
+      "webai_api_server/auth.py",
+      "webai_api_server/crud.py",
+      "webai_api_server/database.py",
+      "webai_api_server/encryption.py",
+      "webai_api_server/log_crud.py",
+      "webai_api_server/log_schemas.py",
+      "webai_api_server/models.py",
+      "webai_api_server/schemas.py",
+      "webai_api_server/utils.py"
+    ],
+    "webai_api_server/migrate_hitl_memory.py": [
+      "webai_api_server/database.py",
+      "webai_api_server/models.py"
+    ],
+    "webai_api_server/migrate_indexes.py": [
+      "webai_api_server/database.py"
+    ],
+    "webai_api_server/migrate_ist_and_automation_id.py": [
+      "webai_api_server/database.py"
+    ],
+    "webai_api_server/models.py": [
+      "webai_api_server/database.py"
+    ],
+    "webai_api_server/requirements.txt": [],
+    "webai_api_server/run.py": [],
+    "webai_api_server/schemas.py": [],
+    "webai_api_server/test_connection.py": [],
+    "webai_api_server/test_endpoint.py": [],
+    "webai_api_server/test_endpoints.py": [],
+    "webai_api_server/test_full_flow.py": [],
+    "webai_api_server/test_logging.py": [],
+    "webai_api_server/test_phase1_config_and_postgres.py": [],
+    "webai_api_server/test_schema_changes.py": [],
+    "webai_api_server/timezone_fix.py": [],
+    "webai_api_server/utils.py": [],
+    "webai_api_server/view_database.py": [
+      "webai_api_server/database.py",
+      "webai_api_server/models.py"
+    ],
+    "webai_local_server/Dockerfile": [],
+    "webai_local_server/extracted_output.txt": [],
+    "webai_local_server/local_webai_server.py": [
+      "webai_local_server/webai_local_server/local_webai_server.py"
+    ],
+    "webai_local_server/pytest.ini": [],
+    "webai_local_server/start_cloud_services.py": [],
+    "webai_local_server/tests/conftest.py": [],
+    "webai_local_server/tests/test_action_normalization.py": [],
+    "webai_local_server/tests/test_agentic_data_extraction.py": [],
+    "webai_local_server/tests/test_cache.py": [
+      "webai_local_server/webai_local_server/local_webai_server.py"
+    ],
+    "webai_local_server/tests/test_circuit_breaker_anti_loop.py": [
+      "webai_local_server/webai_local_server/local_webai_server_guided.py"
+    ],
+    "webai_local_server/tests/test_confidence.py": [
+      "webai_local_server/webai_local_server/local_webai_server.py"
+    ],
+    "webai_local_server/tests/test_dash_synthesize.py": [
+      "webai_local_server/webai_dashboard/dashboard_server.py"
+    ],
+    "webai_local_server/tests/test_dashboard_api.py": [
+      "webai_local_server/webai_dashboard/__init__.py",
+      "webai_local_server/webai_dashboard/dashboard_server.py"
+    ],
+    "webai_local_server/tests/test_dashboard_skill_delete.py": [
+      "webai_local_server/webai_dashboard/dashboard_server.py"
+    ],
+    "webai_local_server/tests/test_hermes_features.py": [
+      "webai_local_server/webai_local_server/local_webai_server_guided.py"
+    ],
+    "webai_local_server/tests/test_hitl_memory_and_multi_action.py": [],
+    "webai_local_server/tests/test_normalize_task.py": [
+      "webai_local_server/webai_local_server/local_webai_server.py"
+    ],
+    "webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py": [
+      "webai_local_server/webai_dashboard/__init__.py",
+      "webai_local_server/webai_dashboard/dashboard_server.py"
+    ],
+    "webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py": [],
+    "webai_local_server/tests/test_phase4_containers_and_cloudrun.py": [],
+    "webai_local_server/tests/test_phase5_enterprise_load_and_demo.py": [],
+    "webai_local_server/tests/test_retry_helpers.py": [
+      "webai_local_server/webai_local_server/local_webai_server.py"
+    ],
+    "webai_local_server/tests/test_skill_synthesis_auto_save.py": [],
+    "webai_local_server/tests/test_success_rules.py": [
+      "webai_local_server/webai_local_server/local_webai_server.py"
+    ],
+    "webai_local_server/tests/test_templates.py": [
+      "webai_local_server/webai_local_server/local_webai_server.py"
+    ],
+    "webai_local_server/webai_dashboard/__init__.py": [],
+    "webai_local_server/webai_dashboard/dashboard_server.py": [
+      "webai_local_server/webai_dashboard/process_manager.py"
+    ],
+    "webai_local_server/webai_dashboard/process_manager.py": [],
+    "webai_local_server/webai_dashboard/requirements.txt": [],
+    "webai_local_server/webai_dashboard/static/app.js": [],
+    "webai_local_server/webai_dashboard/static/index.html": [],
+    "webai_local_server/webai_dashboard/static/styles.css": [],
+    "webai_local_server/webai_local_server/__init__.py": [
+      "webai_local_server/webai_local_server/local_webai_server_guided.py"
+    ],
+    "webai_local_server/webai_local_server/intent_router.py": [],
+    "webai_local_server/webai_local_server/kimi_client.py": [],
+    "webai_local_server/webai_local_server/local_webai_server.py": [
+      "webai_local_server/webai_local_server/local_webai_server_guided.py"
+    ],
+    "webai_local_server/webai_local_server/local_webai_server_guided.py": [],
+    "webai_local_server/webai_local_server/server_logger.py": [],
+    "webai_local_server/webai_local_server/vision_llm_router.py": [],
+    "webai_playwright_python/Dockerfile": [],
+    "webai_playwright_python/README_QUICK_START.md": [],
+    "webai_playwright_python/add_test_docs.py": [],
+    "webai_playwright_python/dash_synthesize.py": [
+      "webai_playwright_python/webai_playwright/skill_synthesizer.py"
+    ],
+    "webai_playwright_python/extracted_data.txt": [],
+    "webai_playwright_python/generated_task.txt": [],
+    "webai_playwright_python/import_to_database.py": [],
+    "webai_playwright_python/pyproject.toml": [],
+    "webai_playwright_python/record_then_run.py": [
+      "webai_playwright_python/webai_playwright/__init__.py",
+      "webai_playwright_python/webai_playwright/ai.py",
+      "webai_playwright_python/webai_playwright/recorder.py"
+    ],
+    "webai_playwright_python/recorded_steps.json": [],
+    "webai_playwright_python/requirements.txt": [],
+    "webai_playwright_python/run_autonomous.py": [],
+    "webai_playwright_python/run_from_database.py": [],
+    "webai_playwright_python/run_from_task_txt.py": [
+      "webai_playwright_python/webai_playwright/__init__.py",
+      "webai_playwright_python/webai_playwright/ai.py"
+    ],
+    "webai_playwright_python/run_from_task_txt_guided.py": [
+      "webai_playwright_python/webai_playwright/__init__.py",
+      "webai_playwright_python/webai_playwright/ai.py",
+      "webai_playwright_python/webai_playwright/skill_executor.py"
+    ],
+    "webai_playwright_python/run_skill.py": [
+      "webai_playwright_python/webai_playwright/skill_executor.py"
+    ],
+    "webai_playwright_python/skills/hitl_memory.json": [],
+    "webai_playwright_python/skills/sastra_courses.json": [],
+    "webai_playwright_python/skills/sastra_courses/recorded_steps.json": [],
+    "webai_playwright_python/skills/skills_registry.json": [],
+    "webai_playwright_python/skills/updated_sastra_courses.json": [],
+    "webai_playwright_python/skills/updated_sastra_courses/recorded_steps.json": [],
+    "webai_playwright_python/synthesize_from_db.py": [],
+    "webai_playwright_python/synthesize_latest.py": [],
+    "webai_playwright_python/synthesized_skill.json": [],
+    "webai_playwright_python/test_agentic_extraction.py": [
+      "webai_playwright_python/webai_playwright/ai.py",
+      "webai_playwright_python/webai_playwright/playwright_actions.py"
+    ],
+    "webai_playwright_python/test_audio_transcriber.py": [
+      "webai_playwright_python/webai_playwright/audio_aligner.py",
+      "webai_playwright_python/webai_playwright/audio_transcriber.py",
+      "webai_playwright_python/webai_playwright/plugins/hitl_plugin.py"
+    ],
+    "webai_playwright_python/test_cdp_fixes.py": [],
+    "webai_playwright_python/test_cdp_ids.py": [],
+    "webai_playwright_python/test_context_elements.py": [
+      "webai_playwright_python/webai_playwright/__init__.py",
+      "webai_playwright_python/webai_playwright/playwright_actions.py"
+    ],
+    "webai_playwright_python/test_e2e_dropdowns.py": [
+      "webai_playwright_python/webai_playwright/playwright_actions.py"
+    ],
+    "webai_playwright_python/test_error_logging.py": [],
+    "webai_playwright_python/test_event_bus_core.py": [
+      "webai_playwright_python/webai_playwright/plugins/data_extraction_plugin.py",
+      "webai_playwright_python/webai_playwright/recorder.py"
+    ],
+    "webai_playwright_python/test_multi_tab.py": [
+      "webai_playwright_python/webai_playwright/ai.py"
+    ],
+    "webai_playwright_python/test_phase1_locators.py": [],
+    "webai_playwright_python/test_quick.py": [],
+    "webai_playwright_python/test_select_smart.py": [
+      "webai_playwright_python/webai_playwright/playwright_actions.py"
+    ],
+    "webai_playwright_python/test_semantic_commands.py": [],
+    "webai_playwright_python/test_webai.py": [
+      "webai_playwright_python/webai_playwright/__init__.py",
+      "webai_playwright_python/webai_playwright/config.py",
+      "webai_playwright_python/webai_playwright/playwright_actions.py"
+    ],
+    "webai_playwright_python/tests_e2e_page.html": [],
+    "webai_playwright_python/webai.config.json": [],
+    "webai_playwright_python/webai_playwright/__init__.py": [],
+    "webai_playwright_python/webai_playwright/ai.py": [
+      "webai_playwright_python/webai_playwright/cdp.py",
+      "webai_playwright_python/webai_playwright/config.py",
+      "webai_playwright_python/webai_playwright/meta.py",
+      "webai_playwright_python/webai_playwright/playwright_actions.py",
+      "webai_playwright_python/webai_playwright/websocket_client.py"
+    ],
+    "webai_playwright_python/webai_playwright/audio_aligner.py": [
+      "webai_playwright_python/webai_playwright/audio_transcriber.py"
+    ],
+    "webai_playwright_python/webai_playwright/audio_transcriber.py": [],
+    "webai_playwright_python/webai_playwright/cdp.py": [
+      "webai_playwright_python/webai_playwright/config.py"
+    ],
+    "webai_playwright_python/webai_playwright/cdp_interactive_elements.js": [],
+    "webai_playwright_python/webai_playwright/config.py": [],
+    "webai_playwright_python/webai_playwright/crawl_helper.py": [],
+    "webai_playwright_python/webai_playwright/fallback_helpers.py": [],
+    "webai_playwright_python/webai_playwright/hitl_memory_store.py": [],
+    "webai_playwright_python/webai_playwright/meta.py": [],
+    "webai_playwright_python/webai_playwright/playwright_actions.py": [
+      "webai_playwright_python/webai_playwright/cdp.py",
+      "webai_playwright_python/webai_playwright/fallback_helpers.py"
+    ],
+    "webai_playwright_python/webai_playwright/plugins/__init__.py": [
+      "webai_playwright_python/webai_playwright/plugins/data_extraction_plugin.py"
+    ],
+    "webai_playwright_python/webai_playwright/plugins/audio_plugin.py": [],
+    "webai_playwright_python/webai_playwright/plugins/data_extraction_plugin.py": [],
+    "webai_playwright_python/webai_playwright/plugins/hitl_plugin copy.py": [],
+    "webai_playwright_python/webai_playwright/plugins/hitl_plugin.py": [
+      "webai_playwright_python/webai_playwright/audio_transcriber.py"
+    ],
+    "webai_playwright_python/webai_playwright/recorder.py": [],
+    "webai_playwright_python/webai_playwright/skill_executor.py": [
+      "webai_playwright_python/webai_playwright/fallback_helpers.py"
+    ],
+    "webai_playwright_python/webai_playwright/skill_synthesizer.py": [],
+    "webai_playwright_python/webai_playwright/storage_adapter.py": [],
+    "webai_playwright_python/webai_playwright/websocket_client.py": [
+      "webai_playwright_python/webai_playwright/config.py"
+    ]
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "projectRoot": "D:\\AI\\AILearn\\WEBAI_AUTOMATION",
+  "batchFiles": [
+    {
+      "path": "webai_playwright_python/test_cdp_fixes.py",
+      "language": "python",
+      "sizeLines": 153,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/test_cdp_ids.py",
+      "language": "python",
+      "sizeLines": 76,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/test_error_logging.py",
+      "language": "python",
+      "sizeLines": 53,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/test_phase1_locators.py",
+      "language": "python",
+      "sizeLines": 61,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/test_quick.py",
+      "language": "python",
+      "sizeLines": 105,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/test_semantic_commands.py",
+      "language": "python",
+      "sizeLines": 39,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/cdp_interactive_elements.js",
+      "language": "javascript",
+      "sizeLines": 33,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/crawl_helper.py",
+      "language": "python",
+      "sizeLines": 81,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/hitl_memory_store.py",
+      "language": "python",
+      "sizeLines": 162,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/plugins/audio_plugin.py",
+      "language": "python",
+      "sizeLines": 124,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/plugins/hitl_plugin copy.py",
+      "language": "python",
+      "sizeLines": 202,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/skill_synthesizer.py",
+      "language": "python",
+      "sizeLines": 308,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/storage_adapter.py",
+      "language": "python",
+      "sizeLines": 238,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "webai_playwright_python/test_cdp_fixes.py": [],
+    "webai_playwright_python/test_cdp_ids.py": [],
+    "webai_playwright_python/test_error_logging.py": [],
+    "webai_playwright_python/test_phase1_locators.py": [],
+    "webai_playwright_python/test_quick.py": [],
+    "webai_playwright_python/test_semantic_commands.py": [],
+    "webai_playwright_python/webai_playwright/cdp_interactive_elements.js": [],
+    "webai_playwright_python/webai_playwright/crawl_helper.py": [],
+    "webai_playwright_python/webai_playwright/hitl_memory_store.py": [],
+    "webai_playwright_python/webai_playwright/plugins/audio_plugin.py": [],
+    "webai_playwright_python/webai_playwright/plugins/hitl_plugin copy.py": [],
+    "webai_playwright_python/webai_playwright/skill_synthesizer.py": [],
+    "webai_playwright_python/webai_playwright/storage_adapter.py": []
+  }
+}

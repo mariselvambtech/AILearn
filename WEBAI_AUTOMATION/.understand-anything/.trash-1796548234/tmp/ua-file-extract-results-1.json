@@ -1,0 +1,5172 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 16,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 16,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 16,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "webai_api_server/add_log_retention_column.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 36,
+      "nonEmptyLines": 29,
+      "functions": [
+        {
+          "name": "add_log_retention_column",
+          "startLine": 7,
+          "endLine": 33,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "add_log_retention_column",
+          "line": 7,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "add_log_retention_column",
+          "callee": "next",
+          "lineNumber": 14
+        },
+        {
+          "caller": "add_log_retention_column",
+          "callee": "get_db",
+          "lineNumber": 14
+        },
+        {
+          "caller": "add_log_retention_column",
+          "callee": "db.execute",
+          "lineNumber": 23
+        },
+        {
+          "caller": "add_log_retention_column",
+          "callee": "text",
+          "lineNumber": 23
+        },
+        {
+          "caller": "add_log_retention_column",
+          "callee": "db.commit",
+          "lineNumber": 24
+        },
+        {
+          "caller": "add_log_retention_column",
+          "callee": "print",
+          "lineNumber": 26
+        },
+        {
+          "caller": "add_log_retention_column",
+          "callee": "print",
+          "lineNumber": 27
+        },
+        {
+          "caller": "add_log_retention_column",
+          "callee": "print",
+          "lineNumber": 30
+        },
+        {
+          "caller": "add_log_retention_column",
+          "callee": "db.rollback",
+          "lineNumber": 31
+        },
+        {
+          "caller": "add_log_retention_column",
+          "callee": "db.close",
+          "lineNumber": 33
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "webai_api_server/auth.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 276,
+      "nonEmptyLines": 216,
+      "functions": [
+        {
+          "name": "verify_password",
+          "startLine": 52,
+          "endLine": 72,
+          "params": [
+            "plain_password",
+            "hashed_password"
+          ]
+        },
+        {
+          "name": "get_password_hash",
+          "startLine": 75,
+          "endLine": 93,
+          "params": [
+            "password"
+          ]
+        },
+        {
+          "name": "generate_api_key",
+          "startLine": 96,
+          "endLine": 112,
+          "params": []
+        },
+        {
+          "name": "create_access_token",
+          "startLine": 115,
+          "endLine": 144,
+          "params": [
+            "data",
+            "expires_delta"
+          ]
+        },
+        {
+          "name": "authenticate_user",
+          "startLine": 147,
+          "endLine": 174,
+          "params": [
+            "db",
+            "username",
+            "password"
+          ]
+        },
+        {
+          "name": "get_current_user_by_token",
+          "startLine": 177,
+          "endLine": 213,
+          "params": [
+            "token",
+            "db"
+          ]
+        },
+        {
+          "name": "get_current_user_by_api_key",
+          "startLine": 216,
+          "endLine": 265,
+          "params": [
+            "api_key",
+            "db"
+          ]
+        },
+        {
+          "name": "get_optional_user",
+          "startLine": 268,
+          "endLine": 275,
+          "params": [
+            "api_key",
+            "db"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "verify_password",
+          "line": 52,
+          "isDefault": false
+        },
+        {
+          "name": "get_password_hash",
+          "line": 75,
+          "isDefault": false
+        },
+        {
+          "name": "generate_api_key",
+          "line": 96,
+          "isDefault": false
+        },
+        {
+          "name": "create_access_token",
+          "line": 115,
+          "isDefault": false
+        },
+        {
+          "name": "authenticate_user",
+          "line": 147,
+          "isDefault": false
+        },
+        {
+          "name": "get_current_user_by_token",
+          "line": 177,
+          "isDefault": false
+        },
+        {
+          "name": "get_current_user_by_api_key",
+          "line": 216,
+          "isDefault": false
+        },
+        {
+          "name": "get_optional_user",
+          "line": 268,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "verify_password",
+          "callee": "pwd_context.verify",
+          "lineNumber": 72
+        },
+        {
+          "caller": "get_password_hash",
+          "callee": "pwd_context.hash",
+          "lineNumber": 93
+        },
+        {
+          "caller": "generate_api_key",
+          "callee": "secrets.token_urlsafe",
+          "lineNumber": 112
+        },
+        {
+          "caller": "create_access_token",
+          "callee": "data.copy",
+          "lineNumber": 136
+        },
+        {
+          "caller": "create_access_token",
+          "callee": "datetime.utcnow",
+          "lineNumber": 138
+        },
+        {
+          "caller": "create_access_token",
+          "callee": "datetime.utcnow",
+          "lineNumber": 140
+        },
+        {
+          "caller": "create_access_token",
+          "callee": "timedelta",
+          "lineNumber": 140
+        },
+        {
+          "caller": "create_access_token",
+          "callee": "to_encode.update",
+          "lineNumber": 142
+        },
+        {
+          "caller": "create_access_token",
+          "callee": "jwt.encode",
+          "lineNumber": 143
+        },
+        {
+          "caller": "authenticate_user",
+          "callee": "db.query(models.User).filter(models.User.username == username).first",
+          "lineNumber": 169
+        },
+        {
+          "caller": "authenticate_user",
+          "callee": "db.query(models.User).filter",
+          "lineNumber": 169
+        },
+        {
+          "caller": "authenticate_user",
+          "callee": "db.query",
+          "lineNumber": 169
+        },
+        {
+          "caller": "authenticate_user",
+          "callee": "verify_password",
+          "lineNumber": 172
+        },
+        {
+          "caller": "get_current_user_by_token",
+          "callee": "HTTPException",
+          "lineNumber": 197
+        },
+        {
+          "caller": "get_current_user_by_token",
+          "callee": "jwt.decode",
+          "lineNumber": 203
+        },
+        {
+          "caller": "get_current_user_by_token",
+          "callee": "payload.get",
+          "lineNumber": 204
+        },
+        {
+          "caller": "get_current_user_by_token",
+          "callee": "db.query(models.User).filter(models.User.username == username).first",
+          "lineNumber": 210
+        },
+        {
+          "caller": "get_current_user_by_token",
+          "callee": "db.query(models.User).filter",
+          "lineNumber": 210
+        },
+        {
+          "caller": "get_current_user_by_token",
+          "callee": "db.query",
+          "lineNumber": 210
+        },
+        {
+          "caller": "get_current_user_by_api_key",
+          "callee": "Depends",
+          "lineNumber": 216
+        },
+        {
+          "caller": "get_current_user_by_api_key",
+          "callee": "Depends",
+          "lineNumber": 216
+        },
+        {
+          "caller": "get_current_user_by_api_key",
+          "callee": "HTTPException",
+          "lineNumber": 246
+        },
+        {
+          "caller": "get_current_user_by_api_key",
+          "callee": "db.query(models.User).filter(models.User.api_key == api_key).first",
+          "lineNumber": 252
+        },
+        {
+          "caller": "get_current_user_by_api_key",
+          "callee": "db.query(models.User).filter",
+          "lineNumber": 252
+        },
+        {
+          "caller": "get_current_user_by_api_key",
+          "callee": "db.query",
+          "lineNumber": 252
+        },
+        {
+          "caller": "get_current_user_by_api_key",
+          "callee": "HTTPException",
+          "lineNumber": 254
+        },
+        {
+          "caller": "get_current_user_by_api_key",
+          "callee": "HTTPException",
+          "lineNumber": 260
+        },
+        {
+          "caller": "get_optional_user",
+          "callee": "Depends",
+          "lineNumber": 269
+        },
+        {
+          "caller": "get_optional_user",
+          "callee": "Depends",
+          "lineNumber": 270
+        },
+        {
+          "caller": "get_optional_user",
+          "callee": "db.query(models.User).filter(models.User.api_key == api_key, models.User.is_active == True).first",
+          "lineNumber": 275
+        },
+        {
+          "caller": "get_optional_user",
+          "callee": "db.query(models.User).filter",
+          "lineNumber": 275
+        },
+        {
+          "caller": "get_optional_user",
+          "callee": "db.query",
+          "lineNumber": 275
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 8,
+        "functionCount": 8,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "webai_api_server/crud.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 832,
+      "nonEmptyLines": 675,
+      "functions": [
+        {
+          "name": "create_user",
+          "startLine": 32,
+          "endLine": 66,
+          "params": [
+            "db",
+            "user"
+          ]
+        },
+        {
+          "name": "get_user_by_username",
+          "startLine": 69,
+          "endLine": 83,
+          "params": [
+            "db",
+            "username"
+          ]
+        },
+        {
+          "name": "get_user_by_api_key",
+          "startLine": 86,
+          "endLine": 101,
+          "params": [
+            "db",
+            "api_key"
+          ]
+        },
+        {
+          "name": "create_automation",
+          "startLine": 106,
+          "endLine": 141,
+          "params": [
+            "db",
+            "automation",
+            "user_id"
+          ]
+        },
+        {
+          "name": "get_automation",
+          "startLine": 144,
+          "endLine": 167,
+          "params": [
+            "db",
+            "automation_id",
+            "user_id"
+          ]
+        },
+        {
+          "name": "get_user_automations",
+          "startLine": 170,
+          "endLine": 189,
+          "params": [
+            "db",
+            "user_id",
+            "skip",
+            "limit"
+          ]
+        },
+        {
+          "name": "get_template_automations",
+          "startLine": 193,
+          "endLine": 211,
+          "params": [
+            "db",
+            "category"
+          ]
+        },
+        {
+          "name": "update_automation",
+          "startLine": 214,
+          "endLine": 243,
+          "params": [
+            "db",
+            "automation_id",
+            "user_id",
+            "updates"
+          ]
+        },
+        {
+          "name": "delete_automation",
+          "startLine": 246,
+          "endLine": 273,
+          "params": [
+            "db",
+            "automation_id",
+            "user_id"
+          ]
+        },
+        {
+          "name": "create_automation_config",
+          "startLine": 278,
+          "endLine": 314,
+          "params": [
+            "db",
+            "config",
+            "user_id"
+          ]
+        },
+        {
+          "name": "get_automation_config",
+          "startLine": 317,
+          "endLine": 340,
+          "params": [
+            "db",
+            "automation_id",
+            "user_id"
+          ]
+        },
+        {
+          "name": "update_automation_config",
+          "startLine": 343,
+          "endLine": 382,
+          "params": [
+            "db",
+            "config_id",
+            "user_id",
+            "updates"
+          ]
+        },
+        {
+          "name": "create_execution",
+          "startLine": 387,
+          "endLine": 417,
+          "params": [
+            "db",
+            "automation_id",
+            "user_id"
+          ]
+        },
+        {
+          "name": "update_execution",
+          "startLine": 420,
+          "endLine": 467,
+          "params": [
+            "db",
+            "execution_id",
+            "status",
+            "error_message",
+            "extracted_data",
+            "steps_completed",
+            "steps_failed"
+          ]
+        },
+        {
+          "name": "get_execution",
+          "startLine": 470,
+          "endLine": 488,
+          "params": [
+            "db",
+            "execution_id",
+            "user_id"
+          ]
+        },
+        {
+          "name": "get_user_executions",
+          "startLine": 491,
+          "endLine": 508,
+          "params": [
+            "db",
+            "user_id",
+            "skip",
+            "limit"
+          ]
+        },
+        {
+          "name": "create_schedule",
+          "startLine": 513,
+          "endLine": 557,
+          "params": [
+            "db",
+            "schedule",
+            "user_id"
+          ]
+        },
+        {
+          "name": "get_user_schedules",
+          "startLine": 560,
+          "endLine": 576,
+          "params": [
+            "db",
+            "user_id"
+          ]
+        },
+        {
+          "name": "get_due_schedules",
+          "startLine": 579,
+          "endLine": 599,
+          "params": [
+            "db"
+          ]
+        },
+        {
+          "name": "_extract_domain_and_pattern",
+          "startLine": 607,
+          "endLine": 614,
+          "params": [
+            "raw_url"
+          ]
+        },
+        {
+          "name": "create_hitl_memory",
+          "startLine": 617,
+          "endLine": 638,
+          "params": [
+            "db",
+            "memory",
+            "user_id"
+          ]
+        },
+        {
+          "name": "get_hitl_memories",
+          "startLine": 641,
+          "endLine": 676,
+          "params": [
+            "db",
+            "url",
+            "automation_id",
+            "skill_name"
+          ]
+        },
+        {
+          "name": "get_or_seed_settings",
+          "startLine": 757,
+          "endLine": 790,
+          "params": [
+            "db"
+          ]
+        },
+        {
+          "name": "upsert_settings",
+          "startLine": 793,
+          "endLine": 831,
+          "params": [
+            "db",
+            "items"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "create_user",
+          "line": 32,
+          "isDefault": false
+        },
+        {
+          "name": "get_user_by_username",
+          "line": 69,
+          "isDefault": false
+        },
+        {
+          "name": "get_user_by_api_key",
+          "line": 86,
+          "isDefault": false
+        },
+        {
+          "name": "create_automation",
+          "line": 106,
+          "isDefault": false
+        },
+        {
+          "name": "get_automation",
+          "line": 144,
+          "isDefault": false
+        },
+        {
+          "name": "get_user_automations",
+          "line": 170,
+          "isDefault": false
+        },
+        {
+          "name": "get_template_automations",
+          "line": 193,
+          "isDefault": false
+        },
+        {
+          "name": "update_automation",
+          "line": 214,
+          "isDefault": false
+        },
+        {
+          "name": "delete_automation",
+          "line": 246,
+          "isDefault": false
+        },
+        {
+          "name": "create_automation_config",
+          "line": 278,
+          "isDefault": false
+        },
+        {
+          "name": "get_automation_config",
+          "line": 317,
+          "isDefault": false
+        },
+        {
+          "name": "update_automation_config",
+          "line": 343,
+          "isDefault": false
+        },
+        {
+          "name": "create_execution",
+          "line": 387,
+          "isDefault": false
+        },
+        {
+          "name": "update_execution",
+          "line": 420,
+          "isDefault": false
+        },
+        {
+          "name": "get_execution",
+          "line": 470,
+          "isDefault": false
+        },
+        {
+          "name": "get_user_executions",
+          "line": 491,
+          "isDefault": false
+        },
+        {
+          "name": "create_schedule",
+          "line": 513,
+          "isDefault": false
+        },
+        {
+          "name": "get_user_schedules",
+          "line": 560,
+          "isDefault": false
+        },
+        {
+          "name": "get_due_schedules",
+          "line": 579,
+          "isDefault": false
+        },
+        {
+          "name": "_extract_domain_and_pattern",
+          "line": 607,
+          "isDefault": false
+        },
+        {
+          "name": "create_hitl_memory",
+          "line": 617,
+          "isDefault": false
+        },
+        {
+          "name": "get_hitl_memories",
+          "line": 641,
+          "isDefault": false
+        },
+        {
+          "name": "get_or_seed_settings",
+          "line": 757,
+          "isDefault": false
+        },
+        {
+          "name": "upsert_settings",
+          "line": 793,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "create_user",
+          "callee": "get_password_hash",
+          "lineNumber": 54
+        },
+        {
+          "caller": "create_user",
+          "callee": "generate_api_key",
+          "lineNumber": 55
+        },
+        {
+          "caller": "create_user",
+          "callee": "models.User",
+          "lineNumber": 57
+        },
+        {
+          "caller": "create_user",
+          "callee": "db.add",
+          "lineNumber": 63
+        },
+        {
+          "caller": "create_user",
+          "callee": "db.commit",
+          "lineNumber": 64
+        },
+        {
+          "caller": "create_user",
+          "callee": "db.refresh",
+          "lineNumber": 65
+        },
+        {
+          "caller": "get_user_by_username",
+          "callee": "db.query(models.User).filter(models.User.username == username).first",
+          "lineNumber": 83
+        },
+        {
+          "caller": "get_user_by_username",
+          "callee": "db.query(models.User).filter",
+          "lineNumber": 83
+        },
+        {
+          "caller": "get_user_by_username",
+          "callee": "db.query",
+          "lineNumber": 83
+        },
+        {
+          "caller": "get_user_by_api_key",
+          "callee": "db.query(models.User).filter(models.User.api_key == api_key).first",
+          "lineNumber": 101
+        },
+        {
+          "caller": "get_user_by_api_key",
+          "callee": "db.query(models.User).filter",
+          "lineNumber": 101
+        },
+        {
+          "caller": "get_user_by_api_key",
+          "callee": "db.query",
+          "lineNumber": 101
+        },
+        {
+          "caller": "create_automation",
+          "callee": "models.Automation",
+          "lineNumber": 129
+        },
+        {
+          "caller": "create_automation",
+          "callee": "db.add",
+          "lineNumber": 138
+        },
+        {
+          "caller": "create_automation",
+          "callee": "db.commit",
+          "lineNumber": 139
+        },
+        {
+          "caller": "create_automation",
+          "callee": "db.refresh",
+          "lineNumber": 140
+        },
+        {
+          "caller": "get_automation",
+          "callee": "db.query(models.Automation).filter(\r\n        and_(\r\n            models.Automation.id == automation_id,\r\n            (models.Automation.user_id == user_id) | (models.Automation.is_template == True)\r\n        )\r\n    ).first",
+          "lineNumber": 162
+        },
+        {
+          "caller": "get_automation",
+          "callee": "db.query(models.Automation).filter",
+          "lineNumber": 162
+        },
+        {
+          "caller": "get_automation",
+          "callee": "db.query",
+          "lineNumber": 162
+        },
+        {
+          "caller": "get_automation",
+          "callee": "and_",
+          "lineNumber": 163
+        },
+        {
+          "caller": "get_user_automations",
+          "callee": "db.query(models.Automation).filter(\r\n        models.Automation.user_id == user_id\r\n    ).order_by(models.Automation.id.desc()).offset(skip).limit(limit).all",
+          "lineNumber": 187
+        },
+        {
+          "caller": "get_user_automations",
+          "callee": "db.query(models.Automation).filter(\r\n        models.Automation.user_id == user_id\r\n    ).order_by(models.Automation.id.desc()).offset(skip).limit",
+          "lineNumber": 187
+        },
+        {
+          "caller": "get_user_automations",
+          "callee": "db.query(models.Automation).filter(\r\n        models.Automation.user_id == user_id\r\n    ).order_by(models.Automation.id.desc()).offset",
+          "lineNumber": 187
+        },
+        {
+          "caller": "get_user_automations",
+          "callee": "db.query(models.Automation).filter(\r\n        models.Automation.user_id == user_id\r\n    ).order_by",
+          "lineNumber": 187
+        },
+        {
+          "caller": "get_user_automations",
+          "callee": "db.query(models.Automation).filter",
+          "lineNumber": 187
+        },
+        {
+          "caller": "get_user_automations",
+          "callee": "db.query",
+          "lineNumber": 187
+        },
+        {
+          "caller": "get_user_automations",
+          "callee": "models.Automation.id.desc",
+          "lineNumber": 189
+        },
+        {
+          "caller": "get_template_automations",
+          "callee": "db.query(models.Automation).filter",
+          "lineNumber": 208
+        },
+        {
+          "caller": "get_template_automations",
+          "callee": "db.query",
+          "lineNumber": 208
+        },
+        {
+          "caller": "get_template_automations",
+          "callee": "query.filter",
+          "lineNumber": 210
+        },
+        {
+          "caller": "get_template_automations",
+          "callee": "query.all",
+          "lineNumber": 211
+        },
+        {
+          "caller": "update_automation",
+          "callee": "get_automation",
+          "lineNumber": 232
+        },
+        {
+          "caller": "update_automation",
+          "callee": "updates.dict",
+          "lineNumber": 236
+        },
+        {
+          "caller": "update_automation",
+          "callee": "update_data.items",
+          "lineNumber": 237
+        },
+        {
+          "caller": "update_automation",
+          "callee": "setattr",
+          "lineNumber": 238
+        },
+        {
+          "caller": "update_automation",
+          "callee": "datetime.utcnow",
+          "lineNumber": 240
+        },
+        {
+          "caller": "update_automation",
+          "callee": "db.commit",
+          "lineNumber": 241
+        },
+        {
+          "caller": "update_automation",
+          "callee": "db.refresh",
+          "lineNumber": 242
+        },
+        {
+          "caller": "delete_automation",
+          "callee": "db.query(models.Automation).filter(\r\n        and_(\r\n            models.Automation.id == automation_id,\r\n            models.Automation.user_id == user_id\r\n        )\r\n    ).first",
+          "lineNumber": 262
+        },
+        {
+          "caller": "delete_automation",
+          "callee": "db.query(models.Automation).filter",
+          "lineNumber": 262
+        },
+        {
+          "caller": "delete_automation",
+          "callee": "db.query",
+          "lineNumber": 262
+        },
+        {
+          "caller": "delete_automation",
+          "callee": "and_",
+          "lineNumber": 263
+        },
+        {
+          "caller": "delete_automation",
+          "callee": "db.delete",
+          "lineNumber": 270
+        },
+        {
+          "caller": "delete_automation",
+          "callee": "db.commit",
+          "lineNumber": 271
+        },
+        {
+          "caller": "create_automation_config",
+          "callee": "credential_manager.encrypt_secrets",
+          "lineNumber": 303
+        },
+        {
+          "caller": "create_automation_config",
+          "callee": "models.AutomationConfig",
+          "lineNumber": 305
+        },
+        {
+          "caller": "create_automation_config",
+          "callee": "db.add",
+          "lineNumber": 311
+        },
+        {
+          "caller": "create_automation_config",
+          "callee": "db.commit",
+          "lineNumber": 312
+        },
+        {
+          "caller": "create_automation_config",
+          "callee": "db.refresh",
+          "lineNumber": 313
+        },
+        {
+          "caller": "get_automation_config",
+          "callee": "db.query(models.AutomationConfig).filter(\r\n        and_(\r\n            models.AutomationConfig.automation_id == automation_id,\r\n            models.AutomationConfig.user_id == user_id,\r\n            models.AutomationConfig.is_active == True\r\n        )\r\n    ).first",
+          "lineNumber": 334
+        },
+        {
+          "caller": "get_automation_config",
+          "callee": "db.query(models.AutomationConfig).filter",
+          "lineNumber": 334
+        },
+        {
+          "caller": "get_automation_config",
+          "callee": "db.query",
+          "lineNumber": 334
+        },
+        {
+          "caller": "get_automation_config",
+          "callee": "and_",
+          "lineNumber": 335
+        },
+        {
+          "caller": "update_automation_config",
+          "callee": "db.query(models.AutomationConfig).filter(\r\n        and_(\r\n            models.AutomationConfig.id == config_id,\r\n            models.AutomationConfig.user_id == user_id\r\n        )\r\n    ).first",
+          "lineNumber": 360
+        },
+        {
+          "caller": "update_automation_config",
+          "callee": "db.query(models.AutomationConfig).filter",
+          "lineNumber": 360
+        },
+        {
+          "caller": "update_automation_config",
+          "callee": "db.query",
+          "lineNumber": 360
+        },
+        {
+          "caller": "update_automation_config",
+          "callee": "and_",
+          "lineNumber": 361
+        },
+        {
+          "caller": "update_automation_config",
+          "callee": "credential_manager.encrypt_secrets",
+          "lineNumber": 374
+        },
+        {
+          "caller": "update_automation_config",
+          "callee": "datetime.utcnow",
+          "lineNumber": 379
+        },
+        {
+          "caller": "update_automation_config",
+          "callee": "db.commit",
+          "lineNumber": 380
+        },
+        {
+          "caller": "update_automation_config",
+          "callee": "db.refresh",
+          "lineNumber": 381
+        },
+        {
+          "caller": "create_execution",
+          "callee": "models.ExecutionHistory",
+          "lineNumber": 409
+        },
+        {
+          "caller": "create_execution",
+          "callee": "db.add",
+          "lineNumber": 414
+        },
+        {
+          "caller": "create_execution",
+          "callee": "db.commit",
+          "lineNumber": 415
+        },
+        {
+          "caller": "create_execution",
+          "callee": "db.refresh",
+          "lineNumber": 416
+        },
+        {
+          "caller": "update_execution",
+          "callee": "db.query(models.ExecutionHistory).filter(\r\n        models.ExecutionHistory.id == execution_id\r\n    ).first",
+          "lineNumber": 446
+        },
+        {
+          "caller": "update_execution",
+          "callee": "db.query(models.ExecutionHistory).filter",
+          "lineNumber": 446
+        },
+        {
+          "caller": "update_execution",
+          "callee": "db.query",
+          "lineNumber": 446
+        },
+        {
+          "caller": "update_execution",
+          "callee": "datetime.utcnow",
+          "lineNumber": 460
+        },
+        {
+          "caller": "update_execution",
+          "callee": "(db_execution.completed_at - db_execution.started_at).total_seconds",
+          "lineNumber": 462
+        },
+        {
+          "caller": "update_execution",
+          "callee": "db.commit",
+          "lineNumber": 465
+        },
+        {
+          "caller": "update_execution",
+          "callee": "db.refresh",
+          "lineNumber": 466
+        },
+        {
+          "caller": "get_execution",
+          "callee": "db.query(models.ExecutionHistory).filter(\r\n        and_(\r\n            models.ExecutionHistory.id == execution_id,\r\n            models.ExecutionHistory.user_id == user_id\r\n        )\r\n    ).first",
+          "lineNumber": 483
+        },
+        {
+          "caller": "get_execution",
+          "callee": "db.query(models.ExecutionHistory).filter",
+          "lineNumber": 483
+        },
+        {
+          "caller": "get_execution",
+          "callee": "db.query",
+          "lineNumber": 483
+        },
+        {
+          "caller": "get_execution",
+          "callee": "and_",
+          "lineNumber": 484
+        },
+        {
+          "caller": "get_user_executions",
+          "callee": "db.query(models.ExecutionHistory).filter(\r\n        models.ExecutionHistory.user_id == user_id\r\n    ).order_by(models.ExecutionHistory.started_at.desc()).offset(skip).limit(limit).all",
+          "lineNumber": 506
+        },
+        {
+          "caller": "get_user_executions",
+          "callee": "db.query(models.ExecutionHistory).filter(\r\n        models.ExecutionHistory.user_id == user_id\r\n    ).order_by(models.ExecutionHistory.started_at.desc()).offset(skip).limit",
+          "lineNumber": 506
+        },
+        {
+          "caller": "get_user_executions",
+          "callee": "db.query(models.ExecutionHistory).filter(\r\n        models.ExecutionHistory.user_id == user_id\r\n    ).order_by(models.ExecutionHistory.started_at.desc()).offset",
+          "lineNumber": 506
+        },
+        {
+          "caller": "get_user_executions",
+          "callee": "db.query(models.ExecutionHistory).filter(\r\n        models.ExecutionHistory.user_id == user_id\r\n    ).order_by",
+          "lineNumber": 506
+        },
+        {
+          "caller": "get_user_executions",
+          "callee": "db.query(models.ExecutionHistory).filter",
+          "lineNumber": 506
+        },
+        {
+          "caller": "get_user_executions",
+          "callee": "db.query",
+          "lineNumber": 506
+        },
+        {
+          "caller": "get_user_executions",
+          "callee": "models.ExecutionHistory.started_at.desc",
+          "lineNumber": 508
+        },
+        {
+          "caller": "create_schedule",
+          "callee": "datetime.utcnow",
+          "lineNumber": 543
+        },
+        {
+          "caller": "create_schedule",
+          "callee": "croniter",
+          "lineNumber": 544
+        },
+        {
+          "caller": "create_schedule",
+          "callee": "iter.get_next",
+          "lineNumber": 545
+        },
+        {
+          "caller": "create_schedule",
+          "callee": "models.ScheduledRun",
+          "lineNumber": 547
+        },
+        {
+          "caller": "create_schedule",
+          "callee": "db.add",
+          "lineNumber": 554
+        },
+        {
+          "caller": "create_schedule",
+          "callee": "db.commit",
+          "lineNumber": 555
+        },
+        {
+          "caller": "create_schedule",
+          "callee": "db.refresh",
+          "lineNumber": 556
+        },
+        {
+          "caller": "get_user_schedules",
+          "callee": "db.query(models.ScheduledRun).filter(\r\n        models.ScheduledRun.user_id == user_id\r\n    ).all",
+          "lineNumber": 574
+        },
+        {
+          "caller": "get_user_schedules",
+          "callee": "db.query(models.ScheduledRun).filter",
+          "lineNumber": 574
+        },
+        {
+          "caller": "get_user_schedules",
+          "callee": "db.query",
+          "lineNumber": 574
+        },
+        {
+          "caller": "get_due_schedules",
+          "callee": "datetime.utcnow",
+          "lineNumber": 593
+        },
+        {
+          "caller": "get_due_schedules",
+          "callee": "db.query(models.ScheduledRun).filter(\r\n        and_(\r\n            models.ScheduledRun.is_active == True,\r\n            models.ScheduledRun.next_run_at <= now\r\n        )\r\n    ).all",
+          "lineNumber": 594
+        },
+        {
+          "caller": "get_due_schedules",
+          "callee": "db.query(models.ScheduledRun).filter",
+          "lineNumber": 594
+        },
+        {
+          "caller": "get_due_schedules",
+          "callee": "db.query",
+          "lineNumber": 594
+        },
+        {
+          "caller": "get_due_schedules",
+          "callee": "and_",
+          "lineNumber": 595
+        },
+        {
+          "caller": "_extract_domain_and_pattern",
+          "callee": "urllib.parse.urlparse",
+          "lineNumber": 611
+        },
+        {
+          "caller": "_extract_domain_and_pattern",
+          "callee": "(parsed.netloc or \"\").lower().split",
+          "lineNumber": 612
+        },
+        {
+          "caller": "_extract_domain_and_pattern",
+          "callee": "(parsed.netloc or \"\").lower",
+          "lineNumber": 612
+        },
+        {
+          "caller": "_extract_domain_and_pattern",
+          "callee": "f\"{parsed.scheme}://{parsed.netloc}{parsed.path}\".rstrip",
+          "lineNumber": 613
+        },
+        {
+          "caller": "_extract_domain_and_pattern",
+          "callee": "raw_url.rstrip",
+          "lineNumber": 613
+        },
+        {
+          "caller": "create_hitl_memory",
+          "callee": "_extract_domain_and_pattern",
+          "lineNumber": 623
+        },
+        {
+          "caller": "create_hitl_memory",
+          "callee": "models.HITLMemory",
+          "lineNumber": 624
+        },
+        {
+          "caller": "create_hitl_memory",
+          "callee": "db.add",
+          "lineNumber": 635
+        },
+        {
+          "caller": "create_hitl_memory",
+          "callee": "db.commit",
+          "lineNumber": 636
+        },
+        {
+          "caller": "create_hitl_memory",
+          "callee": "db.refresh",
+          "lineNumber": 637
+        },
+        {
+          "caller": "get_hitl_memories",
+          "callee": "_extract_domain_and_pattern",
+          "lineNumber": 651
+        },
+        {
+          "caller": "get_hitl_memories",
+          "callee": "filters.append",
+          "lineNumber": 656
+        },
+        {
+          "caller": "get_hitl_memories",
+          "callee": "filters.append",
+          "lineNumber": 658
+        },
+        {
+          "caller": "get_hitl_memories",
+          "callee": "db.query(models.HITLMemory).filter(and_(*filters)).order_by(models.HITLMemory.id.desc()).all",
+          "lineNumber": 660
+        },
+        {
+          "caller": "get_hitl_memories",
+          "callee": "db.query(models.HITLMemory).filter(and_(*filters)).order_by",
+          "lineNumber": 660
+        },
+        {
+          "caller": "get_hitl_memories",
+          "callee": "db.query(models.HITLMemory).filter",
+          "lineNumber": 660
+        },
+        {
+          "caller": "get_hitl_memories",
+          "callee": "db.query",
+          "lineNumber": 660
+        },
+        {
+          "caller": "get_hitl_memories",
+          "callee": "and_",
+          "lineNumber": 660
+        },
+        {
+          "caller": "get_hitl_memories",
+          "callee": "models.HITLMemory.id.desc",
+          "lineNumber": 660
+        },
+        {
+          "caller": "get_hitl_memories",
+          "callee": "domain_filters.append",
+          "lineNumber": 668
+        },
+        {
+          "caller": "get_hitl_memories",
+          "callee": "domain_filters.append",
+          "lineNumber": 670
+        },
+        {
+          "caller": "get_hitl_memories",
+          "callee": "db.query(models.HITLMemory).filter(and_(*domain_filters)).order_by(models.HITLMemory.id.desc()).all",
+          "lineNumber": 672
+        },
+        {
+          "caller": "get_hitl_memories",
+          "callee": "db.query(models.HITLMemory).filter(and_(*domain_filters)).order_by",
+          "lineNumber": 672
+        },
+        {
+          "caller": "get_hitl_memories",
+          "callee": "db.query(models.HITLMemory).filter",
+          "lineNumber": 672
+        },
+        {
+          "caller": "get_hitl_memories",
+          "callee": "db.query",
+          "lineNumber": 672
+        },
+        {
+          "caller": "get_hitl_memories",
+          "callee": "and_",
+          "lineNumber": 672
+        },
+        {
+          "caller": "get_hitl_memories",
+          "callee": "models.HITLMemory.id.desc",
+          "lineNumber": 672
+        },
+        {
+          "caller": "get_or_seed_settings",
+          "callee": "db.query(models.SystemSetting).all",
+          "lineNumber": 767
+        },
+        {
+          "caller": "get_or_seed_settings",
+          "callee": "db.query",
+          "lineNumber": 767
+        },
+        {
+          "caller": "get_or_seed_settings",
+          "callee": "db.add",
+          "lineNumber": 773
+        },
+        {
+          "caller": "get_or_seed_settings",
+          "callee": "models.SystemSetting",
+          "lineNumber": 774
+        },
+        {
+          "caller": "get_or_seed_settings",
+          "callee": "db.commit",
+          "lineNumber": 785
+        },
+        {
+          "caller": "get_or_seed_settings",
+          "callee": "db.rollback",
+          "lineNumber": 788
+        },
+        {
+          "caller": "get_or_seed_settings",
+          "callee": "db.query(models.SystemSetting).order_by(models.SystemSetting.id).all",
+          "lineNumber": 790
+        },
+        {
+          "caller": "get_or_seed_settings",
+          "callee": "db.query(models.SystemSetting).order_by",
+          "lineNumber": 790
+        },
+        {
+          "caller": "get_or_seed_settings",
+          "callee": "db.query",
+          "lineNumber": 790
+        },
+        {
+          "caller": "upsert_settings",
+          "callee": "get_or_seed_settings",
+          "lineNumber": 807
+        },
+        {
+          "caller": "upsert_settings",
+          "callee": "db.query(models.SystemSetting).filter(\r\n            models.SystemSetting.key == item.key\r\n        ).first",
+          "lineNumber": 810
+        },
+        {
+          "caller": "upsert_settings",
+          "callee": "db.query(models.SystemSetting).filter",
+          "lineNumber": 810
+        },
+        {
+          "caller": "upsert_settings",
+          "callee": "db.query",
+          "lineNumber": 810
+        },
+        {
+          "caller": "upsert_settings",
+          "callee": "str",
+          "lineNumber": 814
+        },
+        {
+          "caller": "upsert_settings",
+          "callee": "datetime.utcnow",
+          "lineNumber": 819
+        },
+        {
+          "caller": "upsert_settings",
+          "callee": "db.add",
+          "lineNumber": 821
+        },
+        {
+          "caller": "upsert_settings",
+          "callee": "models.SystemSetting",
+          "lineNumber": 822
+        },
+        {
+          "caller": "upsert_settings",
+          "callee": "str",
+          "lineNumber": 824
+        },
+        {
+          "caller": "upsert_settings",
+          "callee": "db.commit",
+          "lineNumber": 830
+        },
+        {
+          "caller": "upsert_settings",
+          "callee": "db.query(models.SystemSetting).order_by(models.SystemSetting.id).all",
+          "lineNumber": 831
+        },
+        {
+          "caller": "upsert_settings",
+          "callee": "db.query(models.SystemSetting).order_by",
+          "lineNumber": 831
+        },
+        {
+          "caller": "upsert_settings",
+          "callee": "db.query",
+          "lineNumber": 831
+        }
+      ],
+      "metrics": {
+        "importCount": 4,
+        "exportCount": 24,
+        "functionCount": 24,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "webai_api_server/database.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 173,
+      "nonEmptyLines": 139,
+      "functions": [
+        {
+          "name": "normalize_database_url",
+          "startLine": 25,
+          "endLine": 47,
+          "params": [
+            "raw_url"
+          ]
+        },
+        {
+          "name": "build_engine",
+          "startLine": 50,
+          "endLine": 101,
+          "params": [
+            "raw_url"
+          ]
+        },
+        {
+          "name": "get_db",
+          "startLine": 123,
+          "endLine": 139,
+          "params": []
+        },
+        {
+          "name": "init_db",
+          "startLine": 142,
+          "endLine": 152,
+          "params": []
+        },
+        {
+          "name": "test_connection",
+          "startLine": 155,
+          "endLine": 173,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "normalize_database_url",
+          "line": 25,
+          "isDefault": false
+        },
+        {
+          "name": "build_engine",
+          "line": 50,
+          "isDefault": false
+        },
+        {
+          "name": "get_db",
+          "line": 123,
+          "isDefault": false
+        },
+        {
+          "name": "init_db",
+          "line": 142,
+          "isDefault": false
+        },
+        {
+          "name": "test_connection",
+          "line": 155,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "normalize_database_url",
+          "callee": "(raw_url or \"\").strip",
+          "lineNumber": 35
+        },
+        {
+          "caller": "normalize_database_url",
+          "callee": "ValueError",
+          "lineNumber": 37
+        },
+        {
+          "caller": "normalize_database_url",
+          "callee": "url.startswith",
+          "lineNumber": 39
+        },
+        {
+          "caller": "normalize_database_url",
+          "callee": "len",
+          "lineNumber": 40
+        },
+        {
+          "caller": "normalize_database_url",
+          "callee": "url.startswith",
+          "lineNumber": 41
+        },
+        {
+          "caller": "normalize_database_url",
+          "callee": "len",
+          "lineNumber": 42
+        },
+        {
+          "caller": "normalize_database_url",
+          "callee": "url.startswith",
+          "lineNumber": 43
+        },
+        {
+          "caller": "normalize_database_url",
+          "callee": "urllib.parse.quote_plus",
+          "lineNumber": 47
+        },
+        {
+          "caller": "build_engine",
+          "callee": "os.getenv",
+          "lineNumber": 63
+        },
+        {
+          "caller": "build_engine",
+          "callee": "normalize_database_url",
+          "lineNumber": 64
+        },
+        {
+          "caller": "build_engine",
+          "callee": "os.getenv(\"DB_ECHO\", \"false\").strip().lower",
+          "lineNumber": 65
+        },
+        {
+          "caller": "build_engine",
+          "callee": "os.getenv(\"DB_ECHO\", \"false\").strip",
+          "lineNumber": 65
+        },
+        {
+          "caller": "build_engine",
+          "callee": "os.getenv",
+          "lineNumber": 65
+        },
+        {
+          "caller": "build_engine",
+          "callee": "os.getenv(\"USE_PGBOUNCER\", \"false\").strip().lower",
+          "lineNumber": 67
+        },
+        {
+          "caller": "build_engine",
+          "callee": "os.getenv(\"USE_PGBOUNCER\", \"false\").strip",
+          "lineNumber": 67
+        },
+        {
+          "caller": "build_engine",
+          "callee": "os.getenv",
+          "lineNumber": 67
+        },
+        {
+          "caller": "build_engine",
+          "callee": "connection_url.startswith",
+          "lineNumber": 70
+        },
+        {
+          "caller": "build_engine",
+          "callee": "os.getenv",
+          "lineNumber": 71
+        },
+        {
+          "caller": "build_engine",
+          "callee": "create_engine",
+          "lineNumber": 74
+        },
+        {
+          "caller": "build_engine",
+          "callee": "create_engine",
+          "lineNumber": 81
+        },
+        {
+          "caller": "build_engine",
+          "callee": "connection_url.startswith",
+          "lineNumber": 88
+        },
+        {
+          "caller": "build_engine",
+          "callee": "create_engine",
+          "lineNumber": 89
+        },
+        {
+          "caller": "build_engine",
+          "callee": "create_engine",
+          "lineNumber": 96
+        },
+        {
+          "caller": "get_db",
+          "callee": "SessionLocal",
+          "lineNumber": 135
+        },
+        {
+          "caller": "get_db",
+          "callee": "db.close",
+          "lineNumber": 139
+        },
+        {
+          "caller": "init_db",
+          "callee": "Base.metadata.create_all",
+          "lineNumber": 151
+        },
+        {
+          "caller": "init_db",
+          "callee": "print",
+          "lineNumber": 152
+        },
+        {
+          "caller": "test_connection",
+          "callee": "engine.connect",
+          "lineNumber": 167
+        },
+        {
+          "caller": "test_connection",
+          "callee": "conn.execute",
+          "lineNumber": 168
+        },
+        {
+          "caller": "test_connection",
+          "callee": "text",
+          "lineNumber": 168
+        },
+        {
+          "caller": "test_connection",
+          "callee": "print",
+          "lineNumber": 169
+        },
+        {
+          "caller": "test_connection",
+          "callee": "print",
+          "lineNumber": 172
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 5,
+        "functionCount": 5,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "webai_api_server/encryption.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 149,
+      "nonEmptyLines": 116,
+      "functions": [
+        {
+          "name": "generate_new_key",
+          "startLine": 121,
+          "endLine": 144,
+          "params": []
+        }
+      ],
+      "classes": [
+        {
+          "name": "CredentialManager",
+          "startLine": 32,
+          "endLine": 114,
+          "methods": [
+            "__init__",
+            "encrypt_secrets",
+            "decrypt_secrets"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "CredentialManager",
+          "line": 32,
+          "isDefault": false
+        },
+        {
+          "name": "generate_new_key",
+          "line": 121,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "__init__",
+          "callee": "os.getenv",
+          "lineNumber": 46
+        },
+        {
+          "caller": "__init__",
+          "callee": "Fernet.generate_key().decode",
+          "lineNumber": 50
+        },
+        {
+          "caller": "__init__",
+          "callee": "Fernet.generate_key",
+          "lineNumber": 50
+        },
+        {
+          "caller": "__init__",
+          "callee": "print",
+          "lineNumber": 51
+        },
+        {
+          "caller": "__init__",
+          "callee": "print",
+          "lineNumber": 52
+        },
+        {
+          "caller": "__init__",
+          "callee": "print",
+          "lineNumber": 53
+        },
+        {
+          "caller": "__init__",
+          "callee": "Fernet",
+          "lineNumber": 55
+        },
+        {
+          "caller": "__init__",
+          "callee": "key.encode",
+          "lineNumber": 55
+        },
+        {
+          "caller": "__init__",
+          "callee": "isinstance",
+          "lineNumber": 55
+        },
+        {
+          "caller": "encrypt_secrets",
+          "callee": "json.dumps",
+          "lineNumber": 81
+        },
+        {
+          "caller": "encrypt_secrets",
+          "callee": "self.cipher.encrypt",
+          "lineNumber": 82
+        },
+        {
+          "caller": "encrypt_secrets",
+          "callee": "json_str.encode",
+          "lineNumber": 82
+        },
+        {
+          "caller": "encrypt_secrets",
+          "callee": "encrypted.decode",
+          "lineNumber": 83
+        },
+        {
+          "caller": "decrypt_secrets",
+          "callee": "self.cipher.decrypt",
+          "lineNumber": 113
+        },
+        {
+          "caller": "decrypt_secrets",
+          "callee": "encrypted_str.encode",
+          "lineNumber": 113
+        },
+        {
+          "caller": "decrypt_secrets",
+          "callee": "json.loads",
+          "lineNumber": 114
+        },
+        {
+          "caller": "decrypt_secrets",
+          "callee": "decrypted.decode",
+          "lineNumber": 114
+        },
+        {
+          "caller": "generate_new_key",
+          "callee": "Fernet.generate_key().decode",
+          "lineNumber": 135
+        },
+        {
+          "caller": "generate_new_key",
+          "callee": "Fernet.generate_key",
+          "lineNumber": 135
+        },
+        {
+          "caller": "generate_new_key",
+          "callee": "print",
+          "lineNumber": 136
+        },
+        {
+          "caller": "generate_new_key",
+          "callee": "print",
+          "lineNumber": 137
+        },
+        {
+          "caller": "generate_new_key",
+          "callee": "print",
+          "lineNumber": 138
+        },
+        {
+          "caller": "generate_new_key",
+          "callee": "print",
+          "lineNumber": 139
+        },
+        {
+          "caller": "generate_new_key",
+          "callee": "print",
+          "lineNumber": 140
+        },
+        {
+          "caller": "generate_new_key",
+          "callee": "print",
+          "lineNumber": 141
+        },
+        {
+          "caller": "generate_new_key",
+          "callee": "print",
+          "lineNumber": 142
+        },
+        {
+          "caller": "generate_new_key",
+          "callee": "print",
+          "lineNumber": 143
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 1,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "webai_api_server/init_db.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 106,
+      "nonEmptyLines": 94,
+      "functions": [
+        {
+          "name": "main",
+          "startLine": 9,
+          "endLine": 102,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "main",
+          "line": 9,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 22
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 23
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 24
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 27
+        },
+        {
+          "caller": "main",
+          "callee": "test_connection",
+          "lineNumber": 28
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 29
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 33
+        },
+        {
+          "caller": "main",
+          "callee": "engine.connect",
+          "lineNumber": 36
+        },
+        {
+          "caller": "main",
+          "callee": "conn.execute(text(\"SELECT current_database()\")).scalar",
+          "lineNumber": 38
+        },
+        {
+          "caller": "main",
+          "callee": "conn.execute",
+          "lineNumber": 38
+        },
+        {
+          "caller": "main",
+          "callee": "text",
+          "lineNumber": 38
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 39
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 41
+        },
+        {
+          "caller": "main",
+          "callee": "conn.execute(text(\"SELECT DB_NAME()\")).scalar",
+          "lineNumber": 43
+        },
+        {
+          "caller": "main",
+          "callee": "conn.execute",
+          "lineNumber": 43
+        },
+        {
+          "caller": "main",
+          "callee": "text",
+          "lineNumber": 43
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 44
+        },
+        {
+          "caller": "main",
+          "callee": "db_name.lower",
+          "lineNumber": 45
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 46
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 48
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 52
+        },
+        {
+          "caller": "main",
+          "callee": "init_db",
+          "lineNumber": 54
+        },
+        {
+          "caller": "main",
+          "callee": "engine.connect",
+          "lineNumber": 57
+        },
+        {
+          "caller": "main",
+          "callee": "conn.execute",
+          "lineNumber": 59
+        },
+        {
+          "caller": "main",
+          "callee": "text",
+          "lineNumber": 59
+        },
+        {
+          "caller": "main",
+          "callee": "conn.execute",
+          "lineNumber": 63
+        },
+        {
+          "caller": "main",
+          "callee": "text",
+          "lineNumber": 63
+        },
+        {
+          "caller": "main",
+          "callee": "row[0].lower",
+          "lineNumber": 69
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 71
+        },
+        {
+          "caller": "main",
+          "callee": "len",
+          "lineNumber": 71
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 73
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 87
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 89
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 92
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 95
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 96
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 97
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 98
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 99
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 100
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 101
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "webai_api_server/log_crud.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 248,
+      "nonEmptyLines": 196,
+      "functions": [
+        {
+          "name": "create_log_entry",
+          "startLine": 29,
+          "endLine": 69,
+          "params": [
+            "db",
+            "execution_id",
+            "log"
+          ]
+        },
+        {
+          "name": "create_log_batch",
+          "startLine": 72,
+          "endLine": 115,
+          "params": [
+            "db",
+            "batch"
+          ]
+        },
+        {
+          "name": "get_execution_logs",
+          "startLine": 118,
+          "endLine": 160,
+          "params": [
+            "db",
+            "execution_id",
+            "level",
+            "source",
+            "start_time",
+            "end_time",
+            "limit"
+          ]
+        },
+        {
+          "name": "delete_old_logs",
+          "startLine": 163,
+          "endLine": 185,
+          "params": [
+            "db",
+            "days"
+          ]
+        },
+        {
+          "name": "cleanup_logs_for_execution",
+          "startLine": 188,
+          "endLine": 207,
+          "params": [
+            "db",
+            "execution_id"
+          ]
+        },
+        {
+          "name": "get_log_stats",
+          "startLine": 210,
+          "endLine": 248,
+          "params": [
+            "db",
+            "execution_id"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "create_log_entry",
+          "line": 29,
+          "isDefault": false
+        },
+        {
+          "name": "create_log_batch",
+          "line": 72,
+          "isDefault": false
+        },
+        {
+          "name": "get_execution_logs",
+          "line": 118,
+          "isDefault": false
+        },
+        {
+          "name": "delete_old_logs",
+          "line": 163,
+          "isDefault": false
+        },
+        {
+          "name": "cleanup_logs_for_execution",
+          "line": 188,
+          "isDefault": false
+        },
+        {
+          "name": "get_log_stats",
+          "line": 210,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "create_log_entry",
+          "callee": "db.query(models.ExecutionHistory).filter(\r\n        models.ExecutionHistory.id == execution_id\r\n    ).first",
+          "lineNumber": 50
+        },
+        {
+          "caller": "create_log_entry",
+          "callee": "db.query(models.ExecutionHistory).filter",
+          "lineNumber": 50
+        },
+        {
+          "caller": "create_log_entry",
+          "callee": "db.query",
+          "lineNumber": 50
+        },
+        {
+          "caller": "create_log_entry",
+          "callee": "ValueError",
+          "lineNumber": 55
+        },
+        {
+          "caller": "create_log_entry",
+          "callee": "models.ExecutionLog",
+          "lineNumber": 57
+        },
+        {
+          "caller": "create_log_entry",
+          "callee": "db.add",
+          "lineNumber": 66
+        },
+        {
+          "caller": "create_log_entry",
+          "callee": "db.commit",
+          "lineNumber": 67
+        },
+        {
+          "caller": "create_log_entry",
+          "callee": "db.refresh",
+          "lineNumber": 68
+        },
+        {
+          "caller": "create_log_batch",
+          "callee": "db.query(models.ExecutionHistory).filter(\r\n        models.ExecutionHistory.id == batch.execution_id\r\n    ).first",
+          "lineNumber": 93
+        },
+        {
+          "caller": "create_log_batch",
+          "callee": "db.query(models.ExecutionHistory).filter",
+          "lineNumber": 93
+        },
+        {
+          "caller": "create_log_batch",
+          "callee": "db.query",
+          "lineNumber": 93
+        },
+        {
+          "caller": "create_log_batch",
+          "callee": "ValueError",
+          "lineNumber": 98
+        },
+        {
+          "caller": "create_log_batch",
+          "callee": "models.ExecutionLog",
+          "lineNumber": 102
+        },
+        {
+          "caller": "create_log_batch",
+          "callee": "db_logs.append",
+          "lineNumber": 111
+        },
+        {
+          "caller": "create_log_batch",
+          "callee": "db.add_all",
+          "lineNumber": 113
+        },
+        {
+          "caller": "create_log_batch",
+          "callee": "db.commit",
+          "lineNumber": 114
+        },
+        {
+          "caller": "create_log_batch",
+          "callee": "len",
+          "lineNumber": 115
+        },
+        {
+          "caller": "get_execution_logs",
+          "callee": "db.query(models.ExecutionLog).filter",
+          "lineNumber": 144
+        },
+        {
+          "caller": "get_execution_logs",
+          "callee": "db.query",
+          "lineNumber": 144
+        },
+        {
+          "caller": "get_execution_logs",
+          "callee": "query.filter",
+          "lineNumber": 149
+        },
+        {
+          "caller": "get_execution_logs",
+          "callee": "level.upper",
+          "lineNumber": 149
+        },
+        {
+          "caller": "get_execution_logs",
+          "callee": "query.filter",
+          "lineNumber": 152
+        },
+        {
+          "caller": "get_execution_logs",
+          "callee": "source.lower",
+          "lineNumber": 152
+        },
+        {
+          "caller": "get_execution_logs",
+          "callee": "query.filter",
+          "lineNumber": 155
+        },
+        {
+          "caller": "get_execution_logs",
+          "callee": "query.filter",
+          "lineNumber": 158
+        },
+        {
+          "caller": "get_execution_logs",
+          "callee": "query.order_by(models.ExecutionLog.timestamp).limit(limit).all",
+          "lineNumber": 160
+        },
+        {
+          "caller": "get_execution_logs",
+          "callee": "query.order_by(models.ExecutionLog.timestamp).limit",
+          "lineNumber": 160
+        },
+        {
+          "caller": "get_execution_logs",
+          "callee": "query.order_by",
+          "lineNumber": 160
+        },
+        {
+          "caller": "delete_old_logs",
+          "callee": "datetime.utcnow",
+          "lineNumber": 178
+        },
+        {
+          "caller": "delete_old_logs",
+          "callee": "timedelta",
+          "lineNumber": 178
+        },
+        {
+          "caller": "delete_old_logs",
+          "callee": "db.query(models.ExecutionLog).filter(\r\n        models.ExecutionLog.created_at < cutoff_date\r\n    ).delete",
+          "lineNumber": 180
+        },
+        {
+          "caller": "delete_old_logs",
+          "callee": "db.query(models.ExecutionLog).filter",
+          "lineNumber": 180
+        },
+        {
+          "caller": "delete_old_logs",
+          "callee": "db.query",
+          "lineNumber": 180
+        },
+        {
+          "caller": "delete_old_logs",
+          "callee": "db.commit",
+          "lineNumber": 184
+        },
+        {
+          "caller": "delete_old_logs",
+          "callee": "cutoff_date.isoformat",
+          "lineNumber": 185
+        },
+        {
+          "caller": "cleanup_logs_for_execution",
+          "callee": "db.query(models.ExecutionLog).filter(\r\n        models.ExecutionLog.execution_id == execution_id\r\n    ).delete",
+          "lineNumber": 202
+        },
+        {
+          "caller": "cleanup_logs_for_execution",
+          "callee": "db.query(models.ExecutionLog).filter",
+          "lineNumber": 202
+        },
+        {
+          "caller": "cleanup_logs_for_execution",
+          "callee": "db.query",
+          "lineNumber": 202
+        },
+        {
+          "caller": "cleanup_logs_for_execution",
+          "callee": "db.commit",
+          "lineNumber": 206
+        },
+        {
+          "caller": "get_log_stats",
+          "callee": "db.query(models.ExecutionLog).filter(\r\n        models.ExecutionLog.execution_id == execution_id\r\n    ).count",
+          "lineNumber": 225
+        },
+        {
+          "caller": "get_log_stats",
+          "callee": "db.query(models.ExecutionLog).filter",
+          "lineNumber": 225
+        },
+        {
+          "caller": "get_log_stats",
+          "callee": "db.query",
+          "lineNumber": 225
+        },
+        {
+          "caller": "get_log_stats",
+          "callee": "db.query(models.ExecutionLog).filter(\r\n        and_(\r\n            models.ExecutionLog.execution_id == execution_id,\r\n            models.ExecutionLog.level == \"ERROR\"\r\n        )\r\n    ).count",
+          "lineNumber": 229
+        },
+        {
+          "caller": "get_log_stats",
+          "callee": "db.query(models.ExecutionLog).filter",
+          "lineNumber": 229
+        },
+        {
+          "caller": "get_log_stats",
+          "callee": "db.query",
+          "lineNumber": 229
+        },
+        {
+          "caller": "get_log_stats",
+          "callee": "and_",
+          "lineNumber": 230
+        },
+        {
+          "caller": "get_log_stats",
+          "callee": "db.query(models.ExecutionLog).filter(\r\n        and_(\r\n            models.ExecutionLog.execution_id == execution_id,\r\n            models.ExecutionLog.level == \"WARN\"\r\n        )\r\n    ).count",
+          "lineNumber": 236
+        },
+        {
+          "caller": "get_log_stats",
+          "callee": "db.query(models.ExecutionLog).filter",
+          "lineNumber": 236
+        },
+        {
+          "caller": "get_log_stats",
+          "callee": "db.query",
+          "lineNumber": 236
+        },
+        {
+          "caller": "get_log_stats",
+          "callee": "and_",
+          "lineNumber": 237
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 6,
+        "functionCount": 6,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "webai_api_server/log_schemas.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 60,
+      "nonEmptyLines": 48,
+      "classes": [
+        {
+          "name": "LogEntryCreate",
+          "startLine": 11,
+          "endLine": 22,
+          "methods": [],
+          "properties": [
+            "timestamp",
+            "level",
+            "source",
+            "message",
+            "metadata"
+          ]
+        },
+        {
+          "name": "LogBatchCreate",
+          "startLine": 25,
+          "endLine": 34,
+          "methods": [],
+          "properties": [
+            "execution_id",
+            "logs"
+          ]
+        },
+        {
+          "name": "LogEntryResponse",
+          "startLine": 37,
+          "endLine": 51,
+          "methods": [],
+          "properties": [
+            "id",
+            "execution_id",
+            "automation_id",
+            "timestamp",
+            "timestamp_ist",
+            "level",
+            "source",
+            "message",
+            "log_metadata",
+            "created_at"
+          ]
+        },
+        {
+          "name": "LogQueryParams",
+          "startLine": 54,
+          "endLine": 60,
+          "methods": [],
+          "properties": [
+            "level",
+            "source",
+            "start_time",
+            "end_time",
+            "limit"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "LogEntryCreate",
+          "line": 11,
+          "isDefault": false
+        },
+        {
+          "name": "LogBatchCreate",
+          "line": 25,
+          "isDefault": false
+        },
+        {
+          "name": "LogEntryResponse",
+          "line": 37,
+          "isDefault": false
+        },
+        {
+          "name": "LogQueryParams",
+          "line": 54,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 4,
+        "functionCount": 0,
+        "classCount": 4
+      }
+    },
+    {
+      "path": "webai_api_server/main.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 762,
+      "nonEmptyLines": 634,
+      "functions": [
+        {
+          "name": "startup",
+          "startLine": 58,
+          "endLine": 73,
+          "params": []
+        },
+        {
+          "name": "root",
+          "startLine": 77,
+          "endLine": 88,
+          "params": []
+        },
+        {
+          "name": "health_check",
+          "startLine": 92,
+          "endLine": 113,
+          "params": [
+            "db"
+          ]
+        },
+        {
+          "name": "register_user",
+          "startLine": 119,
+          "endLine": 137,
+          "params": [
+            "user",
+            "db"
+          ]
+        },
+        {
+          "name": "login",
+          "startLine": 141,
+          "endLine": 167,
+          "params": [
+            "login_data",
+            "db"
+          ]
+        },
+        {
+          "name": "create_automation",
+          "startLine": 173,
+          "endLine": 185,
+          "params": [
+            "automation",
+            "current_user",
+            "db"
+          ]
+        },
+        {
+          "name": "list_automations",
+          "startLine": 189,
+          "endLine": 201,
+          "params": [
+            "skip",
+            "limit",
+            "current_user",
+            "db"
+          ]
+        },
+        {
+          "name": "get_automation",
+          "startLine": 205,
+          "endLine": 222,
+          "params": [
+            "automation_id",
+            "current_user",
+            "db"
+          ]
+        },
+        {
+          "name": "update_automation",
+          "startLine": 226,
+          "endLine": 244,
+          "params": [
+            "automation_id",
+            "updates",
+            "current_user",
+            "db"
+          ]
+        },
+        {
+          "name": "delete_automation",
+          "startLine": 248,
+          "endLine": 265,
+          "params": [
+            "automation_id",
+            "current_user",
+            "db"
+          ]
+        },
+        {
+          "name": "list_templates",
+          "startLine": 271,
+          "endLine": 281,
+          "params": [
+            "category",
+            "db"
+          ]
+        },
+        {
+          "name": "create_config",
+          "startLine": 287,
+          "endLine": 298,
+          "params": [
+            "config",
+            "current_user",
+            "db"
+          ]
+        },
+        {
+          "name": "get_automation_config",
+          "startLine": 302,
+          "endLine": 319,
+          "params": [
+            "automation_id",
+            "current_user",
+            "db"
+          ]
+        },
+        {
+          "name": "update_config",
+          "startLine": 323,
+          "endLine": 341,
+          "params": [
+            "config_id",
+            "updates",
+            "current_user",
+            "db"
+          ]
+        },
+        {
+          "name": "execute_automation",
+          "startLine": 347,
+          "endLine": 378,
+          "params": [
+            "request",
+            "current_user",
+            "db"
+          ]
+        },
+        {
+          "name": "get_execution_steps",
+          "startLine": 382,
+          "endLine": 432,
+          "params": [
+            "automation_id",
+            "current_user",
+            "db"
+          ]
+        },
+        {
+          "name": "update_execution_status",
+          "startLine": 436,
+          "endLine": 464,
+          "params": [
+            "execution_id",
+            "status",
+            "error_message",
+            "extracted_data",
+            "steps_completed",
+            "steps_failed",
+            "current_user",
+            "db"
+          ]
+        },
+        {
+          "name": "list_executions",
+          "startLine": 468,
+          "endLine": 480,
+          "params": [
+            "skip",
+            "limit",
+            "current_user",
+            "db"
+          ]
+        },
+        {
+          "name": "get_execution",
+          "startLine": 484,
+          "endLine": 501,
+          "params": [
+            "execution_id",
+            "current_user",
+            "db"
+          ]
+        },
+        {
+          "name": "create_schedule",
+          "startLine": 507,
+          "endLine": 524,
+          "params": [
+            "schedule",
+            "current_user",
+            "db"
+          ]
+        },
+        {
+          "name": "list_schedules",
+          "startLine": 528,
+          "endLine": 535,
+          "params": [
+            "current_user",
+            "db"
+          ]
+        },
+        {
+          "name": "create_log",
+          "startLine": 541,
+          "endLine": 561,
+          "params": [
+            "execution_id",
+            "log",
+            "current_user",
+            "db"
+          ]
+        },
+        {
+          "name": "create_log_batch",
+          "startLine": 565,
+          "endLine": 585,
+          "params": [
+            "batch",
+            "current_user",
+            "db"
+          ]
+        },
+        {
+          "name": "get_execution_logs",
+          "startLine": 589,
+          "endLine": 615,
+          "params": [
+            "execution_id",
+            "level",
+            "source",
+            "start_time",
+            "end_time",
+            "limit",
+            "current_user",
+            "db"
+          ]
+        },
+        {
+          "name": "get_log_stats",
+          "startLine": 619,
+          "endLine": 638,
+          "params": [
+            "execution_id",
+            "current_user",
+            "db"
+          ]
+        },
+        {
+          "name": "cleanup_old_logs",
+          "startLine": 642,
+          "endLine": 659,
+          "params": [
+            "days",
+            "current_user",
+            "db"
+          ]
+        },
+        {
+          "name": "import_recording",
+          "startLine": 665,
+          "endLine": 693,
+          "params": [
+            "name",
+            "description",
+            "steps",
+            "current_user",
+            "db"
+          ]
+        },
+        {
+          "name": "save_hitl_memory_endpoint",
+          "startLine": 699,
+          "endLine": 709,
+          "params": [
+            "memory",
+            "current_user",
+            "db"
+          ]
+        },
+        {
+          "name": "get_hitl_memories_endpoint",
+          "startLine": 713,
+          "endLine": 723,
+          "params": [
+            "url",
+            "automation_id",
+            "skill_name",
+            "db"
+          ]
+        },
+        {
+          "name": "get_system_settings",
+          "startLine": 729,
+          "endLine": 733,
+          "params": [
+            "db"
+          ]
+        },
+        {
+          "name": "update_system_settings",
+          "startLine": 737,
+          "endLine": 745,
+          "params": [
+            "payload",
+            "db"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "startup",
+          "line": 57,
+          "isDefault": false
+        },
+        {
+          "name": "root",
+          "line": 76,
+          "isDefault": false
+        },
+        {
+          "name": "health_check",
+          "line": 91,
+          "isDefault": false
+        },
+        {
+          "name": "register_user",
+          "line": 118,
+          "isDefault": false
+        },
+        {
+          "name": "login",
+          "line": 140,
+          "isDefault": false
+        },
+        {
+          "name": "create_automation",
+          "line": 172,
+          "isDefault": false
+        },
+        {
+          "name": "list_automations",
+          "line": 188,
+          "isDefault": false
+        },
+        {
+          "name": "get_automation",
+          "line": 204,
+          "isDefault": false
+        },
+        {
+          "name": "update_automation",
+          "line": 225,
+          "isDefault": false
+        },
+        {
+          "name": "delete_automation",
+          "line": 247,
+          "isDefault": false
+        },
+        {
+          "name": "list_templates",
+          "line": 270,
+          "isDefault": false
+        },
+        {
+          "name": "create_config",
+          "line": 286,
+          "isDefault": false
+        },
+        {
+          "name": "get_automation_config",
+          "line": 301,
+          "isDefault": false
+        },
+        {
+          "name": "update_config",
+          "line": 322,
+          "isDefault": false
+        },
+        {
+          "name": "execute_automation",
+          "line": 346,
+          "isDefault": false
+        },
+        {
+          "name": "get_execution_steps",
+          "line": 381,
+          "isDefault": false
+        },
+        {
+          "name": "update_execution_status",
+          "line": 435,
+          "isDefault": false
+        },
+        {
+          "name": "list_executions",
+          "line": 467,
+          "isDefault": false
+        },
+        {
+          "name": "get_execution",
+          "line": 483,
+          "isDefault": false
+        },
+        {
+          "name": "create_schedule",
+          "line": 506,
+          "isDefault": false
+        },
+        {
+          "name": "list_schedules",
+          "line": 527,
+          "isDefault": false
+        },
+        {
+          "name": "create_log",
+          "line": 540,
+          "isDefault": false
+        },
+        {
+          "name": "create_log_batch",
+          "line": 564,
+          "isDefault": false
+        },
+        {
+          "name": "get_execution_logs",
+          "line": 588,
+          "isDefault": false
+        },
+        {
+          "name": "get_log_stats",
+          "line": 618,
+          "isDefault": false
+        },
+        {
+          "name": "cleanup_old_logs",
+          "line": 641,
+          "isDefault": false
+        },
+        {
+          "name": "import_recording",
+          "line": 664,
+          "isDefault": false
+        },
+        {
+          "name": "save_hitl_memory_endpoint",
+          "line": 698,
+          "isDefault": false
+        },
+        {
+          "name": "get_hitl_memories_endpoint",
+          "line": 712,
+          "isDefault": false
+        },
+        {
+          "name": "get_system_settings",
+          "line": 728,
+          "isDefault": false
+        },
+        {
+          "name": "update_system_settings",
+          "line": 736,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "startup",
+          "callee": "print",
+          "lineNumber": 69
+        },
+        {
+          "caller": "startup",
+          "callee": "test_connection",
+          "lineNumber": 70
+        },
+        {
+          "caller": "startup",
+          "callee": "print",
+          "lineNumber": 71
+        },
+        {
+          "caller": "startup",
+          "callee": "print",
+          "lineNumber": 73
+        },
+        {
+          "caller": "health_check",
+          "callee": "Depends",
+          "lineNumber": 92
+        },
+        {
+          "caller": "health_check",
+          "callee": "db.execute",
+          "lineNumber": 102
+        },
+        {
+          "caller": "health_check",
+          "callee": "text",
+          "lineNumber": 102
+        },
+        {
+          "caller": "health_check",
+          "callee": "str",
+          "lineNumber": 112
+        },
+        {
+          "caller": "register_user",
+          "callee": "Depends",
+          "lineNumber": 119
+        },
+        {
+          "caller": "register_user",
+          "callee": "crud.get_user_by_username",
+          "lineNumber": 128
+        },
+        {
+          "caller": "register_user",
+          "callee": "HTTPException",
+          "lineNumber": 130
+        },
+        {
+          "caller": "register_user",
+          "callee": "crud.create_user",
+          "lineNumber": 136
+        },
+        {
+          "caller": "login",
+          "callee": "Depends",
+          "lineNumber": 141
+        },
+        {
+          "caller": "login",
+          "callee": "auth.authenticate_user",
+          "lineNumber": 148
+        },
+        {
+          "caller": "login",
+          "callee": "HTTPException",
+          "lineNumber": 150
+        },
+        {
+          "caller": "login",
+          "callee": "timedelta",
+          "lineNumber": 157
+        },
+        {
+          "caller": "login",
+          "callee": "auth.create_access_token",
+          "lineNumber": 158
+        },
+        {
+          "caller": "create_automation",
+          "callee": "Depends",
+          "lineNumber": 175
+        },
+        {
+          "caller": "create_automation",
+          "callee": "Depends",
+          "lineNumber": 176
+        },
+        {
+          "caller": "create_automation",
+          "callee": "crud.create_automation",
+          "lineNumber": 185
+        },
+        {
+          "caller": "list_automations",
+          "callee": "Depends",
+          "lineNumber": 192
+        },
+        {
+          "caller": "list_automations",
+          "callee": "Depends",
+          "lineNumber": 193
+        },
+        {
+          "caller": "list_automations",
+          "callee": "crud.get_user_automations",
+          "lineNumber": 201
+        },
+        {
+          "caller": "get_automation",
+          "callee": "Depends",
+          "lineNumber": 207
+        },
+        {
+          "caller": "get_automation",
+          "callee": "Depends",
+          "lineNumber": 208
+        },
+        {
+          "caller": "get_automation",
+          "callee": "crud.get_automation",
+          "lineNumber": 216
+        },
+        {
+          "caller": "get_automation",
+          "callee": "HTTPException",
+          "lineNumber": 218
+        },
+        {
+          "caller": "update_automation",
+          "callee": "Depends",
+          "lineNumber": 229
+        },
+        {
+          "caller": "update_automation",
+          "callee": "Depends",
+          "lineNumber": 230
+        },
+        {
+          "caller": "update_automation",
+          "callee": "crud.update_automation",
+          "lineNumber": 238
+        },
+        {
+          "caller": "update_automation",
+          "callee": "HTTPException",
+          "lineNumber": 240
+        },
+        {
+          "caller": "delete_automation",
+          "callee": "Depends",
+          "lineNumber": 250
+        },
+        {
+          "caller": "delete_automation",
+          "callee": "Depends",
+          "lineNumber": 251
+        },
+        {
+          "caller": "delete_automation",
+          "callee": "crud.delete_automation",
+          "lineNumber": 259
+        },
+        {
+          "caller": "delete_automation",
+          "callee": "HTTPException",
+          "lineNumber": 261
+        },
+        {
+          "caller": "list_templates",
+          "callee": "Depends",
+          "lineNumber": 273
+        },
+        {
+          "caller": "list_templates",
+          "callee": "crud.get_template_automations",
+          "lineNumber": 281
+        },
+        {
+          "caller": "create_config",
+          "callee": "Depends",
+          "lineNumber": 289
+        },
+        {
+          "caller": "create_config",
+          "callee": "Depends",
+          "lineNumber": 290
+        },
+        {
+          "caller": "create_config",
+          "callee": "crud.create_automation_config",
+          "lineNumber": 298
+        },
+        {
+          "caller": "get_automation_config",
+          "callee": "Depends",
+          "lineNumber": 304
+        },
+        {
+          "caller": "get_automation_config",
+          "callee": "Depends",
+          "lineNumber": 305
+        },
+        {
+          "caller": "get_automation_config",
+          "callee": "crud.get_automation_config",
+          "lineNumber": 313
+        },
+        {
+          "caller": "get_automation_config",
+          "callee": "HTTPException",
+          "lineNumber": 315
+        },
+        {
+          "caller": "update_config",
+          "callee": "Depends",
+          "lineNumber": 326
+        },
+        {
+          "caller": "update_config",
+          "callee": "Depends",
+          "lineNumber": 327
+        },
+        {
+          "caller": "update_config",
+          "callee": "crud.update_automation_config",
+          "lineNumber": 335
+        },
+        {
+          "caller": "update_config",
+          "callee": "HTTPException",
+          "lineNumber": 337
+        },
+        {
+          "caller": "execute_automation",
+          "callee": "Depends",
+          "lineNumber": 349
+        },
+        {
+          "caller": "execute_automation",
+          "callee": "Depends",
+          "lineNumber": 350
+        },
+        {
+          "caller": "execute_automation",
+          "callee": "crud.get_automation",
+          "lineNumber": 360
+        },
+        {
+          "caller": "execute_automation",
+          "callee": "HTTPException",
+          "lineNumber": 362
+        },
+        {
+          "caller": "execute_automation",
+          "callee": "db.query(models.AutomationConfig).filter(\r\n            models.AutomationConfig.id == request.config_id\r\n        ).first",
+          "lineNumber": 369
+        },
+        {
+          "caller": "execute_automation",
+          "callee": "db.query(models.AutomationConfig).filter",
+          "lineNumber": 369
+        },
+        {
+          "caller": "execute_automation",
+          "callee": "db.query",
+          "lineNumber": 369
+        },
+        {
+          "caller": "execute_automation",
+          "callee": "crud.get_automation_config",
+          "lineNumber": 373
+        },
+        {
+          "caller": "execute_automation",
+          "callee": "crud.create_execution",
+          "lineNumber": 376
+        },
+        {
+          "caller": "get_execution_steps",
+          "callee": "Depends",
+          "lineNumber": 384
+        },
+        {
+          "caller": "get_execution_steps",
+          "callee": "Depends",
+          "lineNumber": 385
+        },
+        {
+          "caller": "get_execution_steps",
+          "callee": "crud.get_automation",
+          "lineNumber": 395
+        },
+        {
+          "caller": "get_execution_steps",
+          "callee": "HTTPException",
+          "lineNumber": 397
+        },
+        {
+          "caller": "get_execution_steps",
+          "callee": "crud.get_automation_config",
+          "lineNumber": 404
+        },
+        {
+          "caller": "get_execution_steps",
+          "callee": "config.variables.copy",
+          "lineNumber": 417
+        },
+        {
+          "caller": "get_execution_steps",
+          "callee": "credential_manager.decrypt_secrets",
+          "lineNumber": 420
+        },
+        {
+          "caller": "get_execution_steps",
+          "callee": "all_vars.update",
+          "lineNumber": 421
+        },
+        {
+          "caller": "get_execution_steps",
+          "callee": "utils.substitute_variables",
+          "lineNumber": 426
+        },
+        {
+          "caller": "update_execution_status",
+          "callee": "Depends",
+          "lineNumber": 443
+        },
+        {
+          "caller": "update_execution_status",
+          "callee": "Depends",
+          "lineNumber": 444
+        },
+        {
+          "caller": "update_execution_status",
+          "callee": "crud.update_execution",
+          "lineNumber": 453
+        },
+        {
+          "caller": "update_execution_status",
+          "callee": "HTTPException",
+          "lineNumber": 459
+        },
+        {
+          "caller": "list_executions",
+          "callee": "Depends",
+          "lineNumber": 471
+        },
+        {
+          "caller": "list_executions",
+          "callee": "Depends",
+          "lineNumber": 472
+        },
+        {
+          "caller": "list_executions",
+          "callee": "crud.get_user_executions",
+          "lineNumber": 480
+        },
+        {
+          "caller": "get_execution",
+          "callee": "Depends",
+          "lineNumber": 486
+        },
+        {
+          "caller": "get_execution",
+          "callee": "Depends",
+          "lineNumber": 487
+        },
+        {
+          "caller": "get_execution",
+          "callee": "crud.get_execution",
+          "lineNumber": 495
+        },
+        {
+          "caller": "get_execution",
+          "callee": "HTTPException",
+          "lineNumber": 497
+        },
+        {
+          "caller": "create_schedule",
+          "callee": "Depends",
+          "lineNumber": 509
+        },
+        {
+          "caller": "create_schedule",
+          "callee": "Depends",
+          "lineNumber": 510
+        },
+        {
+          "caller": "create_schedule",
+          "callee": "crud.create_schedule",
+          "lineNumber": 519
+        },
+        {
+          "caller": "create_schedule",
+          "callee": "HTTPException",
+          "lineNumber": 521
+        },
+        {
+          "caller": "create_schedule",
+          "callee": "str",
+          "lineNumber": 523
+        },
+        {
+          "caller": "list_schedules",
+          "callee": "Depends",
+          "lineNumber": 529
+        },
+        {
+          "caller": "list_schedules",
+          "callee": "Depends",
+          "lineNumber": 530
+        },
+        {
+          "caller": "list_schedules",
+          "callee": "crud.get_user_schedules",
+          "lineNumber": 535
+        },
+        {
+          "caller": "create_log",
+          "callee": "Depends",
+          "lineNumber": 544
+        },
+        {
+          "caller": "create_log",
+          "callee": "Depends",
+          "lineNumber": 545
+        },
+        {
+          "caller": "create_log",
+          "callee": "crud.get_execution",
+          "lineNumber": 554
+        },
+        {
+          "caller": "create_log",
+          "callee": "HTTPException",
+          "lineNumber": 556
+        },
+        {
+          "caller": "create_log",
+          "callee": "log_crud.create_log_entry",
+          "lineNumber": 561
+        },
+        {
+          "caller": "create_log_batch",
+          "callee": "Depends",
+          "lineNumber": 567
+        },
+        {
+          "caller": "create_log_batch",
+          "callee": "Depends",
+          "lineNumber": 568
+        },
+        {
+          "caller": "create_log_batch",
+          "callee": "crud.get_execution",
+          "lineNumber": 578
+        },
+        {
+          "caller": "create_log_batch",
+          "callee": "HTTPException",
+          "lineNumber": 580
+        },
+        {
+          "caller": "create_log_batch",
+          "callee": "log_crud.create_log_batch",
+          "lineNumber": 585
+        },
+        {
+          "caller": "get_execution_logs",
+          "callee": "Depends",
+          "lineNumber": 596
+        },
+        {
+          "caller": "get_execution_logs",
+          "callee": "Depends",
+          "lineNumber": 597
+        },
+        {
+          "caller": "get_execution_logs",
+          "callee": "crud.get_execution",
+          "lineNumber": 606
+        },
+        {
+          "caller": "get_execution_logs",
+          "callee": "HTTPException",
+          "lineNumber": 608
+        },
+        {
+          "caller": "get_execution_logs",
+          "callee": "log_crud.get_execution_logs",
+          "lineNumber": 613
+        },
+        {
+          "caller": "get_log_stats",
+          "callee": "Depends",
+          "lineNumber": 621
+        },
+        {
+          "caller": "get_log_stats",
+          "callee": "Depends",
+          "lineNumber": 622
+        },
+        {
+          "caller": "get_log_stats",
+          "callee": "crud.get_execution",
+          "lineNumber": 631
+        },
+        {
+          "caller": "get_log_stats",
+          "callee": "HTTPException",
+          "lineNumber": 633
+        },
+        {
+          "caller": "get_log_stats",
+          "callee": "log_crud.get_log_stats",
+          "lineNumber": 638
+        },
+        {
+          "caller": "cleanup_old_logs",
+          "callee": "Depends",
+          "lineNumber": 644
+        },
+        {
+          "caller": "cleanup_old_logs",
+          "callee": "Depends",
+          "lineNumber": 645
+        },
+        {
+          "caller": "cleanup_old_logs",
+          "callee": "HTTPException",
+          "lineNumber": 654
+        },
+        {
+          "caller": "cleanup_old_logs",
+          "callee": "log_crud.delete_old_logs",
+          "lineNumber": 659
+        },
+        {
+          "caller": "import_recording",
+          "callee": "Depends",
+          "lineNumber": 669
+        },
+        {
+          "caller": "import_recording",
+          "callee": "Depends",
+          "lineNumber": 670
+        },
+        {
+          "caller": "import_recording",
+          "callee": "crud.create_automation",
+          "lineNumber": 678
+        },
+        {
+          "caller": "import_recording",
+          "callee": "schemas.AutomationCreate",
+          "lineNumber": 680
+        },
+        {
+          "caller": "import_recording",
+          "callee": "len",
+          "lineNumber": 692
+        },
+        {
+          "caller": "save_hitl_memory_endpoint",
+          "callee": "Depends",
+          "lineNumber": 701
+        },
+        {
+          "caller": "save_hitl_memory_endpoint",
+          "callee": "Depends",
+          "lineNumber": 702
+        },
+        {
+          "caller": "save_hitl_memory_endpoint",
+          "callee": "crud.create_hitl_memory",
+          "lineNumber": 709
+        },
+        {
+          "caller": "get_hitl_memories_endpoint",
+          "callee": "Depends",
+          "lineNumber": 717
+        },
+        {
+          "caller": "get_hitl_memories_endpoint",
+          "callee": "crud.get_hitl_memories",
+          "lineNumber": 723
+        },
+        {
+          "caller": "get_system_settings",
+          "callee": "Depends",
+          "lineNumber": 729
+        },
+        {
+          "caller": "get_system_settings",
+          "callee": "crud.get_or_seed_settings",
+          "lineNumber": 733
+        },
+        {
+          "caller": "update_system_settings",
+          "callee": "Depends",
+          "lineNumber": 739
+        },
+        {
+          "caller": "update_system_settings",
+          "callee": "crud.upsert_settings",
+          "lineNumber": 744
+        }
+      ],
+      "metrics": {
+        "importCount": 9,
+        "exportCount": 31,
+        "functionCount": 31,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "webai_api_server/migrate_hitl_memory.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 46,
+      "nonEmptyLines": 41,
+      "functions": [
+        {
+          "name": "migrate_hitl_memory",
+          "startLine": 9,
+          "endLine": 42,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "migrate_hitl_memory",
+          "line": 9,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "migrate_hitl_memory",
+          "callee": "print",
+          "lineNumber": 14
+        },
+        {
+          "caller": "migrate_hitl_memory",
+          "callee": "Base.metadata.create_all",
+          "lineNumber": 15
+        },
+        {
+          "caller": "migrate_hitl_memory",
+          "callee": "next",
+          "lineNumber": 17
+        },
+        {
+          "caller": "migrate_hitl_memory",
+          "callee": "get_db",
+          "lineNumber": 17
+        },
+        {
+          "caller": "migrate_hitl_memory",
+          "callee": "db.execute(text(check_sql)).fetchone",
+          "lineNumber": 25
+        },
+        {
+          "caller": "migrate_hitl_memory",
+          "callee": "db.execute",
+          "lineNumber": 25
+        },
+        {
+          "caller": "migrate_hitl_memory",
+          "callee": "text",
+          "lineNumber": 25
+        },
+        {
+          "caller": "migrate_hitl_memory",
+          "callee": "db.execute",
+          "lineNumber": 32
+        },
+        {
+          "caller": "migrate_hitl_memory",
+          "callee": "text",
+          "lineNumber": 32
+        },
+        {
+          "caller": "migrate_hitl_memory",
+          "callee": "db.commit",
+          "lineNumber": 33
+        },
+        {
+          "caller": "migrate_hitl_memory",
+          "callee": "print",
+          "lineNumber": 34
+        },
+        {
+          "caller": "migrate_hitl_memory",
+          "callee": "print",
+          "lineNumber": 36
+        },
+        {
+          "caller": "migrate_hitl_memory",
+          "callee": "print",
+          "lineNumber": 38
+        },
+        {
+          "caller": "migrate_hitl_memory",
+          "callee": "print",
+          "lineNumber": 40
+        },
+        {
+          "caller": "migrate_hitl_memory",
+          "callee": "db.close",
+          "lineNumber": 42
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "webai_api_server/migrate_indexes.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 71,
+      "nonEmptyLines": 59,
+      "functions": [
+        {
+          "name": "migrate_indexes",
+          "startLine": 16,
+          "endLine": 67,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "migrate_indexes",
+          "line": 16,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "migrate_indexes",
+          "callee": "next",
+          "lineNumber": 18
+        },
+        {
+          "caller": "migrate_indexes",
+          "callee": "get_db",
+          "lineNumber": 18
+        },
+        {
+          "caller": "migrate_indexes",
+          "callee": "print",
+          "lineNumber": 21
+        },
+        {
+          "caller": "migrate_indexes",
+          "callee": "print",
+          "lineNumber": 22
+        },
+        {
+          "caller": "migrate_indexes",
+          "callee": "print",
+          "lineNumber": 24
+        },
+        {
+          "caller": "migrate_indexes",
+          "callee": "db.execute",
+          "lineNumber": 36
+        },
+        {
+          "caller": "migrate_indexes",
+          "callee": "text",
+          "lineNumber": 36
+        },
+        {
+          "caller": "migrate_indexes",
+          "callee": "print",
+          "lineNumber": 37
+        },
+        {
+          "caller": "migrate_indexes",
+          "callee": "print",
+          "lineNumber": 39
+        },
+        {
+          "caller": "migrate_indexes",
+          "callee": "db.execute",
+          "lineNumber": 51
+        },
+        {
+          "caller": "migrate_indexes",
+          "callee": "text",
+          "lineNumber": 51
+        },
+        {
+          "caller": "migrate_indexes",
+          "callee": "print",
+          "lineNumber": 52
+        },
+        {
+          "caller": "migrate_indexes",
+          "callee": "db.commit",
+          "lineNumber": 54
+        },
+        {
+          "caller": "migrate_indexes",
+          "callee": "print",
+          "lineNumber": 56
+        },
+        {
+          "caller": "migrate_indexes",
+          "callee": "print",
+          "lineNumber": 57
+        },
+        {
+          "caller": "migrate_indexes",
+          "callee": "print",
+          "lineNumber": 58
+        },
+        {
+          "caller": "migrate_indexes",
+          "callee": "print",
+          "lineNumber": 59
+        },
+        {
+          "caller": "migrate_indexes",
+          "callee": "print",
+          "lineNumber": 60
+        },
+        {
+          "caller": "migrate_indexes",
+          "callee": "print",
+          "lineNumber": 63
+        },
+        {
+          "caller": "migrate_indexes",
+          "callee": "db.rollback",
+          "lineNumber": 64
+        },
+        {
+          "caller": "migrate_indexes",
+          "callee": "db.close",
+          "lineNumber": 67
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "webai_api_server/migrate_ist_and_automation_id.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 120,
+      "nonEmptyLines": 103,
+      "functions": [
+        {
+          "name": "migrate_database",
+          "startLine": 7,
+          "endLine": 117,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "migrate_database",
+          "line": 7,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "migrate_database",
+          "callee": "next",
+          "lineNumber": 18
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "get_db",
+          "lineNumber": 18
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "print",
+          "lineNumber": 21
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "print",
+          "lineNumber": 22
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "print",
+          "lineNumber": 25
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "db.execute",
+          "lineNumber": 32
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "text",
+          "lineNumber": 32
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "print",
+          "lineNumber": 33
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "db.execute",
+          "lineNumber": 40
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "text",
+          "lineNumber": 40
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "print",
+          "lineNumber": 41
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "db.execute",
+          "lineNumber": 48
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "text",
+          "lineNumber": 48
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "print",
+          "lineNumber": 49
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "print",
+          "lineNumber": 52
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "db.execute",
+          "lineNumber": 59
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "text",
+          "lineNumber": 59
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "print",
+          "lineNumber": 60
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "db.execute",
+          "lineNumber": 69
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "text",
+          "lineNumber": 69
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "print",
+          "lineNumber": 70
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "db.execute",
+          "lineNumber": 77
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "text",
+          "lineNumber": 77
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "print",
+          "lineNumber": 78
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "db.execute",
+          "lineNumber": 85
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "text",
+          "lineNumber": 85
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "print",
+          "lineNumber": 86
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "db.execute",
+          "lineNumber": 94
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "text",
+          "lineNumber": 94
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "print",
+          "lineNumber": 95
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "db.commit",
+          "lineNumber": 98
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "print",
+          "lineNumber": 100
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "print",
+          "lineNumber": 101
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "print",
+          "lineNumber": 102
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "print",
+          "lineNumber": 103
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "print",
+          "lineNumber": 104
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "print",
+          "lineNumber": 105
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "print",
+          "lineNumber": 106
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "print",
+          "lineNumber": 107
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "print",
+          "lineNumber": 108
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "print",
+          "lineNumber": 109
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "print",
+          "lineNumber": 110
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "print",
+          "lineNumber": 113
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "db.rollback",
+          "lineNumber": 114
+        },
+        {
+          "caller": "migrate_database",
+          "callee": "db.close",
+          "lineNumber": 117
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "webai_api_server/models.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 342,
+      "nonEmptyLines": 260,
+      "functions": [
+        {
+          "name": "_ist_now",
+          "startLine": 27,
+          "endLine": 29,
+          "params": []
+        },
+        {
+          "name": "_ist_column",
+          "startLine": 32,
+          "endLine": 45,
+          "params": [
+            "populate_on_insert"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "User",
+          "startLine": 48,
+          "endLine": 76,
+          "methods": [
+            "__repr__"
+          ],
+          "properties": []
+        },
+        {
+          "name": "Automation",
+          "startLine": 79,
+          "endLine": 120,
+          "methods": [
+            "__repr__"
+          ],
+          "properties": []
+        },
+        {
+          "name": "AutomationConfig",
+          "startLine": 123,
+          "endLine": 165,
+          "methods": [
+            "__repr__"
+          ],
+          "properties": []
+        },
+        {
+          "name": "ExecutionHistory",
+          "startLine": 168,
+          "endLine": 212,
+          "methods": [
+            "__repr__"
+          ],
+          "properties": []
+        },
+        {
+          "name": "ExecutionLog",
+          "startLine": 215,
+          "endLine": 253,
+          "methods": [
+            "__repr__"
+          ],
+          "properties": []
+        },
+        {
+          "name": "ScheduledRun",
+          "startLine": 256,
+          "endLine": 289,
+          "methods": [
+            "__repr__"
+          ],
+          "properties": []
+        },
+        {
+          "name": "HITLMemory",
+          "startLine": 292,
+          "endLine": 323,
+          "methods": [
+            "__repr__"
+          ],
+          "properties": []
+        },
+        {
+          "name": "SystemSetting",
+          "startLine": 326,
+          "endLine": 341,
+          "methods": [
+            "__repr__"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "_ist_now",
+          "line": 27,
+          "isDefault": false
+        },
+        {
+          "name": "_ist_column",
+          "line": 32,
+          "isDefault": false
+        },
+        {
+          "name": "User",
+          "line": 48,
+          "isDefault": false
+        },
+        {
+          "name": "Automation",
+          "line": 79,
+          "isDefault": false
+        },
+        {
+          "name": "AutomationConfig",
+          "line": 123,
+          "isDefault": false
+        },
+        {
+          "name": "ExecutionHistory",
+          "line": 168,
+          "isDefault": false
+        },
+        {
+          "name": "ExecutionLog",
+          "line": 215,
+          "isDefault": false
+        },
+        {
+          "name": "ScheduledRun",
+          "line": 256,
+          "isDefault": false
+        },
+        {
+          "name": "HITLMemory",
+          "line": 292,
+          "isDefault": false
+        },
+        {
+          "name": "SystemSetting",
+          "line": 326,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "_ist_now",
+          "callee": "datetime.utcnow",
+          "lineNumber": 29
+        },
+        {
+          "caller": "_ist_now",
+          "callee": "timedelta",
+          "lineNumber": 29
+        },
+        {
+          "caller": "_ist_column",
+          "callee": "Column",
+          "lineNumber": 42
+        },
+        {
+          "caller": "_ist_column",
+          "callee": "FetchedValue",
+          "lineNumber": 42
+        },
+        {
+          "caller": "_ist_column",
+          "callee": "Column",
+          "lineNumber": 44
+        },
+        {
+          "caller": "_ist_column",
+          "callee": "Column",
+          "lineNumber": 45
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 10,
+        "functionCount": 2,
+        "classCount": 8
+      }
+    },
+    {
+      "path": "webai_api_server/schemas.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 218,
+      "nonEmptyLines": 158,
+      "classes": [
+        {
+          "name": "UserCreate",
+          "startLine": 13,
+          "endLine": 16,
+          "methods": [],
+          "properties": [
+            "username",
+            "email",
+            "password"
+          ]
+        },
+        {
+          "name": "UserResponse",
+          "startLine": 19,
+          "endLine": 27,
+          "methods": [],
+          "properties": [
+            "id",
+            "username",
+            "email",
+            "created_at",
+            "is_active"
+          ]
+        },
+        {
+          "name": "LoginRequest",
+          "startLine": 30,
+          "endLine": 32,
+          "methods": [],
+          "properties": [
+            "username",
+            "password"
+          ]
+        },
+        {
+          "name": "Token",
+          "startLine": 35,
+          "endLine": 38,
+          "methods": [],
+          "properties": [
+            "access_token",
+            "token_type",
+            "api_key"
+          ]
+        },
+        {
+          "name": "AutomationCreate",
+          "startLine": 43,
+          "endLine": 49,
+          "methods": [],
+          "properties": [
+            "name",
+            "description",
+            "base_url",
+            "steps_json",
+            "is_template",
+            "template_category"
+          ]
+        },
+        {
+          "name": "AutomationUpdate",
+          "startLine": 52,
+          "endLine": 56,
+          "methods": [],
+          "properties": [
+            "name",
+            "description",
+            "steps_json",
+            "is_template"
+          ]
+        },
+        {
+          "name": "AutomationResponse",
+          "startLine": 59,
+          "endLine": 71,
+          "methods": [],
+          "properties": [
+            "id",
+            "user_id",
+            "name",
+            "description",
+            "base_url",
+            "is_template",
+            "template_category",
+            "created_at",
+            "updated_at"
+          ]
+        },
+        {
+          "name": "AutomationWithSteps",
+          "startLine": 74,
+          "endLine": 78,
+          "methods": [],
+          "properties": [
+            "steps_json"
+          ]
+        },
+        {
+          "name": "ConfigCreate",
+          "startLine": 83,
+          "endLine": 86,
+          "methods": [],
+          "properties": [
+            "automation_id",
+            "variables",
+            "secrets"
+          ]
+        },
+        {
+          "name": "ConfigUpdate",
+          "startLine": 89,
+          "endLine": 92,
+          "methods": [],
+          "properties": [
+            "variables",
+            "secrets",
+            "is_active"
+          ]
+        },
+        {
+          "name": "ConfigResponse",
+          "startLine": 95,
+          "endLine": 104,
+          "methods": [],
+          "properties": [
+            "id",
+            "automation_id",
+            "user_id",
+            "variables",
+            "is_active",
+            "created_at"
+          ]
+        },
+        {
+          "name": "ExecutionRequest",
+          "startLine": 109,
+          "endLine": 111,
+          "methods": [],
+          "properties": [
+            "automation_id",
+            "config_id"
+          ]
+        },
+        {
+          "name": "ExecutionResponse",
+          "startLine": 114,
+          "endLine": 127,
+          "methods": [],
+          "properties": [
+            "id",
+            "automation_id",
+            "user_id",
+            "started_at",
+            "completed_at",
+            "status",
+            "error_message",
+            "duration_seconds",
+            "steps_completed",
+            "steps_failed"
+          ]
+        },
+        {
+          "name": "ExecutionWithData",
+          "startLine": 130,
+          "endLine": 134,
+          "methods": [],
+          "properties": [
+            "extracted_data"
+          ]
+        },
+        {
+          "name": "ScheduleCreate",
+          "startLine": 139,
+          "endLine": 142,
+          "methods": [],
+          "properties": [
+            "automation_id",
+            "cron_expression",
+            "is_active"
+          ]
+        },
+        {
+          "name": "ScheduleResponse",
+          "startLine": 145,
+          "endLine": 157,
+          "methods": [],
+          "properties": [
+            "id",
+            "automation_id",
+            "user_id",
+            "cron_expression",
+            "is_active",
+            "next_run_at",
+            "last_run_at",
+            "last_status",
+            "created_at"
+          ]
+        },
+        {
+          "name": "HITLMemoryCreate",
+          "startLine": 162,
+          "endLine": 170,
+          "methods": [],
+          "properties": [
+            "url_pattern",
+            "domain",
+            "automation_id",
+            "skill_name",
+            "blocker_context",
+            "voice_context",
+            "dom_excerpt",
+            "learned_steps_json"
+          ]
+        },
+        {
+          "name": "HITLMemoryResponse",
+          "startLine": 173,
+          "endLine": 187,
+          "methods": [],
+          "properties": [
+            "id",
+            "user_id",
+            "automation_id",
+            "skill_name",
+            "url_pattern",
+            "domain",
+            "blocker_context",
+            "voice_context",
+            "dom_excerpt",
+            "learned_steps_json",
+            "created_at"
+          ]
+        },
+        {
+          "name": "HITLMemoryQuery",
+          "startLine": 190,
+          "endLine": 193,
+          "methods": [],
+          "properties": [
+            "url",
+            "automation_id",
+            "skill_name"
+          ]
+        },
+        {
+          "name": "SystemSettingItem",
+          "startLine": 198,
+          "endLine": 207,
+          "methods": [],
+          "properties": [
+            "key",
+            "value",
+            "category",
+            "description",
+            "updated_at"
+          ]
+        },
+        {
+          "name": "SystemSettingsUpdate",
+          "startLine": 210,
+          "endLine": 212,
+          "methods": [],
+          "properties": [
+            "settings"
+          ]
+        },
+        {
+          "name": "SystemSettingsResponse",
+          "startLine": 215,
+          "endLine": 217,
+          "methods": [],
+          "properties": [
+            "settings"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "UserCreate",
+          "line": 13,
+          "isDefault": false
+        },
+        {
+          "name": "UserResponse",
+          "line": 19,
+          "isDefault": false
+        },
+        {
+          "name": "LoginRequest",
+          "line": 30,
+          "isDefault": false
+        },
+        {
+          "name": "Token",
+          "line": 35,
+          "isDefault": false
+        },
+        {
+          "name": "AutomationCreate",
+          "line": 43,
+          "isDefault": false
+        },
+        {
+          "name": "AutomationUpdate",
+          "line": 52,
+          "isDefault": false
+        },
+        {
+          "name": "AutomationResponse",
+          "line": 59,
+          "isDefault": false
+        },
+        {
+          "name": "AutomationWithSteps",
+          "line": 74,
+          "isDefault": false
+        },
+        {
+          "name": "ConfigCreate",
+          "line": 83,
+          "isDefault": false
+        },
+        {
+          "name": "ConfigUpdate",
+          "line": 89,
+          "isDefault": false
+        },
+        {
+          "name": "ConfigResponse",
+          "line": 95,
+          "isDefault": false
+        },
+        {
+          "name": "ExecutionRequest",
+          "line": 109,
+          "isDefault": false
+        },
+        {
+          "name": "ExecutionResponse",
+          "line": 114,
+          "isDefault": false
+        },
+        {
+          "name": "ExecutionWithData",
+          "line": 130,
+          "isDefault": false
+        },
+        {
+          "name": "ScheduleCreate",
+          "line": 139,
+          "isDefault": false
+        },
+        {
+          "name": "ScheduleResponse",
+          "line": 145,
+          "isDefault": false
+        },
+        {
+          "name": "HITLMemoryCreate",
+          "line": 162,
+          "isDefault": false
+        },
+        {
+          "name": "HITLMemoryResponse",
+          "line": 173,
+          "isDefault": false
+        },
+        {
+          "name": "HITLMemoryQuery",
+          "line": 190,
+          "isDefault": false
+        },
+        {
+          "name": "SystemSettingItem",
+          "line": 198,
+          "isDefault": false
+        },
+        {
+          "name": "SystemSettingsUpdate",
+          "line": 210,
+          "isDefault": false
+        },
+        {
+          "name": "SystemSettingsResponse",
+          "line": 215,
+          "isDefault": false
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 22,
+        "functionCount": 0,
+        "classCount": 22
+      }
+    },
+    {
+      "path": "webai_api_server/utils.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 134,
+      "nonEmptyLines": 107,
+      "functions": [
+        {
+          "name": "substitute_variables",
+          "startLine": 25,
+          "endLine": 65,
+          "params": [
+            "steps_json",
+            "config_variables"
+          ]
+        },
+        {
+          "name": "extract_variables_from_steps",
+          "startLine": 68,
+          "endLine": 89,
+          "params": [
+            "steps_json"
+          ]
+        },
+        {
+          "name": "validate_config_variables",
+          "startLine": 92,
+          "endLine": 118,
+          "params": [
+            "steps_json",
+            "config_variables"
+          ]
+        },
+        {
+          "name": "merge_secrets_with_variables",
+          "startLine": 121,
+          "endLine": 134,
+          "params": [
+            "variables",
+            "decrypted_secrets"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "substitute_variables",
+          "line": 25,
+          "isDefault": false
+        },
+        {
+          "name": "extract_variables_from_steps",
+          "line": 68,
+          "isDefault": false
+        },
+        {
+          "name": "validate_config_variables",
+          "line": 92,
+          "isDefault": false
+        },
+        {
+          "name": "merge_secrets_with_variables",
+          "line": 121,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "substitute_variables",
+          "callee": "json.dumps",
+          "lineNumber": 43
+        },
+        {
+          "caller": "replace_var",
+          "callee": "match.group",
+          "lineNumber": 49
+        },
+        {
+          "caller": "replace_var",
+          "callee": "isinstance",
+          "lineNumber": 53
+        },
+        {
+          "caller": "replace_var",
+          "callee": "json.dumps",
+          "lineNumber": 54
+        },
+        {
+          "caller": "replace_var",
+          "callee": "json.dumps",
+          "lineNumber": 56
+        },
+        {
+          "caller": "replace_var",
+          "callee": "print",
+          "lineNumber": 59
+        },
+        {
+          "caller": "replace_var",
+          "callee": "match.group",
+          "lineNumber": 60
+        },
+        {
+          "caller": "substitute_variables",
+          "callee": "re.sub",
+          "lineNumber": 63
+        },
+        {
+          "caller": "substitute_variables",
+          "callee": "json.loads",
+          "lineNumber": 65
+        },
+        {
+          "caller": "extract_variables_from_steps",
+          "callee": "json.dumps",
+          "lineNumber": 86
+        },
+        {
+          "caller": "extract_variables_from_steps",
+          "callee": "re.findall",
+          "lineNumber": 88
+        },
+        {
+          "caller": "extract_variables_from_steps",
+          "callee": "list",
+          "lineNumber": 89
+        },
+        {
+          "caller": "extract_variables_from_steps",
+          "callee": "set",
+          "lineNumber": 89
+        },
+        {
+          "caller": "validate_config_variables",
+          "callee": "set",
+          "lineNumber": 108
+        },
+        {
+          "caller": "validate_config_variables",
+          "callee": "extract_variables_from_steps",
+          "lineNumber": 108
+        },
+        {
+          "caller": "validate_config_variables",
+          "callee": "set",
+          "lineNumber": 109
+        },
+        {
+          "caller": "validate_config_variables",
+          "callee": "config_variables.keys",
+          "lineNumber": 109
+        },
+        {
+          "caller": "validate_config_variables",
+          "callee": "list",
+          "lineNumber": 111
+        },
+        {
+          "caller": "validate_config_variables",
+          "callee": "list",
+          "lineNumber": 112
+        },
+        {
+          "caller": "validate_config_variables",
+          "callee": "len",
+          "lineNumber": 115
+        },
+        {
+          "caller": "merge_secrets_with_variables",
+          "callee": "variables.copy",
+          "lineNumber": 132
+        },
+        {
+          "caller": "merge_secrets_with_variables",
+          "callee": "merged.update",
+          "lineNumber": 133
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 4,
+        "functionCount": 4,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "webai_api_server/view_database.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 59,
+      "nonEmptyLines": 49,
+      "functions": [
+        {
+          "name": "main",
+          "startLine": 11,
+          "endLine": 56,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "main",
+          "line": 11,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "main",
+          "callee": "SessionLocal",
+          "lineNumber": 19
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 21
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 22
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 23
+        },
+        {
+          "caller": "main",
+          "callee": "db.query(User).all",
+          "lineNumber": 26
+        },
+        {
+          "caller": "main",
+          "callee": "db.query",
+          "lineNumber": 26
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 27
+        },
+        {
+          "caller": "main",
+          "callee": "len",
+          "lineNumber": 27
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 29
+        },
+        {
+          "caller": "main",
+          "callee": "db.query(Automation).all",
+          "lineNumber": 32
+        },
+        {
+          "caller": "main",
+          "callee": "db.query",
+          "lineNumber": 32
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 33
+        },
+        {
+          "caller": "main",
+          "callee": "len",
+          "lineNumber": 33
+        },
+        {
+          "caller": "main",
+          "callee": "str",
+          "lineNumber": 35
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 36
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 37
+        },
+        {
+          "caller": "main",
+          "callee": "db.query(ExecutionHistory).order_by(ExecutionHistory.started_at.desc()).limit(5).all",
+          "lineNumber": 40
+        },
+        {
+          "caller": "main",
+          "callee": "db.query(ExecutionHistory).order_by(ExecutionHistory.started_at.desc()).limit",
+          "lineNumber": 40
+        },
+        {
+          "caller": "main",
+          "callee": "db.query(ExecutionHistory).order_by",
+          "lineNumber": 40
+        },
+        {
+          "caller": "main",
+          "callee": "db.query",
+          "lineNumber": 40
+        },
+        {
+          "caller": "main",
+          "callee": "ExecutionHistory.started_at.desc",
+          "lineNumber": 40
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 41
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 43
+        },
+        {
+          "caller": "main",
+          "callee": "db.query(ExecutionLog).order_by(ExecutionLog.timestamp.desc()).limit(10).all",
+          "lineNumber": 46
+        },
+        {
+          "caller": "main",
+          "callee": "db.query(ExecutionLog).order_by(ExecutionLog.timestamp.desc()).limit",
+          "lineNumber": 46
+        },
+        {
+          "caller": "main",
+          "callee": "db.query(ExecutionLog).order_by",
+          "lineNumber": 46
+        },
+        {
+          "caller": "main",
+          "callee": "db.query",
+          "lineNumber": 46
+        },
+        {
+          "caller": "main",
+          "callee": "ExecutionLog.timestamp.desc",
+          "lineNumber": 46
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 47
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 49
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 50
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 52
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 54
+        },
+        {
+          "caller": "main",
+          "callee": "db.close",
+          "lineNumber": 56
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    }
+  ]
+}

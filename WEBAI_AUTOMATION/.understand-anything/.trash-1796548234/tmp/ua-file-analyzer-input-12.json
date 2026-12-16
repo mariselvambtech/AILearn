@@ -1,0 +1,70 @@
+{
+  "projectRoot": "D:\\AI\\AILearn\\WEBAI_AUTOMATION",
+  "batchFiles": [
+    {
+      "path": "webai_playwright_python/README_QUICK_START.md",
+      "language": "markdown",
+      "sizeLines": 34,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "webai_playwright_python/extracted_data.txt",
+      "language": "txt",
+      "sizeLines": 10,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "webai_playwright_python/generated_task.txt",
+      "language": "txt",
+      "sizeLines": 1,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "webai_playwright_python/pyproject.toml",
+      "language": "toml",
+      "sizeLines": 10,
+      "fileCategory": "config"
+    },
+    {
+      "path": "webai_playwright_python/recorded_steps.json",
+      "language": "json",
+      "sizeLines": 365,
+      "fileCategory": "config"
+    },
+    {
+      "path": "webai_playwright_python/requirements.txt",
+      "language": "txt",
+      "sizeLines": 4,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "webai_playwright_python/synthesized_skill.json",
+      "language": "json",
+      "sizeLines": 375,
+      "fileCategory": "config"
+    },
+    {
+      "path": "webai_playwright_python/tests_e2e_page.html",
+      "language": "html",
+      "sizeLines": 55,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "webai_playwright_python/webai.config.json",
+      "language": "json",
+      "sizeLines": 5,
+      "fileCategory": "config"
+    }
+  ],
+  "batchImportData": {
+    "webai_playwright_python/README_QUICK_START.md": [],
+    "webai_playwright_python/extracted_data.txt": [],
+    "webai_playwright_python/generated_task.txt": [],
+    "webai_playwright_python/pyproject.toml": [],
+    "webai_playwright_python/recorded_steps.json": [],
+    "webai_playwright_python/requirements.txt": [],
+    "webai_playwright_python/synthesized_skill.json": [],
+    "webai_playwright_python/tests_e2e_page.html": [],
+    "webai_playwright_python/webai.config.json": []
+  }
+}

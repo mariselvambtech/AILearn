@@ -1,0 +1,1962 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 5,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 5,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 5,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "webai_playwright_python/record_then_run.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 152,
+      "nonEmptyLines": 127,
+      "functions": [
+        {
+          "name": "ask_yes_no",
+          "startLine": 37,
+          "endLine": 47,
+          "params": [
+            "prompt",
+            "default"
+          ]
+        },
+        {
+          "name": "main",
+          "startLine": 50,
+          "endLine": 148,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "ask_yes_no",
+          "line": 37,
+          "isDefault": false
+        },
+        {
+          "name": "main",
+          "line": 50,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "ask_yes_no",
+          "callee": "default.lower().strip",
+          "lineNumber": 38
+        },
+        {
+          "caller": "ask_yes_no",
+          "callee": "default.lower",
+          "lineNumber": 38
+        },
+        {
+          "caller": "ask_yes_no",
+          "callee": "input(f\"{prompt} (y/n) [default: {default}]: \").strip().lower",
+          "lineNumber": 40
+        },
+        {
+          "caller": "ask_yes_no",
+          "callee": "input(f\"{prompt} (y/n) [default: {default}]: \").strip",
+          "lineNumber": 40
+        },
+        {
+          "caller": "ask_yes_no",
+          "callee": "input",
+          "lineNumber": 40
+        },
+        {
+          "caller": "ask_yes_no",
+          "callee": "print",
+          "lineNumber": 47
+        },
+        {
+          "caller": "main",
+          "callee": "WebRecorder",
+          "lineNumber": 51
+        },
+        {
+          "caller": "main",
+          "callee": "os.environ.get",
+          "lineNumber": 52
+        },
+        {
+          "caller": "main",
+          "callee": "async_playwright",
+          "lineNumber": 54
+        },
+        {
+          "caller": "main",
+          "callee": "p.chromium.launch",
+          "lineNumber": 55
+        },
+        {
+          "caller": "main",
+          "callee": "browser.new_context",
+          "lineNumber": 56
+        },
+        {
+          "caller": "main",
+          "callee": "context.new_page",
+          "lineNumber": 57
+        },
+        {
+          "caller": "main",
+          "callee": "recorder.attach_context",
+          "lineNumber": 59
+        },
+        {
+          "caller": "main",
+          "callee": "page.goto",
+          "lineNumber": 60
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 62
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 63
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 64
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 65
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 66
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 67
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 68
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 69
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 70
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 71
+        },
+        {
+          "caller": "main",
+          "callee": "recorder.wait_for_stop",
+          "lineNumber": 74
+        },
+        {
+          "caller": "main",
+          "callee": "recorder.to_json",
+          "lineNumber": 77
+        },
+        {
+          "caller": "main",
+          "callee": "recorder.to_task_text",
+          "lineNumber": 78
+        },
+        {
+          "caller": "main",
+          "callee": "Path(OUTPUT_JSON).write_text",
+          "lineNumber": 80
+        },
+        {
+          "caller": "main",
+          "callee": "Path",
+          "lineNumber": 80
+        },
+        {
+          "caller": "main",
+          "callee": "json.dumps",
+          "lineNumber": 80
+        },
+        {
+          "caller": "main",
+          "callee": "Path(OUTPUT_TASK).write_text",
+          "lineNumber": 81
+        },
+        {
+          "caller": "main",
+          "callee": "Path",
+          "lineNumber": 81
+        },
+        {
+          "caller": "main",
+          "callee": "os.path.exists",
+          "lineNumber": 85
+        },
+        {
+          "caller": "main",
+          "callee": "os.path.getsize",
+          "lineNumber": 85
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 87
+        },
+        {
+          "caller": "main",
+          "callee": "AudioAligner",
+          "lineNumber": 89
+        },
+        {
+          "caller": "main",
+          "callee": "aligner.transcribe_audio",
+          "lineNumber": 90
+        },
+        {
+          "caller": "main",
+          "callee": "aligner.align_steps",
+          "lineNumber": 92
+        },
+        {
+          "caller": "main",
+          "callee": "Path(OUTPUT_JSON).write_text",
+          "lineNumber": 93
+        },
+        {
+          "caller": "main",
+          "callee": "Path",
+          "lineNumber": 93
+        },
+        {
+          "caller": "main",
+          "callee": "json.dumps",
+          "lineNumber": 93
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 94
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 96
+        },
+        {
+          "caller": "main",
+          "callee": "ask_yes_no",
+          "lineNumber": 99
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 102
+        },
+        {
+          "caller": "main",
+          "callee": "SkillSynthesizer",
+          "lineNumber": 104
+        },
+        {
+          "caller": "main",
+          "callee": "synthesizer.synthesize",
+          "lineNumber": 105
+        },
+        {
+          "caller": "main",
+          "callee": "synthesizer.save_skill",
+          "lineNumber": 106
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 107
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 108
+        },
+        {
+          "caller": "main",
+          "callee": "skill_recipe.get",
+          "lineNumber": 108
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 109
+        },
+        {
+          "caller": "main",
+          "callee": "list",
+          "lineNumber": 109
+        },
+        {
+          "caller": "main",
+          "callee": "skill_recipe.get('parameters_schema', {}).keys",
+          "lineNumber": 109
+        },
+        {
+          "caller": "main",
+          "callee": "skill_recipe.get",
+          "lineNumber": 109
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 111
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 113
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 114
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 115
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 116
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 117
+        },
+        {
+          "caller": "main",
+          "callee": "ask_yes_no",
+          "lineNumber": 119
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 122
+        },
+        {
+          "caller": "main",
+          "callee": "ai",
+          "lineNumber": 123
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 124
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 125
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 126
+        },
+        {
+          "caller": "main",
+          "callee": "browser.close",
+          "lineNumber": 128
+        },
+        {
+          "caller": "main",
+          "callee": "ask_yes_no",
+          "lineNumber": 131
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 135
+        },
+        {
+          "caller": "main",
+          "callee": "os.environ.get",
+          "lineNumber": 137
+        },
+        {
+          "caller": "main",
+          "callee": "os.environ.get",
+          "lineNumber": 138
+        },
+        {
+          "caller": "main",
+          "callee": "os.environ.get",
+          "lineNumber": 139
+        },
+        {
+          "caller": "main",
+          "callee": "os.environ.get",
+          "lineNumber": 140
+        },
+        {
+          "caller": "main",
+          "callee": "import_to_database.import_recording",
+          "lineNumber": 142
+        },
+        {
+          "caller": "main",
+          "callee": "import_to_database.main",
+          "lineNumber": 144
+        },
+        {
+          "caller": "main",
+          "callee": "import_to_database.main",
+          "lineNumber": 146
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 148
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 2,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "webai_playwright_python/test_event_bus_core.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 122,
+      "nonEmptyLines": 94,
+      "functions": [
+        {
+          "name": "test_event_bus_click_and_type_events",
+          "startLine": 22,
+          "endLine": 65,
+          "params": []
+        },
+        {
+          "name": "test_plugin_exception_isolation",
+          "startLine": 68,
+          "endLine": 86,
+          "params": []
+        },
+        {
+          "name": "test_data_extraction_plugin_subscription",
+          "startLine": 89,
+          "endLine": 113,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "test_event_bus_click_and_type_events",
+          "line": 22,
+          "isDefault": false
+        },
+        {
+          "name": "test_plugin_exception_isolation",
+          "line": 68,
+          "isDefault": false
+        },
+        {
+          "name": "test_data_extraction_plugin_subscription",
+          "line": 89,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "test_event_bus_click_and_type_events",
+          "callee": "WebRecorder",
+          "lineNumber": 27
+        },
+        {
+          "caller": "mock_subscriber",
+          "callee": "received_events.append",
+          "lineNumber": 31
+        },
+        {
+          "caller": "test_event_bus_click_and_type_events",
+          "callee": "recorder.subscribe",
+          "lineNumber": 33
+        },
+        {
+          "caller": "test_event_bus_click_and_type_events",
+          "callee": "recorder.subscribe",
+          "lineNumber": 34
+        },
+        {
+          "caller": "test_event_bus_click_and_type_events",
+          "callee": "Step",
+          "lineNumber": 52
+        },
+        {
+          "caller": "test_event_bus_click_and_type_events",
+          "callee": "Step",
+          "lineNumber": 53
+        },
+        {
+          "caller": "test_event_bus_click_and_type_events",
+          "callee": "recorder.emit",
+          "lineNumber": 55
+        },
+        {
+          "caller": "test_event_bus_click_and_type_events",
+          "callee": "recorder.emit",
+          "lineNumber": 56
+        },
+        {
+          "caller": "test_event_bus_click_and_type_events",
+          "callee": "len",
+          "lineNumber": 58
+        },
+        {
+          "caller": "test_event_bus_click_and_type_events",
+          "callee": "len",
+          "lineNumber": 60
+        },
+        {
+          "caller": "test_event_bus_click_and_type_events",
+          "callee": "print",
+          "lineNumber": 65
+        },
+        {
+          "caller": "test_plugin_exception_isolation",
+          "callee": "WebRecorder",
+          "lineNumber": 73
+        },
+        {
+          "caller": "faulty_plugin_subscriber",
+          "callee": "ValueError",
+          "lineNumber": 76
+        },
+        {
+          "caller": "test_plugin_exception_isolation",
+          "callee": "recorder.subscribe",
+          "lineNumber": 78
+        },
+        {
+          "caller": "test_plugin_exception_isolation",
+          "callee": "Step",
+          "lineNumber": 80
+        },
+        {
+          "caller": "test_plugin_exception_isolation",
+          "callee": "recorder.emit",
+          "lineNumber": 83
+        },
+        {
+          "caller": "test_plugin_exception_isolation",
+          "callee": "print",
+          "lineNumber": 84
+        },
+        {
+          "caller": "test_plugin_exception_isolation",
+          "callee": "pytest.fail",
+          "lineNumber": 86
+        },
+        {
+          "caller": "test_data_extraction_plugin_subscription",
+          "callee": "WebRecorder",
+          "lineNumber": 93
+        },
+        {
+          "caller": "test_data_extraction_plugin_subscription",
+          "callee": "DataExtractionPlugin",
+          "lineNumber": 94
+        },
+        {
+          "caller": "test_data_extraction_plugin_subscription",
+          "callee": "saved_calls.append",
+          "lineNumber": 97
+        },
+        {
+          "caller": "test_data_extraction_plugin_subscription",
+          "callee": "plugin.attach",
+          "lineNumber": 99
+        },
+        {
+          "caller": "test_data_extraction_plugin_subscription",
+          "callee": "Step",
+          "lineNumber": 101
+        },
+        {
+          "caller": "test_data_extraction_plugin_subscription",
+          "callee": "recorder.emit",
+          "lineNumber": 109
+        },
+        {
+          "caller": "test_data_extraction_plugin_subscription",
+          "callee": "len",
+          "lineNumber": 111
+        },
+        {
+          "caller": "test_data_extraction_plugin_subscription",
+          "callee": "print",
+          "lineNumber": 113
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 3,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/plugins/__init__.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 6,
+      "nonEmptyLines": 5,
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/plugins/data_extraction_plugin.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 841,
+      "nonEmptyLines": 708,
+      "classes": [
+        {
+          "name": "DataExtractionPlugin",
+          "startLine": 677,
+          "endLine": 841,
+          "methods": [
+            "attach",
+            "on_extract_event",
+            "on_extract_table_event",
+            "_save_extraction_immediately",
+            "_save_to_excel_immediate",
+            "_save_to_word_immediate",
+            "_save_to_txt_immediate"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "DataExtractionPlugin",
+          "line": 677,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "attach",
+          "callee": "recorder.subscribe",
+          "lineNumber": 685
+        },
+        {
+          "caller": "attach",
+          "callee": "recorder.subscribe",
+          "lineNumber": 686
+        },
+        {
+          "caller": "on_extract_event",
+          "callee": "payload.get",
+          "lineNumber": 690
+        },
+        {
+          "caller": "on_extract_event",
+          "callee": "self._save_extraction_immediately",
+          "lineNumber": 693
+        },
+        {
+          "caller": "on_extract_event",
+          "callee": "print",
+          "lineNumber": 695
+        },
+        {
+          "caller": "on_extract_table_event",
+          "callee": "payload.get",
+          "lineNumber": 699
+        },
+        {
+          "caller": "on_extract_table_event",
+          "callee": "self._save_extraction_immediately",
+          "lineNumber": 702
+        },
+        {
+          "caller": "on_extract_table_event",
+          "callee": "print",
+          "lineNumber": 704
+        },
+        {
+          "caller": "_save_extraction_immediately",
+          "callee": "options.get",
+          "lineNumber": 708
+        },
+        {
+          "caller": "_save_extraction_immediately",
+          "callee": "options.get",
+          "lineNumber": 709
+        },
+        {
+          "caller": "_save_extraction_immediately",
+          "callee": "options.get",
+          "lineNumber": 710
+        },
+        {
+          "caller": "_save_extraction_immediately",
+          "callee": "options.get",
+          "lineNumber": 711
+        },
+        {
+          "caller": "_save_extraction_immediately",
+          "callee": "os.path.exists",
+          "lineNumber": 713
+        },
+        {
+          "caller": "_save_extraction_immediately",
+          "callee": "os.makedirs",
+          "lineNumber": 715
+        },
+        {
+          "caller": "_save_extraction_immediately",
+          "callee": "print",
+          "lineNumber": 716
+        },
+        {
+          "caller": "_save_extraction_immediately",
+          "callee": "print",
+          "lineNumber": 718
+        },
+        {
+          "caller": "_save_extraction_immediately",
+          "callee": "formats.get",
+          "lineNumber": 724
+        },
+        {
+          "caller": "_save_extraction_immediately",
+          "callee": "os.path.join",
+          "lineNumber": 725
+        },
+        {
+          "caller": "_save_extraction_immediately",
+          "callee": "self._save_to_excel_immediate",
+          "lineNumber": 726
+        },
+        {
+          "caller": "_save_extraction_immediately",
+          "callee": "saved_files.append",
+          "lineNumber": 727
+        },
+        {
+          "caller": "_save_extraction_immediately",
+          "callee": "os.path.basename",
+          "lineNumber": 727
+        },
+        {
+          "caller": "_save_extraction_immediately",
+          "callee": "print",
+          "lineNumber": 729
+        },
+        {
+          "caller": "_save_extraction_immediately",
+          "callee": "formats.get",
+          "lineNumber": 732
+        },
+        {
+          "caller": "_save_extraction_immediately",
+          "callee": "os.path.join",
+          "lineNumber": 733
+        },
+        {
+          "caller": "_save_extraction_immediately",
+          "callee": "self._save_to_word_immediate",
+          "lineNumber": 734
+        },
+        {
+          "caller": "_save_extraction_immediately",
+          "callee": "saved_files.append",
+          "lineNumber": 735
+        },
+        {
+          "caller": "_save_extraction_immediately",
+          "callee": "os.path.basename",
+          "lineNumber": 735
+        },
+        {
+          "caller": "_save_extraction_immediately",
+          "callee": "print",
+          "lineNumber": 737
+        },
+        {
+          "caller": "_save_extraction_immediately",
+          "callee": "formats.get",
+          "lineNumber": 740
+        },
+        {
+          "caller": "_save_extraction_immediately",
+          "callee": "os.path.join",
+          "lineNumber": 741
+        },
+        {
+          "caller": "_save_extraction_immediately",
+          "callee": "self._save_to_txt_immediate",
+          "lineNumber": 742
+        },
+        {
+          "caller": "_save_extraction_immediately",
+          "callee": "saved_files.append",
+          "lineNumber": 743
+        },
+        {
+          "caller": "_save_extraction_immediately",
+          "callee": "os.path.basename",
+          "lineNumber": 743
+        },
+        {
+          "caller": "_save_extraction_immediately",
+          "callee": "print",
+          "lineNumber": 745
+        },
+        {
+          "caller": "_save_extraction_immediately",
+          "callee": "print",
+          "lineNumber": 748
+        },
+        {
+          "caller": "_save_extraction_immediately",
+          "callee": "', '.join",
+          "lineNumber": 748
+        },
+        {
+          "caller": "_save_to_excel_immediate",
+          "callee": "print",
+          "lineNumber": 756
+        },
+        {
+          "caller": "_save_to_excel_immediate",
+          "callee": "os.path.exists",
+          "lineNumber": 759
+        },
+        {
+          "caller": "_save_to_excel_immediate",
+          "callee": "openpyxl.Workbook",
+          "lineNumber": 760
+        },
+        {
+          "caller": "_save_to_excel_immediate",
+          "callee": "ws.append",
+          "lineNumber": 765
+        },
+        {
+          "caller": "_save_to_excel_immediate",
+          "callee": "Font",
+          "lineNumber": 768
+        },
+        {
+          "caller": "_save_to_excel_immediate",
+          "callee": "openpyxl.load_workbook",
+          "lineNumber": 770
+        },
+        {
+          "caller": "_save_to_excel_immediate",
+          "callee": "ws.append",
+          "lineNumber": 773
+        },
+        {
+          "caller": "_save_to_excel_immediate",
+          "callee": "datetime.fromtimestamp(step.ts).strftime",
+          "lineNumber": 779
+        },
+        {
+          "caller": "_save_to_excel_immediate",
+          "callee": "datetime.fromtimestamp",
+          "lineNumber": 779
+        },
+        {
+          "caller": "_save_to_excel_immediate",
+          "callee": "len",
+          "lineNumber": 787
+        },
+        {
+          "caller": "_save_to_excel_immediate",
+          "callee": "str",
+          "lineNumber": 787
+        },
+        {
+          "caller": "_save_to_excel_immediate",
+          "callee": "len",
+          "lineNumber": 788
+        },
+        {
+          "caller": "_save_to_excel_immediate",
+          "callee": "min",
+          "lineNumber": 791
+        },
+        {
+          "caller": "_save_to_excel_immediate",
+          "callee": "wb.save",
+          "lineNumber": 794
+        },
+        {
+          "caller": "_save_to_word_immediate",
+          "callee": "print",
+          "lineNumber": 801
+        },
+        {
+          "caller": "_save_to_word_immediate",
+          "callee": "os.path.exists",
+          "lineNumber": 804
+        },
+        {
+          "caller": "_save_to_word_immediate",
+          "callee": "Document",
+          "lineNumber": 805
+        },
+        {
+          "caller": "_save_to_word_immediate",
+          "callee": "doc.add_heading",
+          "lineNumber": 806
+        },
+        {
+          "caller": "_save_to_word_immediate",
+          "callee": "Document",
+          "lineNumber": 808
+        },
+        {
+          "caller": "_save_to_word_immediate",
+          "callee": "doc.add_paragraph",
+          "lineNumber": 810
+        },
+        {
+          "caller": "_save_to_word_immediate",
+          "callee": "doc.add_heading",
+          "lineNumber": 811
+        },
+        {
+          "caller": "_save_to_word_immediate",
+          "callee": "doc.add_paragraph",
+          "lineNumber": 812
+        },
+        {
+          "caller": "_save_to_word_immediate",
+          "callee": "doc.add_paragraph",
+          "lineNumber": 813
+        },
+        {
+          "caller": "_save_to_word_immediate",
+          "callee": "doc.add_paragraph",
+          "lineNumber": 816
+        },
+        {
+          "caller": "_save_to_word_immediate",
+          "callee": "doc.add_paragraph",
+          "lineNumber": 818
+        },
+        {
+          "caller": "_save_to_word_immediate",
+          "callee": "doc.add_paragraph",
+          "lineNumber": 819
+        },
+        {
+          "caller": "_save_to_word_immediate",
+          "callee": "datetime.fromtimestamp(step.ts).strftime",
+          "lineNumber": 819
+        },
+        {
+          "caller": "_save_to_word_immediate",
+          "callee": "datetime.fromtimestamp",
+          "lineNumber": 819
+        },
+        {
+          "caller": "_save_to_word_immediate",
+          "callee": "doc.save",
+          "lineNumber": 821
+        },
+        {
+          "caller": "_save_to_txt_immediate",
+          "callee": "os.path.exists",
+          "lineNumber": 825
+        },
+        {
+          "caller": "_save_to_txt_immediate",
+          "callee": "open",
+          "lineNumber": 827
+        },
+        {
+          "caller": "_save_to_txt_immediate",
+          "callee": "os.path.exists",
+          "lineNumber": 828
+        },
+        {
+          "caller": "_save_to_txt_immediate",
+          "callee": "os.path.getsize",
+          "lineNumber": 828
+        },
+        {
+          "caller": "_save_to_txt_immediate",
+          "callee": "f.write",
+          "lineNumber": 829
+        },
+        {
+          "caller": "_save_to_txt_immediate",
+          "callee": "f.write",
+          "lineNumber": 830
+        },
+        {
+          "caller": "_save_to_txt_immediate",
+          "callee": "datetime.now().strftime",
+          "lineNumber": 830
+        },
+        {
+          "caller": "_save_to_txt_immediate",
+          "callee": "datetime.now",
+          "lineNumber": 830
+        },
+        {
+          "caller": "_save_to_txt_immediate",
+          "callee": "f.write",
+          "lineNumber": 832
+        },
+        {
+          "caller": "_save_to_txt_immediate",
+          "callee": "f.write",
+          "lineNumber": 833
+        },
+        {
+          "caller": "_save_to_txt_immediate",
+          "callee": "f.write",
+          "lineNumber": 834
+        },
+        {
+          "caller": "_save_to_txt_immediate",
+          "callee": "f.write",
+          "lineNumber": 835
+        },
+        {
+          "caller": "_save_to_txt_immediate",
+          "callee": "f.write",
+          "lineNumber": 838
+        },
+        {
+          "caller": "_save_to_txt_immediate",
+          "callee": "f.write",
+          "lineNumber": 840
+        },
+        {
+          "caller": "_save_to_txt_immediate",
+          "callee": "f.write",
+          "lineNumber": 841
+        },
+        {
+          "caller": "_save_to_txt_immediate",
+          "callee": "datetime.fromtimestamp(step.ts).strftime",
+          "lineNumber": 841
+        },
+        {
+          "caller": "_save_to_txt_immediate",
+          "callee": "datetime.fromtimestamp",
+          "lineNumber": 841
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/recorder.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 1067,
+      "nonEmptyLines": 898,
+      "classes": [
+        {
+          "name": "Step",
+          "startLine": 21,
+          "endLine": 39,
+          "methods": [],
+          "properties": [
+            "action",
+            "url",
+            "name",
+            "value",
+            "key",
+            "ts",
+            "locators",
+            "extract_type",
+            "attribute_name",
+            "save_options",
+            "table_config",
+            "page_summary",
+            "element_intent",
+            "fingerprint",
+            "timestamp_ms",
+            "voice_context",
+            "expected_context",
+            "target"
+          ]
+        },
+        {
+          "name": "WebRecorder",
+          "startLine": 732,
+          "endLine": 1067,
+          "methods": [
+            "__init__",
+            "start_recording",
+            "_calc_ts_ms",
+            "register_plugin",
+            "subscribe",
+            "unsubscribe",
+            "emit",
+            "attach_context",
+            "attach",
+            "wait_for_stop",
+            "to_json",
+            "to_task_text"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "Step",
+          "line": 20,
+          "isDefault": false
+        },
+        {
+          "name": "WebRecorder",
+          "line": 732,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "__init__",
+          "callee": "asyncio.Event",
+          "lineNumber": 740
+        },
+        {
+          "caller": "__init__",
+          "callee": "set",
+          "lineNumber": 743
+        },
+        {
+          "caller": "__init__",
+          "callee": "time.time",
+          "lineNumber": 747
+        },
+        {
+          "caller": "__init__",
+          "callee": "self.register_plugin",
+          "lineNumber": 752
+        },
+        {
+          "caller": "__init__",
+          "callee": "DataExtractionPlugin",
+          "lineNumber": 752
+        },
+        {
+          "caller": "__init__",
+          "callee": "self.register_plugin",
+          "lineNumber": 757
+        },
+        {
+          "caller": "__init__",
+          "callee": "AudioCapturePlugin",
+          "lineNumber": 757
+        },
+        {
+          "caller": "__init__",
+          "callee": "print",
+          "lineNumber": 759
+        },
+        {
+          "caller": "__init__",
+          "callee": "self.register_plugin",
+          "lineNumber": 764
+        },
+        {
+          "caller": "__init__",
+          "callee": "HITLPlugin",
+          "lineNumber": 764
+        },
+        {
+          "caller": "__init__",
+          "callee": "print",
+          "lineNumber": 766
+        },
+        {
+          "caller": "start_recording",
+          "callee": "time.time",
+          "lineNumber": 770
+        },
+        {
+          "caller": "start_recording",
+          "callee": "self.emit",
+          "lineNumber": 772
+        },
+        {
+          "caller": "_calc_ts_ms",
+          "callee": "time.time",
+          "lineNumber": 775
+        },
+        {
+          "caller": "register_plugin",
+          "callee": "enumerate",
+          "lineNumber": 780
+        },
+        {
+          "caller": "register_plugin",
+          "callee": "type",
+          "lineNumber": 781
+        },
+        {
+          "caller": "register_plugin",
+          "callee": "type",
+          "lineNumber": 781
+        },
+        {
+          "caller": "register_plugin",
+          "callee": "hasattr",
+          "lineNumber": 783
+        },
+        {
+          "caller": "register_plugin",
+          "callee": "plugin.attach",
+          "lineNumber": 784
+        },
+        {
+          "caller": "register_plugin",
+          "callee": "self.plugins.append",
+          "lineNumber": 786
+        },
+        {
+          "caller": "register_plugin",
+          "callee": "hasattr",
+          "lineNumber": 787
+        },
+        {
+          "caller": "register_plugin",
+          "callee": "plugin.attach",
+          "lineNumber": 788
+        },
+        {
+          "caller": "register_plugin",
+          "callee": "self._plugin_scripts.append",
+          "lineNumber": 790
+        },
+        {
+          "caller": "subscribe",
+          "callee": "self._subscribers[event_name].append",
+          "lineNumber": 797
+        },
+        {
+          "caller": "unsubscribe",
+          "callee": "self._subscribers[event_name].remove",
+          "lineNumber": 802
+        },
+        {
+          "caller": "emit",
+          "callee": "self._subscribers.get",
+          "lineNumber": 806
+        },
+        {
+          "caller": "emit",
+          "callee": "self._subscribers.get",
+          "lineNumber": 806
+        },
+        {
+          "caller": "emit",
+          "callee": "handler",
+          "lineNumber": 809
+        },
+        {
+          "caller": "emit",
+          "callee": "print",
+          "lineNumber": 811
+        },
+        {
+          "caller": "attach_context",
+          "callee": "self.start_recording",
+          "lineNumber": 818
+        },
+        {
+          "caller": "attach_context",
+          "callee": "context.add_init_script",
+          "lineNumber": 820
+        },
+        {
+          "caller": "attach_context",
+          "callee": "context.add_init_script",
+          "lineNumber": 822
+        },
+        {
+          "caller": "attach_context",
+          "callee": "self._attached_pages.add",
+          "lineNumber": 828
+        },
+        {
+          "caller": "attach_context",
+          "callee": "self.attach",
+          "lineNumber": 829
+        },
+        {
+          "caller": "_on_new_page",
+          "callee": "self._attached_pages.add",
+          "lineNumber": 833
+        },
+        {
+          "caller": "_on_new_page",
+          "callee": "new_page.wait_for_load_state",
+          "lineNumber": 835
+        },
+        {
+          "caller": "_on_new_page",
+          "callee": "self.attach",
+          "lineNumber": 838
+        },
+        {
+          "caller": "attach_context",
+          "callee": "context.on",
+          "lineNumber": 840
+        },
+        {
+          "caller": "attach_context",
+          "callee": "asyncio.create_task",
+          "lineNumber": 840
+        },
+        {
+          "caller": "attach_context",
+          "callee": "_on_new_page",
+          "lineNumber": 840
+        },
+        {
+          "caller": "on_event",
+          "callee": "payload.get",
+          "lineNumber": 844
+        },
+        {
+          "caller": "on_event",
+          "callee": "payload.get",
+          "lineNumber": 845
+        },
+        {
+          "caller": "on_event",
+          "callee": "time.time",
+          "lineNumber": 851
+        },
+        {
+          "caller": "on_event",
+          "callee": "Step",
+          "lineNumber": 852
+        },
+        {
+          "caller": "on_event",
+          "callee": "self._calc_ts_ms",
+          "lineNumber": 852
+        },
+        {
+          "caller": "on_event",
+          "callee": "self.steps.append",
+          "lineNumber": 853
+        },
+        {
+          "caller": "on_event",
+          "callee": "self.emit",
+          "lineNumber": 854
+        },
+        {
+          "caller": "on_event",
+          "callee": "payload.get",
+          "lineNumber": 857
+        },
+        {
+          "caller": "on_event",
+          "callee": "payload.get",
+          "lineNumber": 858
+        },
+        {
+          "caller": "on_event",
+          "callee": "time.time",
+          "lineNumber": 862
+        },
+        {
+          "caller": "on_event",
+          "callee": "Step",
+          "lineNumber": 863
+        },
+        {
+          "caller": "on_event",
+          "callee": "self._calc_ts_ms",
+          "lineNumber": 863
+        },
+        {
+          "caller": "on_event",
+          "callee": "self.steps.append",
+          "lineNumber": 864
+        },
+        {
+          "caller": "on_event",
+          "callee": "self.emit",
+          "lineNumber": 865
+        },
+        {
+          "caller": "on_event",
+          "callee": "payload.get",
+          "lineNumber": 868
+        },
+        {
+          "caller": "on_event",
+          "callee": "payload.get",
+          "lineNumber": 869
+        },
+        {
+          "caller": "on_event",
+          "callee": "payload.get",
+          "lineNumber": 870
+        },
+        {
+          "caller": "on_event",
+          "callee": "time.time",
+          "lineNumber": 871
+        },
+        {
+          "caller": "on_event",
+          "callee": "self._calc_ts_ms",
+          "lineNumber": 876
+        },
+        {
+          "caller": "on_event",
+          "callee": "self.emit",
+          "lineNumber": 877
+        },
+        {
+          "caller": "on_event",
+          "callee": "Step",
+          "lineNumber": 879
+        },
+        {
+          "caller": "on_event",
+          "callee": "self._calc_ts_ms",
+          "lineNumber": 879
+        },
+        {
+          "caller": "on_event",
+          "callee": "self.steps.append",
+          "lineNumber": 880
+        },
+        {
+          "caller": "on_event",
+          "callee": "self.emit",
+          "lineNumber": 881
+        },
+        {
+          "caller": "on_event",
+          "callee": "payload.get",
+          "lineNumber": 884
+        },
+        {
+          "caller": "on_event",
+          "callee": "payload.get",
+          "lineNumber": 885
+        },
+        {
+          "caller": "on_event",
+          "callee": "time.time",
+          "lineNumber": 886
+        },
+        {
+          "caller": "on_event",
+          "callee": "Step",
+          "lineNumber": 887
+        },
+        {
+          "caller": "on_event",
+          "callee": "self._calc_ts_ms",
+          "lineNumber": 887
+        },
+        {
+          "caller": "on_event",
+          "callee": "self.steps.append",
+          "lineNumber": 888
+        },
+        {
+          "caller": "on_event",
+          "callee": "self.emit",
+          "lineNumber": 889
+        },
+        {
+          "caller": "on_event",
+          "callee": "payload.get",
+          "lineNumber": 892
+        },
+        {
+          "caller": "on_event",
+          "callee": "payload.get",
+          "lineNumber": 893
+        },
+        {
+          "caller": "on_event",
+          "callee": "payload.get",
+          "lineNumber": 894
+        },
+        {
+          "caller": "on_event",
+          "callee": "payload.get",
+          "lineNumber": 895
+        },
+        {
+          "caller": "on_event",
+          "callee": "payload.get",
+          "lineNumber": 896
+        },
+        {
+          "caller": "on_event",
+          "callee": "payload.get",
+          "lineNumber": 897
+        },
+        {
+          "caller": "on_event",
+          "callee": "time.time",
+          "lineNumber": 898
+        },
+        {
+          "caller": "on_event",
+          "callee": "Step",
+          "lineNumber": 900
+        },
+        {
+          "caller": "on_event",
+          "callee": "self._calc_ts_ms",
+          "lineNumber": 910
+        },
+        {
+          "caller": "on_event",
+          "callee": "self.steps.append",
+          "lineNumber": 913
+        },
+        {
+          "caller": "on_event",
+          "callee": "print",
+          "lineNumber": 914
+        },
+        {
+          "caller": "on_event",
+          "callee": "self.emit",
+          "lineNumber": 915
+        },
+        {
+          "caller": "on_event",
+          "callee": "payload.get",
+          "lineNumber": 918
+        },
+        {
+          "caller": "on_event",
+          "callee": "payload.get",
+          "lineNumber": 919
+        },
+        {
+          "caller": "on_event",
+          "callee": "payload.get",
+          "lineNumber": 920
+        },
+        {
+          "caller": "on_event",
+          "callee": "payload.get",
+          "lineNumber": 921
+        },
+        {
+          "caller": "on_event",
+          "callee": "time.time",
+          "lineNumber": 922
+        },
+        {
+          "caller": "on_event",
+          "callee": "Step",
+          "lineNumber": 924
+        },
+        {
+          "caller": "on_event",
+          "callee": "self._calc_ts_ms",
+          "lineNumber": 932
+        },
+        {
+          "caller": "on_event",
+          "callee": "self.steps.append",
+          "lineNumber": 935
+        },
+        {
+          "caller": "on_event",
+          "callee": "len",
+          "lineNumber": 936
+        },
+        {
+          "caller": "on_event",
+          "callee": "table_config.get",
+          "lineNumber": 936
+        },
+        {
+          "caller": "on_event",
+          "callee": "print",
+          "lineNumber": 937
+        },
+        {
+          "caller": "on_event",
+          "callee": "self.emit",
+          "lineNumber": 938
+        },
+        {
+          "caller": "on_event",
+          "callee": "payload.get",
+          "lineNumber": 941
+        },
+        {
+          "caller": "on_event",
+          "callee": "payload.get",
+          "lineNumber": 942
+        },
+        {
+          "caller": "on_event",
+          "callee": "float",
+          "lineNumber": 945
+        },
+        {
+          "caller": "on_event",
+          "callee": "print",
+          "lineNumber": 947
+        },
+        {
+          "caller": "on_event",
+          "callee": "time.time",
+          "lineNumber": 949
+        },
+        {
+          "caller": "on_event",
+          "callee": "Step",
+          "lineNumber": 950
+        },
+        {
+          "caller": "on_event",
+          "callee": "str",
+          "lineNumber": 954
+        },
+        {
+          "caller": "on_event",
+          "callee": "self._calc_ts_ms",
+          "lineNumber": 956
+        },
+        {
+          "caller": "on_event",
+          "callee": "self.steps.append",
+          "lineNumber": 959
+        },
+        {
+          "caller": "on_event",
+          "callee": "print",
+          "lineNumber": 960
+        },
+        {
+          "caller": "on_event",
+          "callee": "self.emit",
+          "lineNumber": 961
+        },
+        {
+          "caller": "on_event",
+          "callee": "print",
+          "lineNumber": 963
+        },
+        {
+          "caller": "stop",
+          "callee": "self._stop_event.set",
+          "lineNumber": 966
+        },
+        {
+          "caller": "verify_text",
+          "callee": "time.time",
+          "lineNumber": 969
+        },
+        {
+          "caller": "verify_text",
+          "callee": "Step",
+          "lineNumber": 970
+        },
+        {
+          "caller": "verify_text",
+          "callee": "payload.get",
+          "lineNumber": 970
+        },
+        {
+          "caller": "verify_text",
+          "callee": "payload.get",
+          "lineNumber": 970
+        },
+        {
+          "caller": "verify_text",
+          "callee": "self._calc_ts_ms",
+          "lineNumber": 970
+        },
+        {
+          "caller": "verify_text",
+          "callee": "self.steps.append",
+          "lineNumber": 971
+        },
+        {
+          "caller": "verify_text",
+          "callee": "self.emit",
+          "lineNumber": 972
+        },
+        {
+          "caller": "verify_visible",
+          "callee": "time.time",
+          "lineNumber": 975
+        },
+        {
+          "caller": "verify_visible",
+          "callee": "Step",
+          "lineNumber": 976
+        },
+        {
+          "caller": "verify_visible",
+          "callee": "payload.get",
+          "lineNumber": 976
+        },
+        {
+          "caller": "verify_visible",
+          "callee": "payload.get",
+          "lineNumber": 976
+        },
+        {
+          "caller": "verify_visible",
+          "callee": "self._calc_ts_ms",
+          "lineNumber": 976
+        },
+        {
+          "caller": "verify_visible",
+          "callee": "self.steps.append",
+          "lineNumber": 977
+        },
+        {
+          "caller": "verify_visible",
+          "callee": "self.emit",
+          "lineNumber": 978
+        },
+        {
+          "caller": "attach",
+          "callee": "page.expose_binding",
+          "lineNumber": 981
+        },
+        {
+          "caller": "attach",
+          "callee": "page.expose_binding",
+          "lineNumber": 982
+        },
+        {
+          "caller": "attach",
+          "callee": "page.expose_binding",
+          "lineNumber": 983
+        },
+        {
+          "caller": "attach",
+          "callee": "page.expose_binding",
+          "lineNumber": 984
+        },
+        {
+          "caller": "attach",
+          "callee": "page.add_init_script",
+          "lineNumber": 989
+        },
+        {
+          "caller": "attach",
+          "callee": "page.add_init_script",
+          "lineNumber": 991
+        },
+        {
+          "caller": "attach",
+          "callee": "page.evaluate",
+          "lineNumber": 996
+        },
+        {
+          "caller": "attach",
+          "callee": "page.evaluate",
+          "lineNumber": 998
+        },
+        {
+          "caller": "wait_for_stop",
+          "callee": "self._stop_event.wait",
+          "lineNumber": 1003
+        },
+        {
+          "caller": "wait_for_stop",
+          "callee": "self.emit",
+          "lineNumber": 1004
+        },
+        {
+          "caller": "wait_for_stop",
+          "callee": "time.time",
+          "lineNumber": 1004
+        },
+        {
+          "caller": "to_json",
+          "callee": "asdict",
+          "lineNumber": 1007
+        },
+        {
+          "caller": "to_task_text",
+          "callee": "lines.append",
+          "lineNumber": 1013
+        },
+        {
+          "caller": "to_task_text",
+          "callee": "lines.append",
+          "lineNumber": 1015
+        },
+        {
+          "caller": "to_task_text",
+          "callee": "lines.append",
+          "lineNumber": 1017
+        },
+        {
+          "caller": "to_task_text",
+          "callee": "lines.append",
+          "lineNumber": 1020
+        },
+        {
+          "caller": "to_task_text",
+          "callee": "lines.append",
+          "lineNumber": 1022
+        },
+        {
+          "caller": "to_task_text",
+          "callee": "lines.append",
+          "lineNumber": 1027
+        },
+        {
+          "caller": "to_task_text",
+          "callee": "lines.append",
+          "lineNumber": 1029
+        },
+        {
+          "caller": "to_task_text",
+          "callee": "lines.append",
+          "lineNumber": 1031
+        },
+        {
+          "caller": "to_task_text",
+          "callee": "lines.append",
+          "lineNumber": 1033
+        },
+        {
+          "caller": "to_task_text",
+          "callee": "loc.get",
+          "lineNumber": 1038
+        },
+        {
+          "caller": "to_task_text",
+          "callee": "loc.get",
+          "lineNumber": 1038
+        },
+        {
+          "caller": "to_task_text",
+          "callee": "loc.get",
+          "lineNumber": 1041
+        },
+        {
+          "caller": "to_task_text",
+          "callee": "loc.get",
+          "lineNumber": 1041
+        },
+        {
+          "caller": "to_task_text",
+          "callee": "loc.get",
+          "lineNumber": 1044
+        },
+        {
+          "caller": "to_task_text",
+          "callee": "loc.get",
+          "lineNumber": 1044
+        },
+        {
+          "caller": "to_task_text",
+          "callee": "lines.append",
+          "lineNumber": 1049
+        },
+        {
+          "caller": "to_task_text",
+          "callee": "lines.append",
+          "lineNumber": 1051
+        },
+        {
+          "caller": "to_task_text",
+          "callee": "lines.append",
+          "lineNumber": 1055
+        },
+        {
+          "caller": "to_task_text",
+          "callee": "lines.append",
+          "lineNumber": 1057
+        },
+        {
+          "caller": "to_task_text",
+          "callee": "lines.append",
+          "lineNumber": 1059
+        },
+        {
+          "caller": "to_task_text",
+          "callee": "set",
+          "lineNumber": 1061
+        },
+        {
+          "caller": "to_task_text",
+          "callee": "seen.add",
+          "lineNumber": 1065
+        },
+        {
+          "caller": "to_task_text",
+          "callee": "out.append",
+          "lineNumber": 1066
+        },
+        {
+          "caller": "to_task_text",
+          "callee": "\"\\n\".join",
+          "lineNumber": 1067
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 0,
+        "classCount": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "projectRoot": "D:\\AI\\AILearn\\WEBAI_AUTOMATION",
+  "batchFiles": [
+    {
+      "path": "webai_api_server/QUICK_START.md",
+      "language": "markdown",
+      "sizeLines": 406,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "webai_api_server/RESTART_INSTRUCTIONS.md",
+      "language": "markdown",
+      "sizeLines": 48,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "webai_api_server/SETUP_GUIDE.md",
+      "language": "markdown",
+      "sizeLines": 267,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "webai_api_server/START_SERVER.md",
+      "language": "markdown",
+      "sizeLines": 7,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "webai_api_server/requirements.txt",
+      "language": "txt",
+      "sizeLines": 16,
+      "fileCategory": "docs"
+    }
+  ],
+  "batchImportData": {
+    "webai_api_server/QUICK_START.md": [],
+    "webai_api_server/RESTART_INSTRUCTIONS.md": [],
+    "webai_api_server/SETUP_GUIDE.md": [],
+    "webai_api_server/START_SERVER.md": [],
+    "webai_api_server/requirements.txt": []
+  }
+}

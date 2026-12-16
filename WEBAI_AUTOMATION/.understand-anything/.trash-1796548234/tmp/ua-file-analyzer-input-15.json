@@ -1,0 +1,184 @@
+{
+  "projectRoot": "D:\\AI\\AILearn\\WEBAI_AUTOMATION",
+  "batchFiles": [
+    {
+      "path": "webai_local_server/tests/conftest.py",
+      "language": "python",
+      "sizeLines": 6,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_action_normalization.py",
+      "language": "python",
+      "sizeLines": 99,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_agentic_data_extraction.py",
+      "language": "python",
+      "sizeLines": 161,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_hitl_memory_and_multi_action.py",
+      "language": "python",
+      "sizeLines": 530,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py",
+      "language": "python",
+      "sizeLines": 352,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_phase4_containers_and_cloudrun.py",
+      "language": "python",
+      "sizeLines": 136,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_phase5_enterprise_load_and_demo.py",
+      "language": "python",
+      "sizeLines": 432,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_skill_synthesis_auto_save.py",
+      "language": "python",
+      "sizeLines": 131,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/webai_dashboard/requirements.txt",
+      "language": "txt",
+      "sizeLines": 13,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "webai_local_server/webai_dashboard/static/app.js",
+      "language": "javascript",
+      "sizeLines": 958,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/webai_dashboard/static/index.html",
+      "language": "html",
+      "sizeLines": 338,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "webai_local_server/webai_dashboard/static/styles.css",
+      "language": "css",
+      "sizeLines": 828,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "webai_local_server/webai_local_server/intent_router.py",
+      "language": "python",
+      "sizeLines": 346,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/webai_local_server/kimi_client.py",
+      "language": "python",
+      "sizeLines": 156,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/webai_local_server/server_logger.py",
+      "language": "python",
+      "sizeLines": 167,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/webai_local_server/vision_llm_router.py",
+      "language": "python",
+      "sizeLines": 292,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/add_test_docs.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/dash_synthesize.py",
+      "language": "python",
+      "sizeLines": 101,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/import_to_database.py",
+      "language": "python",
+      "sizeLines": 216,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/run_autonomous.py",
+      "language": "python",
+      "sizeLines": 235,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/run_from_database.py",
+      "language": "python",
+      "sizeLines": 335,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/skills/sastra_courses/recorded_steps.json",
+      "language": "json",
+      "sizeLines": 113,
+      "fileCategory": "config"
+    },
+    {
+      "path": "webai_playwright_python/skills/updated_sastra_courses/recorded_steps.json",
+      "language": "json",
+      "sizeLines": 51,
+      "fileCategory": "config"
+    },
+    {
+      "path": "webai_playwright_python/synthesize_from_db.py",
+      "language": "python",
+      "sizeLines": 144,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/synthesize_latest.py",
+      "language": "python",
+      "sizeLines": 48,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "webai_local_server/tests/conftest.py": [],
+    "webai_local_server/tests/test_action_normalization.py": [],
+    "webai_local_server/tests/test_agentic_data_extraction.py": [],
+    "webai_local_server/tests/test_hitl_memory_and_multi_action.py": [],
+    "webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py": [],
+    "webai_local_server/tests/test_phase4_containers_and_cloudrun.py": [],
+    "webai_local_server/tests/test_phase5_enterprise_load_and_demo.py": [],
+    "webai_local_server/tests/test_skill_synthesis_auto_save.py": [],
+    "webai_local_server/webai_dashboard/requirements.txt": [],
+    "webai_local_server/webai_dashboard/static/app.js": [],
+    "webai_local_server/webai_dashboard/static/index.html": [],
+    "webai_local_server/webai_dashboard/static/styles.css": [],
+    "webai_local_server/webai_local_server/intent_router.py": [],
+    "webai_local_server/webai_local_server/kimi_client.py": [],
+    "webai_local_server/webai_local_server/server_logger.py": [],
+    "webai_local_server/webai_local_server/vision_llm_router.py": [],
+    "webai_playwright_python/add_test_docs.py": [],
+    "webai_playwright_python/dash_synthesize.py": [
+      "webai_playwright_python/webai_playwright/skill_synthesizer.py"
+    ],
+    "webai_playwright_python/import_to_database.py": [],
+    "webai_playwright_python/run_autonomous.py": [],
+    "webai_playwright_python/run_from_database.py": [],
+    "webai_playwright_python/skills/sastra_courses/recorded_steps.json": [],
+    "webai_playwright_python/skills/updated_sastra_courses/recorded_steps.json": [],
+    "webai_playwright_python/synthesize_from_db.py": [],
+    "webai_playwright_python/synthesize_latest.py": []
+  }
+}

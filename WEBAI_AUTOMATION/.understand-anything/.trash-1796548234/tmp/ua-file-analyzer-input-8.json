@@ -1,0 +1,14 @@
+{
+  "projectRoot": "D:\\AI\\AILearn\\WEBAI_AUTOMATION",
+  "batchFiles": [
+    {
+      "path": "webai_playwright_python/Dockerfile",
+      "language": "dockerfile",
+      "sizeLines": 15,
+      "fileCategory": "infra"
+    }
+  ],
+  "batchImportData": {
+    "webai_playwright_python/Dockerfile": []
+  }
+}

@@ -1,0 +1,1384 @@
+{
+  "nodes": [
+    {
+      "id": "file:webai_playwright_python/test_agentic_extraction.py",
+      "type": "file",
+      "name": "test_agentic_extraction.py",
+      "filePath": "webai_playwright_python/test_agentic_extraction.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        132
+      ],
+      "summary": "Pytest unit test suite verifying target resolution for extract_text and extract_table, Locator evaluation in extract_table_data, and _dispatch_command routing.",
+      "tags": [
+        "unit-tests",
+        "data-extraction",
+        "agentic-tools",
+        "pytest"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/test_agentic_extraction.py:test_extract_text_target_resolution",
+      "type": "function",
+      "name": "test_extract_text_target_resolution",
+      "filePath": "webai_playwright_python/test_agentic_extraction.py",
+      "language": "python",
+      "lineRange": [
+        18,
+        50
+      ],
+      "summary": "Asserts playwright_actions.extract_text maps text, role, and CSS string targets to the expected fallback locator payloads.",
+      "tags": [
+        "unit-test",
+        "text-extraction",
+        "locator-mapping"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/test_agentic_extraction.py:test_extract_table_target_resolution",
+      "type": "function",
+      "name": "test_extract_table_target_resolution",
+      "filePath": "webai_playwright_python/test_agentic_extraction.py",
+      "language": "python",
+      "lineRange": [
+        54,
+        82
+      ],
+      "summary": "Asserts playwright_actions.extract_table resolves CSS and string table selectors to Playwright locators and delegates to extract_table_data.",
+      "tags": [
+        "unit-test",
+        "table-extraction",
+        "locator-mapping"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/test_agentic_extraction.py:test_extract_table_data_with_locator",
+      "type": "function",
+      "name": "test_extract_table_data_with_locator",
+      "filePath": "webai_playwright_python/test_agentic_extraction.py",
+      "language": "python",
+      "lineRange": [
+        86,
+        101
+      ],
+      "summary": "Verifies fallback_helpers.extract_table_data evaluates directly on a Locator object rather than requiring a Page instance.",
+      "tags": [
+        "unit-test",
+        "table-extraction",
+        "locator-evaluation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/test_agentic_extraction.py:test_dispatch_command_extract_text_and_table",
+      "type": "function",
+      "name": "test_dispatch_command_extract_text_and_table",
+      "filePath": "webai_playwright_python/test_agentic_extraction.py",
+      "language": "python",
+      "lineRange": [
+        105,
+        132
+      ],
+      "summary": "Verifies ai._dispatch_command routes extract_text and extract_table tool calls to the corresponding playwright_actions helpers.",
+      "tags": [
+        "unit-test",
+        "command-dispatch",
+        "agentic-extraction"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_playwright_python/test_context_elements.py",
+      "type": "file",
+      "name": "test_context_elements.py",
+      "filePath": "webai_playwright_python/test_context_elements.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        26
+      ],
+      "summary": "Unit test verifying playwright_actions.get_interactive_elements invokes page.evaluate and returns structured element metadata.",
+      "tags": [
+        "unit-tests",
+        "dom-inspection",
+        "interactive-elements",
+        "pytest"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:webai_playwright_python/test_context_elements.py:FakePage",
+      "type": "class",
+      "name": "FakePage",
+      "filePath": "webai_playwright_python/test_context_elements.py",
+      "language": "python",
+      "lineRange": [
+        11,
+        18
+      ],
+      "summary": "Minimal fake page stub recording evaluate() calls and returning a sample textbox interactive element.",
+      "tags": [
+        "test-double",
+        "page-stub",
+        "dom-evaluation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_playwright_python/test_e2e_dropdowns.py",
+      "type": "file",
+      "name": "test_e2e_dropdowns.py",
+      "filePath": "webai_playwright_python/test_e2e_dropdowns.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        42
+      ],
+      "summary": "Opt-in Playwright E2E test validating select_smart against native <select> and custom ARIA combobox dropdowns on tests_e2e_page.html.",
+      "tags": [
+        "e2e-tests",
+        "dropdown-selection",
+        "playwright-client",
+        "pytest"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/test_e2e_dropdowns.py:test_e2e_native_and_custom_dropdowns",
+      "type": "function",
+      "name": "test_e2e_native_and_custom_dropdowns",
+      "filePath": "webai_playwright_python/test_e2e_dropdowns.py",
+      "language": "python",
+      "lineRange": [
+        22,
+        42
+      ],
+      "summary": "End-to-end Playwright test verifying select_smart on native select and custom ARIA combobox widgets when RUN_E2E=1.",
+      "tags": [
+        "e2e-test",
+        "dropdown-widgets",
+        "aria-combobox"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_playwright_python/test_multi_tab.py",
+      "type": "file",
+      "name": "test_multi_tab.py",
+      "filePath": "webai_playwright_python/test_multi_tab.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        38
+      ],
+      "summary": "Unit test confirming _execute_command selects the active tab from browser context pages when multiple tabs are open.",
+      "tags": [
+        "unit-tests",
+        "multi-tab",
+        "command-execution",
+        "pytest"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/test_multi_tab.py:test_execute_command_uses_active_page_from_context",
+      "type": "function",
+      "name": "test_execute_command_uses_active_page_from_context",
+      "filePath": "webai_playwright_python/test_multi_tab.py",
+      "language": "python",
+      "lineRange": [
+        6,
+        27
+      ],
+      "summary": "Asserts _execute_command evaluates verifyUrl against the last active tab in page.context.pages.",
+      "tags": [
+        "unit-test",
+        "multi-tab",
+        "active-page"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_playwright_python/test_select_smart.py",
+      "type": "file",
+      "name": "test_select_smart.py",
+      "filePath": "webai_playwright_python/test_select_smart.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        159
+      ],
+      "summary": "Unit tests using fake Playwright page, locator, and keyboard stubs to verify select_smart across native selects and custom role-based listboxes.",
+      "tags": [
+        "unit-tests",
+        "dropdown-selection",
+        "locator-fakes",
+        "pytest"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/test_select_smart.py:test_select_smart_native_select_by_label",
+      "type": "function",
+      "name": "test_select_smart_native_select_by_label",
+      "filePath": "webai_playwright_python/test_select_smart.py",
+      "language": "python",
+      "lineRange": [
+        103,
+        114
+      ],
+      "summary": "Tests select_smart selecting an option on a native <select> element resolved by label.",
+      "tags": [
+        "unit-test",
+        "native-select",
+        "smart-dropdown"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/test_select_smart.py:test_select_smart_custom_listbox_by_role",
+      "type": "function",
+      "name": "test_select_smart_custom_listbox_by_role",
+      "filePath": "webai_playwright_python/test_select_smart.py",
+      "language": "python",
+      "lineRange": [
+        118,
+        159
+      ],
+      "summary": "Tests select_smart opening a custom combobox trigger and clicking the matching option in a listbox popup.",
+      "tags": [
+        "unit-test",
+        "custom-listbox",
+        "smart-dropdown"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:webai_playwright_python/test_select_smart.py:FakeLocator",
+      "type": "class",
+      "name": "FakeLocator",
+      "filePath": "webai_playwright_python/test_select_smart.py",
+      "language": "python",
+      "lineRange": [
+        13,
+        49
+      ],
+      "summary": "Mock Playwright Locator tracking count, first, click, evaluate, select_option, and nested role/text queries.",
+      "tags": [
+        "test-double",
+        "locator-mock",
+        "dropdown-tests"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:webai_playwright_python/test_select_smart.py:FakeKeyboard",
+      "type": "class",
+      "name": "FakeKeyboard",
+      "filePath": "webai_playwright_python/test_select_smart.py",
+      "language": "python",
+      "lineRange": [
+        52,
+        58
+      ],
+      "summary": "Mock Playwright Keyboard recording key press sequences during dropdown tests.",
+      "tags": [
+        "test-double",
+        "keyboard-mock",
+        "dropdown-tests"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:webai_playwright_python/test_select_smart.py:FakePage",
+      "type": "class",
+      "name": "FakePage",
+      "filePath": "webai_playwright_python/test_select_smart.py",
+      "language": "python",
+      "lineRange": [
+        61,
+        99
+      ],
+      "summary": "Mock Playwright Page routing role, label, placeholder, text, and CSS locator lookups to configured FakeLocator fixtures.",
+      "tags": [
+        "test-double",
+        "page-mock",
+        "dropdown-tests"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:webai_playwright_python/test_webai.py",
+      "type": "file",
+      "name": "test_webai.py",
+      "filePath": "webai_playwright_python/test_webai.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        271
+      ],
+      "summary": "Core client unit test suite covering snapshot capture, _execute_command dispatch, WebSocket command responses, config URL derivation, and CDP fallbacks.",
+      "tags": [
+        "unit-tests",
+        "websocket-protocol",
+        "cdp-integration",
+        "pytest"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/test_webai.py:test_get_snapshot_base64_and_dom",
+      "type": "function",
+      "name": "test_get_snapshot_base64_and_dom",
+      "filePath": "webai_playwright_python/test_webai.py",
+      "language": "python",
+      "lineRange": [
+        69,
+        87
+      ],
+      "summary": "Tests get_snapshot returns base64 screenshot data, serialized DOM snapshot, viewport dimensions, and layout metrics.",
+      "tags": [
+        "unit-test",
+        "snapshot-capture",
+        "cdp-snapshot"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/test_webai.py:test_execute_command_dispatch",
+      "type": "function",
+      "name": "test_execute_command_dispatch",
+      "filePath": "webai_playwright_python/test_webai.py",
+      "language": "python",
+      "lineRange": [
+        91,
+        103
+      ],
+      "summary": "Tests _execute_command handles getCurrentUrl and raises ClientError on unknown commands.",
+      "tags": [
+        "unit-test",
+        "command-dispatch",
+        "error-handling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/test_webai.py:test_send_command_response_formats_json",
+      "type": "function",
+      "name": "test_send_command_response_formats_json",
+      "filePath": "webai_playwright_python/test_webai.py",
+      "language": "python",
+      "lineRange": [
+        107,
+        122
+      ],
+      "summary": "Tests _send_command_response serializes command results and task metadata into JSON WebSocket payloads.",
+      "tags": [
+        "unit-test",
+        "websocket-protocol",
+        "json-serialization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/test_webai.py:test_ai_happy_path_with_mock_ws",
+      "type": "function",
+      "name": "test_ai_happy_path_with_mock_ws",
+      "filePath": "webai_playwright_python/test_webai.py",
+      "language": "python",
+      "lineRange": [
+        138,
+        184
+      ],
+      "summary": "Tests end-to-end ai() message exchange with mocked WebSocket send/listen handlers returning execute-command and task-complete.",
+      "tags": [
+        "unit-test",
+        "ai-loop",
+        "websocket-mock"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/test_webai.py:test_websocket_url_custom_env",
+      "type": "function",
+      "name": "test_websocket_url_custom_env",
+      "filePath": "webai_playwright_python/test_webai.py",
+      "language": "python",
+      "lineRange": [
+        187,
+        199
+      ],
+      "summary": "Tests config.websocket_url builds wss/ws URLs from WEBSOCKET_PROTOCOL, WEBSOCKET_HOST, and AI_TOKEN environment overrides.",
+      "tags": [
+        "unit-test",
+        "configuration",
+        "websocket-url"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/test_webai.py:test_click_by_role_element_fallback",
+      "type": "function",
+      "name": "test_click_by_role_element_fallback",
+      "filePath": "webai_playwright_python/test_webai.py",
+      "language": "python",
+      "lineRange": [
+        244,
+        254
+      ],
+      "summary": "Tests click_by_role falls back to matching button elements when primary role resolution needs disambiguation.",
+      "tags": [
+        "unit-test",
+        "role-locator",
+        "click-fallback"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/test_webai.py:test_get_interactive_elements_container_tagging",
+      "type": "function",
+      "name": "test_get_interactive_elements_container_tagging",
+      "filePath": "webai_playwright_python/test_webai.py",
+      "language": "python",
+      "lineRange": [
+        258,
+        271
+      ],
+      "summary": "Tests get_interactive_elements preserves container and semantic metadata tags returned by page evaluation.",
+      "tags": [
+        "unit-test",
+        "interactive-elements",
+        "container-tagging"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:webai_playwright_python/test_webai.py:FakeMouse",
+      "type": "class",
+      "name": "FakeMouse",
+      "filePath": "webai_playwright_python/test_webai.py",
+      "language": "python",
+      "lineRange": [
+        22,
+        31
+      ],
+      "summary": "Mock Playwright Mouse recording move and click coordinates.",
+      "tags": [
+        "test-double",
+        "mouse-mock",
+        "client-tests"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:webai_playwright_python/test_webai.py:FakeKeyboard",
+      "type": "class",
+      "name": "FakeKeyboard",
+      "filePath": "webai_playwright_python/test_webai.py",
+      "language": "python",
+      "lineRange": [
+        34,
+        43
+      ],
+      "summary": "Mock Playwright Keyboard recording typed text and pressed keys.",
+      "tags": [
+        "test-double",
+        "keyboard-mock",
+        "client-tests"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:webai_playwright_python/test_webai.py:FakePage",
+      "type": "class",
+      "name": "FakePage",
+      "filePath": "webai_playwright_python/test_webai.py",
+      "language": "python",
+      "lineRange": [
+        46,
+        65
+      ],
+      "summary": "Mock Playwright Page stubbing screenshot bytes, goto history, and viewport evaluate responses.",
+      "tags": [
+        "test-double",
+        "page-mock",
+        "client-tests"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:webai_playwright_python/test_webai.py:FakeCDPSession",
+      "type": "class",
+      "name": "FakeCDPSession",
+      "filePath": "webai_playwright_python/test_webai.py",
+      "language": "python",
+      "lineRange": [
+        202,
+        209
+      ],
+      "summary": "Mock CDP session returning synthetic Accessibility.getFullAXTree payloads.",
+      "tags": [
+        "test-double",
+        "cdp-mock",
+        "accessibility-tree"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:webai_playwright_python/test_webai.py:FakeContext",
+      "type": "class",
+      "name": "FakeContext",
+      "filePath": "webai_playwright_python/test_webai.py",
+      "language": "python",
+      "lineRange": [
+        212,
+        216
+      ],
+      "summary": "Mock BrowserContext returning a FakeCDPSession from new_cdp_session().",
+      "tags": [
+        "test-double",
+        "context-mock",
+        "cdp-mock"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "type": "file",
+      "name": "playwright_actions.py",
+      "filePath": "webai_playwright_python/webai_playwright/playwright_actions.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        693
+      ],
+      "summary": "Browser action execution layer translating AI commands into Playwright and CDP interactions, smart dropdown handling, semantic locators, extraction, and snapshots.",
+      "tags": [
+        "playwright-actions",
+        "browser-automation",
+        "smart-selectors",
+        "snapshot-capture"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/playwright_actions.py:_post_action_wait",
+      "type": "function",
+      "name": "_post_action_wait",
+      "filePath": "webai_playwright_python/webai_playwright/playwright_actions.py",
+      "language": "python",
+      "lineRange": [
+        35,
+        48
+      ],
+      "summary": "Waits briefly for domcontentloaded, best-effort networkidle, and settle delay after browser actions.",
+      "tags": [
+        "page-settle",
+        "wait-helper",
+        "playwright-timing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/playwright_actions.py:hydrate_page_dom",
+      "type": "function",
+      "name": "hydrate_page_dom",
+      "filePath": "webai_playwright_python/webai_playwright/playwright_actions.py",
+      "language": "python",
+      "lineRange": [
+        52,
+        70
+      ],
+      "summary": "Performs a subtle scroll-and-restore pass to trigger lazy-loaded SPA UI components.",
+      "tags": [
+        "dom-hydration",
+        "lazy-loading",
+        "spa-helper"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/playwright_actions.py:navigate",
+      "type": "function",
+      "name": "navigate",
+      "filePath": "webai_playwright_python/webai_playwright/playwright_actions.py",
+      "language": "python",
+      "lineRange": [
+        142,
+        169
+      ],
+      "summary": "Navigates the page to a validated http(s) URL with fallback wait states and post-action settle.",
+      "tags": [
+        "navigation",
+        "url-loader",
+        "playwright-action"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/playwright_actions.py:scroll_page_script",
+      "type": "function",
+      "name": "scroll_page_script",
+      "filePath": "webai_playwright_python/webai_playwright/playwright_actions.py",
+      "language": "python",
+      "lineRange": [
+        173,
+        182
+      ],
+      "summary": "Scrolls the viewport top, bottom, up, or down using page.evaluate window scrolling.",
+      "tags": [
+        "viewport-scroll",
+        "js-evaluation",
+        "playwright-action"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/playwright_actions.py:get_viewport_metadata",
+      "type": "function",
+      "name": "get_viewport_metadata",
+      "filePath": "webai_playwright_python/webai_playwright/playwright_actions.py",
+      "language": "python",
+      "lineRange": [
+        196,
+        207
+      ],
+      "summary": "Reads visualViewport dimensions and devicePixelRatio from the page via JavaScript evaluation.",
+      "tags": [
+        "viewport-metrics",
+        "pixel-ratio",
+        "dom-evaluation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/playwright_actions.py:_target_locator",
+      "type": "function",
+      "name": "_target_locator",
+      "filePath": "webai_playwright_python/webai_playwright/playwright_actions.py",
+      "language": "python",
+      "lineRange": [
+        228,
+        247
+      ],
+      "summary": "Resolves semantic target descriptors (role, label, placeholder, text, css, xpath, test-id) to a Playwright Locator.",
+      "tags": [
+        "locator-resolution",
+        "semantic-target",
+        "playwright-helper"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/playwright_actions.py:cdp_element_to_playwright_handle",
+      "type": "function",
+      "name": "cdp_element_to_playwright_handle",
+      "filePath": "webai_playwright_python/webai_playwright/playwright_actions.py",
+      "language": "python",
+      "lineRange": [
+        250,
+        268
+      ],
+      "summary": "Converts a CDP backendNodeId element descriptor into a Playwright ElementHandle.",
+      "tags": [
+        "cdp-bridge",
+        "element-handle",
+        "node-conversion"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/playwright_actions.py:set_window_state",
+      "type": "function",
+      "name": "set_window_state",
+      "filePath": "webai_playwright_python/webai_playwright/playwright_actions.py",
+      "language": "python",
+      "lineRange": [
+        277,
+        302
+      ],
+      "summary": "Applies maximized, minimized, fullscreen, or normal browser window states via CDP.",
+      "tags": [
+        "window-management",
+        "cdp-browser",
+        "viewport-control"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/playwright_actions.py:click_by_role",
+      "type": "function",
+      "name": "click_by_role",
+      "filePath": "webai_playwright_python/webai_playwright/playwright_actions.py",
+      "language": "python",
+      "lineRange": [
+        309,
+        338
+      ],
+      "summary": "Clicks an accessible role target with exact/fuzzy matching, text fallback, and post-action settling.",
+      "tags": [
+        "semantic-click",
+        "aria-role",
+        "playwright-action"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/playwright_actions.py:click_by_text",
+      "type": "function",
+      "name": "click_by_text",
+      "filePath": "webai_playwright_python/webai_playwright/playwright_actions.py",
+      "language": "python",
+      "lineRange": [
+        341,
+        358
+      ],
+      "summary": "Clicks a visible text target with exact/substring fallback and post-action settling.",
+      "tags": [
+        "semantic-click",
+        "text-locator",
+        "playwright-action"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/playwright_actions.py:click_by_label",
+      "type": "function",
+      "name": "click_by_label",
+      "filePath": "webai_playwright_python/webai_playwright/playwright_actions.py",
+      "language": "python",
+      "lineRange": [
+        361,
+        379
+      ],
+      "summary": "Clicks an element by form label with fallback to text/role buttons when labels target controls.",
+      "tags": [
+        "semantic-click",
+        "label-locator",
+        "playwright-action"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/playwright_actions.py:select_smart",
+      "type": "function",
+      "name": "select_smart",
+      "filePath": "webai_playwright_python/webai_playwright/playwright_actions.py",
+      "language": "python",
+      "lineRange": [
+        469,
+        503
+      ],
+      "summary": "Selects an option from either native <select> elements or custom ARIA combobox/listbox dropdowns.",
+      "tags": [
+        "smart-select",
+        "dropdown-automation",
+        "aria-listbox"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/playwright_actions.py:select_search_smart",
+      "type": "function",
+      "name": "select_search_smart",
+      "filePath": "webai_playwright_python/webai_playwright/playwright_actions.py",
+      "language": "python",
+      "lineRange": [
+        506,
+        528
+      ],
+      "summary": "Opens a searchable dropdown, types a search query, and chooses the matching option item.",
+      "tags": [
+        "searchable-dropdown",
+        "smart-select",
+        "mui-combobox"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/playwright_actions.py:extract_text",
+      "type": "function",
+      "name": "extract_text",
+      "filePath": "webai_playwright_python/webai_playwright/playwright_actions.py",
+      "language": "python",
+      "lineRange": [
+        535,
+        570
+      ],
+      "summary": "Normalizes a semantic or selector target and extracts element text via extract_with_fallback.",
+      "tags": [
+        "text-extraction",
+        "target-normalization",
+        "playwright-action"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/playwright_actions.py:extract_table",
+      "type": "function",
+      "name": "extract_table",
+      "filePath": "webai_playwright_python/webai_playwright/playwright_actions.py",
+      "language": "python",
+      "lineRange": [
+        573,
+        623
+      ],
+      "summary": "Resolves a target table Locator and extracts structured rows with optional column selection and pagination.",
+      "tags": [
+        "table-extraction",
+        "pagination",
+        "playwright-action"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/playwright_actions.py:get_snapshot",
+      "type": "function",
+      "name": "get_snapshot",
+      "filePath": "webai_playwright_python/webai_playwright/playwright_actions.py",
+      "language": "python",
+      "lineRange": [
+        636,
+        693
+      ],
+      "summary": "Captures DOM snapshot, base64 screenshot, viewport size, pixel ratio, and CDP layout metrics for AI planning.",
+      "tags": [
+        "snapshot-capture",
+        "cdp-dom",
+        "vision-input"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:webai_playwright_python/test_agentic_extraction.py",
+      "target": "function:webai_playwright_python/test_agentic_extraction.py:test_extract_text_target_resolution",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_agentic_extraction.py",
+      "target": "function:webai_playwright_python/test_agentic_extraction.py:test_extract_table_target_resolution",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_agentic_extraction.py",
+      "target": "function:webai_playwright_python/test_agentic_extraction.py:test_extract_table_data_with_locator",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_agentic_extraction.py",
+      "target": "function:webai_playwright_python/test_agentic_extraction.py:test_dispatch_command_extract_text_and_table",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_agentic_extraction.py",
+      "target": "file:webai_playwright_python/webai_playwright/ai.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/test_agentic_extraction.py",
+      "target": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/test_context_elements.py",
+      "target": "class:webai_playwright_python/test_context_elements.py:FakePage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_context_elements.py",
+      "target": "file:webai_playwright_python/webai_playwright/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/test_context_elements.py",
+      "target": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/test_e2e_dropdowns.py",
+      "target": "function:webai_playwright_python/test_e2e_dropdowns.py:test_e2e_native_and_custom_dropdowns",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_e2e_dropdowns.py",
+      "target": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/test_multi_tab.py",
+      "target": "function:webai_playwright_python/test_multi_tab.py:test_execute_command_uses_active_page_from_context",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_multi_tab.py",
+      "target": "file:webai_playwright_python/webai_playwright/ai.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/test_select_smart.py",
+      "target": "function:webai_playwright_python/test_select_smart.py:test_select_smart_native_select_by_label",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_select_smart.py",
+      "target": "function:webai_playwright_python/test_select_smart.py:test_select_smart_custom_listbox_by_role",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_select_smart.py",
+      "target": "class:webai_playwright_python/test_select_smart.py:FakeLocator",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_select_smart.py",
+      "target": "class:webai_playwright_python/test_select_smart.py:FakeKeyboard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_select_smart.py",
+      "target": "class:webai_playwright_python/test_select_smart.py:FakePage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_select_smart.py",
+      "target": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/test_webai.py",
+      "target": "function:webai_playwright_python/test_webai.py:test_get_snapshot_base64_and_dom",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_webai.py",
+      "target": "function:webai_playwright_python/test_webai.py:test_execute_command_dispatch",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_webai.py",
+      "target": "function:webai_playwright_python/test_webai.py:test_send_command_response_formats_json",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_webai.py",
+      "target": "function:webai_playwright_python/test_webai.py:test_ai_happy_path_with_mock_ws",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_webai.py",
+      "target": "function:webai_playwright_python/test_webai.py:test_websocket_url_custom_env",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_webai.py",
+      "target": "function:webai_playwright_python/test_webai.py:test_click_by_role_element_fallback",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_webai.py",
+      "target": "function:webai_playwright_python/test_webai.py:test_get_interactive_elements_container_tagging",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_webai.py",
+      "target": "class:webai_playwright_python/test_webai.py:FakeMouse",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_webai.py",
+      "target": "class:webai_playwright_python/test_webai.py:FakeKeyboard",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_webai.py",
+      "target": "class:webai_playwright_python/test_webai.py:FakePage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_webai.py",
+      "target": "class:webai_playwright_python/test_webai.py:FakeCDPSession",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_webai.py",
+      "target": "class:webai_playwright_python/test_webai.py:FakeContext",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_webai.py",
+      "target": "file:webai_playwright_python/webai_playwright/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/test_webai.py",
+      "target": "file:webai_playwright_python/webai_playwright/config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/test_webai.py",
+      "target": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:_post_action_wait",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:hydrate_page_dom",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:navigate",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:scroll_page_script",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:get_viewport_metadata",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:_target_locator",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:cdp_element_to_playwright_handle",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:set_window_state",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:click_by_role",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:click_by_text",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:click_by_label",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:select_smart",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:select_search_smart",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:extract_text",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:extract_table",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:get_snapshot",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "target": "file:webai_playwright_python/webai_playwright/cdp.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "target": "file:webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/playwright_actions.py:extract_text",
+      "target": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:extract_with_fallback",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/playwright_actions.py:extract_table",
+      "target": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:extract_table_data",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/playwright_actions.py:get_snapshot",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:get_viewport_metadata",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/playwright_actions.py:click_by_role",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:_post_action_wait",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/test_agentic_extraction.py:test_extract_text_target_resolution",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:extract_text",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/test_agentic_extraction.py:test_extract_table_target_resolution",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:extract_table",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/test_agentic_extraction.py:test_extract_table_data_with_locator",
+      "target": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:extract_table_data",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/test_agentic_extraction.py:test_dispatch_command_extract_text_and_table",
+      "target": "function:webai_playwright_python/webai_playwright/ai.py:_dispatch_command",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/test_e2e_dropdowns.py:test_e2e_native_and_custom_dropdowns",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:select_smart",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/test_multi_tab.py:test_execute_command_uses_active_page_from_context",
+      "target": "function:webai_playwright_python/webai_playwright/ai.py:_execute_command",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/test_select_smart.py:test_select_smart_native_select_by_label",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:select_smart",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/test_select_smart.py:test_select_smart_custom_listbox_by_role",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:select_smart",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/test_webai.py:test_get_snapshot_base64_and_dom",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:get_snapshot",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/test_webai.py:test_execute_command_dispatch",
+      "target": "function:webai_playwright_python/webai_playwright/ai.py:_execute_command",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/test_webai.py:test_send_command_response_formats_json",
+      "target": "function:webai_playwright_python/webai_playwright/ai.py:_send_command_response",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/test_webai.py:test_ai_happy_path_with_mock_ws",
+      "target": "function:webai_playwright_python/webai_playwright/ai.py:ai",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/test_webai.py:test_websocket_url_custom_env",
+      "target": "function:webai_playwright_python/webai_playwright/config.py:websocket_url",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/test_webai.py:test_click_by_role_element_fallback",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:click_by_role",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "target": "file:webai_playwright_python/test_agentic_extraction.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "target": "file:webai_playwright_python/test_context_elements.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "target": "file:webai_playwright_python/test_e2e_dropdowns.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "target": "file:webai_playwright_python/test_select_smart.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "target": "file:webai_playwright_python/test_webai.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

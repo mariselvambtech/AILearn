@@ -1,0 +1,2219 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 18,
+  "filesSkipped": [
+    ".clinerules",
+    "e",
+    "memory-bank/activeContext",
+    "scripts/deploy_gcp_cloudrun.ps1",
+    "web",
+    "webai_local_server/extracted_output.txt",
+    "webai_local_server/pytest.ini"
+  ],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 18,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 14,
+      "failed": 0,
+      "skipped": 4
+    }
+  },
+  "results": [
+    {
+      "path": ".agents/AGENTS.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 15,
+      "nonEmptyLines": 10,
+      "sections": [
+        {
+          "heading": "graphify",
+          "level": 2,
+          "line": 3
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 1
+      }
+    },
+    {
+      "path": ".agents/rules/graphify.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 14,
+      "nonEmptyLines": 11,
+      "sections": [
+        {
+          "heading": "graphify",
+          "level": 2,
+          "line": 6
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 1
+      }
+    },
+    {
+      "path": ".agents/workflows/graphify.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 10,
+      "nonEmptyLines": 7,
+      "sections": [
+        {
+          "heading": "Workflow: graphify",
+          "level": 1,
+          "line": 6
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 1
+      }
+    },
+    {
+      "path": "run_hybrid.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 195,
+      "nonEmptyLines": 159,
+      "functions": [
+        {
+          "name": "load_local_skills",
+          "startLine": 44,
+          "endLine": 77,
+          "params": []
+        },
+        {
+          "name": "action_listener_loop",
+          "startLine": 80,
+          "endLine": 114,
+          "params": [
+            "page",
+            "task_id"
+          ]
+        },
+        {
+          "name": "main",
+          "startLine": 117,
+          "endLine": 188,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "load_local_skills",
+          "line": 44,
+          "isDefault": false
+        },
+        {
+          "name": "action_listener_loop",
+          "line": 80,
+          "isDefault": false
+        },
+        {
+          "name": "main",
+          "line": 117,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "load_local_skills",
+          "callee": "set",
+          "lineNumber": 47
+        },
+        {
+          "caller": "load_local_skills",
+          "callee": "s_dir.is_dir",
+          "lineNumber": 52
+        },
+        {
+          "caller": "load_local_skills",
+          "callee": "candidate_paths.extend",
+          "lineNumber": 53
+        },
+        {
+          "caller": "load_local_skills",
+          "callee": "sorted",
+          "lineNumber": 53
+        },
+        {
+          "caller": "load_local_skills",
+          "callee": "s_dir.glob",
+          "lineNumber": 53
+        },
+        {
+          "caller": "load_local_skills",
+          "callee": "root_p.exists",
+          "lineNumber": 56
+        },
+        {
+          "caller": "load_local_skills",
+          "callee": "candidate_paths.append",
+          "lineNumber": 57
+        },
+        {
+          "caller": "load_local_skills",
+          "callee": "json.loads",
+          "lineNumber": 61
+        },
+        {
+          "caller": "load_local_skills",
+          "callee": "p.read_text",
+          "lineNumber": 61
+        },
+        {
+          "caller": "load_local_skills",
+          "callee": "isinstance",
+          "lineNumber": 62
+        },
+        {
+          "caller": "load_local_skills",
+          "callee": "data[\"skill_name\"].lower",
+          "lineNumber": 63
+        },
+        {
+          "caller": "load_local_skills",
+          "callee": "seen_names.add",
+          "lineNumber": 66
+        },
+        {
+          "caller": "load_local_skills",
+          "callee": "skills.append",
+          "lineNumber": 67
+        },
+        {
+          "caller": "load_local_skills",
+          "callee": "print",
+          "lineNumber": 69
+        },
+        {
+          "caller": "load_local_skills",
+          "callee": "default_sk.get(\"skill_name\", \"\").lower",
+          "lineNumber": 73
+        },
+        {
+          "caller": "load_local_skills",
+          "callee": "default_sk.get",
+          "lineNumber": 73
+        },
+        {
+          "caller": "load_local_skills",
+          "callee": "any",
+          "lineNumber": 74
+        },
+        {
+          "caller": "load_local_skills",
+          "callee": "s.get(\"skill_name\", \"\").lower",
+          "lineNumber": 74
+        },
+        {
+          "caller": "load_local_skills",
+          "callee": "s.get",
+          "lineNumber": 74
+        },
+        {
+          "caller": "load_local_skills",
+          "callee": "skills.append",
+          "lineNumber": 75
+        },
+        {
+          "caller": "action_listener_loop",
+          "callee": "print",
+          "lineNumber": 85
+        },
+        {
+          "caller": "handler",
+          "callee": "message.get",
+          "lineNumber": 88
+        },
+        {
+          "caller": "handler",
+          "callee": "message.get",
+          "lineNumber": 89
+        },
+        {
+          "caller": "handler",
+          "callee": "message.get",
+          "lineNumber": 89
+        },
+        {
+          "caller": "handler",
+          "callee": "int",
+          "lineNumber": 92
+        },
+        {
+          "caller": "handler",
+          "callee": "message.get",
+          "lineNumber": 92
+        },
+        {
+          "caller": "handler",
+          "callee": "message.get",
+          "lineNumber": 93
+        },
+        {
+          "caller": "handler",
+          "callee": "print",
+          "lineNumber": 94
+        },
+        {
+          "caller": "handler",
+          "callee": "_execute_command",
+          "lineNumber": 96
+        },
+        {
+          "caller": "handler",
+          "callee": "_send_command_response",
+          "lineNumber": 97
+        },
+        {
+          "caller": "handler",
+          "callee": "print",
+          "lineNumber": 98
+        },
+        {
+          "caller": "handler",
+          "callee": "str",
+          "lineNumber": 98
+        },
+        {
+          "caller": "handler",
+          "callee": "print",
+          "lineNumber": 100
+        },
+        {
+          "caller": "handler",
+          "callee": "_send_command_response",
+          "lineNumber": 101
+        },
+        {
+          "caller": "handler",
+          "callee": "str",
+          "lineNumber": 101
+        },
+        {
+          "caller": "handler",
+          "callee": "print",
+          "lineNumber": 105
+        },
+        {
+          "caller": "handler",
+          "callee": "print",
+          "lineNumber": 106
+        },
+        {
+          "caller": "handler",
+          "callee": "message.get",
+          "lineNumber": 106
+        },
+        {
+          "caller": "handler",
+          "callee": "message.get",
+          "lineNumber": 107
+        },
+        {
+          "caller": "handler",
+          "callee": "print",
+          "lineNumber": 108
+        },
+        {
+          "caller": "handler",
+          "callee": "message.get",
+          "lineNumber": 108
+        },
+        {
+          "caller": "handler",
+          "callee": "print",
+          "lineNumber": 109
+        },
+        {
+          "caller": "action_listener_loop",
+          "callee": "listen",
+          "lineNumber": 114
+        },
+        {
+          "caller": "main",
+          "callee": "len",
+          "lineNumber": 118
+        },
+        {
+          "caller": "main",
+          "callee": "input(\"Enter task (default: Buy a red shirt on Flipkart): \").strip",
+          "lineNumber": 122
+        },
+        {
+          "caller": "main",
+          "callee": "input",
+          "lineNumber": 122
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 127
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 128
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 129
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 130
+        },
+        {
+          "caller": "main",
+          "callee": "load_local_skills",
+          "lineNumber": 133
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 134
+        },
+        {
+          "caller": "main",
+          "callee": "len",
+          "lineNumber": 134
+        },
+        {
+          "caller": "main",
+          "callee": "IntentRouter",
+          "lineNumber": 137
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 138
+        },
+        {
+          "caller": "main",
+          "callee": "router.route_intent",
+          "lineNumber": 139
+        },
+        {
+          "caller": "main",
+          "callee": "result.get",
+          "lineNumber": 141
+        },
+        {
+          "caller": "main",
+          "callee": "result.get",
+          "lineNumber": 142
+        },
+        {
+          "caller": "main",
+          "callee": "result.get",
+          "lineNumber": 143
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 145
+        },
+        {
+          "caller": "main",
+          "callee": "matched_skill.get",
+          "lineNumber": 145
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 146
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 147
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 148
+        },
+        {
+          "caller": "main",
+          "callee": "result.get",
+          "lineNumber": 148
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 149
+        },
+        {
+          "caller": "main",
+          "callee": "result.get",
+          "lineNumber": 149
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 153
+        },
+        {
+          "caller": "main",
+          "callee": "async_playwright",
+          "lineNumber": 154
+        },
+        {
+          "caller": "main",
+          "callee": "p.chromium.launch",
+          "lineNumber": 155
+        },
+        {
+          "caller": "main",
+          "callee": "browser.new_context",
+          "lineNumber": 156
+        },
+        {
+          "caller": "main",
+          "callee": "context.new_page",
+          "lineNumber": 157
+        },
+        {
+          "caller": "main",
+          "callee": "SkillExecutor",
+          "lineNumber": 160
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 163
+        },
+        {
+          "caller": "main",
+          "callee": "executor.execute_skill",
+          "lineNumber": 164
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 171
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 172
+        },
+        {
+          "caller": "main",
+          "callee": "exec_result.get",
+          "lineNumber": 172
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 173
+        },
+        {
+          "caller": "main",
+          "callee": "exec_result.get",
+          "lineNumber": 173
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 174
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 177
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 178
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 179
+        },
+        {
+          "caller": "main",
+          "callee": "action_listener_loop",
+          "lineNumber": 182
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 184
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 186
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 188
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 3,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "scripts/deploy_gcp_cloudrun.sh",
+      "language": "shell",
+      "fileCategory": "script",
+      "totalLines": 113,
+      "nonEmptyLines": 100,
+      "functions": [
+        {
+          "name": "load_env_key",
+          "startLine": 11,
+          "endLine": 30,
+          "params": []
+        },
+        {
+          "name": "upsert_secret",
+          "startLine": 32,
+          "endLine": 45,
+          "params": []
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "scripts/graphify_to_mermaid.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 217,
+      "nonEmptyLines": 179,
+      "functions": [
+        {
+          "name": "sanitize_id",
+          "startLine": 14,
+          "endLine": 19,
+          "params": [
+            "node_id"
+          ]
+        },
+        {
+          "name": "sanitize_label",
+          "startLine": 22,
+          "endLine": 27,
+          "params": [
+            "label"
+          ]
+        },
+        {
+          "name": "generate_community_mermaid",
+          "startLine": 30,
+          "endLine": 73,
+          "params": [
+            "nodes",
+            "edges",
+            "max_nodes"
+          ]
+        },
+        {
+          "name": "generate_god_nodes_mermaid",
+          "startLine": 76,
+          "endLine": 124,
+          "params": [
+            "nodes",
+            "edges"
+          ]
+        },
+        {
+          "name": "main",
+          "startLine": 127,
+          "endLine": 213,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "sanitize_id",
+          "line": 14,
+          "isDefault": false
+        },
+        {
+          "name": "sanitize_label",
+          "line": 22,
+          "isDefault": false
+        },
+        {
+          "name": "generate_community_mermaid",
+          "line": 30,
+          "isDefault": false
+        },
+        {
+          "name": "generate_god_nodes_mermaid",
+          "line": 76,
+          "isDefault": false
+        },
+        {
+          "name": "main",
+          "line": 127,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "sanitize_id",
+          "callee": "re.sub",
+          "lineNumber": 16
+        },
+        {
+          "caller": "sanitize_id",
+          "callee": "str",
+          "lineNumber": 16
+        },
+        {
+          "caller": "sanitize_id",
+          "callee": "clean[0].isdigit",
+          "lineNumber": 17
+        },
+        {
+          "caller": "sanitize_label",
+          "callee": "str(label).replace('\"', \"'\").replace('[', '(').replace(']', ')').replace('\\n', ' ').strip",
+          "lineNumber": 24
+        },
+        {
+          "caller": "sanitize_label",
+          "callee": "str(label).replace('\"', \"'\").replace('[', '(').replace(']', ')').replace",
+          "lineNumber": 24
+        },
+        {
+          "caller": "sanitize_label",
+          "callee": "str(label).replace('\"', \"'\").replace('[', '(').replace",
+          "lineNumber": 24
+        },
+        {
+          "caller": "sanitize_label",
+          "callee": "str(label).replace('\"', \"'\").replace",
+          "lineNumber": 24
+        },
+        {
+          "caller": "sanitize_label",
+          "callee": "str(label).replace",
+          "lineNumber": 24
+        },
+        {
+          "caller": "sanitize_label",
+          "callee": "str",
+          "lineNumber": 24
+        },
+        {
+          "caller": "sanitize_label",
+          "callee": "len",
+          "lineNumber": 25
+        },
+        {
+          "caller": "generate_community_mermaid",
+          "callee": "n.get",
+          "lineNumber": 33
+        },
+        {
+          "caller": "generate_community_mermaid",
+          "callee": "node.get",
+          "lineNumber": 38
+        },
+        {
+          "caller": "generate_community_mermaid",
+          "callee": "node.get",
+          "lineNumber": 38
+        },
+        {
+          "caller": "generate_community_mermaid",
+          "callee": "communities[comm_name].append",
+          "lineNumber": 41
+        },
+        {
+          "caller": "generate_community_mermaid",
+          "callee": "enumerate",
+          "lineNumber": 45
+        },
+        {
+          "caller": "generate_community_mermaid",
+          "callee": "communities.items",
+          "lineNumber": 45
+        },
+        {
+          "caller": "generate_community_mermaid",
+          "callee": "sanitize_label",
+          "lineNumber": 47
+        },
+        {
+          "caller": "generate_community_mermaid",
+          "callee": "mermaid_lines.append",
+          "lineNumber": 48
+        },
+        {
+          "caller": "generate_community_mermaid",
+          "callee": "sanitize_id",
+          "lineNumber": 50
+        },
+        {
+          "caller": "generate_community_mermaid",
+          "callee": "sanitize_label",
+          "lineNumber": 51
+        },
+        {
+          "caller": "generate_community_mermaid",
+          "callee": "node.get",
+          "lineNumber": 51
+        },
+        {
+          "caller": "generate_community_mermaid",
+          "callee": "mermaid_lines.append",
+          "lineNumber": 52
+        },
+        {
+          "caller": "generate_community_mermaid",
+          "callee": "mermaid_lines.append",
+          "lineNumber": 53
+        },
+        {
+          "caller": "generate_community_mermaid",
+          "callee": "edge.get",
+          "lineNumber": 58
+        },
+        {
+          "caller": "generate_community_mermaid",
+          "callee": "edge.get",
+          "lineNumber": 58
+        },
+        {
+          "caller": "generate_community_mermaid",
+          "callee": "edge.get",
+          "lineNumber": 59
+        },
+        {
+          "caller": "generate_community_mermaid",
+          "callee": "edge.get",
+          "lineNumber": 59
+        },
+        {
+          "caller": "generate_community_mermaid",
+          "callee": "sanitize_id",
+          "lineNumber": 61
+        },
+        {
+          "caller": "generate_community_mermaid",
+          "callee": "sanitize_id",
+          "lineNumber": 62
+        },
+        {
+          "caller": "generate_community_mermaid",
+          "callee": "edge.get",
+          "lineNumber": 63
+        },
+        {
+          "caller": "generate_community_mermaid",
+          "callee": "edge.get",
+          "lineNumber": 63
+        },
+        {
+          "caller": "generate_community_mermaid",
+          "callee": "mermaid_lines.append",
+          "lineNumber": 65
+        },
+        {
+          "caller": "generate_community_mermaid",
+          "callee": "sanitize_label",
+          "lineNumber": 65
+        },
+        {
+          "caller": "generate_community_mermaid",
+          "callee": "mermaid_lines.append",
+          "lineNumber": 67
+        },
+        {
+          "caller": "generate_community_mermaid",
+          "callee": "mermaid_lines.append",
+          "lineNumber": 72
+        },
+        {
+          "caller": "generate_community_mermaid",
+          "callee": "\"\\n\".join",
+          "lineNumber": 73
+        },
+        {
+          "caller": "generate_god_nodes_mermaid",
+          "callee": "n.get",
+          "lineNumber": 79
+        },
+        {
+          "caller": "generate_god_nodes_mermaid",
+          "callee": "edge.get",
+          "lineNumber": 82
+        },
+        {
+          "caller": "generate_god_nodes_mermaid",
+          "callee": "edge.get",
+          "lineNumber": 82
+        },
+        {
+          "caller": "generate_god_nodes_mermaid",
+          "callee": "edge.get",
+          "lineNumber": 83
+        },
+        {
+          "caller": "generate_god_nodes_mermaid",
+          "callee": "edge.get",
+          "lineNumber": 83
+        },
+        {
+          "caller": "generate_god_nodes_mermaid",
+          "callee": "node_degree.get",
+          "lineNumber": 85
+        },
+        {
+          "caller": "generate_god_nodes_mermaid",
+          "callee": "node_degree.get",
+          "lineNumber": 87
+        },
+        {
+          "caller": "generate_god_nodes_mermaid",
+          "callee": "sorted",
+          "lineNumber": 90
+        },
+        {
+          "caller": "generate_god_nodes_mermaid",
+          "callee": "node_degree.keys",
+          "lineNumber": 90
+        },
+        {
+          "caller": "generate_god_nodes_mermaid",
+          "callee": "set",
+          "lineNumber": 91
+        },
+        {
+          "caller": "generate_god_nodes_mermaid",
+          "callee": "set",
+          "lineNumber": 94
+        },
+        {
+          "caller": "generate_god_nodes_mermaid",
+          "callee": "edge.get",
+          "lineNumber": 96
+        },
+        {
+          "caller": "generate_god_nodes_mermaid",
+          "callee": "edge.get",
+          "lineNumber": 96
+        },
+        {
+          "caller": "generate_god_nodes_mermaid",
+          "callee": "edge.get",
+          "lineNumber": 97
+        },
+        {
+          "caller": "generate_god_nodes_mermaid",
+          "callee": "edge.get",
+          "lineNumber": 97
+        },
+        {
+          "caller": "generate_god_nodes_mermaid",
+          "callee": "neighbor_set.add",
+          "lineNumber": 99
+        },
+        {
+          "caller": "generate_god_nodes_mermaid",
+          "callee": "neighbor_set.add",
+          "lineNumber": 101
+        },
+        {
+          "caller": "generate_god_nodes_mermaid",
+          "callee": "sanitize_label",
+          "lineNumber": 106
+        },
+        {
+          "caller": "generate_god_nodes_mermaid",
+          "callee": "node.get",
+          "lineNumber": 106
+        },
+        {
+          "caller": "generate_god_nodes_mermaid",
+          "callee": "sanitize_id",
+          "lineNumber": 107
+        },
+        {
+          "caller": "generate_god_nodes_mermaid",
+          "callee": "mermaid_lines.append",
+          "lineNumber": 109
+        },
+        {
+          "caller": "generate_god_nodes_mermaid",
+          "callee": "mermaid_lines.append",
+          "lineNumber": 111
+        },
+        {
+          "caller": "generate_god_nodes_mermaid",
+          "callee": "edge.get",
+          "lineNumber": 115
+        },
+        {
+          "caller": "generate_god_nodes_mermaid",
+          "callee": "edge.get",
+          "lineNumber": 115
+        },
+        {
+          "caller": "generate_god_nodes_mermaid",
+          "callee": "edge.get",
+          "lineNumber": 116
+        },
+        {
+          "caller": "generate_god_nodes_mermaid",
+          "callee": "edge.get",
+          "lineNumber": 116
+        },
+        {
+          "caller": "generate_god_nodes_mermaid",
+          "callee": "mermaid_lines.append",
+          "lineNumber": 118
+        },
+        {
+          "caller": "generate_god_nodes_mermaid",
+          "callee": "sanitize_id",
+          "lineNumber": 118
+        },
+        {
+          "caller": "generate_god_nodes_mermaid",
+          "callee": "sanitize_id",
+          "lineNumber": 118
+        },
+        {
+          "caller": "generate_god_nodes_mermaid",
+          "callee": "mermaid_lines.append",
+          "lineNumber": 123
+        },
+        {
+          "caller": "generate_god_nodes_mermaid",
+          "callee": "\"\\n\".join",
+          "lineNumber": 124
+        },
+        {
+          "caller": "main",
+          "callee": "os.path.dirname",
+          "lineNumber": 128
+        },
+        {
+          "caller": "main",
+          "callee": "os.path.dirname",
+          "lineNumber": 128
+        },
+        {
+          "caller": "main",
+          "callee": "os.path.abspath",
+          "lineNumber": 128
+        },
+        {
+          "caller": "main",
+          "callee": "os.path.join",
+          "lineNumber": 129
+        },
+        {
+          "caller": "main",
+          "callee": "os.path.exists",
+          "lineNumber": 131
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 132
+        },
+        {
+          "caller": "main",
+          "callee": "open",
+          "lineNumber": 135
+        },
+        {
+          "caller": "main",
+          "callee": "json.load",
+          "lineNumber": 136
+        },
+        {
+          "caller": "main",
+          "callee": "graph_data.get",
+          "lineNumber": 138
+        },
+        {
+          "caller": "main",
+          "callee": "graph_data.get",
+          "lineNumber": 139
+        },
+        {
+          "caller": "main",
+          "callee": "graph_data.get",
+          "lineNumber": 139
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 141
+        },
+        {
+          "caller": "main",
+          "callee": "len",
+          "lineNumber": 141
+        },
+        {
+          "caller": "main",
+          "callee": "len",
+          "lineNumber": 141
+        },
+        {
+          "caller": "main",
+          "callee": "generate_community_mermaid",
+          "lineNumber": 147
+        },
+        {
+          "caller": "main",
+          "callee": "generate_god_nodes_mermaid",
+          "lineNumber": 149
+        },
+        {
+          "caller": "main",
+          "callee": "os.path.join",
+          "lineNumber": 151
+        },
+        {
+          "caller": "main",
+          "callee": "open",
+          "lineNumber": 152
+        },
+        {
+          "caller": "main",
+          "callee": "f.write",
+          "lineNumber": 153
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 155
+        },
+        {
+          "caller": "main",
+          "callee": "generate_community_mermaid(nodes, edges, max_nodes=70).replace(\"```mermaid\\n\", \"\").replace",
+          "lineNumber": 158
+        },
+        {
+          "caller": "main",
+          "callee": "generate_community_mermaid(nodes, edges, max_nodes=70).replace",
+          "lineNumber": 158
+        },
+        {
+          "caller": "main",
+          "callee": "generate_community_mermaid",
+          "lineNumber": 158
+        },
+        {
+          "caller": "main",
+          "callee": "generate_god_nodes_mermaid(nodes, edges).replace(\"```mermaid\\n\", \"\").replace",
+          "lineNumber": 159
+        },
+        {
+          "caller": "main",
+          "callee": "generate_god_nodes_mermaid(nodes, edges).replace",
+          "lineNumber": 159
+        },
+        {
+          "caller": "main",
+          "callee": "generate_god_nodes_mermaid",
+          "lineNumber": 159
+        },
+        {
+          "caller": "main",
+          "callee": "os.path.join",
+          "lineNumber": 209
+        },
+        {
+          "caller": "main",
+          "callee": "open",
+          "lineNumber": 210
+        },
+        {
+          "caller": "main",
+          "callee": "f.write",
+          "lineNumber": 211
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 213
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 5,
+        "functionCount": 5,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "webai_api_server/__init__.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 3,
+      "nonEmptyLines": 3,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "webai_api_server/check_executions.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 35,
+      "nonEmptyLines": 30,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "webai_api_server/run.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 26,
+      "nonEmptyLines": 23,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "webai_api_server/test_connection.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 42,
+      "nonEmptyLines": 36,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "webai_api_server/test_endpoint.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 13,
+      "nonEmptyLines": 11,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "webai_api_server/test_endpoints.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 67,
+      "nonEmptyLines": 60,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "webai_api_server/test_full_flow.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 86,
+      "nonEmptyLines": 74,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "webai_api_server/test_logging.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 107,
+      "nonEmptyLines": 89,
+      "functions": [
+        {
+          "name": "test_create_log",
+          "startLine": 11,
+          "endLine": 30,
+          "params": []
+        },
+        {
+          "name": "test_batch_logs",
+          "startLine": 34,
+          "endLine": 69,
+          "params": []
+        },
+        {
+          "name": "test_get_logs",
+          "startLine": 73,
+          "endLine": 83,
+          "params": []
+        },
+        {
+          "name": "test_log_stats",
+          "startLine": 87,
+          "endLine": 94,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "test_create_log",
+          "line": 11,
+          "isDefault": false
+        },
+        {
+          "name": "test_batch_logs",
+          "line": 34,
+          "isDefault": false
+        },
+        {
+          "name": "test_get_logs",
+          "line": 73,
+          "isDefault": false
+        },
+        {
+          "name": "test_log_stats",
+          "line": 87,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "test_create_log",
+          "callee": "datetime.now().isoformat",
+          "lineNumber": 13
+        },
+        {
+          "caller": "test_create_log",
+          "callee": "datetime.now",
+          "lineNumber": 13
+        },
+        {
+          "caller": "test_create_log",
+          "callee": "requests.post",
+          "lineNumber": 20
+        },
+        {
+          "caller": "test_create_log",
+          "callee": "print",
+          "lineNumber": 26
+        },
+        {
+          "caller": "test_create_log",
+          "callee": "print",
+          "lineNumber": 28
+        },
+        {
+          "caller": "test_create_log",
+          "callee": "response.json",
+          "lineNumber": 28
+        },
+        {
+          "caller": "test_create_log",
+          "callee": "print",
+          "lineNumber": 30
+        },
+        {
+          "caller": "test_batch_logs",
+          "callee": "datetime.now().isoformat",
+          "lineNumber": 39
+        },
+        {
+          "caller": "test_batch_logs",
+          "callee": "datetime.now",
+          "lineNumber": 39
+        },
+        {
+          "caller": "test_batch_logs",
+          "callee": "datetime.now().isoformat",
+          "lineNumber": 46
+        },
+        {
+          "caller": "test_batch_logs",
+          "callee": "datetime.now",
+          "lineNumber": 46
+        },
+        {
+          "caller": "test_batch_logs",
+          "callee": "datetime.now().isoformat",
+          "lineNumber": 53
+        },
+        {
+          "caller": "test_batch_logs",
+          "callee": "datetime.now",
+          "lineNumber": 53
+        },
+        {
+          "caller": "test_batch_logs",
+          "callee": "requests.post",
+          "lineNumber": 62
+        },
+        {
+          "caller": "test_batch_logs",
+          "callee": "print",
+          "lineNumber": 68
+        },
+        {
+          "caller": "test_batch_logs",
+          "callee": "print",
+          "lineNumber": 69
+        },
+        {
+          "caller": "test_batch_logs",
+          "callee": "response.json",
+          "lineNumber": 69
+        },
+        {
+          "caller": "test_get_logs",
+          "callee": "requests.get",
+          "lineNumber": 74
+        },
+        {
+          "caller": "test_get_logs",
+          "callee": "print",
+          "lineNumber": 79
+        },
+        {
+          "caller": "test_get_logs",
+          "callee": "response.json",
+          "lineNumber": 80
+        },
+        {
+          "caller": "test_get_logs",
+          "callee": "print",
+          "lineNumber": 81
+        },
+        {
+          "caller": "test_get_logs",
+          "callee": "len",
+          "lineNumber": 81
+        },
+        {
+          "caller": "test_get_logs",
+          "callee": "print",
+          "lineNumber": 83
+        },
+        {
+          "caller": "test_log_stats",
+          "callee": "requests.get",
+          "lineNumber": 88
+        },
+        {
+          "caller": "test_log_stats",
+          "callee": "print",
+          "lineNumber": 93
+        },
+        {
+          "caller": "test_log_stats",
+          "callee": "print",
+          "lineNumber": 94
+        },
+        {
+          "caller": "test_log_stats",
+          "callee": "response.json",
+          "lineNumber": 94
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 4,
+        "functionCount": 4,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "webai_api_server/test_phase1_config_and_postgres.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 266,
+      "nonEmptyLines": 221,
+      "functions": [
+        {
+          "name": "test_normalize_database_url_and_pgbouncer_pool",
+          "startLine": 28,
+          "endLine": 62,
+          "params": []
+        },
+        {
+          "name": "test_postgres_compatible_models_insert_and_indexes",
+          "startLine": 65,
+          "endLine": 156,
+          "params": [
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "api_client",
+          "startLine": 160,
+          "endLine": 189,
+          "params": [
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "test_get_settings_seeds_industrial_defaults",
+          "startLine": 192,
+          "endLine": 215,
+          "params": [
+            "api_client"
+          ]
+        },
+        {
+          "name": "test_put_settings_updates_runtime_config_live",
+          "startLine": 218,
+          "endLine": 249,
+          "params": [
+            "api_client"
+          ]
+        },
+        {
+          "name": "test_rate_limiting_middleware_active_on_health_and_settings",
+          "startLine": 252,
+          "endLine": 266,
+          "params": [
+            "api_client"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "test_normalize_database_url_and_pgbouncer_pool",
+          "line": 28,
+          "isDefault": false
+        },
+        {
+          "name": "test_postgres_compatible_models_insert_and_indexes",
+          "line": 65,
+          "isDefault": false
+        },
+        {
+          "name": "api_client",
+          "line": 159,
+          "isDefault": false
+        },
+        {
+          "name": "test_get_settings_seeds_industrial_defaults",
+          "line": 192,
+          "isDefault": false
+        },
+        {
+          "name": "test_put_settings_updates_runtime_config_live",
+          "line": 218,
+          "isDefault": false
+        },
+        {
+          "name": "test_rate_limiting_middleware_active_on_health_and_settings",
+          "line": 252,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "test_normalize_database_url_and_pgbouncer_pool",
+          "callee": "database.normalize_database_url",
+          "lineNumber": 32
+        },
+        {
+          "caller": "test_normalize_database_url_and_pgbouncer_pool",
+          "callee": "database.normalize_database_url",
+          "lineNumber": 36
+        },
+        {
+          "caller": "test_normalize_database_url_and_pgbouncer_pool",
+          "callee": "database.normalize_database_url",
+          "lineNumber": 40
+        },
+        {
+          "caller": "test_normalize_database_url_and_pgbouncer_pool",
+          "callee": "database.normalize_database_url",
+          "lineNumber": 44
+        },
+        {
+          "caller": "test_normalize_database_url_and_pgbouncer_pool",
+          "callee": "database.normalize_database_url",
+          "lineNumber": 49
+        },
+        {
+          "caller": "test_normalize_database_url_and_pgbouncer_pool",
+          "callee": "normalized_odbc.startswith",
+          "lineNumber": 50
+        },
+        {
+          "caller": "test_normalize_database_url_and_pgbouncer_pool",
+          "callee": "database.normalize_database_url",
+          "lineNumber": 53
+        },
+        {
+          "caller": "test_normalize_database_url_and_pgbouncer_pool",
+          "callee": "database.build_engine",
+          "lineNumber": 56
+        },
+        {
+          "caller": "test_normalize_database_url_and_pgbouncer_pool",
+          "callee": "isinstance",
+          "lineNumber": 60
+        },
+        {
+          "caller": "test_normalize_database_url_and_pgbouncer_pool",
+          "callee": "pgbouncer_engine.dispose",
+          "lineNumber": 62
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "create_engine",
+          "lineNumber": 71
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "sessionmaker",
+          "lineNumber": 75
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "database.Base.metadata.create_all",
+          "lineNumber": 77
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "inspect",
+          "lineNumber": 80
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "set",
+          "lineNumber": 81
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "inspector.get_table_names",
+          "lineNumber": 81
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "tuple",
+          "lineNumber": 87
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "inspector.get_indexes",
+          "lineNumber": 87
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "exec_indexes.values",
+          "lineNumber": 88
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "tuple",
+          "lineNumber": 90
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "inspector.get_indexes",
+          "lineNumber": 90
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "hitl_indexes.values",
+          "lineNumber": 91
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "postgresql.dialect",
+          "lineNumber": 94
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "str",
+          "lineNumber": 96
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "table_cls.__table__.insert().compile",
+          "lineNumber": 96
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "table_cls.__table__.insert",
+          "lineNumber": 96
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "TestingSession",
+          "lineNumber": 99
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "models.User",
+          "lineNumber": 101
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "db.add",
+          "lineNumber": 107
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "db.commit",
+          "lineNumber": 108
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "db.refresh",
+          "lineNumber": 109
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "models.Automation",
+          "lineNumber": 111
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "db.add",
+          "lineNumber": 116
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "db.commit",
+          "lineNumber": 117
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "db.refresh",
+          "lineNumber": 118
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "models.ExecutionHistory",
+          "lineNumber": 120
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "db.add",
+          "lineNumber": 125
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "db.commit",
+          "lineNumber": 126
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "db.refresh",
+          "lineNumber": 127
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "models.ExecutionLog",
+          "lineNumber": 130
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "db.add",
+          "lineNumber": 137
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "db.commit",
+          "lineNumber": 138
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "db.refresh",
+          "lineNumber": 139
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "models.HITLMemory",
+          "lineNumber": 142
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "db.add",
+          "lineNumber": 150
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "db.commit",
+          "lineNumber": 151
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "db.refresh",
+          "lineNumber": 152
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "db.close",
+          "lineNumber": 155
+        },
+        {
+          "caller": "test_postgres_compatible_models_insert_and_indexes",
+          "callee": "test_engine.dispose",
+          "lineNumber": 156
+        },
+        {
+          "caller": "api_client",
+          "callee": "create_engine",
+          "lineNumber": 166
+        },
+        {
+          "caller": "api_client",
+          "callee": "sessionmaker",
+          "lineNumber": 170
+        },
+        {
+          "caller": "api_client",
+          "callee": "database.Base.metadata.create_all",
+          "lineNumber": 171
+        },
+        {
+          "caller": "override_get_db",
+          "callee": "TestingSession",
+          "lineNumber": 174
+        },
+        {
+          "caller": "override_get_db",
+          "callee": "db.close",
+          "lineNumber": 178
+        },
+        {
+          "caller": "api_client",
+          "callee": "hasattr",
+          "lineNumber": 182
+        },
+        {
+          "caller": "api_client",
+          "callee": "hasattr",
+          "lineNumber": 182
+        },
+        {
+          "caller": "api_client",
+          "callee": "main.app.state.limiter.reset",
+          "lineNumber": 183
+        },
+        {
+          "caller": "api_client",
+          "callee": "TestClient",
+          "lineNumber": 185
+        },
+        {
+          "caller": "api_client",
+          "callee": "main.app.dependency_overrides.clear",
+          "lineNumber": 188
+        },
+        {
+          "caller": "api_client",
+          "callee": "test_engine.dispose",
+          "lineNumber": 189
+        },
+        {
+          "caller": "test_get_settings_seeds_industrial_defaults",
+          "callee": "api_client.get",
+          "lineNumber": 194
+        },
+        {
+          "caller": "test_get_settings_seeds_industrial_defaults",
+          "callee": "resp.json",
+          "lineNumber": 196
+        },
+        {
+          "caller": "test_get_settings_seeds_industrial_defaults",
+          "callee": "expected_defaults.items",
+          "lineNumber": 214
+        },
+        {
+          "caller": "test_get_settings_seeds_industrial_defaults",
+          "callee": "by_key.get",
+          "lineNumber": 215
+        },
+        {
+          "caller": "test_put_settings_updates_runtime_config_live",
+          "callee": "api_client.get",
+          "lineNumber": 221
+        },
+        {
+          "caller": "test_put_settings_updates_runtime_config_live",
+          "callee": "api_client.put",
+          "lineNumber": 232
+        },
+        {
+          "caller": "test_put_settings_updates_runtime_config_live",
+          "callee": "put_resp.json",
+          "lineNumber": 235
+        },
+        {
+          "caller": "test_put_settings_updates_runtime_config_live",
+          "callee": "api_client.get",
+          "lineNumber": 242
+        },
+        {
+          "caller": "test_put_settings_updates_runtime_config_live",
+          "callee": "get_resp.json",
+          "lineNumber": 244
+        },
+        {
+          "caller": "test_rate_limiting_middleware_active_on_health_and_settings",
+          "callee": "hasattr",
+          "lineNumber": 257
+        },
+        {
+          "caller": "test_rate_limiting_middleware_active_on_health_and_settings",
+          "callee": "isinstance",
+          "lineNumber": 258
+        },
+        {
+          "caller": "test_rate_limiting_middleware_active_on_health_and_settings",
+          "callee": "api_client.get",
+          "lineNumber": 260
+        },
+        {
+          "caller": "test_rate_limiting_middleware_active_on_health_and_settings",
+          "callee": "health_resp.json",
+          "lineNumber": 262
+        },
+        {
+          "caller": "test_rate_limiting_middleware_active_on_health_and_settings",
+          "callee": "api_client.get",
+          "lineNumber": 265
+        },
+        {
+          "caller": "test_rate_limiting_middleware_active_on_health_and_settings",
+          "callee": "range",
+          "lineNumber": 265
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 6,
+        "functionCount": 6,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "webai_api_server/test_schema_changes.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 72,
+      "nonEmptyLines": 60,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "webai_api_server/timezone_fix.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 29,
+      "nonEmptyLines": 23,
+      "functions": [
+        {
+          "name": "get_ist_now",
+          "startLine": 12,
+          "endLine": 19,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "get_ist_now",
+          "line": 12,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "get_ist_now",
+          "callee": "datetime.now",
+          "lineNumber": 19
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "webai_local_server/start_cloud_services.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 105,
+      "nonEmptyLines": 84,
+      "functions": [
+        {
+          "name": "build_service_environments",
+          "startLine": 24,
+          "endLine": 50,
+          "params": []
+        },
+        {
+          "name": "_terminate_process",
+          "startLine": 53,
+          "endLine": 63,
+          "params": [
+            "proc",
+            "name"
+          ]
+        },
+        {
+          "name": "main",
+          "startLine": 66,
+          "endLine": 101,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "build_service_environments",
+          "line": 24,
+          "isDefault": false
+        },
+        {
+          "name": "_terminate_process",
+          "line": 53,
+          "isDefault": false
+        },
+        {
+          "name": "main",
+          "line": 66,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "build_service_environments",
+          "callee": "os.environ.copy",
+          "lineNumber": 31
+        },
+        {
+          "caller": "build_service_environments",
+          "callee": "base_env.get",
+          "lineNumber": 32
+        },
+        {
+          "caller": "build_service_environments",
+          "callee": "str",
+          "lineNumber": 33
+        },
+        {
+          "caller": "build_service_environments",
+          "callee": "str",
+          "lineNumber": 33
+        },
+        {
+          "caller": "build_service_environments",
+          "callee": "path_parts.append",
+          "lineNumber": 35
+        },
+        {
+          "caller": "build_service_environments",
+          "callee": "os.pathsep.join",
+          "lineNumber": 36
+        },
+        {
+          "caller": "build_service_environments",
+          "callee": "dict",
+          "lineNumber": 38
+        },
+        {
+          "caller": "build_service_environments",
+          "callee": "os.getenv",
+          "lineNumber": 41
+        },
+        {
+          "caller": "build_service_environments",
+          "callee": "dict",
+          "lineNumber": 43
+        },
+        {
+          "caller": "build_service_environments",
+          "callee": "os.getenv",
+          "lineNumber": 46
+        },
+        {
+          "caller": "build_service_environments",
+          "callee": "dash_env.setdefault",
+          "lineNumber": 47
+        },
+        {
+          "caller": "build_service_environments",
+          "callee": "dash_env.setdefault",
+          "lineNumber": 48
+        },
+        {
+          "caller": "_terminate_process",
+          "callee": "proc.poll",
+          "lineNumber": 55
+        },
+        {
+          "caller": "_terminate_process",
+          "callee": "print",
+          "lineNumber": 57
+        },
+        {
+          "caller": "_terminate_process",
+          "callee": "proc.terminate",
+          "lineNumber": 58
+        },
+        {
+          "caller": "_terminate_process",
+          "callee": "proc.wait",
+          "lineNumber": 60
+        },
+        {
+          "caller": "_terminate_process",
+          "callee": "proc.kill",
+          "lineNumber": 62
+        },
+        {
+          "caller": "_terminate_process",
+          "callee": "proc.wait",
+          "lineNumber": 63
+        },
+        {
+          "caller": "main",
+          "callee": "build_service_environments",
+          "lineNumber": 68
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 70
+        },
+        {
+          "caller": "main",
+          "callee": "subprocess.Popen",
+          "lineNumber": 71
+        },
+        {
+          "caller": "main",
+          "callee": "str",
+          "lineNumber": 73
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 77
+        },
+        {
+          "caller": "main",
+          "callee": "subprocess.Popen",
+          "lineNumber": 81
+        },
+        {
+          "caller": "main",
+          "callee": "str",
+          "lineNumber": 83
+        },
+        {
+          "caller": "_handle_signal",
+          "callee": "print",
+          "lineNumber": 88
+        },
+        {
+          "caller": "_handle_signal",
+          "callee": "_terminate_process",
+          "lineNumber": 89
+        },
+        {
+          "caller": "_handle_signal",
+          "callee": "_terminate_process",
+          "lineNumber": 90
+        },
+        {
+          "caller": "_handle_signal",
+          "callee": "sys.exit",
+          "lineNumber": 91
+        },
+        {
+          "caller": "main",
+          "callee": "signal.signal",
+          "lineNumber": 93
+        },
+        {
+          "caller": "main",
+          "callee": "hasattr",
+          "lineNumber": 94
+        },
+        {
+          "caller": "main",
+          "callee": "signal.signal",
+          "lineNumber": 95
+        },
+        {
+          "caller": "main",
+          "callee": "dash_proc.wait",
+          "lineNumber": 98
+        },
+        {
+          "caller": "main",
+          "callee": "_terminate_process",
+          "lineNumber": 100
+        },
+        {
+          "caller": "main",
+          "callee": "_terminate_process",
+          "lineNumber": 101
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 3,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    }
+  ]
+}

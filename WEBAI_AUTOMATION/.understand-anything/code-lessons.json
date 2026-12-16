@@ -1,0 +1,1911 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-09T06:03:05.006115+00:00",
+  "files": {
+    ".agents/AGENTS.md": {
+      "overview": "Agent operating rules requiring AI_RULES.md compliance and graphify knowledge graph queries before code exploration.",
+      "sections": []
+    },
+    ".agents/rules/graphify.md": {
+      "overview": "Always-on rule instructing agents to query graphify-out/ before browsing raw source files and update the graph after edits.",
+      "sections": []
+    },
+    ".agents/workflows/graphify.md": {
+      "overview": "Workflow definition directing agents to run the installed graphify skill pipeline to build a navigable knowledge graph.",
+      "sections": []
+    },
+    ".clinerules": {
+      "overview": "Cline assistant instruction file enforcing memory-bank/AI_RULES.md adherence and graphify-out/ query-first navigation.",
+      "sections": []
+    },
+    ".dockerignore": {
+      "overview": "Root Docker build ignore rules excluding virtual environments, Python caches, pytest caches, graphify-out, .env secrets, audio .wav files, logs, sqlite databases, and VCS metadata from container contexts.",
+      "sections": []
+    },
+    "CLIENT_DEMO_RUNBOOK.md": {
+      "overview": "Production Cloud Run client demo runbook documenting live GCP endpoints, Supabase PgBouncer and Auth architecture, GCS artifacts, 10-minute RBAC/LLM hot-swap/zero-token playback script, and pytest verification commands. Covered in guided tour step(s): 1.",
+      "sections": [
+        {
+          "title": "WebAI Enterprise Cloud \u2014 Client Demo Runbook",
+          "lineRange": [
+            1,
+            6
+          ],
+          "explanation": "Covers `WebAI Enterprise Cloud \u2014 Client Demo Runbook` across lines 1-6 of `CLIENT_DEMO_RUNBOOK.md`. Production Cloud Run client demo runbook documenting live GCP endpoints, Supabase PgBouncer and Auth architecture, GCS artifacts, 10-minute RBAC/LLM hot-swap/zero-token playback script, and pytest verification commands.",
+          "tourOrder": 1
+        },
+        {
+          "title": "1. Live Production Endpoints & Infrastructure",
+          "lineRange": [
+            7,
+            18
+          ],
+          "explanation": "Covers `1. Live Production Endpoints & Infrastructure` across lines 7-18 of `CLIENT_DEMO_RUNBOOK.md`. Production Cloud Run client demo runbook documenting live GCP endpoints, Supabase PgBouncer and Auth architecture, GCS artifacts, 10-minute RBAC/LLM hot-swap/zero-token playback script, and pytest verification commands."
+        },
+        {
+          "title": "2. Cloud Architecture Overview",
+          "lineRange": [
+            19,
+            33
+          ],
+          "explanation": "Covers `2. Cloud Architecture Overview` across lines 19-33 of `CLIENT_DEMO_RUNBOOK.md`. Production Cloud Run client demo runbook documenting live GCP endpoints, Supabase PgBouncer and Auth architecture, GCS artifacts, 10-minute RBAC/LLM hot-swap/zero-token playback script, and pytest verification commands."
+        },
+        {
+          "title": "3. 10-Minute Live Client Demo Script",
+          "lineRange": [
+            34,
+            65
+          ],
+          "explanation": "Covers `3. 10-Minute Live Client Demo Script` across lines 34-65 of `CLIENT_DEMO_RUNBOOK.md`. Production Cloud Run client demo runbook documenting live GCP endpoints, Supabase PgBouncer and Auth architecture, GCS artifacts, 10-minute RBAC/LLM hot-swap/zero-token playback script, and pytest verification commands."
+        },
+        {
+          "title": "4. Verification Commands",
+          "lineRange": [
+            66,
+            68
+          ],
+          "explanation": "Covers `4. Verification Commands` across lines 66-68 of `CLIENT_DEMO_RUNBOOK.md`. Production Cloud Run client demo runbook documenting live GCP endpoints, Supabase PgBouncer and Auth architecture, GCS artifacts, 10-minute RBAC/LLM hot-swap/zero-token playback script, and pytest verification commands."
+        },
+        {
+          "title": "Phase 1 (PostgreSQL/PgBouncer, slowapi, Syste",
+          "lineRange": [
+            69,
+            71
+          ],
+          "explanation": "Covers `Phase 1 (PostgreSQL/PgBouncer, slowapi, Syste` across lines 69-71 of `CLIENT_DEMO_RUNBOOK.md`. Production Cloud Run client demo runbook documenting live GCP endpoints, Supabase PgBouncer and Auth architecture, GCS artifacts, 10-minute RBAC/LLM hot-swap/zero-token playback script, and pytest verification commands."
+        },
+        {
+          "title": "Phases 2, 3, 4 + Dashboard QA Suites",
+          "lineRange": [
+            72,
+            74
+          ],
+          "explanation": "Covers `Phases 2, 3, 4 + Dashboard QA Suites` across lines 72-74 of `CLIENT_DEMO_RUNBOOK.md`. Production Cloud Run client demo runbook documenting live GCP endpoints, Supabase PgBouncer and Auth architecture, GCS artifacts, 10-minute RBAC/LLM hot-swap/zero-token playback script, and pytest verification commands."
+        }
+      ]
+    },
+    "e": {
+      "overview": "Snapshot copy of the WebAI Platform progress markdown table tracking phase status across recorder, API server, and playback features.",
+      "sections": []
+    },
+    "extracted_data.txt": {
+      "overview": "Sample extracted text data log recorded from a Flipkart product page containing extracted_value price metadata and timestamp.",
+      "sections": []
+    },
+    "graphify update.txt": {
+      "overview": "Command snippet note for refreshing the Graphify AST index and regenerating visual Mermaid diagrams via scripts/graphify_to_mermaid.py.",
+      "sections": []
+    },
+    "implementation_plan.md": {
+      "overview": "Completed architectural implementation plan for the WebAI Front-End Automation Dashboard covering port-8080 orchestrator design, REST API contract, CLI refactoring, SPA UI, and QA plan.",
+      "sections": []
+    },
+    "memory-bank/AI_RULES.md": {
+      "overview": "Mandatory AI assistant core rules and operational Vibe coding protocol governing documentation sync, Graphify/Mermaid updates, TDVC testing, plugin isolation, strict prompting contracts, and E2E self-healing loops.",
+      "sections": []
+    },
+    "memory-bank/activeContext": {
+      "overview": "Extensionless copy of activeContext tracking July 2026 dashboard enhancements, execution reconciliation, and deployment status.",
+      "sections": []
+    },
+    "memory-bank/activeContext.md": {
+      "overview": "Chronological active session log tracking implementation phases 1-31 and Enterprise Cloud Phases 1-5 including Supabase PgBouncer, Corporate SSO/RBAC, GCS StorageAdapter, VisionLLMRouter, Cloud Run Dockerfiles, and autonomous prompt execution.",
+      "sections": []
+    },
+    "memory-bank/decisionLog.md": {
+      "overview": "Architectural decision log recording Decisions 1-31 with context, alternatives, rationale, and impact across multi-locator fallback, LLM bypass, Fernet encryption, dashboard orchestration, HITL learned memory, Supabase, and Cloud Run.",
+      "sections": []
+    },
+    "memory-bank/how_to_run.md": {
+      "overview": "Operational runbook detailing terminal commands to launch the API server, AI WebSocket server, Ollama, Dashboard UI, client scripts, autonomous runner, and Graphify/Mermaid diagram updates.",
+      "sections": []
+    },
+    "memory-bank/productContext.md": {
+      "overview": "Product context explaining why WebAI exists, problems solved compared to UiPath, target user personas, competitive positioning, and end-to-end user flows for recording, AI execution, and scraping.",
+      "sections": []
+    },
+    "memory-bank/progress.md": {
+      "overview": "Project progress tracker summarizing feature implementation status, completed milestones 1-10, known issues, test coverage across API and Playwright suites, and remaining priorities.",
+      "sections": []
+    },
+    "memory-bank/projectbrief.md": {
+      "overview": "High-level project brief defining WebAI's core purpose, goals, in-scope and out-of-scope features, target users, success criteria, and top-level directory layout.",
+      "sections": []
+    },
+    "memory-bank/systemPatterns.md": {
+      "overview": "Technical architecture reference detailing component communication (WebSocket/REST), 10 core design patterns, critical execution paths, database ER schema, key file locations, supported actions, and anti-loop/HITL patterns. Covered in guided tour step(s): 1.",
+      "sections": [
+        {
+          "title": "System Patterns \u2014 WebAI Platform",
+          "lineRange": [
+            1,
+            49
+          ],
+          "explanation": "Covers `System Patterns \u2014 WebAI Platform` across lines 1-49 of `systemPatterns.md`. Technical architecture reference detailing component communication (WebSocket/REST), 10 core design patterns, critical execution paths, database ER schema, key file locations, supported actions, and anti-loop/HITL patterns.",
+          "tourOrder": 1
+        },
+        {
+          "title": "Component Relationships",
+          "lineRange": [
+            50,
+            257
+          ],
+          "explanation": "Covers `Component Relationships` across lines 50-257 of `systemPatterns.md`. Technical architecture reference detailing component communication (WebSocket/REST), 10 core design patterns, critical execution paths, database ER schema, key file locations, supported actions, and anti-loop/HITL patterns."
+        },
+        {
+          "title": "Critical Implementation Paths",
+          "lineRange": [
+            258,
+            395
+          ],
+          "explanation": "Covers `Critical Implementation Paths` across lines 258-395 of `systemPatterns.md`. Technical architecture reference detailing component communication (WebSocket/REST), 10 core design patterns, critical execution paths, database ER schema, key file locations, supported actions, and anti-loop/HITL patterns."
+        },
+        {
+          "title": "Key File Locations",
+          "lineRange": [
+            396,
+            439
+          ],
+          "explanation": "Covers `Key File Locations` across lines 396-439 of `systemPatterns.md`. Technical architecture reference detailing component communication (WebSocket/REST), 10 core design patterns, critical execution paths, database ER schema, key file locations, supported actions, and anti-loop/HITL patterns."
+        },
+        {
+          "title": "Autonomous Navigation Hardening Patterns",
+          "lineRange": [
+            440,
+            465
+          ],
+          "explanation": "Covers `Autonomous Navigation Hardening Patterns` across lines 440-465 of `systemPatterns.md`. Technical architecture reference detailing component communication (WebSocket/REST), 10 core design patterns, critical execution paths, database ER schema, key file locations, supported actions, and anti-loop/HITL patterns."
+        }
+      ]
+    },
+    "memory-bank/techContext.md": {
+      "overview": "Technical stack specification listing Python/FastAPI/SQLAlchemy/Playwright versions, service ports, environment variables, package dependencies, setup instructions, test files, and migration scripts.",
+      "sections": []
+    },
+    "recorded_steps.json": {
+      "overview": "Sample recorded browser automation steps JSON for a Wikipedia search flow with multi-locator fallback definitions (id, name, label, css, role, text, xpath) and voice context.",
+      "sections": []
+    },
+    "run_hybrid.py": {
+      "overview": "Hybrid skill-first CLI runner that routes user tasks to synthesized local skills via IntentRouter and executes them with SkillExecutor.",
+      "sections": []
+    },
+    "scripts/deploy_gcp_cloudrun.ps1": {
+      "overview": "Automated GCP Secret Manager & Cloud Run deployment script (PowerShell) syncing WORKER_API_KEY when present.",
+      "sections": []
+    },
+    "scripts/deploy_gcp_cloudrun.sh": {
+      "overview": "Automated GCP Secret Manager & Cloud Run deployment script (Bash) syncing WORKER_API_KEY when present.",
+      "sections": []
+    },
+    "scripts/graphify_to_mermaid.py": {
+      "overview": "Converts graphify-out/graph.json into an interactive HTML dashboard with community subgraphs and god-node Mermaid diagrams.",
+      "sections": []
+    },
+    "test.txt": {
+      "overview": "Minimal sample extracted data log fixture recording a single test_var value from http://localhost:8000.",
+      "sections": []
+    },
+    "test_output.txt": {
+      "overview": "Sample repeated extracted data output log containing multiple price extraction entries from https://example.com.",
+      "sections": []
+    },
+    "walkthrough.md": {
+      "overview": "Comprehensive beginner-friendly platform walkthrough explaining the three-component architecture (webai_api_server, webai_local_server, webai_playwright_python), REST/WebSocket flows, self-healing locators, setup, and data extraction.",
+      "sections": []
+    },
+    "web": {
+      "overview": "Extensionless Python migration script ensuring SQL Server indexes on execution_logs(execution_id) and execution_history(automation_id).",
+      "sections": []
+    },
+    "webai_api_server/.dockerignore": {
+      "overview": "Docker build context exclusions omitting virtual environments, caches, graph artifacts, wav/log files, local .env secrets, and SQLite databases.",
+      "sections": []
+    },
+    "webai_api_server/Dockerfile": {
+      "overview": "Python 3.11-slim container image installing PostgreSQL/ODBC build deps and running the FastAPI API server via uvicorn main:app on port 8000.",
+      "sections": []
+    },
+    "webai_api_server/QUICK_START.md": {
+      "overview": "Quick start guide for the WebAI FastAPI API server detailing endpoint groups (auth, automations, templates, configs, execution, scheduling, migration), curl examples, and variable substitution.",
+      "sections": []
+    },
+    "webai_api_server/RESTART_INSTRUCTIONS.md": {
+      "overview": "Short operational guide for restarting the API server via run.py, validating execution logging with test_full_flow.py and run_from_database.py, and checking DB tables.",
+      "sections": []
+    },
+    "webai_api_server/SETUP_GUIDE.md": {
+      "overview": "Database integration setup guide explaining API server modules (database.py, models.py, encryption.py, schemas.py, auth.py), Fernet key generation, SQL Server creation, and ER schema.",
+      "sections": []
+    },
+    "webai_api_server/START_SERVER.md": {
+      "overview": "Minimal Windows command reference for activating the API server virtual environment and running run.py.",
+      "sections": []
+    },
+    "webai_api_server/__init__.py": {
+      "overview": "Package initializer marking webai_api_server as an importable Python package.",
+      "sections": []
+    },
+    "webai_api_server/add_log_retention_column.py": {
+      "overview": "Schema migration script adding the log_retention_days column with default 7 to automation_configs.",
+      "sections": []
+    },
+    "webai_api_server/auth.py": {
+      "overview": "Authentication and authorization utilities providing bcrypt password hashing, JWT issuance/verification, and API key lookup dependencies.",
+      "sections": []
+    },
+    "webai_api_server/check_executions.py": {
+      "overview": "Diagnostic script querying GET /executions on localhost:8000 and comparing recent execution timestamps across local time and UTC.",
+      "sections": []
+    },
+    "webai_api_server/crud.py": {
+      "overview": "SQLAlchemy CRUD operations for users, automations, encrypted configs, executions, schedules, HITL memories, and runtime system settings. Covered in guided tour step(s): 8.",
+      "sections": [
+        {
+          "title": "Imports & Module Configuration",
+          "lineRange": [
+            1,
+            31
+          ],
+          "explanation": "Sets up imports and module-level configuration for `crud.py`."
+        },
+        {
+          "title": "create_user & Helpers",
+          "lineRange": [
+            32,
+            141
+          ],
+          "explanation": "Register a brand-new user: hash the password and mint an API key."
+        },
+        {
+          "title": "get_automation & Helpers",
+          "lineRange": [
+            144,
+            243
+          ],
+          "explanation": "Fetch one automation by ID, but only if the caller is allowed to see it."
+        },
+        {
+          "title": "delete_automation & Helpers",
+          "lineRange": [
+            246,
+            382
+          ],
+          "explanation": "Permanently delete an automation owned by the caller."
+        },
+        {
+          "title": "create_execution & Helpers",
+          "lineRange": [
+            387,
+            508
+          ],
+          "explanation": "Start a new execution record with status \"running\"."
+        },
+        {
+          "title": "create_schedule & Helpers",
+          "lineRange": [
+            513,
+            607
+          ],
+          "explanation": "Create a recurring schedule for an automation using a cron expression."
+        },
+        {
+          "title": "delete_schedule & Helpers",
+          "lineRange": [
+            610,
+            679
+          ],
+          "explanation": "Delete a schedule owned by the user; returns False if not found."
+        },
+        {
+          "title": "get_hitl_memories & Helpers",
+          "lineRange": [
+            682,
+            884
+          ],
+          "explanation": "Retrieve learned HITL recovery memories matching exact url_pattern first,"
+        }
+      ]
+    },
+    "webai_api_server/database.py": {
+      "overview": "Database engine, session factory, and dialect normalization supporting PostgreSQL (with PgBouncer NullPool), SQLite, and MSSQL. Covered in guided tour step(s): 8.",
+      "sections": [
+        {
+          "title": "Imports & Module Configuration",
+          "lineRange": [
+            1,
+            24
+          ],
+          "explanation": "Sets up module-level imports, environment configuration, and shared constants required by `database.py`.",
+          "tourOrder": 8
+        },
+        {
+          "title": "Function normalize_database_url",
+          "lineRange": [
+            25,
+            47
+          ],
+          "explanation": "Normalize a raw database URL or legacy MSSQL ODBC string for SQLAlchemy. Implements `normalize_database_url` in `database.py` spanning lines 25-47."
+        },
+        {
+          "title": "Function build_engine",
+          "lineRange": [
+            50,
+            101
+          ],
+          "explanation": "Create a SQLAlchemy Engine tuned for the target database dialect and pooling mode. Implements `build_engine` in `database.py` spanning lines 50-101."
+        },
+        {
+          "title": "Function get_db",
+          "lineRange": [
+            123,
+            139
+          ],
+          "explanation": "FastAPI dependency that yields a database session for one request. Implements `get_db` in `database.py` spanning lines 123-139."
+        },
+        {
+          "title": "Function init_db",
+          "lineRange": [
+            142,
+            152
+          ],
+          "explanation": "Create every database table defined in `models.py` if it doesn't exist. Implements `init_db` in `database.py` spanning lines 142-152."
+        },
+        {
+          "title": "Function test_connection",
+          "lineRange": [
+            155,
+            173
+          ],
+          "explanation": "Run a trivial query (`SELECT 1`) to confirm the database is reachable. Implements `test_connection` in `database.py` spanning lines 155-173."
+        }
+      ]
+    },
+    "webai_api_server/encryption.py": {
+      "overview": "Fernet symmetric encryption manager and key generator protecting sensitive automation credentials at rest.",
+      "sections": []
+    },
+    "webai_api_server/init_db.py": {
+      "overview": "CLI initialization script that verifies database connectivity, checks target dialect/database, and creates all ORM tables.",
+      "sections": []
+    },
+    "webai_api_server/log_crud.py": {
+      "overview": "CRUD and retention management helpers for single/batch execution log insertion, filtering, cleanup, and aggregate stats.",
+      "sections": []
+    },
+    "webai_api_server/log_schemas.py": {
+      "overview": "Pydantic request and response schemas for single/batch execution log ingestion and query filtering.",
+      "sections": []
+    },
+    "webai_api_server/main.py": {
+      "overview": "FastAPI application entry point exposing REST endpoints for auth, automations, configs, executions, schedules, logs, HITL memory, and settings. Covered in guided tour step(s): 8.",
+      "sections": [
+        {
+          "title": "Imports & Module Configuration",
+          "lineRange": [
+            1,
+            57
+          ],
+          "explanation": "Sets up imports and module-level configuration for `main.py`."
+        },
+        {
+          "title": "startup & Helpers",
+          "lineRange": [
+            58,
+            167
+          ],
+          "explanation": "Test database connection on startup."
+        },
+        {
+          "title": "create_automation & Helpers",
+          "lineRange": [
+            173,
+            265
+          ],
+          "explanation": "Create a new automation recording (recipe)."
+        },
+        {
+          "title": "list_templates & Helpers",
+          "lineRange": [
+            271,
+            378
+          ],
+          "explanation": "Retrieve a list of public automation templates."
+        },
+        {
+          "title": "get_execution_steps & Helpers",
+          "lineRange": [
+            382,
+            524
+          ],
+          "explanation": "Retrieve automation steps with variable substitution applied."
+        },
+        {
+          "title": "list_schedules & Helpers",
+          "lineRange": [
+            528,
+            624
+          ],
+          "explanation": "List all active and inactive cron schedules owned by the current user."
+        },
+        {
+          "title": "get_execution_logs & Helpers",
+          "lineRange": [
+            628,
+            748
+          ],
+          "explanation": "Retrieve logs for an execution with optional filtering parameters."
+        },
+        {
+          "title": "get_hitl_memories_endpoint & Helpers",
+          "lineRange": [
+            752,
+            784
+          ],
+          "explanation": "Query learned recovery memories matching exact url_pattern first,"
+        }
+      ]
+    },
+    "webai_api_server/migrate_hitl_memory.py": {
+      "overview": "Non-destructive migration script creating the hitl_learned_memory table and IST computed timestamp column.",
+      "sections": []
+    },
+    "webai_api_server/migrate_indexes.py": {
+      "overview": "Idempotent SQL Server index migration script adding performance indexes on execution_logs and execution_history.",
+      "sections": []
+    },
+    "webai_api_server/migrate_ist_and_automation_id.py": {
+      "overview": "Schema migration script adding IST computed timestamp columns and an indexed automation_id foreign key to execution_logs.",
+      "sections": []
+    },
+    "webai_api_server/models.py": {
+      "overview": "SQLAlchemy ORM model definitions for users, automations, configs, executions, logs, schedules, HITL memories, and system settings. Covered in guided tour step(s): 8.",
+      "sections": [
+        {
+          "title": "Imports & Module Configuration",
+          "lineRange": [
+            1,
+            26
+          ],
+          "explanation": "Sets up module-level imports, environment configuration, and shared constants required by `models.py`.",
+          "tourOrder": 8
+        },
+        {
+          "title": "_ist_now & Helpers",
+          "lineRange": [
+            27,
+            45
+          ],
+          "explanation": "Defines `_ist_now`, `_ist_column` (function definitions lines 27-45). Return current UTC+05:30 (IST) naive timestamp for non-MSSQL dialects."
+        },
+        {
+          "title": "User & Helpers",
+          "lineRange": [
+            48,
+            120
+          ],
+          "explanation": "Defines `User`, `Automation` (class definitions lines 48-120). User accounts \u2014 one row per registered user."
+        },
+        {
+          "title": "AutomationConfig & Helpers",
+          "lineRange": [
+            123,
+            212
+          ],
+          "explanation": "Defines `AutomationConfig`, `ExecutionHistory` (class definitions lines 123-212). Per-user settings for an automation \u2014 variables and encrypted secrets."
+        },
+        {
+          "title": "ExecutionLog & Helpers",
+          "lineRange": [
+            215,
+            289
+          ],
+          "explanation": "Defines `ExecutionLog`, `ScheduledRun` (class definitions lines 215-289). Step-by-step diary of a single execution \u2014 the most detailed log level."
+        },
+        {
+          "title": "HITLMemory & Helpers",
+          "lineRange": [
+            292,
+            341
+          ],
+          "explanation": "Defines `HITLMemory`, `SystemSetting` (class definitions lines 292-341). Persistent store for Human-in-the-Loop learned recovery memories."
+        }
+      ]
+    },
+    "webai_api_server/requirements.txt": {
+      "overview": "Pinned Python package dependencies for webai_api_server including FastAPI, Uvicorn, SQLAlchemy, pyodbc, psycopg2-binary, passlib, cryptography, slowapi, and google-cloud-storage.",
+      "sections": []
+    },
+    "webai_api_server/run.py": {
+      "overview": "Uvicorn startup script launching webai_api_server main:app on 0.0.0.0:8000 with auto-reload enabled.",
+      "sections": []
+    },
+    "webai_api_server/schemas.py": {
+      "overview": "Pydantic validation and serialization schemas for users, automations, configs, executions, schedules, HITL memory, and system settings.",
+      "sections": []
+    },
+    "webai_api_server/test_connection.py": {
+      "overview": "Manual SQL Server ODBC connection verification script using SQLAlchemy and DATABASE_URL from .env.",
+      "sections": []
+    },
+    "webai_api_server/test_endpoint.py": {
+      "overview": "Quick manual HTTP check hitting GET /execute/1/steps on the local API server.",
+      "sections": []
+    },
+    "webai_api_server/test_endpoints.py": {
+      "overview": "Manual API verification script exercising /health, /automations, /automations/1, and POST /execute.",
+      "sections": []
+    },
+    "webai_api_server/test_full_flow.py": {
+      "overview": "Manual end-to-end API flow script creating an execution, uploading batch logs, and fetching stored execution logs.",
+      "sections": []
+    },
+    "webai_api_server/test_logging.py": {
+      "overview": "Integration test script exercising single log creation, batch log upload, log retrieval, and log stats API endpoints.",
+      "sections": []
+    },
+    "webai_api_server/test_phase1_config_and_postgres.py": {
+      "overview": "Phase 1 pytest suite verifying PostgreSQL/PgBouncer URL normalization, dialect-safe ORM models, SystemSetting APIs, and rate limiting.",
+      "sections": []
+    },
+    "webai_api_server/test_schema_changes.py": {
+      "overview": "Manual verification script testing IST timestamp columns and automation_id tracking across execution and log endpoints.",
+      "sections": []
+    },
+    "webai_api_server/timezone_fix.py": {
+      "overview": "Utility module defining the IST (UTC+5:30) timezone constant and get_ist_now helper for consistent Indian Standard Time timestamps.",
+      "sections": []
+    },
+    "webai_api_server/utils.py": {
+      "overview": "Placeholder template utilities for extracting, validating, merging secrets with, and substituting {{variable}} tokens in automation steps.",
+      "sections": []
+    },
+    "webai_api_server/view_database.py": {
+      "overview": "Diagnostic CLI script printing a summary of users, automations, recent executions, and recent logs from the database.",
+      "sections": []
+    },
+    "webai_local_server/Dockerfile": {
+      "overview": "Python 3.11-slim container bundling the Dashboard, AI Brain server, and Playwright Chromium runtime, launched via start_cloud_services.py on ports 8080 and 8765. Covered in guided tour step(s): 10.",
+      "sections": [
+        {
+          "title": "FROM Stage/Step",
+          "lineRange": [
+            1,
+            11
+          ],
+          "explanation": "Covers `FROM Stage/Step` across lines 1-11 of `Dockerfile`. Python 3.11-slim container bundling the Dashboard, AI Brain server, and Playwright Chromium runtime, launched via start_cloud_services.py on ports 8080 and 8765.",
+          "tourOrder": 10
+        },
+        {
+          "title": "WORKDIR Stage/Step",
+          "lineRange": [
+            12,
+            18
+          ],
+          "explanation": "Covers `WORKDIR Stage/Step` across lines 12-18 of `Dockerfile`. Python 3.11-slim container bundling the Dashboard, AI Brain server, and Playwright Chromium runtime, launched via start_cloud_services.py on ports 8080 and 8765."
+        },
+        {
+          "title": "COPY Stage/Step",
+          "lineRange": [
+            19,
+            20
+          ],
+          "explanation": "Covers `COPY Stage/Step` across lines 19-20 of `Dockerfile`. Python 3.11-slim container bundling the Dashboard, AI Brain server, and Playwright Chromium runtime, launched via start_cloud_services.py on ports 8080 and 8765."
+        },
+        {
+          "title": "RUN Stage/Step",
+          "lineRange": [
+            21,
+            31
+          ],
+          "explanation": "Covers `RUN Stage/Step` across lines 21-31 of `Dockerfile`. Python 3.11-slim container bundling the Dashboard, AI Brain server, and Playwright Chromium runtime, launched via start_cloud_services.py on ports 8080 and 8765."
+        },
+        {
+          "title": "COPY Stage/Step",
+          "lineRange": [
+            32,
+            33
+          ],
+          "explanation": "Covers `COPY Stage/Step` across lines 32-33 of `Dockerfile`. Python 3.11-slim container bundling the Dashboard, AI Brain server, and Playwright Chromium runtime, launched via start_cloud_services.py on ports 8080 and 8765."
+        },
+        {
+          "title": "COPY Stage/Step",
+          "lineRange": [
+            34,
+            35
+          ],
+          "explanation": "Covers `COPY Stage/Step` across lines 34-35 of `Dockerfile`. Python 3.11-slim container bundling the Dashboard, AI Brain server, and Playwright Chromium runtime, launched via start_cloud_services.py on ports 8080 and 8765."
+        },
+        {
+          "title": "COPY Stage/Step",
+          "lineRange": [
+            36,
+            39
+          ],
+          "explanation": "Covers `COPY Stage/Step` across lines 36-39 of `Dockerfile`. Python 3.11-slim container bundling the Dashboard, AI Brain server, and Playwright Chromium runtime, launched via start_cloud_services.py on ports 8080 and 8765."
+        },
+        {
+          "title": "EXPOSE Stage/Step",
+          "lineRange": [
+            40,
+            42
+          ],
+          "explanation": "Covers `EXPOSE Stage/Step` across lines 40-42 of `Dockerfile`. Python 3.11-slim container bundling the Dashboard, AI Brain server, and Playwright Chromium runtime, launched via start_cloud_services.py on ports 8080 and 8765."
+        }
+      ]
+    },
+    "webai_local_server/extracted_output.txt": {
+      "overview": "Sample extracted data log containing SASTRA University UG/PG programme summaries captured during automation playback.",
+      "sections": []
+    },
+    "webai_local_server/local_webai_server.py": {
+      "overview": "Top-level compatibility shim re-exporting symbols from webai_local_server.local_webai_server for direct root-level imports and tests.",
+      "sections": []
+    },
+    "webai_local_server/pytest.ini": {
+      "overview": "Pytest configuration setting pythonpath to the local server root and enabling quiet output (-q).",
+      "sections": []
+    },
+    "webai_local_server/start_cloud_services.py": {
+      "overview": "Cloud Run multi-service entrypoint launching local_webai_server_guided on port 8765 and dashboard_server on $PORT (8080). Covered in guided tour step(s): 10.",
+      "sections": [
+        {
+          "title": "Imports & Module Configuration",
+          "lineRange": [
+            1,
+            23
+          ],
+          "explanation": "Sets up module-level imports, environment configuration, and shared constants required by `start_cloud_services.py`.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Function build_service_environments",
+          "lineRange": [
+            24,
+            50
+          ],
+          "explanation": "Build isolated environment dictionaries for the AI WebSocket Brain and Dashboard. Implements `build_service_environments` in `start_cloud_services.py` spanning lines 24-50."
+        },
+        {
+          "title": "Function _terminate_process",
+          "lineRange": [
+            53,
+            63
+          ],
+          "explanation": "Gracefully stop a child subprocess with SIGTERM, escalating to kill on timeout. Implements `_terminate_process` in `start_cloud_services.py` spanning lines 53-63."
+        },
+        {
+          "title": "Function main",
+          "lineRange": [
+            66,
+            101
+          ],
+          "explanation": "Start AI Brain in background and Dashboard server in foreground with signal forwarding. Implements `main` in `start_cloud_services.py` spanning lines 66-101."
+        }
+      ]
+    },
+    "webai_local_server/tests/conftest.py": {
+      "overview": "Pytest configuration adding webai_local_server to sys.path so test modules can import server packages consistently.",
+      "sections": []
+    },
+    "webai_local_server/tests/test_action_normalization.py": {
+      "overview": "Unit test verifying LLM-emitted by='name' target locators are normalized to by='text' for click and type actions.",
+      "sections": []
+    },
+    "webai_local_server/tests/test_agentic_data_extraction.py": {
+      "overview": "Unit tests for guided server system prompt actions, TXT/Excel/Word extraction writers, history normalization, and TaskDone handling.",
+      "sections": []
+    },
+    "webai_local_server/tests/test_cache.py": {
+      "overview": "Pytest unit test verifying deterministic cache key generation in _cache_key.",
+      "sections": []
+    },
+    "webai_local_server/tests/test_circuit_breaker_anti_loop.py": {
+      "overview": "Pytest suite validating read-first prompt directives, action signature consistency, repeat-action circuit breaker escalation to HITL, and informational done summaries.",
+      "sections": []
+    },
+    "webai_local_server/tests/test_confidence.py": {
+      "overview": "Pytest unit tests verifying compute_confidence scoring across verified runs, failure penalties, and unverified strict plans.",
+      "sections": []
+    },
+    "webai_local_server/tests/test_dash_synthesize.py": {
+      "overview": "Pytest unit tests verifying synthesize_automation_skill spawns dash_synthesize.py subprocesses and maps CalledProcessError to HTTP 500.",
+      "sections": []
+    },
+    "webai_local_server/tests/test_dashboard_api.py": {
+      "overview": "Comprehensive unit and optional live integration test suite for dashboard_server covering step validation, auth enforcement, API proxy, import, run, and autonomous endpoints.",
+      "sections": []
+    },
+    "webai_local_server/tests/test_dashboard_skill_delete.py": {
+      "overview": "Pytest suite validating DELETE /api/skills/{slug} disk cleanup, registry unregistration, 404 handling, and invalid slug rejection.",
+      "sections": []
+    },
+    "webai_local_server/tests/test_hermes_features.py": {
+      "overview": "Unittest suite covering JSON action array extraction from markdown/chatter, DOM snapshot pruning, and healed step writeback error handling.",
+      "sections": []
+    },
+    "webai_local_server/tests/test_hitl_memory_and_multi_action.py": {
+      "overview": "Comprehensive test suite covering multi-action history steps, HITL voice alignment, HITL memory CRUD/fallback, drag-drop, and DOM pruning.",
+      "sections": []
+    },
+    "webai_local_server/tests/test_normalize_task.py": {
+      "overview": "Pytest unit tests verifying normalize_task converts short prompts into structured Goal/Requirements/Success Criteria format while preserving already structured tasks.",
+      "sections": []
+    },
+    "webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py": {
+      "overview": "Phase 2 TDVC test suite verifying Supabase Corporate SSO login, RBAC enforcement across OPERATOR/DEVELOPER/ADMIN roles, /api/settings proxy, dialect-safe init_db, and SPA UI elements.",
+      "sections": []
+    },
+    "webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py": {
+      "overview": "Phase 3 test suite verifying local/GCS StorageAdapter modes, vision_llm_router provider routing, guided bypass invariants, and GCS skill mirroring.",
+      "sections": []
+    },
+    "webai_local_server/tests/test_phase4_containers_and_cloudrun.py": {
+      "overview": "Phase 4 test suite auditing .dockerignore, API/Local/Playwright Dockerfiles, start_cloud_services.py, headless safeguards, and deploy scripts.",
+      "sections": []
+    },
+    "webai_local_server/tests/test_phase5_enterprise_load_and_demo.py": {
+      "overview": "Phase 5 enterprise readiness suite testing concurrent API throughput, RBAC matrix, live LLM/storage hot-swap, zero-token guided playback, and Cloud Run readiness. Covered in guided tour step(s): 10.",
+      "sections": [
+        {
+          "title": "Imports & Module Configuration",
+          "lineRange": [
+            1,
+            35
+          ],
+          "explanation": "Sets up module-level imports, environment configuration, and shared constants required by `test_phase5_enterprise_load_and_demo.py`.",
+          "tourOrder": 10
+        },
+        {
+          "title": "Class _FakeResp",
+          "lineRange": [
+            36,
+            45
+          ],
+          "explanation": "Minimal stand-in for requests.Response used by monkeypatched HTTP calls. Implements `_FakeResp` in `test_phase5_enterprise_load_and_demo.py` spanning lines 36-45."
+        },
+        {
+          "title": "Function _setup_isolated_api_server",
+          "lineRange": [
+            48,
+            128
+          ],
+          "explanation": "Import and bind webai_api_server.main to an isolated thread-safe SQLite database. Implements `_setup_isolated_api_server` in `test_phase5_enterprise_load_and_demo.py` spanning lines 48-128."
+        },
+        {
+          "title": "Function test_concurrent_api_throughput_and_rate_limiting",
+          "lineRange": [
+            131,
+            178
+          ],
+          "explanation": "Spawn 50 concurrent API requests (0 5xx errors) and verify slowapi enforces HTTP 429 > 120/min. Implements `test_concurrent_api_throughput_and_rate_limiting` in `test_phase5_enterprise_load_and_demo.py` spanning lines 131-178."
+        },
+        {
+          "title": "Function test_full_corporate_sso_and_rbac_role_matrix",
+          "lineRange": [
+            181,
+            254
+          ],
+          "explanation": "Verify full SSO login + RBAC role matrix across OPERATOR, DEVELOPER, and ADMIN. Implements `test_full_corporate_sso_and_rbac_role_matrix` in `test_phase5_enterprise_load_and_demo.py` spanning lines 181-254."
+        },
+        {
+          "title": "Function test_live_vision_llm_and_storage_hot_swap",
+          "lineRange": [
+            257,
+            363
+          ],
+          "explanation": "Verify runtime /settings updates propagate live to VisionLLMRouter and StorageAdapter without restarts. Implements `test_live_vision_llm_and_storage_hot_swap` in `test_phase5_enterprise_load_and_demo.py` spanning lines 257-363."
+        },
+        {
+          "title": "Function test_zero_token_guided_execution_invariant",
+          "lineRange": [
+            366,
+            406
+          ],
+          "explanation": "Guided execution with recorded_steps locators sorts by LOCATOR_PRIORITY with 0 LLM calls. Implements `test_zero_token_guided_execution_invariant` in `test_phase5_enterprise_load_and_demo.py` spanning lines 366-406."
+        },
+        {
+          "title": "Function test_cloudrun_and_secret_manager_readiness_audit",
+          "lineRange": [
+            409,
+            432
+          ],
+          "explanation": "All containers, .dockerignore, cloud entrypoint, and deploy scripts exist with zero hardcoded secrets. Implements `test_cloudrun_and_secret_manager_readiness_audit` in `test_phase5_enterprise_load_and_demo.py` spanning lines 409-432."
+        }
+      ]
+    },
+    "webai_local_server/tests/test_retry_helpers.py": {
+      "overview": "Pytest unit tests checking _looks_like_not_found and _looks_like_navigation_issue error classification helpers.",
+      "sections": []
+    },
+    "webai_local_server/tests/test_skill_synthesis_auto_save.py": {
+      "overview": "Unit tests for history step normalization and automatic skill artifact/registry saving via save_synthesized_skill.",
+      "sections": []
+    },
+    "webai_local_server/tests/test_success_rules.py": {
+      "overview": "Pytest unit tests verifying extraction of expected URL substrings and quoted text criteria plus URL expectation matching.",
+      "sections": []
+    },
+    "webai_local_server/tests/test_templates.py": {
+      "overview": "Pytest unit tests ensuring build_system_prompt injects navigation and search prompt templates based on task expectations.",
+      "sections": []
+    },
+    "webai_local_server/webai_dashboard/__init__.py": {
+      "overview": "Package marker for webai_dashboard, the WebAI front-end automation dashboard server package.",
+      "sections": []
+    },
+    "webai_local_server/webai_dashboard/dashboard_server.py": {
+      "overview": "FastAPI Control Plane and dashboard orchestration API exposing /api/machines, /ws/worker, /ws/ai-bridge, /api/runs/{run_id}/artifacts, MJPEG relay, rate limiting, and RBAC proxies.",
+      "sections": []
+    },
+    "webai_local_server/webai_dashboard/process_manager.py": {
+      "overview": "Playback subprocess and RemotePlaybackRun lifecycle manager with collision-free run ID reservation, piped log capture, artifact persistence, and orphan execution reconciliation.",
+      "sections": []
+    },
+    "webai_local_server/webai_dashboard/requirements.txt": {
+      "overview": "Python dependency specification for the WebAI Dashboard Server (FastAPI, uvicorn, httpx, websockets).",
+      "sections": []
+    },
+    "webai_local_server/webai_dashboard/static/app.js": {
+      "overview": "Frontend SPA logic polling /api/machines every 10s, syncing target_machine_id across modals, rendering output summary cards, and streaming live run timelines.",
+      "sections": []
+    },
+    "webai_local_server/webai_dashboard/static/index.html": {
+      "overview": "Single-page dashboard UI with Target Machine selectors (#targetMachineSelect, #runTargetMachineSelect, #autonomousTargetMachineSelect), modals, and live MJPEG/video timeline.",
+      "sections": []
+    },
+    "webai_local_server/webai_dashboard/static/styles.css": {
+      "overview": "Dark-theme CSS styling for dashboard panels, machine-picker selector, live timeline, and modals.",
+      "sections": []
+    },
+    "webai_local_server/webai_local_server/__init__.py": {
+      "overview": "Package initializer aliasing local_webai_server_guided as local_webai_server inside the webai_local_server package.",
+      "sections": []
+    },
+    "webai_local_server/webai_local_server/intent_router.py": {
+      "overview": "Semantic intent router matching user goals to local synthesized skills, extracting parameterized arguments, and managing agentic handoff. Covered in guided tour step(s): 6.",
+      "sections": [
+        {
+          "title": "Imports & Module Configuration",
+          "lineRange": [
+            1,
+            19
+          ],
+          "explanation": "Sets up module-level imports, environment configuration, and shared constants required by `intent_router.py`.",
+          "tourOrder": 6
+        },
+        {
+          "title": "Class IntentRouter",
+          "lineRange": [
+            20,
+            288
+          ],
+          "explanation": "Semantic Intent Router and Agentic Handoff Manager. Implements `IntentRouter` in `intent_router.py` spanning lines 20-288."
+        },
+        {
+          "title": "Function load_local_skills",
+          "lineRange": [
+            291,
+            346
+          ],
+          "explanation": "Discovers and loads synthesized skills from JSON files in the workspace. Implements `load_local_skills` in `intent_router.py` spanning lines 291-346."
+        }
+      ]
+    },
+    "webai_local_server/webai_local_server/kimi_client.py": {
+      "overview": "Asynchronous OpenAI-compatible client for Kimi K3 multimodal vision chat completions with reasoning envelope support.",
+      "sections": []
+    },
+    "webai_local_server/webai_local_server/local_webai_server.py": {
+      "overview": "Backwards-compatibility proxy module re-exporting public and internal helper symbols from local_webai_server_guided.",
+      "sections": []
+    },
+    "webai_local_server/webai_local_server/local_webai_server_guided.py": {
+      "overview": "Core WebSocket AI planning server implementing guided/autonomous execution, Vision LLM routing, DOM pruning, HITL escalation, circuit breaker, plan caching, and multi-format extraction export. Covered in guided tour step(s): 6.",
+      "sections": [
+        {
+          "title": "_auto_export_summary & Helpers",
+          "lineRange": [
+            1,
+            274
+          ],
+          "explanation": "Implements _auto_export_summary (lines 1-274)."
+        },
+        {
+          "title": "_task_hash & Helpers",
+          "lineRange": [
+            279,
+            419
+          ],
+          "explanation": "Generate a short SHA-256 hash for a given natural language task."
+        },
+        {
+          "title": "_normalize_history_step & Helpers",
+          "lineRange": [
+            422,
+            655
+          ],
+          "explanation": "Normalizes an action dictionary executed during an autonomous or HITL session"
+        },
+        {
+          "title": "llm_plan_chat & Helpers",
+          "lineRange": [
+            664,
+            906
+          ],
+          "explanation": "Route planning chat requests through VisionLLMRouter using live runtime settings."
+        },
+        {
+          "title": "_extract_urls & Helpers",
+          "lineRange": [
+            909,
+            1069
+          ],
+          "explanation": "Implements _extract_urls (lines 909-1069)."
+        },
+        {
+          "title": "_looks_like_not_found & Helpers",
+          "lineRange": [
+            1075,
+            1157
+          ],
+          "explanation": "Implements _looks_like_not_found (lines 1075-1157)."
+        },
+        {
+          "title": "_save_cache & Helpers",
+          "lineRange": [
+            1160,
+            2819
+          ],
+          "explanation": "Implements _save_cache (lines 1160-2819)."
+        },
+        {
+          "title": "_EmptyProbeNoiseFilter & Helpers",
+          "lineRange": [
+            2822,
+            2980
+          ],
+          "explanation": "Downgrade 'opening handshake failed' tracebacks caused by bare TCP probes."
+        }
+      ]
+    },
+    "webai_local_server/webai_local_server/server_logger.py": {
+      "overview": "Server-side log buffering and batch HTTP shipping utility for the WebAI local WebSocket server.",
+      "sections": []
+    },
+    "webai_local_server/webai_local_server/vision_llm_router.py": {
+      "overview": "Unified Vision LLM Router dispatching multimodal planning requests to Gemini, Kimi K3, OpenAI, or Ollama using TTL-cached /settings. Covered in guided tour step(s): 6.",
+      "sections": [
+        {
+          "title": "Imports & Module Configuration",
+          "lineRange": [
+            1,
+            27
+          ],
+          "explanation": "Module imports and configuration for vision_llm_router.py."
+        },
+        {
+          "title": "clear_settings_cache & Helpers",
+          "lineRange": [
+            28,
+            32
+          ],
+          "explanation": "Clear the cached runtime settings (primarily for testing or manual reload)."
+        },
+        {
+          "title": "_env_fallback_settings & Helpers",
+          "lineRange": [
+            35,
+            78
+          ],
+          "explanation": "Build default runtime settings from environment variables when API server is offline."
+        },
+        {
+          "title": "fetch_runtime_settings & Helpers",
+          "lineRange": [
+            81,
+            123
+          ],
+          "explanation": "Fetch dynamic runtime settings from ``GET {api_url}/settings`` with a 15-second TTL cache."
+        },
+        {
+          "title": "_strip_data_uri & Helpers",
+          "lineRange": [
+            126,
+            130
+          ],
+          "explanation": "Return raw base64 payload without any ``data:<mime>;base64,`` prefix."
+        },
+        {
+          "title": "_gemini_vision_chat & Helpers",
+          "lineRange": [
+            133,
+            180
+          ],
+          "explanation": "Call Google Gemini REST generateContent API with optional inline JPEG screenshot."
+        },
+        {
+          "title": "_openai_vision_chat & Helpers",
+          "lineRange": [
+            183,
+            235
+          ],
+          "explanation": "Call OpenAI-compatible /v1/chat/completions with optional multimodal image_url."
+        },
+        {
+          "title": "_ollama_vision_chat & Helpers",
+          "lineRange": [
+            238,
+            282
+          ],
+          "explanation": "Call local Ollama /api/chat with optional base64 images array."
+        },
+        {
+          "title": "vision_plan_chat & Helpers",
+          "lineRange": [
+            285,
+            332
+          ],
+          "explanation": "Route multimodal/text planning requests across ``gemini``, ``kimi_k3``, ``openai``, and ``ollama``."
+        }
+      ]
+    },
+    "webai_playwright_python/Dockerfile": {
+      "overview": "Microsoft Playwright v1.48.0-jammy container configured for headless execution running run_from_task_txt_guided.py.",
+      "sections": []
+    },
+    "webai_playwright_python/README_QUICK_START.md": {
+      "overview": "Quick-start guide documenting commands to record automations, import recordings to the database, and run database-backed playback.",
+      "sections": []
+    },
+    "webai_playwright_python/add_test_docs.py": {
+      "overview": "Empty placeholder Python file in webai_playwright_python.",
+      "sections": []
+    },
+    "webai_playwright_python/dash_synthesize.py": {
+      "overview": "CLI helper invoked by the dashboard server to synthesize an AI Skill recipe from a database automation ID.",
+      "sections": []
+    },
+    "webai_playwright_python/extracted_data.txt": {
+      "overview": "Sample extracted data output log showing a captured product price value and source URL.",
+      "sections": []
+    },
+    "webai_playwright_python/generated_task.txt": {
+      "overview": "Generated natural-language task prompt instructing the autonomous agent to extract UG/PG courses from sastra.edu into Excel or Word.",
+      "sections": []
+    },
+    "webai_playwright_python/import_to_database.py": {
+      "overview": "Interactive CLI tool to register/authenticate a user and upload recorded_steps.json into the WebAI API database.",
+      "sections": []
+    },
+    "webai_playwright_python/pyproject.toml": {
+      "overview": "Python package metadata and setuptools configuration defining the webai-playwright package and core Playwright/WebSockets dependencies.",
+      "sections": []
+    },
+    "webai_playwright_python/record_then_run.py": {
+      "overview": "Interactive record-and-replay CLI orchestrating WebRecorder capture, AudioAligner voice alignment, SkillSynthesizer skill generation, optional ai() check, and DB import.",
+      "sections": []
+    },
+    "webai_playwright_python/recorded_steps.json": {
+      "overview": "Recorded browser interaction sequence capturing Flipkart navigation, clicks, locators, and metadata for playback or skill synthesis.",
+      "sections": []
+    },
+    "webai_playwright_python/requirements.txt": {
+      "overview": "Pip dependency specification listing playwright, websockets, httpx, and google-cloud-storage for the Playwright runner client.",
+      "sections": []
+    },
+    "webai_playwright_python/run_autonomous.py": {
+      "overview": "Autonomous blank-slate AI browser runner that executes natural-language tasks and auto-saves synthesized skills. Covered in guided tour step(s): 7.",
+      "sections": [
+        {
+          "title": "Imports & Module Configuration",
+          "lineRange": [
+            1,
+            36
+          ],
+          "explanation": "Module imports and configuration for run_autonomous.py."
+        },
+        {
+          "title": "TaskComplete & Helpers",
+          "lineRange": [
+            37,
+            39
+          ],
+          "explanation": "Exception or signal representing autonomous task completion."
+        },
+        {
+          "title": "slugify & Helpers",
+          "lineRange": [
+            42,
+            45
+          ],
+          "explanation": "Converts a human-readable skill name into a safe, alphanumeric filename slug."
+        },
+        {
+          "title": "save_synthesized_skill & Helpers",
+          "lineRange": [
+            48,
+            131
+          ],
+          "explanation": "Saves the executed action history as a synthesized skill and updates the skill registry."
+        },
+        {
+          "title": "_resolve_task_file & Helpers",
+          "lineRange": [
+            134,
+            144
+          ],
+          "explanation": "Find the task prompt file, checking local and parent directories."
+        },
+        {
+          "title": "main & Helpers",
+          "lineRange": [
+            147,
+            326
+          ],
+          "explanation": "Main execution loop for purely autonomous AI navigation."
+        }
+      ]
+    },
+    "webai_playwright_python/run_from_database.py": {
+      "overview": "Database-backed automation runner fetching variable-substituted steps, creating execution records, running playback, and shipping logs. Covered in guided tour step(s): 7.",
+      "sections": [
+        {
+          "title": "Imports & Module Configuration",
+          "lineRange": [
+            1,
+            19
+          ],
+          "explanation": "Sets up module-level imports, environment configuration, and shared constants required by `run_from_database.py`.",
+          "tourOrder": 7
+        },
+        {
+          "title": "log & Helpers",
+          "lineRange": [
+            20,
+            39
+          ],
+          "explanation": "Defines `log`, `buffer_log` (function definitions lines 20-39). Print message with timestamp"
+        },
+        {
+          "title": "flush_logs & Helpers",
+          "lineRange": [
+            42,
+            109
+          ],
+          "explanation": "Defines `flush_logs`, `fetch_automation_steps` (function definitions lines 42-109). Send all buffered logs to API in batch"
+        },
+        {
+          "title": "save_steps_to_file & Helpers",
+          "lineRange": [
+            112,
+            164
+          ],
+          "explanation": "Defines `save_steps_to_file`, `create_execution_record` (function definitions lines 112-164). Save steps to JSON file"
+        },
+        {
+          "title": "run_playback & Helpers",
+          "lineRange": [
+            167,
+            295
+          ],
+          "explanation": "Defines `run_playback`, `run_automation` (function definitions lines 167-295). Run the existing playback script"
+        },
+        {
+          "title": "Function main",
+          "lineRange": [
+            298,
+            329
+          ],
+          "explanation": "Defines `main` (function definitions lines 298-329). Interactive CLI wrapper around `run_automation()`."
+        }
+      ]
+    },
+    "webai_playwright_python/run_from_task_txt.py": {
+      "overview": "CLI runner that reads natural-language instructions from generated_task.txt, preloads any initial URL, and executes the task via standard ai() mode.",
+      "sections": []
+    },
+    "webai_playwright_python/run_from_task_txt_guided.py": {
+      "overview": "Guided-mode CLI client that pairs generated_task.txt with recorded_steps.json and executes browser steps via local_webai_server_guided over WebSocket.",
+      "sections": []
+    },
+    "webai_playwright_python/run_skill.py": {
+      "overview": "Interactive CLI runner that resolves synthesized skill JSON files, prompts for schema-defined runtime parameters, and replays skills via SkillExecutor.",
+      "sections": []
+    },
+    "webai_playwright_python/skills/hitl_memory.json": {
+      "overview": "Local JSON fallback store of Human-in-the-Loop learned recovery entries keyed by URL pattern, domain, blocker context, and recorded recovery steps.",
+      "sections": []
+    },
+    "webai_playwright_python/skills/sastra_courses.json": {
+      "overview": "Synthesized AI skill recipe automating navigation of sastra.edu Academics/Schools pages to list university courses.",
+      "sections": []
+    },
+    "webai_playwright_python/skills/sastra_courses/recorded_steps.json": {
+      "overview": "Recorded browser step sequence for the SASTRA courses workflow captured during recording.",
+      "sections": []
+    },
+    "webai_playwright_python/skills/skills_registry.json": {
+      "overview": "JSON registry indexing synthesized skills with skill names, slugs, descriptions, recipe paths, and recorded step paths.",
+      "sections": []
+    },
+    "webai_playwright_python/skills/updated_sastra_courses.json": {
+      "overview": "Updated synthesized AI skill recipe navigating sastra.edu Admissions using role-based locators to list courses.",
+      "sections": []
+    },
+    "webai_playwright_python/skills/updated_sastra_courses/recorded_steps.json": {
+      "overview": "Updated recorded browser step sequence for the SASTRA courses skill.",
+      "sections": []
+    },
+    "webai_playwright_python/synthesize_from_db.py": {
+      "overview": "CLI script fetching recorded steps from the API server and synthesizing a reusable skill JSON via SkillSynthesizer.",
+      "sections": []
+    },
+    "webai_playwright_python/synthesize_latest.py": {
+      "overview": "Quick CLI script synthesizing a skill recipe from the local recorded_steps.json file.",
+      "sections": []
+    },
+    "webai_playwright_python/synthesized_skill.json": {
+      "overview": "Synthesized reusable skill JSON generated from recorded steps with trigger phrases, parameter schema, and parameterized actions.",
+      "sections": []
+    },
+    "webai_playwright_python/test_agentic_extraction.py": {
+      "overview": "Pytest unit test suite verifying target resolution for extract_text and extract_table, Locator evaluation in extract_table_data, and _dispatch_command routing.",
+      "sections": []
+    },
+    "webai_playwright_python/test_audio_transcriber.py": {
+      "overview": "Unit and integration tests for get_transcriber factory switching, FasterWhisperTranscriber, SenseVoiceTranscriber, AudioAligner, and HITLPlugin transcription.",
+      "sections": []
+    },
+    "webai_playwright_python/test_cdp_fixes.py": {
+      "overview": "Playwright integration tests verifying CDP and playwright_actions DOM snapshot and interactive element extraction.",
+      "sections": []
+    },
+    "webai_playwright_python/test_cdp_ids.py": {
+      "overview": "Unit tests for webai_playwright.cdp element ID resolution across objectId and backendNodeId paths.",
+      "sections": []
+    },
+    "webai_playwright_python/test_context_elements.py": {
+      "overview": "Unit test verifying playwright_actions.get_interactive_elements invokes page.evaluate and returns structured element metadata.",
+      "sections": []
+    },
+    "webai_playwright_python/test_e2e_dropdowns.py": {
+      "overview": "Opt-in Playwright E2E test validating select_smart against native <select> and custom ARIA combobox dropdowns on tests_e2e_page.html.",
+      "sections": []
+    },
+    "webai_playwright_python/test_error_logging.py": {
+      "overview": "Manual verification script testing run_from_database error log capture and traceback recording on missing automation IDs.",
+      "sections": []
+    },
+    "webai_playwright_python/test_event_bus_core.py": {
+      "overview": "Phase 1 test suite verifying WebRecorder pub/sub broadcasts, 13-locator payload integrity, plugin exception isolation, and DataExtractionPlugin attachment.",
+      "sections": []
+    },
+    "webai_playwright_python/test_multi_tab.py": {
+      "overview": "Unit test confirming _execute_command selects the active tab from browser context pages when multiple tabs are open.",
+      "sections": []
+    },
+    "webai_playwright_python/test_phase1_locators.py": {
+      "overview": "Verification script checking that recorded_steps.json contains rich multi-strategy locator candidates per step.",
+      "sections": []
+    },
+    "webai_playwright_python/test_quick.py": {
+      "overview": "Quick smoke check validating recorded_steps.json schema and generated_task.txt prompt generation.",
+      "sections": []
+    },
+    "webai_playwright_python/test_select_smart.py": {
+      "overview": "Unit tests using fake Playwright page, locator, and keyboard stubs to verify select_smart across native selects and custom role-based listboxes.",
+      "sections": []
+    },
+    "webai_playwright_python/test_semantic_commands.py": {
+      "overview": "Unit test verifying webai_playwright.ai._execute_command dispatches clickByRole and typeByLabel commands.",
+      "sections": []
+    },
+    "webai_playwright_python/test_webai.py": {
+      "overview": "Core client unit test suite covering snapshot capture, _execute_command dispatch, WebSocket command responses, config URL derivation, and CDP fallbacks.",
+      "sections": []
+    },
+    "webai_playwright_python/tests_e2e_page.html": {
+      "overview": "Local HTML fixture containing native select and portal-rendered custom combobox/listbox widgets for Playwright dropdown E2E testing.",
+      "sections": []
+    },
+    "webai_playwright_python/webai.config.json": {
+      "overview": "Runtime JSON configuration specifying local WebSocket protocol, host/port, and development token for the Playwright client.",
+      "sections": []
+    },
+    "webai_playwright_python/webai_playwright/__init__.py": {
+      "overview": "Package initializer re-exporting ai, ai_sync, and close entrypoints from webai_playwright.ai.",
+      "sections": []
+    },
+    "webai_playwright_python/webai_playwright/ai.py": {
+      "overview": "High-level WebAI Playwright entrypoint managing WebSocket task-start handshakes, DOM/screenshot snapshots, HITL fallback hooks, and command dispatch. Covered in guided tour step(s): 2.",
+      "sections": [
+        {
+          "title": "Imports & Module Configuration",
+          "lineRange": [
+            1,
+            28
+          ],
+          "explanation": "Module imports and configuration for ai.py."
+        },
+        {
+          "title": "ClientError & Helpers",
+          "lineRange": [
+            29,
+            33
+          ],
+          "explanation": "Implements ClientError (lines 29-33)."
+        },
+        {
+          "title": "_pretty_command_name & Helpers",
+          "lineRange": [
+            35,
+            62
+          ],
+          "explanation": "Implements _pretty_command_name (lines 35-62)."
+        },
+        {
+          "title": "_send_command_response & Helpers",
+          "lineRange": [
+            64,
+            92
+          ],
+          "explanation": "Implements _send_command_response (lines 64-92)."
+        },
+        {
+          "title": "_dispatch_command & Helpers",
+          "lineRange": [
+            95,
+            516
+          ],
+          "explanation": "Internal dispatcher for AI commands against the active Playwright page."
+        },
+        {
+          "title": "_run_in_parallel & Helpers",
+          "lineRange": [
+            518,
+            536
+          ],
+          "explanation": "Implements _run_in_parallel (lines 518-536)."
+        },
+        {
+          "title": "close & Helpers",
+          "lineRange": [
+            538,
+            602
+          ],
+          "explanation": "Implements close (lines 538-539)."
+        }
+      ]
+    },
+    "webai_playwright_python/webai_playwright/audio_aligner.py": {
+      "overview": "Session audio transcription and temporal alignment utility matching spoken transcript segments onto recorded browser steps.",
+      "sections": []
+    },
+    "webai_playwright_python/webai_playwright/audio_transcriber.py": {
+      "overview": "Strategy pattern and factory module providing pluggable speech-to-text backends for faster-whisper and FunASR SenseVoice.",
+      "sections": []
+    },
+    "webai_playwright_python/webai_playwright/cdp.py": {
+      "overview": "Chrome DevTools Protocol wrapper caching CDPSessions per page and providing DOM snapshots, layout metrics, content quads, and interactive element extraction. Covered in guided tour step(s): 3.",
+      "sections": [
+        {
+          "title": "Imports & Module Configuration",
+          "lineRange": [
+            1,
+            19
+          ],
+          "explanation": "Sets up module-level imports, environment configuration, and shared constants required by `cdp.py`.",
+          "tourOrder": 3
+        },
+        {
+          "title": "get_cdp & Helpers",
+          "lineRange": [
+            20,
+            42
+          ],
+          "explanation": "Defines `get_cdp`, `detach`, `get_screenshot` (function definitions lines 20-42). Chrome DevTools Protocol wrapper caching CDPSessions per page and providing DOM snapshots, layout metrics, content quads, and interactive element extraction."
+        },
+        {
+          "title": "get_dom_snapshot & Helpers",
+          "lineRange": [
+            44,
+            58
+          ],
+          "explanation": "Defines `get_dom_snapshot`, `get_layout_metrics`, `get` (function definitions lines 44-58). Chrome DevTools Protocol wrapper caching CDPSessions per page and providing DOM snapshots, layout metrics, content quads, and interactive element extraction."
+        },
+        {
+          "title": "get_title & Helpers",
+          "lineRange": [
+            60,
+            88
+          ],
+          "explanation": "Defines `get_title`, `get_current_url`, `execute_script` (function definitions lines 60-88). Chrome DevTools Protocol wrapper caching CDPSessions per page and providing DOM snapshots, layout metrics, content quads, and interactive element extraction."
+        },
+        {
+          "title": "run_function_on & Helpers",
+          "lineRange": [
+            90,
+            124
+          ],
+          "explanation": "Defines `run_function_on`, `clear_element`, `get_element_attribute` (function definitions lines 90-124). Chrome DevTools Protocol wrapper caching CDPSessions per page and providing DOM snapshots, layout metrics, content quads, and interactive element extraction."
+        },
+        {
+          "title": "get_element_tag_name & Helpers",
+          "lineRange": [
+            126,
+            145
+          ],
+          "explanation": "Defines `get_element_tag_name`, `get_element_rect`, `scroll_into_view` (function definitions lines 126-145). Chrome DevTools Protocol wrapper caching CDPSessions per page and providing DOM snapshots, layout metrics, content quads, and interactive element extraction."
+        },
+        {
+          "title": "_get_content_quads & Helpers",
+          "lineRange": [
+            148,
+            223
+          ],
+          "explanation": "Defines `_get_content_quads`, `click_element`, `focus_element` (function definitions lines 148-223). Get element quad coordinates."
+        },
+        {
+          "title": "send_keys_to_element & Helpers",
+          "lineRange": [
+            225,
+            252
+          ],
+          "explanation": "Defines `send_keys_to_element`, `scroll_element`, `find_elements` (function definitions lines 225-252). Chrome DevTools Protocol wrapper caching CDPSessions per page and providing DOM snapshots, layout metrics, content quads, and interactive element extraction."
+        },
+        {
+          "title": "query_selector_all & Helpers",
+          "lineRange": [
+            254,
+            331
+          ],
+          "explanation": "Defines `query_selector_all`, `get_element_at_location`, `get_interactive_elements` (function definitions lines 254-331). Chrome DevTools Protocol wrapper caching CDPSessions per page and providing DOM snapshots, layout metrics, content quads, and interactive element extraction."
+        }
+      ]
+    },
+    "webai_playwright_python/webai_playwright/cdp_interactive_elements.js": {
+      "overview": "Browser-injected IIFE extracting up to 100 visible interactive DOM elements with tag, role, aria-label, placeholder, and text.",
+      "sections": []
+    },
+    "webai_playwright_python/webai_playwright/config.py": {
+      "overview": "Client configuration loader resolving TOKEN/AI_TOKEN, WebSocket host/protocol, logging flags, and task limits from environment variables and webai.config.json.",
+      "sections": []
+    },
+    "webai_playwright_python/webai_playwright/crawl_helper.py": {
+      "overview": "HTML-to-Markdown conversion, page summarization, and semantic element fingerprinting helper for LLM page understanding.",
+      "sections": []
+    },
+    "webai_playwright_python/webai_playwright/fallback_helpers.py": {
+      "overview": "Self-healing 13-strategy locator fallback engine implementing prioritized click, type, select, drag-and-drop, table pagination extraction, and URL validation. Covered in guided tour step(s): 3.",
+      "sections": [
+        {
+          "title": "Imports & Module Configuration",
+          "lineRange": [
+            1,
+            29
+          ],
+          "explanation": "Sets up module-level imports, environment configuration, and shared constants required by `fallback_helpers.py`.",
+          "tourOrder": 3
+        },
+        {
+          "title": "_get_active_page & Helpers",
+          "lineRange": [
+            30,
+            74
+          ],
+          "explanation": "Defines `_get_active_page`, `_create_locator_obj` (function definitions lines 30-74). Returns the active Playwright page/tab from context if multiple tabs exist."
+        },
+        {
+          "title": "drag_and_drop_with_fallback & Helpers",
+          "lineRange": [
+            77,
+            262
+          ],
+          "explanation": "Defines `drag_and_drop_with_fallback`, `click_with_fallback` (function definitions lines 77-262). Drag and drop with 13-rank locator resolution fallback and mouse coordinate fallback."
+        },
+        {
+          "title": "type_with_fallback & Helpers",
+          "lineRange": [
+            265,
+            416
+          ],
+          "explanation": "Defines `type_with_fallback`, `select_with_fallback` (function definitions lines 265-416). Try multiple locators in priority order to type text."
+        },
+        {
+          "title": "extract_with_fallback & Helpers",
+          "lineRange": [
+            419,
+            700
+          ],
+          "explanation": "Defines `extract_with_fallback`, `extract_table_data` (function definitions lines 419-700). Extract data using fallback locator strategy."
+        },
+        {
+          "title": "Function validate_page",
+          "lineRange": [
+            703,
+            730
+          ],
+          "explanation": "Defines `validate_page` (function definitions lines 703-730). Validate that the page URL contains the expected URL substring."
+        }
+      ]
+    },
+    "webai_playwright_python/webai_playwright/hitl_memory_store.py": {
+      "overview": "Client/server HITL learned memory store persisting recovery steps to the API database with local JSON fallback. Covered in guided tour step(s): 4.",
+      "sections": [
+        {
+          "title": "Imports & Module Configuration",
+          "lineRange": [
+            1,
+            19
+          ],
+          "explanation": "Sets up module-level imports, environment configuration, and shared constants required by `hitl_memory_store.py`.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Function _extract_domain_and_pattern",
+          "lineRange": [
+            20,
+            27
+          ],
+          "explanation": "Normalize URL and extract domain and path pattern. Implements `_extract_domain_and_pattern` in `hitl_memory_store.py` spanning lines 20-27."
+        },
+        {
+          "title": "Function _save_to_local_file",
+          "lineRange": [
+            30,
+            48
+          ],
+          "explanation": "Save memory record to local JSON fallback store. Implements `_save_to_local_file` in `hitl_memory_store.py` spanning lines 30-48."
+        },
+        {
+          "title": "Function _lookup_from_local_file",
+          "lineRange": [
+            51,
+            91
+          ],
+          "explanation": "Look up memories from local JSON fallback store. Implements `_lookup_from_local_file` in `hitl_memory_store.py` spanning lines 51-91."
+        },
+        {
+          "title": "Function save_hitl_memory",
+          "lineRange": [
+            94,
+            133
+          ],
+          "explanation": "Saves a HITL learned memory record to the central API server (MSSQL) Implements `save_hitl_memory` in `hitl_memory_store.py` spanning lines 94-133."
+        },
+        {
+          "title": "Function lookup_hitl_memory",
+          "lineRange": [
+            136,
+            162
+          ],
+          "explanation": "Queries learned HITL memories from API server with fallback to local JSON. Implements `lookup_hitl_memory` in `hitl_memory_store.py` spanning lines 136-162."
+        }
+      ]
+    },
+    "webai_playwright_python/webai_playwright/meta.py": {
+      "overview": "Package metadata reader that caches and returns the package version parsed from pyproject.toml.",
+      "sections": []
+    },
+    "webai_playwright_python/webai_playwright/playwright_actions.py": {
+      "overview": "Browser action execution layer translating AI commands into Playwright and CDP interactions, smart dropdown handling, semantic locators, extraction, and snapshots. Covered in guided tour step(s): 2.",
+      "sections": [
+        {
+          "title": "Imports & Module Configuration",
+          "lineRange": [
+            1,
+            34
+          ],
+          "explanation": "Sets up module-level imports, environment configuration, and shared constants required by `playwright_actions.py`.",
+          "tourOrder": 2
+        },
+        {
+          "title": "_post_action_wait & Helpers",
+          "lineRange": [
+            35,
+            93
+          ],
+          "explanation": "Defines `_post_action_wait`, `hydrate_page_dom`, `hover_cdp_element`, `click_cdp_element` and 2 more (function definitions lines 35-93). Small, safe waits after actions to let navigation / DOM updates settle."
+        },
+        {
+          "title": "hover_location & Helpers",
+          "lineRange": [
+            96,
+            124
+          ],
+          "explanation": "Defines `hover_location`, `click_location`, `click_and_input_location`, `hover` and 2 more (function definitions lines 96-124). Browser action execution layer translating AI commands into Playwright and CDP interactions, smart dropdown handling, semantic locators, extraction, and snapshots."
+        },
+        {
+          "title": "keypress_enter & Helpers",
+          "lineRange": [
+            127,
+            193
+          ],
+          "explanation": "Defines `keypress_enter`, `keypress_select_all`, `keypress_backspace`, `navigate` and 2 more (function definitions lines 127-193). Browser action execution layer translating AI commands into Playwright and CDP interactions, smart dropdown handling, semantic locators, extraction, and snapshots."
+        },
+        {
+          "title": "get_viewport_metadata & Helpers",
+          "lineRange": [
+            196,
+            247
+          ],
+          "explanation": "Defines `get_viewport_metadata`, `get_dom_snapshot`, `get_page_screenshot`, `get_page_title` and 2 more (function definitions lines 196-247). Browser action execution layer translating AI commands into Playwright and CDP interactions, smart dropdown handling, semantic locators, extraction, and snapshots."
+        },
+        {
+          "title": "cdp_element_to_playwright_handle & Helpers",
+          "lineRange": [
+            250,
+            358
+          ],
+          "explanation": "Defines `cdp_element_to_playwright_handle`, `get_element_at_location`, `set_window_state`, `get_interactive_elements` and 2 more (function definitions lines 250-358). Browser action execution layer translating AI commands into Playwright and CDP interactions, smart dropdown handling, semantic locators, extraction, and snapshots."
+        },
+        {
+          "title": "click_by_label & Helpers",
+          "lineRange": [
+            361,
+            422
+          ],
+          "explanation": "Defines `click_by_label`, `type_by_label`, `type_by_placeholder`, `type_by_role` and 2 more (function definitions lines 361-422). Labels are for inputs/controls. If the model tries label for a link/button,"
+        },
+        {
+          "title": "type_by_css & Helpers",
+          "lineRange": [
+            425,
+            466
+          ],
+          "explanation": "Defines `type_by_css`, `type_by_xpath`, `type_by_aria_label`, `wait_for_text` and 2 more (function definitions lines 425-466). Type into element by CSS selector"
+        },
+        {
+          "title": "select_smart & Helpers",
+          "lineRange": [
+            469,
+            693
+          ],
+          "explanation": "Defines `select_smart`, `select_search_smart`, `extract_text`, `extract_table` and 1 more (function definitions lines 469-693). Works for:"
+        }
+      ]
+    },
+    "webai_playwright_python/webai_playwright/plugins/__init__.py": {
+      "overview": "Plugins package initializer exporting DataExtractionPlugin.",
+      "sections": []
+    },
+    "webai_playwright_python/webai_playwright/plugins/audio_plugin.py": {
+      "overview": "WebRecorder plugin capturing background microphone audio via sounddevice and persisting WAV files for voice alignment.",
+      "sections": []
+    },
+    "webai_playwright_python/webai_playwright/plugins/data_extraction_plugin.py": {
+      "overview": "Recorder plugin providing injected browser context-menu extraction dialogs and immediate Excel (.xlsx), Word (.docx), and text (.txt) persistence.",
+      "sections": []
+    },
+    "webai_playwright_python/webai_playwright/plugins/hitl_plugin copy.py": {
+      "overview": "Backup copy of the Human-in-the-Loop (HITL) plugin providing TTS prompts, Whisper voice capture, and interactive browser intervention.",
+      "sections": []
+    },
+    "webai_playwright_python/webai_playwright/plugins/hitl_plugin.py": {
+      "overview": "Human-in-the-Loop Observer Mode plugin speaking TTS cues, injecting a cross-tab Resume AI panel, capturing mic explanations, and aligning telemetry. Covered in guided tour step(s): 4.",
+      "sections": [
+        {
+          "title": "Imports & Module Configuration",
+          "lineRange": [
+            1,
+            24
+          ],
+          "explanation": "Sets up module-level imports, environment configuration, and shared constants required by `hitl_plugin.py`.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Class HITLPlugin",
+          "lineRange": [
+            25,
+            949
+          ],
+          "explanation": "Plugin that manages Human-in-the-Loop (HITL) fallback interventions Implements `HITLPlugin` in `hitl_plugin.py` spanning lines 25-949."
+        }
+      ]
+    },
+    "webai_playwright_python/webai_playwright/recorder.py": {
+      "overview": "Core browser recording engine and Event Bus injecting DOM listeners across tabs, capturing 13-strategy locators, auto-attaching plugins, and exporting JSON/task text. Covered in guided tour step(s): 4.",
+      "sections": [
+        {
+          "title": "Imports & Module Configuration",
+          "lineRange": [
+            1,
+            20
+          ],
+          "explanation": "Sets up module-level imports, environment configuration, and shared constants required by `recorder.py`.",
+          "tourOrder": 4
+        },
+        {
+          "title": "Class Step",
+          "lineRange": [
+            21,
+            39
+          ],
+          "explanation": "Implements `Step` in `recorder.py` spanning lines 21-39."
+        },
+        {
+          "title": "Class WebRecorder",
+          "lineRange": [
+            732,
+            1067
+          ],
+          "explanation": "Event Bus Core Engine for Browser Recording. Implements `WebRecorder` in `recorder.py` spanning lines 732-1067."
+        }
+      ]
+    },
+    "webai_playwright_python/webai_playwright/skill_executor.py": {
+      "overview": "Synthesized skill replay engine supporting parameter substitution, rich element semantic verification, HITL memory self-healing, and live HITL recovery. Covered in guided tour step(s): 5.",
+      "sections": [
+        {
+          "title": "Imports & Module Configuration",
+          "lineRange": [
+            1,
+            33
+          ],
+          "explanation": "Sets up module-level imports, environment configuration, and shared constants required by `skill_executor.py`.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Function safe_print",
+          "lineRange": [
+            34,
+            42
+          ],
+          "explanation": "Safely print to stdout, catching any encoding or I/O exceptions. Implements `safe_print` in `skill_executor.py` spanning lines 34-42."
+        },
+        {
+          "title": "Function resolve_headless_mode",
+          "lineRange": [
+            45,
+            60
+          ],
+          "explanation": "Determine whether Playwright should launch Chromium in headless mode. Implements `resolve_headless_mode` in `skill_executor.py` spanning lines 45-60."
+        },
+        {
+          "title": "Class SemanticVerificationError",
+          "lineRange": [
+            71,
+            73
+          ],
+          "explanation": "Raised when pre-click Rich Element Snapshot fails semantic verification against expected_context. Implements `SemanticVerificationError` in `skill_executor.py` spanning lines 71-73."
+        },
+        {
+          "title": "Function extract_rich_snapshot",
+          "lineRange": [
+            85,
+            102
+          ],
+          "explanation": "Extracts a comprehensive state dictionary from a DOM element using locator.evaluate(). Implements `extract_rich_snapshot` in `skill_executor.py` spanning lines 85-102."
+        },
+        {
+          "title": "Function verify_semantic_context",
+          "lineRange": [
+            105,
+            131
+          ],
+          "explanation": "Verifies that expected_context exists within the lowercase string values of the Rich Element Snapshot. Implements `verify_semantic_context` in `skill_executor.py` spanning lines 105-131."
+        },
+        {
+          "title": "Class SkillExecutor",
+          "lineRange": [
+            134,
+            548
+          ],
+          "explanation": "Executes synthesized AI skill recipes with dynamic runtime parameter injection. Implements `SkillExecutor` in `skill_executor.py` spanning lines 134-548."
+        }
+      ]
+    },
+    "webai_playwright_python/webai_playwright/skill_synthesizer.py": {
+      "overview": "Synthesizes recorded browser steps and voice context into parameterized AI Skill recipes using Gemini or Ollama. Covered in guided tour step(s): 5.",
+      "sections": [
+        {
+          "title": "Imports & Module Configuration",
+          "lineRange": [
+            1,
+            19
+          ],
+          "explanation": "Sets up module-level imports, environment configuration, and shared constants required by `skill_synthesizer.py`.",
+          "tourOrder": 5
+        },
+        {
+          "title": "Class SkillSynthesizer",
+          "lineRange": [
+            20,
+            308
+          ],
+          "explanation": "Synthesizes recorded browser steps and voice context into reusable AI Skill recipes. Implements `SkillSynthesizer` in `skill_synthesizer.py` spanning lines 20-308."
+        }
+      ]
+    },
+    "webai_playwright_python/webai_playwright/storage_adapter.py": {
+      "overview": "Unified stateless artifact storage abstraction supporting local filesystem and Google Cloud Storage (GCS) backends. Covered in guided tour step(s): 7.",
+      "sections": [
+        {
+          "title": "Imports & Module Configuration",
+          "lineRange": [
+            1,
+            21
+          ],
+          "explanation": "Sets up imports and module-level configuration for `storage_adapter.py`."
+        },
+        {
+          "title": "Function _default_gcs_client",
+          "lineRange": [
+            22,
+            26
+          ],
+          "explanation": "Create a default Google Cloud Storage Client using ADC or configured credentials."
+        },
+        {
+          "title": "Class StorageAdapter",
+          "lineRange": [
+            29,
+            257
+          ],
+          "explanation": "Unified storage abstraction supporting local disk and Google Cloud Storage (GCS)."
+        },
+        {
+          "title": "Function get_storage_adapter",
+          "lineRange": [
+            260,
+            297
+          ],
+          "explanation": "Construct a ``StorageAdapter`` configured from live ``/settings`` with env fallback."
+        }
+      ]
+    },
+    "webai_playwright_python/webai_playwright/websocket_client.py": {
+      "overview": "Async WebSocket transport managing a shared connection lock, version-agnostic close detection, 401 auth errors, and task message streaming.",
+      "sections": []
+    },
+    "webai_playwright_python/webai_playwright/job_recorder.py": {
+      "overview": "Playwright native WebM/PNG job recording, extracted output JSON persistence, GCS mirroring, and retention-day pruning.",
+      "sections": []
+    },
+    "webai_playwright_python/webai_playwright/live_screencast.py": {
+      "overview": "CDP Page.startScreencast JPEG frame writer enabling live dashboard MJPEG streaming while jobs run.",
+      "sections": []
+    },
+    "webai_local_server/webai_dashboard/worker_hub.py": {
+      "overview": "Modular WorkerRegistry & WorkerConnection managing remote worker WebSocket auth, atomic online/busy reservation, bounded 1-slot frame buffer, stream_control toggling, and 20s-debounced Supabase sync.",
+      "sections": []
+    },
+    "worker/webai_worker.py": {
+      "overview": "Standalone Windows/Linux remote worker agent connecting outbound via WSS to /ws/worker, sending 10s psutil heartbeats, tunneling AI calls via /ws/ai-bridge, and uploading run artifacts.",
+      "sections": []
+    },
+    "worker/requirements.txt": {
+      "overview": "Python dependencies for standalone remote worker agent (websockets, psutil, requests, python-dotenv).",
+      "sections": []
+    },
+    "worker/.env.example": {
+      "overview": "Example environment template for remote worker agent configuration (CONTROL_PLANE_URL, WORKER_API_KEY, MACHINE_NAME, MAX_STEPS, WEBAI_HEADLESS).",
+      "sections": []
+    },
+    "webai_local_server/tests/test_distributed_worker_orchestrator.py": {
+      "overview": "TDVC QA suite verifying worker registration, targeted dispatch, 409 guards, stream_control toggling, /ws/ai-bridge tunneling, artifact GCS upload, Supabase debounce, and worker helpers.",
+      "sections": []
+    }
+  }
+}

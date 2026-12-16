@@ -1,0 +1,484 @@
+{
+  "nodes": [
+    {
+      "id": "file:webai_playwright_python/test_audio_transcriber.py",
+      "type": "file",
+      "name": "test_audio_transcriber.py",
+      "filePath": "webai_playwright_python/test_audio_transcriber.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        148
+      ],
+      "summary": "Unit and integration tests for get_transcriber factory switching, FasterWhisperTranscriber, SenseVoiceTranscriber, AudioAligner, and HITLPlugin transcription.",
+      "tags": [
+        "unit-tests",
+        "audio-transcription",
+        "strategy-pattern",
+        "pytest"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/test_audio_transcriber.py:test_factory_model_selection",
+      "type": "function",
+      "name": "test_factory_model_selection",
+      "filePath": "webai_playwright_python/test_audio_transcriber.py",
+      "language": "python",
+      "lineRange": [
+        40,
+        54
+      ],
+      "summary": "Verifies get_transcriber selects FasterWhisperTranscriber or SenseVoiceTranscriber from explicit arguments and VOICE_MODEL env var.",
+      "tags": [
+        "unit-test",
+        "factory-pattern",
+        "voice-model"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/test_audio_transcriber.py:test_faster_whisper_transcriber",
+      "type": "function",
+      "name": "test_faster_whisper_transcriber",
+      "filePath": "webai_playwright_python/test_audio_transcriber.py",
+      "language": "python",
+      "lineRange": [
+        57,
+        82
+      ],
+      "summary": "Verifies FasterWhisperTranscriber converts segment timestamps to milliseconds and joins plain text output.",
+      "tags": [
+        "unit-test",
+        "faster-whisper",
+        "segment-timestamps"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/test_audio_transcriber.py:test_sense_voice_transcriber",
+      "type": "function",
+      "name": "test_sense_voice_transcriber",
+      "filePath": "webai_playwright_python/test_audio_transcriber.py",
+      "language": "python",
+      "lineRange": [
+        85,
+        105
+      ],
+      "summary": "Verifies SenseVoiceTranscriber post-processing and full-range 0..999999 ms segment generation.",
+      "tags": [
+        "unit-test",
+        "sensevoice",
+        "postprocessing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/test_audio_transcriber.py:test_audio_aligner_integration",
+      "type": "function",
+      "name": "test_audio_aligner_integration",
+      "filePath": "webai_playwright_python/test_audio_transcriber.py",
+      "language": "python",
+      "lineRange": [
+        118,
+        134
+      ],
+      "summary": "Verifies AudioAligner delegates transcription to a BaseTranscriber strategy and aligns voice_context onto steps.",
+      "tags": [
+        "integration-test",
+        "audio-aligner",
+        "voice-context"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/test_audio_transcriber.py:test_hitl_plugin_integration",
+      "type": "function",
+      "name": "test_hitl_plugin_integration",
+      "filePath": "webai_playwright_python/test_audio_transcriber.py",
+      "language": "python",
+      "lineRange": [
+        137,
+        148
+      ],
+      "summary": "Verifies HITLPlugin._transcribe_vocal_explanation delegates WAV transcription to ACTIVE_TRANSCRIBER.",
+      "tags": [
+        "integration-test",
+        "hitl-plugin",
+        "vocal-transcription"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/audio_aligner.py",
+      "type": "file",
+      "name": "audio_aligner.py",
+      "filePath": "webai_playwright_python/webai_playwright/audio_aligner.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        111
+      ],
+      "summary": "Session audio transcription and temporal alignment utility matching spoken transcript segments onto recorded browser steps.",
+      "tags": [
+        "audio-alignment",
+        "voice-context",
+        "step-enrichment",
+        "transcription"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:webai_playwright_python/webai_playwright/audio_aligner.py:AudioAligner",
+      "type": "class",
+      "name": "AudioAligner",
+      "filePath": "webai_playwright_python/webai_playwright/audio_aligner.py",
+      "language": "python",
+      "lineRange": [
+        16,
+        111
+      ],
+      "summary": "Transcribes WAV recordings via the configured BaseTranscriber and attaches matching voice_context strings within [-1s, +2s] step windows.",
+      "tags": [
+        "audio-aligner",
+        "temporal-matching",
+        "transcriber-client"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/audio_transcriber.py",
+      "type": "file",
+      "name": "audio_transcriber.py",
+      "filePath": "webai_playwright_python/webai_playwright/audio_transcriber.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        220
+      ],
+      "summary": "Strategy pattern and factory module providing pluggable speech-to-text backends for faster-whisper and FunASR SenseVoice.",
+      "tags": [
+        "speech-to-text",
+        "strategy-pattern",
+        "faster-whisper",
+        "sensevoice"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/audio_transcriber.py:get_transcriber",
+      "type": "function",
+      "name": "get_transcriber",
+      "filePath": "webai_playwright_python/webai_playwright/audio_transcriber.py",
+      "language": "python",
+      "lineRange": [
+        205,
+        216
+      ],
+      "summary": "Factory returning SenseVoiceTranscriber or FasterWhisperTranscriber based on the argument or VOICE_MODEL environment variable.",
+      "tags": [
+        "factory-function",
+        "voice-model",
+        "strategy-selection"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:webai_playwright_python/webai_playwright/audio_transcriber.py:BaseTranscriber",
+      "type": "class",
+      "name": "BaseTranscriber",
+      "filePath": "webai_playwright_python/webai_playwright/audio_transcriber.py",
+      "language": "python",
+      "lineRange": [
+        15,
+        43
+      ],
+      "summary": "Abstract base strategy defining transcribe_text and transcribe_segments interfaces for voice transcribers.",
+      "tags": [
+        "abstract-base",
+        "transcriber-interface",
+        "strategy-pattern"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:webai_playwright_python/webai_playwright/audio_transcriber.py:FasterWhisperTranscriber",
+      "type": "class",
+      "name": "FasterWhisperTranscriber",
+      "filePath": "webai_playwright_python/webai_playwright/audio_transcriber.py",
+      "language": "python",
+      "lineRange": [
+        46,
+        123
+      ],
+      "summary": "Lazy-loading faster-whisper strategy with CUDA/CPU auto-detection, VAD filtering, and millisecond segment conversion.",
+      "tags": [
+        "faster-whisper",
+        "vad-filtering",
+        "whisper-strategy"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:webai_playwright_python/webai_playwright/audio_transcriber.py:SenseVoiceTranscriber",
+      "type": "class",
+      "name": "SenseVoiceTranscriber",
+      "filePath": "webai_playwright_python/webai_playwright/audio_transcriber.py",
+      "language": "python",
+      "lineRange": [
+        126,
+        202
+      ],
+      "summary": "Lazy-loading FunASR SenseVoice strategy with CPU fallback, rich text post-processing, and full-session segment output.",
+      "tags": [
+        "sensevoice",
+        "funasr",
+        "speech-recognition"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/plugins/hitl_plugin.py",
+      "type": "file",
+      "name": "hitl_plugin.py",
+      "filePath": "webai_playwright_python/webai_playwright/plugins/hitl_plugin.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        949
+      ],
+      "summary": "Human-in-the-Loop Observer Mode plugin speaking TTS cues, injecting a cross-tab Resume AI panel, capturing mic explanations, and aligning telemetry.",
+      "tags": [
+        "hitl-plugin",
+        "observer-mode",
+        "tts-voice",
+        "self-healing"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:webai_playwright_python/webai_playwright/plugins/hitl_plugin.py:HITLPlugin",
+      "type": "class",
+      "name": "HITLPlugin",
+      "filePath": "webai_playwright_python/webai_playwright/plugins/hitl_plugin.py",
+      "language": "python",
+      "lineRange": [
+        25,
+        949
+      ],
+      "summary": "Manages human intervention workflows across browser tabs with pyttsx3 audio prompts, mic recording, ACTIVE_TRANSCRIBER transcription, and AudioAligner telemetry alignment.",
+      "tags": [
+        "hitl-handler",
+        "observer-ui",
+        "voice-capture",
+        "telemetry-alignment"
+      ],
+      "complexity": "complex"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:webai_playwright_python/test_audio_transcriber.py",
+      "target": "function:webai_playwright_python/test_audio_transcriber.py:test_factory_model_selection",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_audio_transcriber.py",
+      "target": "function:webai_playwright_python/test_audio_transcriber.py:test_faster_whisper_transcriber",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_audio_transcriber.py",
+      "target": "function:webai_playwright_python/test_audio_transcriber.py:test_sense_voice_transcriber",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_audio_transcriber.py",
+      "target": "function:webai_playwright_python/test_audio_transcriber.py:test_audio_aligner_integration",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_audio_transcriber.py",
+      "target": "function:webai_playwright_python/test_audio_transcriber.py:test_hitl_plugin_integration",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_audio_transcriber.py",
+      "target": "file:webai_playwright_python/webai_playwright/audio_aligner.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/test_audio_transcriber.py",
+      "target": "file:webai_playwright_python/webai_playwright/audio_transcriber.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/test_audio_transcriber.py",
+      "target": "file:webai_playwright_python/webai_playwright/plugins/hitl_plugin.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/audio_aligner.py",
+      "target": "class:webai_playwright_python/webai_playwright/audio_aligner.py:AudioAligner",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/audio_aligner.py",
+      "target": "file:webai_playwright_python/webai_playwright/audio_transcriber.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/audio_transcriber.py",
+      "target": "function:webai_playwright_python/webai_playwright/audio_transcriber.py:get_transcriber",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/audio_transcriber.py",
+      "target": "class:webai_playwright_python/webai_playwright/audio_transcriber.py:BaseTranscriber",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/audio_transcriber.py",
+      "target": "class:webai_playwright_python/webai_playwright/audio_transcriber.py:FasterWhisperTranscriber",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/audio_transcriber.py",
+      "target": "class:webai_playwright_python/webai_playwright/audio_transcriber.py:SenseVoiceTranscriber",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/plugins/hitl_plugin.py",
+      "target": "class:webai_playwright_python/webai_playwright/plugins/hitl_plugin.py:HITLPlugin",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/plugins/hitl_plugin.py",
+      "target": "file:webai_playwright_python/webai_playwright/audio_transcriber.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "class:webai_playwright_python/webai_playwright/audio_aligner.py:AudioAligner",
+      "target": "class:webai_playwright_python/webai_playwright/audio_transcriber.py:FasterWhisperTranscriber",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/audio_transcriber.py:get_transcriber",
+      "target": "class:webai_playwright_python/webai_playwright/audio_transcriber.py:FasterWhisperTranscriber",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/audio_transcriber.py:get_transcriber",
+      "target": "class:webai_playwright_python/webai_playwright/audio_transcriber.py:SenseVoiceTranscriber",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:webai_playwright_python/webai_playwright/plugins/hitl_plugin.py:HITLPlugin",
+      "target": "class:webai_playwright_python/webai_playwright/audio_aligner.py:AudioAligner",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:webai_playwright_python/webai_playwright/plugins/hitl_plugin.py:HITLPlugin",
+      "target": "file:webai_playwright_python/webai_playwright/audio_transcriber.py",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/test_audio_transcriber.py:test_factory_model_selection",
+      "target": "function:webai_playwright_python/webai_playwright/audio_transcriber.py:get_transcriber",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/test_audio_transcriber.py:test_faster_whisper_transcriber",
+      "target": "class:webai_playwright_python/webai_playwright/audio_transcriber.py:FasterWhisperTranscriber",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/test_audio_transcriber.py:test_sense_voice_transcriber",
+      "target": "class:webai_playwright_python/webai_playwright/audio_transcriber.py:SenseVoiceTranscriber",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/test_audio_transcriber.py:test_audio_aligner_integration",
+      "target": "class:webai_playwright_python/webai_playwright/audio_aligner.py:AudioAligner",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/test_audio_transcriber.py:test_hitl_plugin_integration",
+      "target": "class:webai_playwright_python/webai_playwright/plugins/hitl_plugin.py:HITLPlugin",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/audio_transcriber.py",
+      "target": "file:webai_playwright_python/test_audio_transcriber.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/audio_aligner.py",
+      "target": "file:webai_playwright_python/test_audio_transcriber.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/plugins/hitl_plugin.py",
+      "target": "file:webai_playwright_python/test_audio_transcriber.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

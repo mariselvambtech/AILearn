@@ -1,0 +1,1430 @@
+{
+  "nodes": [
+    {
+      "id": "file:webai_api_server/add_log_retention_column.py",
+      "type": "file",
+      "name": "add_log_retention_column.py",
+      "filePath": "webai_api_server/add_log_retention_column.py",
+      "lineRange": [
+        1,
+        36
+      ],
+      "language": "python",
+      "summary": "Schema migration script adding the log_retention_days column with default 7 to automation_configs.",
+      "tags": [
+        "database",
+        "migration",
+        "schema",
+        "log-retention"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/add_log_retention_column.py:add_log_retention_column",
+      "type": "function",
+      "name": "add_log_retention_column",
+      "filePath": "webai_api_server/add_log_retention_column.py",
+      "lineRange": [
+        7,
+        33
+      ],
+      "summary": "Execute ALTER TABLE to add log_retention_days (INT NOT NULL DEFAULT 7) to automation_configs.",
+      "tags": [
+        "migration",
+        "log-retention",
+        "alter-table"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:webai_api_server/auth.py",
+      "type": "file",
+      "name": "auth.py",
+      "filePath": "webai_api_server/auth.py",
+      "lineRange": [
+        1,
+        276
+      ],
+      "language": "python",
+      "summary": "Authentication and authorization utilities providing bcrypt password hashing, JWT issuance/verification, and API key lookup dependencies.",
+      "tags": [
+        "authentication",
+        "jwt",
+        "api-key",
+        "bcrypt",
+        "fastapi"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/auth.py:verify_password",
+      "type": "function",
+      "name": "verify_password",
+      "filePath": "webai_api_server/auth.py",
+      "lineRange": [
+        52,
+        72
+      ],
+      "summary": "Verify a plain-text password against a stored bcrypt hash using pwd_context.",
+      "tags": [
+        "authentication",
+        "bcrypt",
+        "password-verification"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/auth.py:get_password_hash",
+      "type": "function",
+      "name": "get_password_hash",
+      "filePath": "webai_api_server/auth.py",
+      "lineRange": [
+        75,
+        93
+      ],
+      "summary": "Hash a plain-text password with bcrypt via pwd_context.",
+      "tags": [
+        "authentication",
+        "bcrypt",
+        "password-hashing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/auth.py:generate_api_key",
+      "type": "function",
+      "name": "generate_api_key",
+      "filePath": "webai_api_server/auth.py",
+      "lineRange": [
+        96,
+        112
+      ],
+      "summary": "Generate a URL-safe random API key prefixed with webai_.",
+      "tags": [
+        "authentication",
+        "api-key",
+        "token-generation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/auth.py:create_access_token",
+      "type": "function",
+      "name": "create_access_token",
+      "filePath": "webai_api_server/auth.py",
+      "lineRange": [
+        115,
+        144
+      ],
+      "summary": "Create a signed HS256 JWT access token with configurable expiration.",
+      "tags": [
+        "authentication",
+        "jwt",
+        "access-token"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/auth.py:authenticate_user",
+      "type": "function",
+      "name": "authenticate_user",
+      "filePath": "webai_api_server/auth.py",
+      "lineRange": [
+        147,
+        174
+      ],
+      "summary": "Look up a user by username and validate their password against the stored hash.",
+      "tags": [
+        "authentication",
+        "user-lookup",
+        "login"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/auth.py:get_current_user_by_token",
+      "type": "function",
+      "name": "get_current_user_by_token",
+      "filePath": "webai_api_server/auth.py",
+      "lineRange": [
+        177,
+        213
+      ],
+      "summary": "FastAPI dependency decoding a Bearer JWT token and loading the active user.",
+      "tags": [
+        "authentication",
+        "jwt",
+        "fastapi-dependency"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/auth.py:get_current_user_by_api_key",
+      "type": "function",
+      "name": "get_current_user_by_api_key",
+      "filePath": "webai_api_server/auth.py",
+      "lineRange": [
+        216,
+        265
+      ],
+      "summary": "FastAPI dependency authenticating requests via the X-API-Key header.",
+      "tags": [
+        "authentication",
+        "api-key",
+        "fastapi-dependency"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:webai_api_server/crud.py",
+      "type": "file",
+      "name": "crud.py",
+      "filePath": "webai_api_server/crud.py",
+      "lineRange": [
+        1,
+        832
+      ],
+      "language": "python",
+      "summary": "SQLAlchemy CRUD operations for users, automations, encrypted configs, executions, schedules, HITL memories, and runtime system settings.",
+      "tags": [
+        "crud",
+        "sqlalchemy",
+        "database",
+        "persistence",
+        "api"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_api_server/crud.py:create_user",
+      "type": "function",
+      "name": "create_user",
+      "filePath": "webai_api_server/crud.py",
+      "lineRange": [
+        32,
+        66
+      ],
+      "summary": "Create a new User record with hashed password and generated API key.",
+      "tags": [
+        "crud",
+        "user-management",
+        "registration"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/crud.py:get_user_by_username",
+      "type": "function",
+      "name": "get_user_by_username",
+      "filePath": "webai_api_server/crud.py",
+      "lineRange": [
+        69,
+        83
+      ],
+      "summary": "Query a User record by unique username.",
+      "tags": [
+        "crud",
+        "user-lookup",
+        "sqlalchemy"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/crud.py:get_user_by_api_key",
+      "type": "function",
+      "name": "get_user_by_api_key",
+      "filePath": "webai_api_server/crud.py",
+      "lineRange": [
+        86,
+        101
+      ],
+      "summary": "Query a User record by API key.",
+      "tags": [
+        "crud",
+        "user-lookup",
+        "api-key"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/crud.py:create_automation",
+      "type": "function",
+      "name": "create_automation",
+      "filePath": "webai_api_server/crud.py",
+      "lineRange": [
+        106,
+        141
+      ],
+      "summary": "Persist a new Automation recording owned by user_id.",
+      "tags": [
+        "crud",
+        "automation",
+        "persistence"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/crud.py:get_automation",
+      "type": "function",
+      "name": "get_automation",
+      "filePath": "webai_api_server/crud.py",
+      "lineRange": [
+        144,
+        167
+      ],
+      "summary": "Fetch an Automation by ID if owned by user_id or marked as a public template.",
+      "tags": [
+        "crud",
+        "automation",
+        "authorization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/crud.py:get_user_automations",
+      "type": "function",
+      "name": "get_user_automations",
+      "filePath": "webai_api_server/crud.py",
+      "lineRange": [
+        170,
+        189
+      ],
+      "summary": "List paginated Automation records owned by a user.",
+      "tags": [
+        "crud",
+        "automation",
+        "pagination"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/crud.py:get_template_automations",
+      "type": "function",
+      "name": "get_template_automations",
+      "filePath": "webai_api_server/crud.py",
+      "lineRange": [
+        193,
+        211
+      ],
+      "summary": "List public template Automation records optionally filtered by category.",
+      "tags": [
+        "crud",
+        "automation",
+        "templates"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/crud.py:update_automation",
+      "type": "function",
+      "name": "update_automation",
+      "filePath": "webai_api_server/crud.py",
+      "lineRange": [
+        214,
+        243
+      ],
+      "summary": "Update fields on an Automation owned by user_id.",
+      "tags": [
+        "crud",
+        "automation",
+        "update"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/crud.py:delete_automation",
+      "type": "function",
+      "name": "delete_automation",
+      "filePath": "webai_api_server/crud.py",
+      "lineRange": [
+        246,
+        273
+      ],
+      "summary": "Delete an Automation owned by user_id.",
+      "tags": [
+        "crud",
+        "automation",
+        "delete"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/crud.py:create_automation_config",
+      "type": "function",
+      "name": "create_automation_config",
+      "filePath": "webai_api_server/crud.py",
+      "lineRange": [
+        278,
+        314
+      ],
+      "summary": "Create an AutomationConfig with plain variables and Fernet-encrypted secrets.",
+      "tags": [
+        "crud",
+        "configuration",
+        "encryption"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/crud.py:get_automation_config",
+      "type": "function",
+      "name": "get_automation_config",
+      "filePath": "webai_api_server/crud.py",
+      "lineRange": [
+        317,
+        340
+      ],
+      "summary": "Fetch the active AutomationConfig for an automation and user.",
+      "tags": [
+        "crud",
+        "configuration",
+        "query"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/crud.py:update_automation_config",
+      "type": "function",
+      "name": "update_automation_config",
+      "filePath": "webai_api_server/crud.py",
+      "lineRange": [
+        343,
+        382
+      ],
+      "summary": "Update variables, re-encrypted secrets, or active status on an AutomationConfig.",
+      "tags": [
+        "crud",
+        "configuration",
+        "encryption"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/crud.py:create_execution",
+      "type": "function",
+      "name": "create_execution",
+      "filePath": "webai_api_server/crud.py",
+      "lineRange": [
+        387,
+        417
+      ],
+      "summary": "Create a new ExecutionHistory record initialized to running status.",
+      "tags": [
+        "crud",
+        "execution",
+        "tracking"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/crud.py:update_execution",
+      "type": "function",
+      "name": "update_execution",
+      "filePath": "webai_api_server/crud.py",
+      "lineRange": [
+        420,
+        467
+      ],
+      "summary": "Update execution status, step counts, extracted data, error message, and completion time.",
+      "tags": [
+        "crud",
+        "execution",
+        "status-update"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/crud.py:get_execution",
+      "type": "function",
+      "name": "get_execution",
+      "filePath": "webai_api_server/crud.py",
+      "lineRange": [
+        470,
+        488
+      ],
+      "summary": "Fetch an ExecutionHistory record scoped to the owning user.",
+      "tags": [
+        "crud",
+        "execution",
+        "authorization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/crud.py:get_user_executions",
+      "type": "function",
+      "name": "get_user_executions",
+      "filePath": "webai_api_server/crud.py",
+      "lineRange": [
+        491,
+        508
+      ],
+      "summary": "List paginated ExecutionHistory records for a user ordered newest first.",
+      "tags": [
+        "crud",
+        "execution",
+        "pagination"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/crud.py:create_schedule",
+      "type": "function",
+      "name": "create_schedule",
+      "filePath": "webai_api_server/crud.py",
+      "lineRange": [
+        513,
+        557
+      ],
+      "summary": "Create a ScheduledRun record with cron expression and computed next_run_at.",
+      "tags": [
+        "crud",
+        "scheduling",
+        "cron"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/crud.py:get_user_schedules",
+      "type": "function",
+      "name": "get_user_schedules",
+      "filePath": "webai_api_server/crud.py",
+      "lineRange": [
+        560,
+        576
+      ],
+      "summary": "List all ScheduledRun records owned by a user.",
+      "tags": [
+        "crud",
+        "scheduling",
+        "query"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/crud.py:get_due_schedules",
+      "type": "function",
+      "name": "get_due_schedules",
+      "filePath": "webai_api_server/crud.py",
+      "lineRange": [
+        579,
+        599
+      ],
+      "summary": "Query active ScheduledRun records whose next_run_at is due.",
+      "tags": [
+        "crud",
+        "scheduling",
+        "polling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/crud.py:create_hitl_memory",
+      "type": "function",
+      "name": "create_hitl_memory",
+      "filePath": "webai_api_server/crud.py",
+      "lineRange": [
+        617,
+        638
+      ],
+      "summary": "Extract domain/pattern from URL and persist a HITLMemory recovery record.",
+      "tags": [
+        "crud",
+        "hitl-memory",
+        "persistence"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/crud.py:get_hitl_memories",
+      "type": "function",
+      "name": "get_hitl_memories",
+      "filePath": "webai_api_server/crud.py",
+      "lineRange": [
+        641,
+        676
+      ],
+      "summary": "Query HITLMemory records by exact URL pattern with fallback to domain matching.",
+      "tags": [
+        "crud",
+        "hitl-memory",
+        "retrieval"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/crud.py:get_or_seed_settings",
+      "type": "function",
+      "name": "get_or_seed_settings",
+      "filePath": "webai_api_server/crud.py",
+      "lineRange": [
+        757,
+        790
+      ],
+      "summary": "Return all SystemSetting rows, seeding industrial defaults if missing.",
+      "tags": [
+        "crud",
+        "system-settings",
+        "seeding"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/crud.py:upsert_settings",
+      "type": "function",
+      "name": "upsert_settings",
+      "filePath": "webai_api_server/crud.py",
+      "lineRange": [
+        793,
+        831
+      ],
+      "summary": "Bulk insert or update SystemSetting key-value pairs in the database.",
+      "tags": [
+        "crud",
+        "system-settings",
+        "upsert"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:webai_api_server/database.py",
+      "type": "file",
+      "name": "database.py",
+      "filePath": "webai_api_server/database.py",
+      "lineRange": [
+        1,
+        173
+      ],
+      "language": "python",
+      "summary": "Database engine, session factory, and dialect normalization supporting PostgreSQL (with PgBouncer NullPool), SQLite, and MSSQL.",
+      "tags": [
+        "database",
+        "sqlalchemy",
+        "postgresql",
+        "pgbouncer",
+        "mssql"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/database.py:normalize_database_url",
+      "type": "function",
+      "name": "normalize_database_url",
+      "filePath": "webai_api_server/database.py",
+      "lineRange": [
+        25,
+        47
+      ],
+      "summary": "Normalize PostgreSQL, SQLite, or raw MSSQL ODBC connection strings into SQLAlchemy URLs.",
+      "tags": [
+        "database",
+        "connection-string",
+        "normalization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/database.py:build_engine",
+      "type": "function",
+      "name": "build_engine",
+      "filePath": "webai_api_server/database.py",
+      "lineRange": [
+        50,
+        101
+      ],
+      "summary": "Build a SQLAlchemy Engine with PgBouncer NullPool/SSL, SQLite, or MSSQL tuning.",
+      "tags": [
+        "database",
+        "sqlalchemy-engine",
+        "pgbouncer"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/database.py:get_db",
+      "type": "function",
+      "name": "get_db",
+      "filePath": "webai_api_server/database.py",
+      "lineRange": [
+        123,
+        139
+      ],
+      "summary": "FastAPI dependency yielding a SessionLocal database session and closing it after request completion.",
+      "tags": [
+        "database",
+        "session",
+        "fastapi-dependency"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/database.py:init_db",
+      "type": "function",
+      "name": "init_db",
+      "filePath": "webai_api_server/database.py",
+      "lineRange": [
+        142,
+        152
+      ],
+      "summary": "Create all SQLAlchemy Base metadata tables in the configured database.",
+      "tags": [
+        "database",
+        "initialization",
+        "sqlalchemy"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/database.py:test_connection",
+      "type": "function",
+      "name": "test_connection",
+      "filePath": "webai_api_server/database.py",
+      "lineRange": [
+        155,
+        173
+      ],
+      "summary": "Execute SELECT 1 against the database engine to verify connectivity.",
+      "tags": [
+        "database",
+        "health-check",
+        "connectivity"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_api_server/encryption.py",
+      "type": "file",
+      "name": "encryption.py",
+      "filePath": "webai_api_server/encryption.py",
+      "lineRange": [
+        1,
+        149
+      ],
+      "language": "python",
+      "summary": "Fernet symmetric encryption manager and key generator protecting sensitive automation credentials at rest.",
+      "tags": [
+        "encryption",
+        "fernet",
+        "credentials",
+        "security"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:webai_api_server/encryption.py:CredentialManager",
+      "type": "class",
+      "name": "CredentialManager",
+      "filePath": "webai_api_server/encryption.py",
+      "lineRange": [
+        32,
+        114
+      ],
+      "summary": "Fernet symmetric encryption wrapper providing encrypt_secrets and decrypt_secrets for credential storage.",
+      "tags": [
+        "encryption",
+        "fernet",
+        "credential-manager"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_api_server/encryption.py:generate_new_key",
+      "type": "function",
+      "name": "generate_new_key",
+      "filePath": "webai_api_server/encryption.py",
+      "lineRange": [
+        121,
+        144
+      ],
+      "summary": "Generate and print a fresh Fernet encryption key for .env configuration.",
+      "tags": [
+        "encryption",
+        "fernet",
+        "key-generation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_api_server/init_db.py",
+      "type": "file",
+      "name": "init_db.py",
+      "filePath": "webai_api_server/init_db.py",
+      "lineRange": [
+        1,
+        106
+      ],
+      "language": "python",
+      "summary": "CLI initialization script that verifies database connectivity, checks target dialect/database, and creates all ORM tables.",
+      "tags": [
+        "database",
+        "initialization",
+        "cli",
+        "schema"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/init_db.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "webai_api_server/init_db.py",
+      "lineRange": [
+        9,
+        102
+      ],
+      "summary": "Run the 3-step database setup: test connectivity, verify dialect/database name, and create/verify tables.",
+      "tags": [
+        "database",
+        "initialization",
+        "cli"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:webai_api_server/log_crud.py",
+      "type": "file",
+      "name": "log_crud.py",
+      "filePath": "webai_api_server/log_crud.py",
+      "lineRange": [
+        1,
+        248
+      ],
+      "language": "python",
+      "summary": "CRUD and retention management helpers for single/batch execution log insertion, filtering, cleanup, and aggregate stats.",
+      "tags": [
+        "logging",
+        "crud",
+        "retention",
+        "sqlalchemy"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/log_crud.py:create_log_entry",
+      "type": "function",
+      "name": "create_log_entry",
+      "filePath": "webai_api_server/log_crud.py",
+      "lineRange": [
+        29,
+        69
+      ],
+      "summary": "Insert a single ExecutionLog entry after resolving automation_id from ExecutionHistory.",
+      "tags": [
+        "logging",
+        "crud",
+        "insertion"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/log_crud.py:create_log_batch",
+      "type": "function",
+      "name": "create_log_batch",
+      "filePath": "webai_api_server/log_crud.py",
+      "lineRange": [
+        72,
+        115
+      ],
+      "summary": "Bulk-insert a batch of ExecutionLog entries for an execution in one transaction.",
+      "tags": [
+        "logging",
+        "crud",
+        "batch-insert"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/log_crud.py:get_execution_logs",
+      "type": "function",
+      "name": "get_execution_logs",
+      "filePath": "webai_api_server/log_crud.py",
+      "lineRange": [
+        118,
+        160
+      ],
+      "summary": "Query ExecutionLog rows for an execution with optional level, source, time range, and limit filters.",
+      "tags": [
+        "logging",
+        "crud",
+        "filtering"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/log_crud.py:delete_old_logs",
+      "type": "function",
+      "name": "delete_old_logs",
+      "filePath": "webai_api_server/log_crud.py",
+      "lineRange": [
+        163,
+        185
+      ],
+      "summary": "Delete ExecutionLog entries older than the specified retention days.",
+      "tags": [
+        "logging",
+        "retention",
+        "cleanup"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/log_crud.py:cleanup_logs_for_execution",
+      "type": "function",
+      "name": "cleanup_logs_for_execution",
+      "filePath": "webai_api_server/log_crud.py",
+      "lineRange": [
+        188,
+        207
+      ],
+      "summary": "Delete all ExecutionLog entries associated with a specific execution_id.",
+      "tags": [
+        "logging",
+        "cleanup",
+        "crud"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/log_crud.py:get_log_stats",
+      "type": "function",
+      "name": "get_log_stats",
+      "filePath": "webai_api_server/log_crud.py",
+      "lineRange": [
+        210,
+        248
+      ],
+      "summary": "Compute total, error, warning, and info counts for an execution's logs.",
+      "tags": [
+        "logging",
+        "analytics",
+        "aggregation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:webai_api_server/log_schemas.py",
+      "type": "file",
+      "name": "log_schemas.py",
+      "filePath": "webai_api_server/log_schemas.py",
+      "lineRange": [
+        1,
+        60
+      ],
+      "language": "python",
+      "summary": "Pydantic request and response schemas for single/batch execution log ingestion and query filtering.",
+      "tags": [
+        "pydantic",
+        "schemas",
+        "logging",
+        "validation"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:webai_api_server/add_log_retention_column.py",
+      "target": "function:webai_api_server/add_log_retention_column.py:add_log_retention_column",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/auth.py",
+      "target": "function:webai_api_server/auth.py:verify_password",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/auth.py",
+      "target": "function:webai_api_server/auth.py:get_password_hash",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/auth.py",
+      "target": "function:webai_api_server/auth.py:generate_api_key",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/auth.py",
+      "target": "function:webai_api_server/auth.py:create_access_token",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/auth.py",
+      "target": "function:webai_api_server/auth.py:authenticate_user",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/auth.py",
+      "target": "function:webai_api_server/auth.py:get_current_user_by_token",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/auth.py",
+      "target": "function:webai_api_server/auth.py:get_current_user_by_api_key",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/crud.py",
+      "target": "function:webai_api_server/crud.py:create_user",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/crud.py",
+      "target": "function:webai_api_server/crud.py:get_user_by_username",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/crud.py",
+      "target": "function:webai_api_server/crud.py:get_user_by_api_key",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/crud.py",
+      "target": "function:webai_api_server/crud.py:create_automation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/crud.py",
+      "target": "function:webai_api_server/crud.py:get_automation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/crud.py",
+      "target": "function:webai_api_server/crud.py:get_user_automations",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/crud.py",
+      "target": "function:webai_api_server/crud.py:get_template_automations",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/crud.py",
+      "target": "function:webai_api_server/crud.py:update_automation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/crud.py",
+      "target": "function:webai_api_server/crud.py:delete_automation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/crud.py",
+      "target": "function:webai_api_server/crud.py:create_automation_config",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/crud.py",
+      "target": "function:webai_api_server/crud.py:get_automation_config",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/crud.py",
+      "target": "function:webai_api_server/crud.py:update_automation_config",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/crud.py",
+      "target": "function:webai_api_server/crud.py:create_execution",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/crud.py",
+      "target": "function:webai_api_server/crud.py:update_execution",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/crud.py",
+      "target": "function:webai_api_server/crud.py:get_execution",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/crud.py",
+      "target": "function:webai_api_server/crud.py:get_user_executions",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/crud.py",
+      "target": "function:webai_api_server/crud.py:create_schedule",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/crud.py",
+      "target": "function:webai_api_server/crud.py:get_user_schedules",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/crud.py",
+      "target": "function:webai_api_server/crud.py:get_due_schedules",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/crud.py",
+      "target": "function:webai_api_server/crud.py:create_hitl_memory",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/crud.py",
+      "target": "function:webai_api_server/crud.py:get_hitl_memories",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/crud.py",
+      "target": "function:webai_api_server/crud.py:get_or_seed_settings",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/crud.py",
+      "target": "function:webai_api_server/crud.py:upsert_settings",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/database.py",
+      "target": "function:webai_api_server/database.py:normalize_database_url",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/database.py",
+      "target": "function:webai_api_server/database.py:build_engine",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/database.py",
+      "target": "function:webai_api_server/database.py:get_db",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/database.py",
+      "target": "function:webai_api_server/database.py:init_db",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/database.py",
+      "target": "function:webai_api_server/database.py:test_connection",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/encryption.py",
+      "target": "class:webai_api_server/encryption.py:CredentialManager",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/encryption.py",
+      "target": "function:webai_api_server/encryption.py:generate_new_key",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/init_db.py",
+      "target": "function:webai_api_server/init_db.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/log_crud.py",
+      "target": "function:webai_api_server/log_crud.py:create_log_entry",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/log_crud.py",
+      "target": "function:webai_api_server/log_crud.py:create_log_batch",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/log_crud.py",
+      "target": "function:webai_api_server/log_crud.py:get_execution_logs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/log_crud.py",
+      "target": "function:webai_api_server/log_crud.py:delete_old_logs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/log_crud.py",
+      "target": "function:webai_api_server/log_crud.py:cleanup_logs_for_execution",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/log_crud.py",
+      "target": "function:webai_api_server/log_crud.py:get_log_stats",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/add_log_retention_column.py",
+      "target": "file:webai_api_server/database.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_api_server/auth.py",
+      "target": "file:webai_api_server/database.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_api_server/auth.py",
+      "target": "file:webai_api_server/models.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_api_server/crud.py",
+      "target": "file:webai_api_server/auth.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_api_server/crud.py",
+      "target": "file:webai_api_server/encryption.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_api_server/crud.py",
+      "target": "file:webai_api_server/models.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_api_server/crud.py",
+      "target": "file:webai_api_server/schemas.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_api_server/init_db.py",
+      "target": "file:webai_api_server/database.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_api_server/log_crud.py",
+      "target": "file:webai_api_server/log_schemas.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_api_server/log_crud.py",
+      "target": "file:webai_api_server/models.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "function:webai_api_server/add_log_retention_column.py:add_log_retention_column",
+      "target": "function:webai_api_server/database.py:get_db",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/auth.py:authenticate_user",
+      "target": "function:webai_api_server/auth.py:verify_password",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/crud.py:create_user",
+      "target": "function:webai_api_server/auth.py:get_password_hash",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/crud.py:create_user",
+      "target": "function:webai_api_server/auth.py:generate_api_key",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/crud.py:create_user",
+      "target": "class:webai_api_server/models.py:User",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/crud.py:create_automation",
+      "target": "class:webai_api_server/models.py:Automation",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/crud.py:update_automation",
+      "target": "function:webai_api_server/crud.py:get_automation",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/crud.py:create_automation_config",
+      "target": "class:webai_api_server/models.py:AutomationConfig",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/crud.py:create_execution",
+      "target": "class:webai_api_server/models.py:ExecutionHistory",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/crud.py:create_schedule",
+      "target": "class:webai_api_server/models.py:ScheduledRun",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/crud.py:create_hitl_memory",
+      "target": "class:webai_api_server/models.py:HITLMemory",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/crud.py:upsert_settings",
+      "target": "function:webai_api_server/crud.py:get_or_seed_settings",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/database.py:build_engine",
+      "target": "function:webai_api_server/database.py:normalize_database_url",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/init_db.py:main",
+      "target": "function:webai_api_server/database.py:test_connection",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/init_db.py:main",
+      "target": "function:webai_api_server/database.py:init_db",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/log_crud.py:create_log_entry",
+      "target": "class:webai_api_server/models.py:ExecutionLog",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/log_crud.py:create_log_batch",
+      "target": "class:webai_api_server/models.py:ExecutionLog",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "nodes": [
+    {
+      "id": "config:webai_api_server/.dockerignore",
+      "type": "config",
+      "name": ".dockerignore",
+      "filePath": "webai_api_server/.dockerignore",
+      "lineRange": [
+        1,
+        32
+      ],
+      "summary": "Docker build context exclusions omitting virtual environments, caches, graph artifacts, wav/log files, local .env secrets, and SQLite databases.",
+      "tags": [
+        "docker",
+        "dockerignore",
+        "build-config",
+        "security"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "service:webai_api_server/Dockerfile",
+      "type": "service",
+      "name": "Dockerfile",
+      "filePath": "webai_api_server/Dockerfile",
+      "lineRange": [
+        1,
+        23
+      ],
+      "language": "dockerfile",
+      "summary": "Python 3.11-slim container image installing PostgreSQL/ODBC build deps and running the FastAPI API server via uvicorn main:app on port 8000.",
+      "tags": [
+        "docker",
+        "container",
+        "fastapi",
+        "cloud-run"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "config:webai_api_server/.dockerignore",
+      "target": "service:webai_api_server/Dockerfile",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "service:webai_api_server/Dockerfile",
+      "target": "file:webai_api_server/main.py",
+      "type": "deploys",
+      "direction": "forward",
+      "weight": 0.7
+    }
+  ]
+}

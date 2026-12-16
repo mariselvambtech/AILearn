@@ -1,0 +1,414 @@
+{
+  "batchIndex": 9,
+  "nodes": [
+    {
+      "id": "service:.dockerignore",
+      "type": "service",
+      "name": ".dockerignore",
+      "filePath": ".dockerignore",
+      "language": "unknown",
+      "fileCategory": "infra",
+      "summary": "Root Docker build ignore rules excluding virtual environments, Python caches, pytest caches, graphify-out, .env secrets, audio .wav files, logs, sqlite databases, and VCS metadata from container contexts.",
+      "tags": [
+        "docker",
+        "container-build",
+        "security",
+        "ignore-rules"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:CLIENT_DEMO_RUNBOOK.md",
+      "type": "document",
+      "name": "CLIENT_DEMO_RUNBOOK.md",
+      "filePath": "CLIENT_DEMO_RUNBOOK.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "summary": "Production Cloud Run client demo runbook documenting live GCP endpoints, Supabase PgBouncer and Auth architecture, GCS artifacts, 10-minute RBAC/LLM hot-swap/zero-token playback script, and pytest verification commands.",
+      "tags": [
+        "cloud-run",
+        "client-demo",
+        "architecture",
+        "runbook"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:extracted_data.txt",
+      "type": "document",
+      "name": "extracted_data.txt",
+      "filePath": "extracted_data.txt",
+      "language": "txt",
+      "fileCategory": "docs",
+      "summary": "Sample extracted text data log recorded from a Flipkart product page containing extracted_value price metadata and timestamp.",
+      "tags": [
+        "data-extraction",
+        "sample-output",
+        "text-log"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:graphify update.txt",
+      "type": "document",
+      "name": "graphify update.txt",
+      "filePath": "graphify update.txt",
+      "language": "txt",
+      "fileCategory": "docs",
+      "summary": "Command snippet note for refreshing the Graphify AST index and regenerating visual Mermaid diagrams via scripts/graphify_to_mermaid.py.",
+      "tags": [
+        "graphify",
+        "mermaid",
+        "cli-commands",
+        "knowledge-graph"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:implementation_plan.md",
+      "type": "document",
+      "name": "implementation_plan.md",
+      "filePath": "implementation_plan.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "summary": "Completed architectural implementation plan for the WebAI Front-End Automation Dashboard covering port-8080 orchestrator design, REST API contract, CLI refactoring, SPA UI, and QA plan.",
+      "tags": [
+        "implementation-plan",
+        "dashboard",
+        "architecture",
+        "api-contract"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "config:recorded_steps.json",
+      "type": "config",
+      "name": "recorded_steps.json",
+      "filePath": "recorded_steps.json",
+      "language": "json",
+      "fileCategory": "config",
+      "summary": "Sample recorded browser automation steps JSON for a Wikipedia search flow with multi-locator fallback definitions (id, name, label, css, role, text, xpath) and voice context.",
+      "tags": [
+        "recorded-steps",
+        "locators",
+        "automation-recipe",
+        "json-config"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:test.txt",
+      "type": "document",
+      "name": "test.txt",
+      "filePath": "test.txt",
+      "language": "txt",
+      "fileCategory": "docs",
+      "summary": "Minimal sample extracted data log fixture recording a single test_var value from http://localhost:8000.",
+      "tags": [
+        "test-fixture",
+        "data-extraction",
+        "text-log"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:test_output.txt",
+      "type": "document",
+      "name": "test_output.txt",
+      "filePath": "test_output.txt",
+      "language": "txt",
+      "fileCategory": "docs",
+      "summary": "Sample repeated extracted data output log containing multiple price extraction entries from https://example.com.",
+      "tags": [
+        "test-output",
+        "data-extraction",
+        "text-log"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:walkthrough.md",
+      "type": "document",
+      "name": "walkthrough.md",
+      "filePath": "walkthrough.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "summary": "Comprehensive beginner-friendly platform walkthrough explaining the three-component architecture (webai_api_server, webai_local_server, webai_playwright_python), REST/WebSocket flows, self-healing locators, setup, and data extraction.",
+      "tags": [
+        "walkthrough",
+        "onboarding",
+        "architecture",
+        "self-healing"
+      ],
+      "complexity": "complex"
+    }
+  ],
+  "edges": [
+    {
+      "source": "service:.dockerignore",
+      "target": "service:webai_api_server/Dockerfile",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "service:.dockerignore",
+      "target": "service:webai_local_server/Dockerfile",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "service:.dockerignore",
+      "target": "service:webai_playwright_python/Dockerfile",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "service:.dockerignore",
+      "target": "file:webai_local_server/tests/test_phase4_containers_and_cloudrun.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "service:.dockerignore",
+      "target": "file:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:CLIENT_DEMO_RUNBOOK.md",
+      "target": "file:webai_api_server/main.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:CLIENT_DEMO_RUNBOOK.md",
+      "target": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:CLIENT_DEMO_RUNBOOK.md",
+      "target": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:CLIENT_DEMO_RUNBOOK.md",
+      "target": "file:webai_local_server/webai_local_server/vision_llm_router.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:CLIENT_DEMO_RUNBOOK.md",
+      "target": "file:webai_playwright_python/webai_playwright/storage_adapter.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:CLIENT_DEMO_RUNBOOK.md",
+      "target": "file:scripts/deploy_gcp_cloudrun.ps1",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:CLIENT_DEMO_RUNBOOK.md",
+      "target": "file:webai_local_server/tests/test_phase5_enterprise_load_and_demo.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:graphify update.txt",
+      "target": "file:scripts/graphify_to_mermaid.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:implementation_plan.md",
+      "target": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:implementation_plan.md",
+      "target": "file:webai_local_server/webai_dashboard/static/app.js",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:implementation_plan.md",
+      "target": "file:webai_local_server/webai_dashboard/static/index.html",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:implementation_plan.md",
+      "target": "file:webai_playwright_python/run_from_database.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:implementation_plan.md",
+      "target": "file:webai_playwright_python/import_to_database.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:implementation_plan.md",
+      "target": "file:webai_local_server/tests/test_dashboard_api.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:walkthrough.md",
+      "target": "file:webai_api_server/main.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:walkthrough.md",
+      "target": "file:webai_api_server/models.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:walkthrough.md",
+      "target": "file:webai_api_server/crud.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:walkthrough.md",
+      "target": "file:webai_api_server/auth.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:walkthrough.md",
+      "target": "file:webai_api_server/encryption.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:walkthrough.md",
+      "target": "file:webai_api_server/utils.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:walkthrough.md",
+      "target": "file:webai_api_server/database.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:walkthrough.md",
+      "target": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:walkthrough.md",
+      "target": "file:webai_local_server/webai_local_server/server_logger.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:walkthrough.md",
+      "target": "file:webai_playwright_python/record_then_run.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:walkthrough.md",
+      "target": "file:webai_playwright_python/run_from_database.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:walkthrough.md",
+      "target": "file:webai_playwright_python/run_from_task_txt_guided.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:walkthrough.md",
+      "target": "file:webai_playwright_python/import_to_database.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:walkthrough.md",
+      "target": "file:webai_playwright_python/webai_playwright/recorder.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:walkthrough.md",
+      "target": "file:webai_playwright_python/webai_playwright/ai.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:walkthrough.md",
+      "target": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:walkthrough.md",
+      "target": "file:webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:walkthrough.md",
+      "target": "file:webai_playwright_python/webai_playwright/cdp.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:walkthrough.md",
+      "target": "file:webai_playwright_python/webai_playwright/websocket_client.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "projectRoot": "D:\\AI\\AILearn\\WEBAI_AUTOMATION",
+  "batchFiles": [
+    {
+      "path": "webai_playwright_python/run_from_task_txt.py",
+      "language": "python",
+      "sizeLines": 46,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/run_from_task_txt_guided.py",
+      "language": "python",
+      "sizeLines": 61,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/run_skill.py",
+      "language": "python",
+      "sizeLines": 103,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/test_agentic_extraction.py",
+      "language": "python",
+      "sizeLines": 132,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/test_context_elements.py",
+      "language": "python",
+      "sizeLines": 26,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/test_e2e_dropdowns.py",
+      "language": "python",
+      "sizeLines": 42,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/test_multi_tab.py",
+      "language": "python",
+      "sizeLines": 38,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/test_select_smart.py",
+      "language": "python",
+      "sizeLines": 159,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/test_webai.py",
+      "language": "python",
+      "sizeLines": 271,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/__init__.py",
+      "language": "python",
+      "sizeLines": 5,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/ai.py",
+      "language": "python",
+      "sizeLines": 525,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/cdp.py",
+      "language": "python",
+      "sizeLines": 331,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/config.py",
+      "language": "python",
+      "sizeLines": 63,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "language": "python",
+      "sizeLines": 730,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/meta.py",
+      "language": "python",
+      "sizeLines": 35,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/playwright_actions.py",
+      "language": "python",
+      "sizeLines": 692,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/skill_executor.py",
+      "language": "python",
+      "sizeLines": 548,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/websocket_client.py",
+      "language": "python",
+      "sizeLines": 113,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "webai_playwright_python/run_from_task_txt.py": [
+      "webai_playwright_python/webai_playwright/__init__.py",
+      "webai_playwright_python/webai_playwright/ai.py"
+    ],
+    "webai_playwright_python/run_from_task_txt_guided.py": [
+      "webai_playwright_python/webai_playwright/__init__.py",
+      "webai_playwright_python/webai_playwright/ai.py",
+      "webai_playwright_python/webai_playwright/skill_executor.py"
+    ],
+    "webai_playwright_python/run_skill.py": [
+      "webai_playwright_python/webai_playwright/skill_executor.py"
+    ],
+    "webai_playwright_python/test_agentic_extraction.py": [
+      "webai_playwright_python/webai_playwright/ai.py",
+      "webai_playwright_python/webai_playwright/playwright_actions.py"
+    ],
+    "webai_playwright_python/test_context_elements.py": [
+      "webai_playwright_python/webai_playwright/__init__.py",
+      "webai_playwright_python/webai_playwright/playwright_actions.py"
+    ],
+    "webai_playwright_python/test_e2e_dropdowns.py": [
+      "webai_playwright_python/webai_playwright/playwright_actions.py"
+    ],
+    "webai_playwright_python/test_multi_tab.py": [
+      "webai_playwright_python/webai_playwright/ai.py"
+    ],
+    "webai_playwright_python/test_select_smart.py": [
+      "webai_playwright_python/webai_playwright/playwright_actions.py"
+    ],
+    "webai_playwright_python/test_webai.py": [
+      "webai_playwright_python/webai_playwright/__init__.py",
+      "webai_playwright_python/webai_playwright/config.py",
+      "webai_playwright_python/webai_playwright/playwright_actions.py"
+    ],
+    "webai_playwright_python/webai_playwright/__init__.py": [],
+    "webai_playwright_python/webai_playwright/ai.py": [
+      "webai_playwright_python/webai_playwright/cdp.py",
+      "webai_playwright_python/webai_playwright/config.py",
+      "webai_playwright_python/webai_playwright/meta.py",
+      "webai_playwright_python/webai_playwright/playwright_actions.py",
+      "webai_playwright_python/webai_playwright/websocket_client.py"
+    ],
+    "webai_playwright_python/webai_playwright/cdp.py": [
+      "webai_playwright_python/webai_playwright/config.py"
+    ],
+    "webai_playwright_python/webai_playwright/config.py": [],
+    "webai_playwright_python/webai_playwright/fallback_helpers.py": [],
+    "webai_playwright_python/webai_playwright/meta.py": [],
+    "webai_playwright_python/webai_playwright/playwright_actions.py": [
+      "webai_playwright_python/webai_playwright/cdp.py",
+      "webai_playwright_python/webai_playwright/fallback_helpers.py"
+    ],
+    "webai_playwright_python/webai_playwright/skill_executor.py": [
+      "webai_playwright_python/webai_playwright/fallback_helpers.py"
+    ],
+    "webai_playwright_python/webai_playwright/websocket_client.py": [
+      "webai_playwright_python/webai_playwright/config.py"
+    ]
+  }
+}

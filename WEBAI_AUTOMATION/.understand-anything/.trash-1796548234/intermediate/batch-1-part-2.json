@@ -1,0 +1,1607 @@
+{
+  "nodes": [
+    {
+      "id": "file:webai_api_server/main.py",
+      "type": "file",
+      "name": "main.py",
+      "filePath": "webai_api_server/main.py",
+      "lineRange": [
+        1,
+        762
+      ],
+      "language": "python",
+      "summary": "FastAPI application entry point exposing REST endpoints for auth, automations, configs, executions, schedules, logs, HITL memory, and settings.",
+      "tags": [
+        "fastapi",
+        "rest-api",
+        "entrypoint",
+        "rate-limiting",
+        "cors"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_api_server/main.py:startup",
+      "type": "function",
+      "name": "startup",
+      "filePath": "webai_api_server/main.py",
+      "lineRange": [
+        58,
+        73
+      ],
+      "summary": "FastAPI startup hook verifying database connectivity.",
+      "tags": [
+        "fastapi",
+        "startup",
+        "health-check"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/main.py:root",
+      "type": "function",
+      "name": "root",
+      "filePath": "webai_api_server/main.py",
+      "lineRange": [
+        77,
+        88
+      ],
+      "summary": "GET / endpoint returning service status and version metadata.",
+      "tags": [
+        "fastapi",
+        "health-check",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/main.py:health_check",
+      "type": "function",
+      "name": "health_check",
+      "filePath": "webai_api_server/main.py",
+      "lineRange": [
+        92,
+        113
+      ],
+      "summary": "GET /health endpoint checking live DB query execution and encryption configuration.",
+      "tags": [
+        "fastapi",
+        "health-check",
+        "diagnostics"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/main.py:register_user",
+      "type": "function",
+      "name": "register_user",
+      "filePath": "webai_api_server/main.py",
+      "lineRange": [
+        119,
+        137
+      ],
+      "summary": "POST /auth/register endpoint creating a new user account and returning UserResponse.",
+      "tags": [
+        "fastapi",
+        "authentication",
+        "registration"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/main.py:login",
+      "type": "function",
+      "name": "login",
+      "filePath": "webai_api_server/main.py",
+      "lineRange": [
+        141,
+        167
+      ],
+      "summary": "POST /auth/login endpoint authenticating credentials and returning JWT token plus API key.",
+      "tags": [
+        "fastapi",
+        "authentication",
+        "login"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/main.py:create_automation",
+      "type": "function",
+      "name": "create_automation",
+      "filePath": "webai_api_server/main.py",
+      "lineRange": [
+        173,
+        185
+      ],
+      "summary": "POST /automations endpoint saving a new automation recording.",
+      "tags": [
+        "fastapi",
+        "automation",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/main.py:list_automations",
+      "type": "function",
+      "name": "list_automations",
+      "filePath": "webai_api_server/main.py",
+      "lineRange": [
+        189,
+        201
+      ],
+      "summary": "GET /automations endpoint listing paginated automations owned by the current user.",
+      "tags": [
+        "fastapi",
+        "automation",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/main.py:get_automation",
+      "type": "function",
+      "name": "get_automation",
+      "filePath": "webai_api_server/main.py",
+      "lineRange": [
+        205,
+        222
+      ],
+      "summary": "GET /automations/{automation_id} endpoint returning an automation and its steps.",
+      "tags": [
+        "fastapi",
+        "automation",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/main.py:update_automation",
+      "type": "function",
+      "name": "update_automation",
+      "filePath": "webai_api_server/main.py",
+      "lineRange": [
+        226,
+        244
+      ],
+      "summary": "PUT /automations/{automation_id} endpoint updating an existing automation.",
+      "tags": [
+        "fastapi",
+        "automation",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/main.py:delete_automation",
+      "type": "function",
+      "name": "delete_automation",
+      "filePath": "webai_api_server/main.py",
+      "lineRange": [
+        248,
+        265
+      ],
+      "summary": "DELETE /automations/{automation_id} endpoint deleting a user-owned automation.",
+      "tags": [
+        "fastapi",
+        "automation",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/main.py:list_templates",
+      "type": "function",
+      "name": "list_templates",
+      "filePath": "webai_api_server/main.py",
+      "lineRange": [
+        271,
+        281
+      ],
+      "summary": "GET /templates endpoint listing public template automations.",
+      "tags": [
+        "fastapi",
+        "templates",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/main.py:create_config",
+      "type": "function",
+      "name": "create_config",
+      "filePath": "webai_api_server/main.py",
+      "lineRange": [
+        287,
+        298
+      ],
+      "summary": "POST /configs endpoint creating variable and encrypted secret configuration for an automation.",
+      "tags": [
+        "fastapi",
+        "configuration",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/main.py:get_automation_config",
+      "type": "function",
+      "name": "get_automation_config",
+      "filePath": "webai_api_server/main.py",
+      "lineRange": [
+        302,
+        319
+      ],
+      "summary": "GET /configs/{automation_id} endpoint returning the active config for an automation.",
+      "tags": [
+        "fastapi",
+        "configuration",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/main.py:update_config",
+      "type": "function",
+      "name": "update_config",
+      "filePath": "webai_api_server/main.py",
+      "lineRange": [
+        323,
+        341
+      ],
+      "summary": "PUT /configs/{config_id} endpoint updating an automation configuration.",
+      "tags": [
+        "fastapi",
+        "configuration",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/main.py:execute_automation",
+      "type": "function",
+      "name": "execute_automation",
+      "filePath": "webai_api_server/main.py",
+      "lineRange": [
+        347,
+        378
+      ],
+      "summary": "POST /automations/{automation_id}/execute endpoint validating config and creating an execution record.",
+      "tags": [
+        "fastapi",
+        "execution",
+        "endpoint"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/main.py:get_execution_steps",
+      "type": "function",
+      "name": "get_execution_steps",
+      "filePath": "webai_api_server/main.py",
+      "lineRange": [
+        382,
+        432
+      ],
+      "summary": "GET /executions/{execution_id}/steps endpoint decrypting secrets and substituting variables into steps.",
+      "tags": [
+        "fastapi",
+        "execution",
+        "variable-substitution"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/main.py:update_execution_status",
+      "type": "function",
+      "name": "update_execution_status",
+      "filePath": "webai_api_server/main.py",
+      "lineRange": [
+        436,
+        464
+      ],
+      "summary": "PUT /executions/{execution_id}/status endpoint recording execution completion status and metrics.",
+      "tags": [
+        "fastapi",
+        "execution",
+        "endpoint"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/main.py:list_executions",
+      "type": "function",
+      "name": "list_executions",
+      "filePath": "webai_api_server/main.py",
+      "lineRange": [
+        468,
+        480
+      ],
+      "summary": "GET /executions endpoint listing execution history for the current user.",
+      "tags": [
+        "fastapi",
+        "execution",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/main.py:get_execution",
+      "type": "function",
+      "name": "get_execution",
+      "filePath": "webai_api_server/main.py",
+      "lineRange": [
+        484,
+        501
+      ],
+      "summary": "GET /executions/{execution_id} endpoint fetching details of a specific execution.",
+      "tags": [
+        "fastapi",
+        "execution",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/main.py:create_schedule",
+      "type": "function",
+      "name": "create_schedule",
+      "filePath": "webai_api_server/main.py",
+      "lineRange": [
+        507,
+        524
+      ],
+      "summary": "POST /schedules endpoint creating a recurring cron schedule for an automation.",
+      "tags": [
+        "fastapi",
+        "scheduling",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/main.py:create_log",
+      "type": "function",
+      "name": "create_log",
+      "filePath": "webai_api_server/main.py",
+      "lineRange": [
+        541,
+        561
+      ],
+      "summary": "POST /executions/{execution_id}/logs endpoint storing a single execution log entry.",
+      "tags": [
+        "fastapi",
+        "logging",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/main.py:create_log_batch",
+      "type": "function",
+      "name": "create_log_batch",
+      "filePath": "webai_api_server/main.py",
+      "lineRange": [
+        565,
+        585
+      ],
+      "summary": "POST /executions/{execution_id}/logs/batch endpoint storing a batch of execution logs.",
+      "tags": [
+        "fastapi",
+        "logging",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/main.py:get_execution_logs",
+      "type": "function",
+      "name": "get_execution_logs",
+      "filePath": "webai_api_server/main.py",
+      "lineRange": [
+        589,
+        615
+      ],
+      "summary": "GET /executions/{execution_id}/logs endpoint querying filtered logs for an execution.",
+      "tags": [
+        "fastapi",
+        "logging",
+        "endpoint"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/main.py:get_log_stats",
+      "type": "function",
+      "name": "get_log_stats",
+      "filePath": "webai_api_server/main.py",
+      "lineRange": [
+        619,
+        638
+      ],
+      "summary": "GET /executions/{execution_id}/logs/stats endpoint returning log level counts.",
+      "tags": [
+        "fastapi",
+        "logging",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/main.py:cleanup_old_logs",
+      "type": "function",
+      "name": "cleanup_old_logs",
+      "filePath": "webai_api_server/main.py",
+      "lineRange": [
+        642,
+        659
+      ],
+      "summary": "DELETE /logs/cleanup endpoint deleting logs older than the retention window.",
+      "tags": [
+        "fastapi",
+        "logging",
+        "retention"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/main.py:import_recording",
+      "type": "function",
+      "name": "import_recording",
+      "filePath": "webai_api_server/main.py",
+      "lineRange": [
+        665,
+        693
+      ],
+      "summary": "POST /import-recording endpoint importing recorded_steps.json payloads as an automation.",
+      "tags": [
+        "fastapi",
+        "import",
+        "automation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/main.py:save_hitl_memory_endpoint",
+      "type": "function",
+      "name": "save_hitl_memory_endpoint",
+      "filePath": "webai_api_server/main.py",
+      "lineRange": [
+        699,
+        709
+      ],
+      "summary": "POST /hitl-memory endpoint storing a learned HITL recovery memory.",
+      "tags": [
+        "fastapi",
+        "hitl-memory",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/main.py:get_hitl_memories_endpoint",
+      "type": "function",
+      "name": "get_hitl_memories_endpoint",
+      "filePath": "webai_api_server/main.py",
+      "lineRange": [
+        713,
+        723
+      ],
+      "summary": "GET /hitl-memory endpoint querying learned HITL recovery memories for a URL.",
+      "tags": [
+        "fastapi",
+        "hitl-memory",
+        "endpoint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_api_server/migrate_hitl_memory.py",
+      "type": "file",
+      "name": "migrate_hitl_memory.py",
+      "filePath": "webai_api_server/migrate_hitl_memory.py",
+      "lineRange": [
+        1,
+        46
+      ],
+      "language": "python",
+      "summary": "Non-destructive migration script creating the hitl_learned_memory table and IST computed timestamp column.",
+      "tags": [
+        "database",
+        "migration",
+        "hitl-memory",
+        "schema"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/migrate_hitl_memory.py:migrate_hitl_memory",
+      "type": "function",
+      "name": "migrate_hitl_memory",
+      "filePath": "webai_api_server/migrate_hitl_memory.py",
+      "lineRange": [
+        9,
+        42
+      ],
+      "summary": "Create the hitl_learned_memory table non-destructively and add created_at_ist computed column on MSSQL.",
+      "tags": [
+        "migration",
+        "hitl-memory",
+        "database"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:webai_api_server/migrate_indexes.py",
+      "type": "file",
+      "name": "migrate_indexes.py",
+      "filePath": "webai_api_server/migrate_indexes.py",
+      "lineRange": [
+        1,
+        71
+      ],
+      "language": "python",
+      "summary": "Idempotent SQL Server index migration script adding performance indexes on execution_logs and execution_history.",
+      "tags": [
+        "database",
+        "migration",
+        "indexes",
+        "performance"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/migrate_indexes.py:migrate_indexes",
+      "type": "function",
+      "name": "migrate_indexes",
+      "filePath": "webai_api_server/migrate_indexes.py",
+      "lineRange": [
+        16,
+        67
+      ],
+      "summary": "Create IX_execution_logs_execution_id and IX_execution_history_automation_id indexes if absent.",
+      "tags": [
+        "migration",
+        "indexes",
+        "sql-server"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:webai_api_server/migrate_ist_and_automation_id.py",
+      "type": "file",
+      "name": "migrate_ist_and_automation_id.py",
+      "filePath": "webai_api_server/migrate_ist_and_automation_id.py",
+      "lineRange": [
+        1,
+        120
+      ],
+      "language": "python",
+      "summary": "Schema migration script adding IST computed timestamp columns and an indexed automation_id foreign key to execution_logs.",
+      "tags": [
+        "database",
+        "migration",
+        "timezone",
+        "schema"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/migrate_ist_and_automation_id.py:migrate_database",
+      "type": "function",
+      "name": "migrate_database",
+      "filePath": "webai_api_server/migrate_ist_and_automation_id.py",
+      "lineRange": [
+        7,
+        117
+      ],
+      "summary": "Add IST computed columns and backfill/index automation_id on execution_logs.",
+      "tags": [
+        "migration",
+        "timezone",
+        "schema"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:webai_api_server/models.py",
+      "type": "file",
+      "name": "models.py",
+      "filePath": "webai_api_server/models.py",
+      "lineRange": [
+        1,
+        342
+      ],
+      "language": "python",
+      "summary": "SQLAlchemy ORM model definitions for users, automations, configs, executions, logs, schedules, HITL memories, and system settings.",
+      "tags": [
+        "sqlalchemy",
+        "orm-models",
+        "database",
+        "schema"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:webai_api_server/models.py:User",
+      "type": "class",
+      "name": "User",
+      "filePath": "webai_api_server/models.py",
+      "lineRange": [
+        48,
+        76
+      ],
+      "summary": "SQLAlchemy ORM model representing a platform user with hashed credentials, API key, and relationships.",
+      "tags": [
+        "sqlalchemy",
+        "orm-model",
+        "user"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:webai_api_server/models.py:Automation",
+      "type": "class",
+      "name": "Automation",
+      "filePath": "webai_api_server/models.py",
+      "lineRange": [
+        79,
+        120
+      ],
+      "summary": "SQLAlchemy ORM model storing recorded automation workflows, steps JSON, and template metadata.",
+      "tags": [
+        "sqlalchemy",
+        "orm-model",
+        "automation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:webai_api_server/models.py:AutomationConfig",
+      "type": "class",
+      "name": "AutomationConfig",
+      "filePath": "webai_api_server/models.py",
+      "lineRange": [
+        123,
+        165
+      ],
+      "summary": "SQLAlchemy ORM model storing per-user automation variables, encrypted secrets, and log retention policy.",
+      "tags": [
+        "sqlalchemy",
+        "orm-model",
+        "configuration"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:webai_api_server/models.py:ExecutionHistory",
+      "type": "class",
+      "name": "ExecutionHistory",
+      "filePath": "webai_api_server/models.py",
+      "lineRange": [
+        168,
+        212
+      ],
+      "summary": "SQLAlchemy ORM model tracking automation run status, timestamps, step counts, and extracted output.",
+      "tags": [
+        "sqlalchemy",
+        "orm-model",
+        "execution"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:webai_api_server/models.py:ExecutionLog",
+      "type": "class",
+      "name": "ExecutionLog",
+      "filePath": "webai_api_server/models.py",
+      "lineRange": [
+        215,
+        253
+      ],
+      "summary": "SQLAlchemy ORM model storing timestamped execution log entries and JSON metadata.",
+      "tags": [
+        "sqlalchemy",
+        "orm-model",
+        "logging"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:webai_api_server/models.py:ScheduledRun",
+      "type": "class",
+      "name": "ScheduledRun",
+      "filePath": "webai_api_server/models.py",
+      "lineRange": [
+        256,
+        289
+      ],
+      "summary": "SQLAlchemy ORM model storing cron schedules, active flags, and next/last run timestamps.",
+      "tags": [
+        "sqlalchemy",
+        "orm-model",
+        "scheduling"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:webai_api_server/models.py:HITLMemory",
+      "type": "class",
+      "name": "HITLMemory",
+      "filePath": "webai_api_server/models.py",
+      "lineRange": [
+        292,
+        323
+      ],
+      "summary": "SQLAlchemy ORM model storing Human-in-the-Loop learned recovery steps, domain patterns, and voice/DOM context.",
+      "tags": [
+        "sqlalchemy",
+        "orm-model",
+        "hitl-memory"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/models.py:_ist_column",
+      "type": "function",
+      "name": "_ist_column",
+      "filePath": "webai_api_server/models.py",
+      "lineRange": [
+        32,
+        45
+      ],
+      "summary": "Helper creating a dialect-aware IST timestamp column (MSSQL computed DATEADD or nullable DateTime).",
+      "tags": [
+        "sqlalchemy",
+        "timezone",
+        "column-helper"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_api_server/schemas.py",
+      "type": "file",
+      "name": "schemas.py",
+      "filePath": "webai_api_server/schemas.py",
+      "lineRange": [
+        1,
+        218
+      ],
+      "language": "python",
+      "summary": "Pydantic validation and serialization schemas for users, automations, configs, executions, schedules, HITL memory, and system settings.",
+      "tags": [
+        "pydantic",
+        "schemas",
+        "validation",
+        "rest-api"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:webai_api_server/utils.py",
+      "type": "file",
+      "name": "utils.py",
+      "filePath": "webai_api_server/utils.py",
+      "lineRange": [
+        1,
+        134
+      ],
+      "language": "python",
+      "summary": "Placeholder template utilities for extracting, validating, merging secrets with, and substituting {{variable}} tokens in automation steps.",
+      "tags": [
+        "utilities",
+        "templating",
+        "variables",
+        "secrets"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/utils.py:substitute_variables",
+      "type": "function",
+      "name": "substitute_variables",
+      "filePath": "webai_api_server/utils.py",
+      "lineRange": [
+        25,
+        65
+      ],
+      "summary": "Replace {{variable_name}} placeholders in steps JSON with typed config values.",
+      "tags": [
+        "templating",
+        "variables",
+        "substitution"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/utils.py:extract_variables_from_steps",
+      "type": "function",
+      "name": "extract_variables_from_steps",
+      "filePath": "webai_api_server/utils.py",
+      "lineRange": [
+        68,
+        89
+      ],
+      "summary": "Extract unique {{variable_name}} placeholder names referenced inside steps JSON.",
+      "tags": [
+        "templating",
+        "variables",
+        "extraction"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/utils.py:validate_config_variables",
+      "type": "function",
+      "name": "validate_config_variables",
+      "filePath": "webai_api_server/utils.py",
+      "lineRange": [
+        92,
+        118
+      ],
+      "summary": "Check whether all required step placeholders are provided in config variables.",
+      "tags": [
+        "templating",
+        "validation",
+        "configuration"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/utils.py:merge_secrets_with_variables",
+      "type": "function",
+      "name": "merge_secrets_with_variables",
+      "filePath": "webai_api_server/utils.py",
+      "lineRange": [
+        121,
+        134
+      ],
+      "summary": "Combine plain config variables and decrypted secrets with secrets taking precedence.",
+      "tags": [
+        "templating",
+        "secrets",
+        "configuration"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_api_server/view_database.py",
+      "type": "file",
+      "name": "view_database.py",
+      "filePath": "webai_api_server/view_database.py",
+      "lineRange": [
+        1,
+        59
+      ],
+      "language": "python",
+      "summary": "Diagnostic CLI script printing a summary of users, automations, recent executions, and recent logs from the database.",
+      "tags": [
+        "database",
+        "diagnostics",
+        "cli",
+        "inspection"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/view_database.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "webai_api_server/view_database.py",
+      "lineRange": [
+        11,
+        56
+      ],
+      "summary": "Query and print counts and previews of users, automations, recent executions, and logs.",
+      "tags": [
+        "diagnostics",
+        "database",
+        "cli"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "function:webai_api_server/main.py:startup",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "function:webai_api_server/main.py:root",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "function:webai_api_server/main.py:health_check",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "function:webai_api_server/main.py:register_user",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "function:webai_api_server/main.py:login",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "function:webai_api_server/main.py:create_automation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "function:webai_api_server/main.py:list_automations",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "function:webai_api_server/main.py:get_automation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "function:webai_api_server/main.py:update_automation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "function:webai_api_server/main.py:delete_automation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "function:webai_api_server/main.py:list_templates",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "function:webai_api_server/main.py:create_config",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "function:webai_api_server/main.py:get_automation_config",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "function:webai_api_server/main.py:update_config",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "function:webai_api_server/main.py:execute_automation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "function:webai_api_server/main.py:get_execution_steps",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "function:webai_api_server/main.py:update_execution_status",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "function:webai_api_server/main.py:list_executions",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "function:webai_api_server/main.py:get_execution",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "function:webai_api_server/main.py:create_schedule",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "function:webai_api_server/main.py:create_log",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "function:webai_api_server/main.py:create_log_batch",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "function:webai_api_server/main.py:get_execution_logs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "function:webai_api_server/main.py:get_log_stats",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "function:webai_api_server/main.py:cleanup_old_logs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "function:webai_api_server/main.py:import_recording",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "function:webai_api_server/main.py:save_hitl_memory_endpoint",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "function:webai_api_server/main.py:get_hitl_memories_endpoint",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/migrate_hitl_memory.py",
+      "target": "function:webai_api_server/migrate_hitl_memory.py:migrate_hitl_memory",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/migrate_indexes.py",
+      "target": "function:webai_api_server/migrate_indexes.py:migrate_indexes",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/migrate_ist_and_automation_id.py",
+      "target": "function:webai_api_server/migrate_ist_and_automation_id.py:migrate_database",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/models.py",
+      "target": "class:webai_api_server/models.py:User",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/models.py",
+      "target": "class:webai_api_server/models.py:Automation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/models.py",
+      "target": "class:webai_api_server/models.py:AutomationConfig",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/models.py",
+      "target": "class:webai_api_server/models.py:ExecutionHistory",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/models.py",
+      "target": "class:webai_api_server/models.py:ExecutionLog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/models.py",
+      "target": "class:webai_api_server/models.py:ScheduledRun",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/models.py",
+      "target": "class:webai_api_server/models.py:HITLMemory",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/models.py",
+      "target": "function:webai_api_server/models.py:_ist_column",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/utils.py",
+      "target": "function:webai_api_server/utils.py:substitute_variables",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/utils.py",
+      "target": "function:webai_api_server/utils.py:extract_variables_from_steps",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/utils.py",
+      "target": "function:webai_api_server/utils.py:validate_config_variables",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/utils.py",
+      "target": "function:webai_api_server/utils.py:merge_secrets_with_variables",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/view_database.py",
+      "target": "function:webai_api_server/view_database.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "file:webai_api_server/auth.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "file:webai_api_server/crud.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "file:webai_api_server/database.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "file:webai_api_server/encryption.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "file:webai_api_server/log_crud.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "file:webai_api_server/log_schemas.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "file:webai_api_server/models.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "file:webai_api_server/schemas.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "file:webai_api_server/utils.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_api_server/migrate_hitl_memory.py",
+      "target": "file:webai_api_server/database.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_api_server/migrate_hitl_memory.py",
+      "target": "file:webai_api_server/models.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_api_server/migrate_indexes.py",
+      "target": "file:webai_api_server/database.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_api_server/migrate_ist_and_automation_id.py",
+      "target": "file:webai_api_server/database.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_api_server/models.py",
+      "target": "file:webai_api_server/database.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_api_server/view_database.py",
+      "target": "file:webai_api_server/database.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_api_server/view_database.py",
+      "target": "file:webai_api_server/models.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "function:webai_api_server/main.py:startup",
+      "target": "function:webai_api_server/database.py:test_connection",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:register_user",
+      "target": "function:webai_api_server/crud.py:get_user_by_username",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:register_user",
+      "target": "function:webai_api_server/crud.py:create_user",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:login",
+      "target": "function:webai_api_server/auth.py:authenticate_user",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:login",
+      "target": "function:webai_api_server/auth.py:create_access_token",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:create_automation",
+      "target": "function:webai_api_server/crud.py:create_automation",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:list_automations",
+      "target": "function:webai_api_server/crud.py:get_user_automations",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:get_automation",
+      "target": "function:webai_api_server/crud.py:get_automation",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:update_automation",
+      "target": "function:webai_api_server/crud.py:update_automation",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:delete_automation",
+      "target": "function:webai_api_server/crud.py:delete_automation",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:list_templates",
+      "target": "function:webai_api_server/crud.py:get_template_automations",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:create_config",
+      "target": "function:webai_api_server/crud.py:create_automation_config",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:get_automation_config",
+      "target": "function:webai_api_server/crud.py:get_automation_config",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:update_config",
+      "target": "function:webai_api_server/crud.py:update_automation_config",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:execute_automation",
+      "target": "function:webai_api_server/crud.py:get_automation",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:execute_automation",
+      "target": "function:webai_api_server/crud.py:get_automation_config",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:execute_automation",
+      "target": "function:webai_api_server/crud.py:create_execution",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:get_execution_steps",
+      "target": "function:webai_api_server/crud.py:get_automation",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:get_execution_steps",
+      "target": "function:webai_api_server/crud.py:get_automation_config",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:get_execution_steps",
+      "target": "function:webai_api_server/utils.py:substitute_variables",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:update_execution_status",
+      "target": "function:webai_api_server/crud.py:update_execution",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:list_executions",
+      "target": "function:webai_api_server/crud.py:get_user_executions",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:get_execution",
+      "target": "function:webai_api_server/crud.py:get_execution",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:create_schedule",
+      "target": "function:webai_api_server/crud.py:create_schedule",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:create_log",
+      "target": "function:webai_api_server/crud.py:get_execution",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:create_log",
+      "target": "function:webai_api_server/log_crud.py:create_log_entry",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:create_log_batch",
+      "target": "function:webai_api_server/crud.py:get_execution",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:create_log_batch",
+      "target": "function:webai_api_server/log_crud.py:create_log_batch",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:get_execution_logs",
+      "target": "function:webai_api_server/crud.py:get_execution",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:get_execution_logs",
+      "target": "function:webai_api_server/log_crud.py:get_execution_logs",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:get_log_stats",
+      "target": "function:webai_api_server/crud.py:get_execution",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:get_log_stats",
+      "target": "function:webai_api_server/log_crud.py:get_log_stats",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:cleanup_old_logs",
+      "target": "function:webai_api_server/log_crud.py:delete_old_logs",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:import_recording",
+      "target": "function:webai_api_server/crud.py:create_automation",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:save_hitl_memory_endpoint",
+      "target": "function:webai_api_server/crud.py:create_hitl_memory",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/main.py:get_hitl_memories_endpoint",
+      "target": "function:webai_api_server/crud.py:get_hitl_memories",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/migrate_hitl_memory.py:migrate_hitl_memory",
+      "target": "function:webai_api_server/database.py:get_db",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/migrate_indexes.py:migrate_indexes",
+      "target": "function:webai_api_server/database.py:get_db",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/migrate_ist_and_automation_id.py:migrate_database",
+      "target": "function:webai_api_server/database.py:get_db",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_api_server/utils.py:validate_config_variables",
+      "target": "function:webai_api_server/utils.py:extract_variables_from_steps",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

@@ -1,0 +1,648 @@
+{
+  "batchIndex": 10,
+  "nodes": [
+    {
+      "id": "document:memory-bank/AI_RULES.md",
+      "type": "document",
+      "name": "AI_RULES.md",
+      "filePath": "memory-bank/AI_RULES.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "summary": "Mandatory AI assistant core rules and operational Vibe coding protocol governing documentation sync, Graphify/Mermaid updates, TDVC testing, plugin isolation, strict prompting contracts, and E2E self-healing loops.",
+      "tags": [
+        "ai-rules",
+        "tdvc",
+        "graphify",
+        "plugin-architecture"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:memory-bank/activeContext.md",
+      "type": "document",
+      "name": "activeContext.md",
+      "filePath": "memory-bank/activeContext.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "summary": "Chronological active session log tracking implementation phases 1-31 and Enterprise Cloud Phases 1-5 including Supabase PgBouncer, Corporate SSO/RBAC, GCS StorageAdapter, VisionLLMRouter, Cloud Run Dockerfiles, and autonomous prompt execution.",
+      "tags": [
+        "active-context",
+        "session-log",
+        "enterprise-cloud",
+        "roadmap"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "document:memory-bank/decisionLog.md",
+      "type": "document",
+      "name": "decisionLog.md",
+      "filePath": "memory-bank/decisionLog.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "summary": "Architectural decision log recording Decisions 1-31 with context, alternatives, rationale, and impact across multi-locator fallback, LLM bypass, Fernet encryption, dashboard orchestration, HITL learned memory, Supabase, and Cloud Run.",
+      "tags": [
+        "decision-log",
+        "architecture",
+        "tradeoffs",
+        "design-rationale"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "document:memory-bank/how_to_run.md",
+      "type": "document",
+      "name": "how_to_run.md",
+      "filePath": "memory-bank/how_to_run.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "summary": "Operational runbook detailing terminal commands to launch the API server, AI WebSocket server, Ollama, Dashboard UI, client scripts, autonomous runner, and Graphify/Mermaid diagram updates.",
+      "tags": [
+        "runbook",
+        "local-setup",
+        "cli-commands",
+        "startup-guide"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:memory-bank/productContext.md",
+      "type": "document",
+      "name": "productContext.md",
+      "filePath": "memory-bank/productContext.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "summary": "Product context explaining why WebAI exists, problems solved compared to UiPath, target user personas, competitive positioning, and end-to-end user flows for recording, AI execution, and scraping.",
+      "tags": [
+        "product-context",
+        "personas",
+        "user-flows",
+        "positioning"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:memory-bank/progress.md",
+      "type": "document",
+      "name": "progress.md",
+      "filePath": "memory-bank/progress.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "summary": "Project progress tracker summarizing feature implementation status, completed milestones 1-10, known issues, test coverage across API and Playwright suites, and remaining priorities.",
+      "tags": [
+        "progress",
+        "milestones",
+        "test-coverage",
+        "known-issues"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:memory-bank/projectbrief.md",
+      "type": "document",
+      "name": "projectbrief.md",
+      "filePath": "memory-bank/projectbrief.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "summary": "High-level project brief defining WebAI's core purpose, goals, in-scope and out-of-scope features, target users, success criteria, and top-level directory layout.",
+      "tags": [
+        "project-brief",
+        "scope",
+        "requirements",
+        "overview"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:memory-bank/systemPatterns.md",
+      "type": "document",
+      "name": "systemPatterns.md",
+      "filePath": "memory-bank/systemPatterns.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "summary": "Technical architecture reference detailing component communication (WebSocket/REST), 10 core design patterns, critical execution paths, database ER schema, key file locations, supported actions, and anti-loop/HITL patterns.",
+      "tags": [
+        "system-patterns",
+        "architecture",
+        "design-patterns",
+        "er-diagram"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "document:memory-bank/techContext.md",
+      "type": "document",
+      "name": "techContext.md",
+      "filePath": "memory-bank/techContext.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "summary": "Technical stack specification listing Python/FastAPI/SQLAlchemy/Playwright versions, service ports, environment variables, package dependencies, setup instructions, test files, and migration scripts.",
+      "tags": [
+        "tech-stack",
+        "environment-variables",
+        "dependencies",
+        "ports"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "document:memory-bank/AI_RULES.md",
+      "target": "file:scripts/graphify_to_mermaid.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/AI_RULES.md",
+      "target": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/AI_RULES.md",
+      "target": "file:webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/AI_RULES.md",
+      "target": "file:webai_playwright_python/webai_playwright/recorder.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/activeContext.md",
+      "target": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/activeContext.md",
+      "target": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/activeContext.md",
+      "target": "file:webai_local_server/webai_local_server/vision_llm_router.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/activeContext.md",
+      "target": "file:webai_api_server/main.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/activeContext.md",
+      "target": "file:webai_api_server/database.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/activeContext.md",
+      "target": "file:webai_api_server/models.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/activeContext.md",
+      "target": "file:webai_api_server/crud.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/activeContext.md",
+      "target": "file:webai_playwright_python/webai_playwright/storage_adapter.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/activeContext.md",
+      "target": "file:webai_playwright_python/webai_playwright/skill_executor.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/activeContext.md",
+      "target": "file:webai_playwright_python/webai_playwright/plugins/hitl_plugin.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/activeContext.md",
+      "target": "file:webai_playwright_python/run_autonomous.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/activeContext.md",
+      "target": "service:webai_local_server/Dockerfile",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/decisionLog.md",
+      "target": "file:webai_playwright_python/webai_playwright/recorder.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/decisionLog.md",
+      "target": "file:webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/decisionLog.md",
+      "target": "file:webai_api_server/encryption.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/decisionLog.md",
+      "target": "file:webai_api_server/database.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/decisionLog.md",
+      "target": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/decisionLog.md",
+      "target": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/decisionLog.md",
+      "target": "file:webai_local_server/webai_local_server/vision_llm_router.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/decisionLog.md",
+      "target": "file:webai_playwright_python/webai_playwright/storage_adapter.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/decisionLog.md",
+      "target": "file:webai_playwright_python/webai_playwright/skill_synthesizer.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/how_to_run.md",
+      "target": "file:webai_api_server/run.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/how_to_run.md",
+      "target": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/how_to_run.md",
+      "target": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/how_to_run.md",
+      "target": "file:webai_playwright_python/record_then_run.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/how_to_run.md",
+      "target": "file:webai_playwright_python/import_to_database.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/how_to_run.md",
+      "target": "file:webai_playwright_python/run_from_database.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/how_to_run.md",
+      "target": "file:webai_playwright_python/run_from_task_txt_guided.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/how_to_run.md",
+      "target": "file:webai_playwright_python/run_autonomous.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/how_to_run.md",
+      "target": "file:scripts/graphify_to_mermaid.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/productContext.md",
+      "target": "file:webai_playwright_python/record_then_run.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/productContext.md",
+      "target": "file:webai_playwright_python/import_to_database.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/productContext.md",
+      "target": "file:webai_playwright_python/run_from_database.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/productContext.md",
+      "target": "file:webai_playwright_python/run_from_task_txt_guided.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/productContext.md",
+      "target": "file:webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/progress.md",
+      "target": "file:webai_api_server/main.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/progress.md",
+      "target": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/progress.md",
+      "target": "file:webai_playwright_python/webai_playwright/recorder.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/progress.md",
+      "target": "file:webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/projectbrief.md",
+      "target": "file:webai_api_server/main.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/projectbrief.md",
+      "target": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/projectbrief.md",
+      "target": "file:webai_playwright_python/webai_playwright/recorder.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/systemPatterns.md",
+      "target": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/systemPatterns.md",
+      "target": "file:webai_local_server/webai_local_server/server_logger.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/systemPatterns.md",
+      "target": "file:webai_playwright_python/webai_playwright/recorder.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/systemPatterns.md",
+      "target": "file:webai_playwright_python/webai_playwright/ai.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/systemPatterns.md",
+      "target": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/systemPatterns.md",
+      "target": "file:webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/systemPatterns.md",
+      "target": "file:webai_playwright_python/webai_playwright/cdp.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/systemPatterns.md",
+      "target": "file:webai_playwright_python/webai_playwright/cdp_interactive_elements.js",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/systemPatterns.md",
+      "target": "file:webai_playwright_python/webai_playwright/websocket_client.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/systemPatterns.md",
+      "target": "file:webai_playwright_python/webai_playwright/config.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/systemPatterns.md",
+      "target": "file:webai_playwright_python/webai_playwright/meta.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/systemPatterns.md",
+      "target": "file:webai_api_server/main.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/systemPatterns.md",
+      "target": "file:webai_api_server/models.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/systemPatterns.md",
+      "target": "file:webai_api_server/crud.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/systemPatterns.md",
+      "target": "file:webai_api_server/auth.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/systemPatterns.md",
+      "target": "file:webai_api_server/encryption.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/systemPatterns.md",
+      "target": "file:webai_playwright_python/webai_playwright/plugins/hitl_plugin.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/systemPatterns.md",
+      "target": "file:webai_playwright_python/webai_playwright/hitl_memory_store.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/systemPatterns.md",
+      "target": "file:webai_playwright_python/webai_playwright/skill_executor.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/techContext.md",
+      "target": "document:webai_api_server/requirements.txt",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/techContext.md",
+      "target": "document:webai_playwright_python/requirements.txt",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/techContext.md",
+      "target": "config:webai_playwright_python/webai.config.json",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/techContext.md",
+      "target": "file:webai_api_server/run.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/techContext.md",
+      "target": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:memory-bank/techContext.md",
+      "target": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

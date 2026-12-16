@@ -1,0 +1,1674 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 4,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 4,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 4,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "webai_playwright_python/test_audio_transcriber.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 148,
+      "nonEmptyLines": 116,
+      "functions": [
+        {
+          "name": "dummy_wav",
+          "startLine": 26,
+          "endLine": 30,
+          "params": [
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "test_factory_model_selection",
+          "startLine": 40,
+          "endLine": 54,
+          "params": [
+            "monkeypatch"
+          ]
+        },
+        {
+          "name": "test_faster_whisper_transcriber",
+          "startLine": 57,
+          "endLine": 82,
+          "params": [
+            "dummy_wav"
+          ]
+        },
+        {
+          "name": "test_sense_voice_transcriber",
+          "startLine": 85,
+          "endLine": 105,
+          "params": [
+            "dummy_wav"
+          ]
+        },
+        {
+          "name": "test_sense_voice_missing_dependency_warning",
+          "startLine": 108,
+          "endLine": 115,
+          "params": []
+        },
+        {
+          "name": "test_audio_aligner_integration",
+          "startLine": 118,
+          "endLine": 134,
+          "params": [
+            "dummy_wav"
+          ]
+        },
+        {
+          "name": "test_hitl_plugin_integration",
+          "startLine": 137,
+          "endLine": 148,
+          "params": [
+            "dummy_wav",
+            "monkeypatch"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "DummySegment",
+          "startLine": 33,
+          "endLine": 37,
+          "methods": [
+            "__init__"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "dummy_wav",
+          "line": 25,
+          "isDefault": false
+        },
+        {
+          "name": "DummySegment",
+          "line": 33,
+          "isDefault": false
+        },
+        {
+          "name": "test_factory_model_selection",
+          "line": 40,
+          "isDefault": false
+        },
+        {
+          "name": "test_faster_whisper_transcriber",
+          "line": 57,
+          "isDefault": false
+        },
+        {
+          "name": "test_sense_voice_transcriber",
+          "line": 85,
+          "isDefault": false
+        },
+        {
+          "name": "test_sense_voice_missing_dependency_warning",
+          "line": 108,
+          "isDefault": false
+        },
+        {
+          "name": "test_audio_aligner_integration",
+          "line": 118,
+          "isDefault": false
+        },
+        {
+          "name": "test_hitl_plugin_integration",
+          "line": 137,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "dummy_wav",
+          "callee": "wav_file.write_bytes",
+          "lineNumber": 29
+        },
+        {
+          "caller": "dummy_wav",
+          "callee": "str",
+          "lineNumber": 30
+        },
+        {
+          "caller": "test_factory_model_selection",
+          "callee": "get_transcriber",
+          "lineNumber": 43
+        },
+        {
+          "caller": "test_factory_model_selection",
+          "callee": "isinstance",
+          "lineNumber": 44
+        },
+        {
+          "caller": "test_factory_model_selection",
+          "callee": "get_transcriber",
+          "lineNumber": 46
+        },
+        {
+          "caller": "test_factory_model_selection",
+          "callee": "isinstance",
+          "lineNumber": 47
+        },
+        {
+          "caller": "test_factory_model_selection",
+          "callee": "monkeypatch.setenv",
+          "lineNumber": 50
+        },
+        {
+          "caller": "test_factory_model_selection",
+          "callee": "isinstance",
+          "lineNumber": 51
+        },
+        {
+          "caller": "test_factory_model_selection",
+          "callee": "get_transcriber",
+          "lineNumber": 51
+        },
+        {
+          "caller": "test_factory_model_selection",
+          "callee": "monkeypatch.setenv",
+          "lineNumber": 53
+        },
+        {
+          "caller": "test_factory_model_selection",
+          "callee": "isinstance",
+          "lineNumber": 54
+        },
+        {
+          "caller": "test_factory_model_selection",
+          "callee": "get_transcriber",
+          "lineNumber": 54
+        },
+        {
+          "caller": "test_faster_whisper_transcriber",
+          "callee": "FasterWhisperTranscriber",
+          "lineNumber": 59
+        },
+        {
+          "caller": "test_faster_whisper_transcriber",
+          "callee": "MagicMock",
+          "lineNumber": 61
+        },
+        {
+          "caller": "test_faster_whisper_transcriber",
+          "callee": "DummySegment",
+          "lineNumber": 64
+        },
+        {
+          "caller": "test_faster_whisper_transcriber",
+          "callee": "DummySegment",
+          "lineNumber": 65
+        },
+        {
+          "caller": "test_faster_whisper_transcriber",
+          "callee": "MagicMock",
+          "lineNumber": 67
+        },
+        {
+          "caller": "test_faster_whisper_transcriber",
+          "callee": "transcriber.transcribe_segments",
+          "lineNumber": 72
+        },
+        {
+          "caller": "test_faster_whisper_transcriber",
+          "callee": "len",
+          "lineNumber": 73
+        },
+        {
+          "caller": "test_faster_whisper_transcriber",
+          "callee": "transcriber.transcribe_text",
+          "lineNumber": 81
+        },
+        {
+          "caller": "test_sense_voice_transcriber",
+          "callee": "SenseVoiceTranscriber",
+          "lineNumber": 87
+        },
+        {
+          "caller": "test_sense_voice_transcriber",
+          "callee": "MagicMock",
+          "lineNumber": 89
+        },
+        {
+          "caller": "test_sense_voice_transcriber",
+          "callee": "MagicMock",
+          "lineNumber": 94
+        },
+        {
+          "caller": "test_sense_voice_transcriber",
+          "callee": "patch.dict",
+          "lineNumber": 95
+        },
+        {
+          "caller": "test_sense_voice_transcriber",
+          "callee": "MagicMock",
+          "lineNumber": 95
+        },
+        {
+          "caller": "test_sense_voice_transcriber",
+          "callee": "transcriber.transcribe_text",
+          "lineNumber": 97
+        },
+        {
+          "caller": "test_sense_voice_transcriber",
+          "callee": "transcriber.transcribe_segments",
+          "lineNumber": 101
+        },
+        {
+          "caller": "test_sense_voice_transcriber",
+          "callee": "len",
+          "lineNumber": 102
+        },
+        {
+          "caller": "test_sense_voice_missing_dependency_warning",
+          "callee": "SenseVoiceTranscriber",
+          "lineNumber": 110
+        },
+        {
+          "caller": "test_sense_voice_missing_dependency_warning",
+          "callee": "patch.dict",
+          "lineNumber": 112
+        },
+        {
+          "caller": "test_sense_voice_missing_dependency_warning",
+          "callee": "pytest.raises",
+          "lineNumber": 113
+        },
+        {
+          "caller": "test_sense_voice_missing_dependency_warning",
+          "callee": "transcriber._get_model",
+          "lineNumber": 114
+        },
+        {
+          "caller": "test_sense_voice_missing_dependency_warning",
+          "callee": "str",
+          "lineNumber": 115
+        },
+        {
+          "caller": "test_audio_aligner_integration",
+          "callee": "MagicMock",
+          "lineNumber": 120
+        },
+        {
+          "caller": "test_audio_aligner_integration",
+          "callee": "AudioAligner",
+          "lineNumber": 125
+        },
+        {
+          "caller": "test_audio_aligner_integration",
+          "callee": "aligner.transcribe_audio",
+          "lineNumber": 126
+        },
+        {
+          "caller": "test_audio_aligner_integration",
+          "callee": "len",
+          "lineNumber": 127
+        },
+        {
+          "caller": "test_audio_aligner_integration",
+          "callee": "aligner.align_steps",
+          "lineNumber": 133
+        },
+        {
+          "caller": "test_hitl_plugin_integration",
+          "callee": "MagicMock",
+          "lineNumber": 139
+        },
+        {
+          "caller": "test_hitl_plugin_integration",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 143
+        },
+        {
+          "caller": "test_hitl_plugin_integration",
+          "callee": "HITLPlugin",
+          "lineNumber": 145
+        },
+        {
+          "caller": "test_hitl_plugin_integration",
+          "callee": "plugin._transcribe_vocal_explanation",
+          "lineNumber": 146
+        },
+        {
+          "caller": "test_hitl_plugin_integration",
+          "callee": "mock_transcriber.transcribe_text.assert_called_once_with",
+          "lineNumber": 148
+        }
+      ],
+      "metrics": {
+        "importCount": 3,
+        "exportCount": 8,
+        "functionCount": 7,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/audio_aligner.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 111,
+      "nonEmptyLines": 93,
+      "classes": [
+        {
+          "name": "AudioAligner",
+          "startLine": 16,
+          "endLine": 111,
+          "methods": [
+            "__init__",
+            "_get_model",
+            "_model",
+            "_model",
+            "transcribe_audio",
+            "align_steps"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "AudioAligner",
+          "line": 16,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "__init__",
+          "callee": "FasterWhisperTranscriber",
+          "lineNumber": 33
+        },
+        {
+          "caller": "_get_model",
+          "callee": "hasattr",
+          "lineNumber": 39
+        },
+        {
+          "caller": "_get_model",
+          "callee": "self.transcriber._get_model",
+          "lineNumber": 40
+        },
+        {
+          "caller": "_get_model",
+          "callee": "getattr",
+          "lineNumber": 41
+        },
+        {
+          "caller": "_model",
+          "callee": "hasattr",
+          "lineNumber": 46
+        },
+        {
+          "caller": "_model",
+          "callee": "hasattr",
+          "lineNumber": 52
+        },
+        {
+          "caller": "transcribe_audio",
+          "callee": "os.path.exists",
+          "lineNumber": 60
+        },
+        {
+          "caller": "transcribe_audio",
+          "callee": "os.path.getsize",
+          "lineNumber": 60
+        },
+        {
+          "caller": "transcribe_audio",
+          "callee": "print",
+          "lineNumber": 61
+        },
+        {
+          "caller": "transcribe_audio",
+          "callee": "self.transcriber.transcribe_segments",
+          "lineNumber": 65
+        },
+        {
+          "caller": "transcribe_audio",
+          "callee": "print",
+          "lineNumber": 66
+        },
+        {
+          "caller": "transcribe_audio",
+          "callee": "len",
+          "lineNumber": 66
+        },
+        {
+          "caller": "transcribe_audio",
+          "callee": "print",
+          "lineNumber": 69
+        },
+        {
+          "caller": "align_steps",
+          "callee": "isinstance",
+          "lineNumber": 83
+        },
+        {
+          "caller": "align_steps",
+          "callee": "step.get",
+          "lineNumber": 84
+        },
+        {
+          "caller": "align_steps",
+          "callee": "getattr",
+          "lineNumber": 86
+        },
+        {
+          "caller": "align_steps",
+          "callee": "seg.get",
+          "lineNumber": 93
+        },
+        {
+          "caller": "align_steps",
+          "callee": "seg.get",
+          "lineNumber": 93
+        },
+        {
+          "caller": "align_steps",
+          "callee": "seg.get",
+          "lineNumber": 94
+        },
+        {
+          "caller": "align_steps",
+          "callee": "seg.get",
+          "lineNumber": 94
+        },
+        {
+          "caller": "align_steps",
+          "callee": "seg.get(\"text\", \"\").strip",
+          "lineNumber": 99
+        },
+        {
+          "caller": "align_steps",
+          "callee": "seg.get",
+          "lineNumber": 99
+        },
+        {
+          "caller": "align_steps",
+          "callee": "matching_texts.append",
+          "lineNumber": 101
+        },
+        {
+          "caller": "align_steps",
+          "callee": "\" \".join",
+          "lineNumber": 105
+        },
+        {
+          "caller": "align_steps",
+          "callee": "isinstance",
+          "lineNumber": 106
+        },
+        {
+          "caller": "align_steps",
+          "callee": "setattr",
+          "lineNumber": 109
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/audio_transcriber.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 220,
+      "nonEmptyLines": 190,
+      "functions": [
+        {
+          "name": "get_transcriber",
+          "startLine": 205,
+          "endLine": 216,
+          "params": [
+            "voice_model"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "BaseTranscriber",
+          "startLine": 15,
+          "endLine": 43,
+          "methods": [
+            "transcribe_text",
+            "transcribe_segments"
+          ],
+          "properties": []
+        },
+        {
+          "name": "FasterWhisperTranscriber",
+          "startLine": 46,
+          "endLine": 123,
+          "methods": [
+            "__init__",
+            "_get_model",
+            "transcribe_text",
+            "transcribe_segments"
+          ],
+          "properties": []
+        },
+        {
+          "name": "SenseVoiceTranscriber",
+          "startLine": 126,
+          "endLine": 202,
+          "methods": [
+            "__init__",
+            "_get_model",
+            "transcribe_text",
+            "transcribe_segments"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "BaseTranscriber",
+          "line": 15,
+          "isDefault": false
+        },
+        {
+          "name": "FasterWhisperTranscriber",
+          "line": 46,
+          "isDefault": false
+        },
+        {
+          "name": "SenseVoiceTranscriber",
+          "line": 126,
+          "isDefault": false
+        },
+        {
+          "name": "get_transcriber",
+          "line": 205,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "_get_model",
+          "callee": "WhisperModel",
+          "lineNumber": 68
+        },
+        {
+          "caller": "_get_model",
+          "callee": "print",
+          "lineNumber": 75
+        },
+        {
+          "caller": "_get_model",
+          "callee": "WhisperModel",
+          "lineNumber": 76
+        },
+        {
+          "caller": "_get_model",
+          "callee": "print",
+          "lineNumber": 78
+        },
+        {
+          "caller": "_get_model",
+          "callee": "WhisperModel",
+          "lineNumber": 79
+        },
+        {
+          "caller": "transcribe_text",
+          "callee": "self.transcribe_segments",
+          "lineNumber": 86
+        },
+        {
+          "caller": "transcribe_text",
+          "callee": "\" \".join(seg[\"text\"] for seg in segments if seg.get(\"text\")).strip",
+          "lineNumber": 87
+        },
+        {
+          "caller": "transcribe_text",
+          "callee": "\" \".join",
+          "lineNumber": 87
+        },
+        {
+          "caller": "transcribe_text",
+          "callee": "seg.get",
+          "lineNumber": 87
+        },
+        {
+          "caller": "transcribe_segments",
+          "callee": "os.path.exists",
+          "lineNumber": 91
+        },
+        {
+          "caller": "transcribe_segments",
+          "callee": "os.path.getsize",
+          "lineNumber": 91
+        },
+        {
+          "caller": "transcribe_segments",
+          "callee": "self._get_model",
+          "lineNumber": 95
+        },
+        {
+          "caller": "transcribe_segments",
+          "callee": "model.transcribe",
+          "lineNumber": 96
+        },
+        {
+          "caller": "transcribe_segments",
+          "callee": "dict",
+          "lineNumber": 100
+        },
+        {
+          "caller": "transcribe_segments",
+          "callee": "(seg.text or \"\").strip",
+          "lineNumber": 108
+        },
+        {
+          "caller": "transcribe_segments",
+          "callee": "float",
+          "lineNumber": 111
+        },
+        {
+          "caller": "transcribe_segments",
+          "callee": "float",
+          "lineNumber": 112
+        },
+        {
+          "caller": "transcribe_segments",
+          "callee": "output_segments.append",
+          "lineNumber": 113
+        },
+        {
+          "caller": "transcribe_segments",
+          "callee": "print",
+          "lineNumber": 122
+        },
+        {
+          "caller": "_get_model",
+          "callee": "str",
+          "lineNumber": 149
+        },
+        {
+          "caller": "_get_model",
+          "callee": "print",
+          "lineNumber": 151
+        },
+        {
+          "caller": "_get_model",
+          "callee": "ImportError",
+          "lineNumber": 152
+        },
+        {
+          "caller": "_get_model",
+          "callee": "print",
+          "lineNumber": 153
+        },
+        {
+          "caller": "_get_model",
+          "callee": "ImportError",
+          "lineNumber": 154
+        },
+        {
+          "caller": "_get_model",
+          "callee": "AutoModel",
+          "lineNumber": 158
+        },
+        {
+          "caller": "_get_model",
+          "callee": "print",
+          "lineNumber": 161
+        },
+        {
+          "caller": "_get_model",
+          "callee": "AutoModel",
+          "lineNumber": 162
+        },
+        {
+          "caller": "transcribe_text",
+          "callee": "os.path.exists",
+          "lineNumber": 169
+        },
+        {
+          "caller": "transcribe_text",
+          "callee": "os.path.getsize",
+          "lineNumber": 169
+        },
+        {
+          "caller": "transcribe_text",
+          "callee": "self._get_model",
+          "lineNumber": 173
+        },
+        {
+          "caller": "transcribe_text",
+          "callee": "model.generate",
+          "lineNumber": 174
+        },
+        {
+          "caller": "transcribe_text",
+          "callee": "isinstance",
+          "lineNumber": 175
+        },
+        {
+          "caller": "transcribe_text",
+          "callee": "res[0].get",
+          "lineNumber": 177
+        },
+        {
+          "caller": "transcribe_text",
+          "callee": "rich_transcription_postprocess(raw_text).strip",
+          "lineNumber": 180
+        },
+        {
+          "caller": "transcribe_text",
+          "callee": "rich_transcription_postprocess",
+          "lineNumber": 180
+        },
+        {
+          "caller": "transcribe_text",
+          "callee": "raw_text.strip",
+          "lineNumber": 182
+        },
+        {
+          "caller": "transcribe_text",
+          "callee": "print",
+          "lineNumber": 185
+        },
+        {
+          "caller": "transcribe_segments",
+          "callee": "self.transcribe_text",
+          "lineNumber": 193
+        },
+        {
+          "caller": "get_transcriber",
+          "callee": "(voice_model or os.getenv(\"VOICE_MODEL\", \"whisper\")).strip().lower",
+          "lineNumber": 213
+        },
+        {
+          "caller": "get_transcriber",
+          "callee": "(voice_model or os.getenv(\"VOICE_MODEL\", \"whisper\")).strip",
+          "lineNumber": 213
+        },
+        {
+          "caller": "get_transcriber",
+          "callee": "os.getenv",
+          "lineNumber": 213
+        },
+        {
+          "caller": "get_transcriber",
+          "callee": "SenseVoiceTranscriber",
+          "lineNumber": 215
+        },
+        {
+          "caller": "get_transcriber",
+          "callee": "FasterWhisperTranscriber",
+          "lineNumber": 216
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 4,
+        "functionCount": 1,
+        "classCount": 3
+      }
+    },
+    {
+      "path": "webai_playwright_python/webai_playwright/plugins/hitl_plugin.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 949,
+      "nonEmptyLines": 854,
+      "classes": [
+        {
+          "name": "HITLPlugin",
+          "startLine": 25,
+          "endLine": 949,
+          "methods": [
+            "__init__",
+            "attach",
+            "_on_human_intervention_required",
+            "_speak_tts_cue_async",
+            "_inject_and_await_observer_mode",
+            "_transcribe_vocal_explanation",
+            "trigger_intervention"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "HITLPlugin",
+          "line": 25,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "attach",
+          "callee": "recorder.subscribe",
+          "lineNumber": 46
+        },
+        {
+          "caller": "_on_human_intervention_required",
+          "callee": "print",
+          "lineNumber": 53
+        },
+        {
+          "caller": "tts_thread",
+          "callee": "pyttsx3.init",
+          "lineNumber": 60
+        },
+        {
+          "caller": "tts_thread",
+          "callee": "engine.setProperty",
+          "lineNumber": 62
+        },
+        {
+          "caller": "tts_thread",
+          "callee": "(prompt or self.tts_prompt).strip",
+          "lineNumber": 66
+        },
+        {
+          "caller": "tts_thread",
+          "callee": "clean_prompt.lower",
+          "lineNumber": 67
+        },
+        {
+          "caller": "tts_thread",
+          "callee": "clean_prompt.lower",
+          "lineNumber": 69
+        },
+        {
+          "caller": "tts_thread",
+          "callee": "engine.say",
+          "lineNumber": 72
+        },
+        {
+          "caller": "tts_thread",
+          "callee": "engine.runAndWait",
+          "lineNumber": 73
+        },
+        {
+          "caller": "tts_thread",
+          "callee": "print",
+          "lineNumber": 75
+        },
+        {
+          "caller": "_speak_tts_cue_async",
+          "callee": "threading.Thread",
+          "lineNumber": 77
+        },
+        {
+          "caller": "_speak_tts_cue_async",
+          "callee": "thread.start",
+          "lineNumber": 78
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "getattr",
+          "lineNumber": 82
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "asyncio.Event",
+          "lineNumber": 84
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "int",
+          "lineNumber": 94
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "time.time",
+          "lineNumber": 94
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "setattr",
+          "lineNumber": 101
+        },
+        {
+          "caller": "on_resume_webai",
+          "callee": "isinstance",
+          "lineNumber": 105
+        },
+        {
+          "caller": "on_resume_webai",
+          "callee": "isinstance",
+          "lineNumber": 107
+        },
+        {
+          "caller": "on_resume_webai",
+          "callee": "time.time",
+          "lineNumber": 117
+        },
+        {
+          "caller": "on_resume_webai",
+          "callee": "getattr",
+          "lineNumber": 124
+        },
+        {
+          "caller": "on_resume_webai",
+          "callee": "isinstance",
+          "lineNumber": 125
+        },
+        {
+          "caller": "on_resume_webai",
+          "callee": "state.get",
+          "lineNumber": 127
+        },
+        {
+          "caller": "on_resume_webai",
+          "callee": "isinstance",
+          "lineNumber": 128
+        },
+        {
+          "caller": "on_resume_webai",
+          "callee": "ev.set",
+          "lineNumber": 129
+        },
+        {
+          "caller": "on_resume_webai",
+          "callee": "resolution_event.set",
+          "lineNumber": 131
+        },
+        {
+          "caller": "on_record_telemetry",
+          "callee": "isinstance",
+          "lineNumber": 134
+        },
+        {
+          "caller": "on_record_telemetry",
+          "callee": "isinstance",
+          "lineNumber": 134
+        },
+        {
+          "caller": "on_record_telemetry",
+          "callee": "isinstance",
+          "lineNumber": 135
+        },
+        {
+          "caller": "on_record_telemetry",
+          "callee": "getattr",
+          "lineNumber": 137
+        },
+        {
+          "caller": "on_record_telemetry",
+          "callee": "isinstance",
+          "lineNumber": 138
+        },
+        {
+          "caller": "on_record_telemetry",
+          "callee": "state.get",
+          "lineNumber": 138
+        },
+        {
+          "caller": "on_record_telemetry",
+          "callee": "int",
+          "lineNumber": 140
+        },
+        {
+          "caller": "on_record_telemetry",
+          "callee": "time.time",
+          "lineNumber": 140
+        },
+        {
+          "caller": "on_record_telemetry",
+          "callee": "state.get",
+          "lineNumber": 141
+        },
+        {
+          "caller": "on_record_telemetry",
+          "callee": "max",
+          "lineNumber": 142
+        },
+        {
+          "caller": "on_record_telemetry",
+          "callee": "any",
+          "lineNumber": 146
+        },
+        {
+          "caller": "on_record_telemetry",
+          "callee": "existing.get",
+          "lineNumber": 147
+        },
+        {
+          "caller": "on_record_telemetry",
+          "callee": "ev_data.get",
+          "lineNumber": 147
+        },
+        {
+          "caller": "on_record_telemetry",
+          "callee": "existing.get",
+          "lineNumber": 148
+        },
+        {
+          "caller": "on_record_telemetry",
+          "callee": "ev_data.get",
+          "lineNumber": 148
+        },
+        {
+          "caller": "on_record_telemetry",
+          "callee": "abs",
+          "lineNumber": 149
+        },
+        {
+          "caller": "on_record_telemetry",
+          "callee": "existing.get",
+          "lineNumber": 149
+        },
+        {
+          "caller": "on_record_telemetry",
+          "callee": "t_list.append",
+          "lineNumber": 153
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "hasattr",
+          "lineNumber": 156
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "target_obj.expose_binding",
+          "lineNumber": 157
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "hasattr",
+          "lineNumber": 158
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "page.expose_binding",
+          "lineNumber": 159
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "hasattr",
+          "lineNumber": 164
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "target_obj.expose_binding",
+          "lineNumber": 165
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "hasattr",
+          "lineNumber": 166
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "page.expose_binding",
+          "lineNumber": 167
+        },
+        {
+          "caller": "inject_into_page",
+          "callee": "p.is_closed",
+          "lineNumber": 662
+        },
+        {
+          "caller": "inject_into_page",
+          "callee": "p.evaluate",
+          "lineNumber": 667
+        },
+        {
+          "caller": "cleanup_page",
+          "callee": "p.is_closed",
+          "lineNumber": 674
+        },
+        {
+          "caller": "cleanup_page",
+          "callee": "p.evaluate",
+          "lineNumber": 676
+        },
+        {
+          "caller": "_attach_dom_listener",
+          "callee": "hasattr",
+          "lineNumber": 683
+        },
+        {
+          "caller": "_on_dom_ready",
+          "callee": "asyncio.create_task",
+          "lineNumber": 685
+        },
+        {
+          "caller": "_on_dom_ready",
+          "callee": "inject_into_page",
+          "lineNumber": 685
+        },
+        {
+          "caller": "_attach_dom_listener",
+          "callee": "p_target.on",
+          "lineNumber": 687
+        },
+        {
+          "caller": "_attach_dom_listener",
+          "callee": "page_dom_listeners.append",
+          "lineNumber": 688
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "hasattr",
+          "lineNumber": 693
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "isinstance",
+          "lineNumber": 693
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "_attach_dom_listener",
+          "lineNumber": 695
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "p.evaluate",
+          "lineNumber": 697
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "isinstance",
+          "lineNumber": 698
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "on_resume_webai",
+          "lineNumber": 699
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "inject_into_page",
+          "lineNumber": 702
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "hasattr",
+          "lineNumber": 706
+        },
+        {
+          "caller": "_on_new_page",
+          "callee": "_attach_dom_listener",
+          "lineNumber": 708
+        },
+        {
+          "caller": "_handle_new_tab",
+          "callee": "new_p.wait_for_load_state",
+          "lineNumber": 711
+        },
+        {
+          "caller": "_handle_new_tab",
+          "callee": "range",
+          "lineNumber": 715
+        },
+        {
+          "caller": "_handle_new_tab",
+          "callee": "new_p.is_closed",
+          "lineNumber": 716
+        },
+        {
+          "caller": "_handle_new_tab",
+          "callee": "inject_into_page",
+          "lineNumber": 718
+        },
+        {
+          "caller": "_handle_new_tab",
+          "callee": "asyncio.sleep",
+          "lineNumber": 719
+        },
+        {
+          "caller": "_on_new_page",
+          "callee": "asyncio.create_task",
+          "lineNumber": 720
+        },
+        {
+          "caller": "_on_new_page",
+          "callee": "_handle_new_tab",
+          "lineNumber": 720
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "context.on",
+          "lineNumber": 724
+        },
+        {
+          "caller": "_heartbeat_loop",
+          "callee": "resolution_event.is_set",
+          "lineNumber": 730
+        },
+        {
+          "caller": "_heartbeat_loop",
+          "callee": "hasattr",
+          "lineNumber": 732
+        },
+        {
+          "caller": "_heartbeat_loop",
+          "callee": "isinstance",
+          "lineNumber": 732
+        },
+        {
+          "caller": "_heartbeat_loop",
+          "callee": "p.is_closed",
+          "lineNumber": 734
+        },
+        {
+          "caller": "_heartbeat_loop",
+          "callee": "getattr",
+          "lineNumber": 735
+        },
+        {
+          "caller": "_heartbeat_loop",
+          "callee": "p.evaluate",
+          "lineNumber": 739
+        },
+        {
+          "caller": "_heartbeat_loop",
+          "callee": "inject_into_page",
+          "lineNumber": 743
+        },
+        {
+          "caller": "_heartbeat_loop",
+          "callee": "asyncio.sleep",
+          "lineNumber": 746
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "asyncio.create_task",
+          "lineNumber": 748
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "_heartbeat_loop",
+          "lineNumber": 748
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "asyncio.wait_for",
+          "lineNumber": 751
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "resolution_event.wait",
+          "lineNumber": 751
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "getattr",
+          "lineNumber": 752
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "target_state.get",
+          "lineNumber": 754
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "time.time",
+          "lineNumber": 765
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "target_state.get",
+          "lineNumber": 769
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "res_dict.get",
+          "lineNumber": 770
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "list",
+          "lineNumber": 771
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "any",
+          "lineNumber": 773
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "c.get",
+          "lineNumber": 774
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "b_step.get",
+          "lineNumber": 774
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "c.get",
+          "lineNumber": 775
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "b_step.get",
+          "lineNumber": 775
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "abs",
+          "lineNumber": 776
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "c.get",
+          "lineNumber": 776
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "b_step.get",
+          "lineNumber": 776
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "combined_telemetry.append",
+          "lineNumber": 779
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "combined_telemetry.sort",
+          "lineNumber": 780
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "s.get",
+          "lineNumber": 780
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "print",
+          "lineNumber": 784
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "time.time",
+          "lineNumber": 792
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "print",
+          "lineNumber": 795
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "str",
+          "lineNumber": 801
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "time.time",
+          "lineNumber": 803
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "heartbeat_task.done",
+          "lineNumber": 806
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "heartbeat_task.cancel",
+          "lineNumber": 807
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "hasattr",
+          "lineNumber": 811
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "p_item.remove_listener",
+          "lineNumber": 812
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "hasattr",
+          "lineNumber": 816
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "context.remove_listener",
+          "lineNumber": 818
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "hasattr",
+          "lineNumber": 822
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "isinstance",
+          "lineNumber": 822
+        },
+        {
+          "caller": "_inject_and_await_observer_mode",
+          "callee": "cleanup_page",
+          "lineNumber": 824
+        },
+        {
+          "caller": "_transcribe_vocal_explanation",
+          "callee": "os.path.exists",
+          "lineNumber": 831
+        },
+        {
+          "caller": "_transcribe_vocal_explanation",
+          "callee": "os.path.getsize",
+          "lineNumber": 831
+        },
+        {
+          "caller": "_transcribe_vocal_explanation",
+          "callee": "ACTIVE_TRANSCRIBER.transcribe_text",
+          "lineNumber": 833
+        },
+        {
+          "caller": "_transcribe_vocal_explanation",
+          "callee": "print",
+          "lineNumber": 836
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "payload.get",
+          "lineNumber": 848
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "payload.get",
+          "lineNumber": 848
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "print",
+          "lineNumber": 849
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "self._speak_tts_cue_async",
+          "lineNumber": 853
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "print",
+          "lineNumber": 855
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "os.path.join",
+          "lineNumber": 858
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "tempfile.gettempdir",
+          "lineNumber": 858
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "int",
+          "lineNumber": 858
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "time.time",
+          "lineNumber": 858
+        },
+        {
+          "caller": "record_voice",
+          "callee": "sf.SoundFile",
+          "lineNumber": 871
+        },
+        {
+          "caller": "audio_callback",
+          "callee": "sound_file.write",
+          "lineNumber": 874
+        },
+        {
+          "caller": "record_voice",
+          "callee": "sd.InputStream",
+          "lineNumber": 875
+        },
+        {
+          "caller": "record_voice",
+          "callee": "time.sleep",
+          "lineNumber": 877
+        },
+        {
+          "caller": "record_voice",
+          "callee": "print",
+          "lineNumber": 879
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "threading.Thread",
+          "lineNumber": 882
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "audio_recorder_thread.start",
+          "lineNumber": 883
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "self._inject_and_await_observer_mode",
+          "lineNumber": 888
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "audio_recorder_thread.is_alive",
+          "lineNumber": 892
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "audio_recorder_thread.join",
+          "lineNumber": 893
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "os.path.exists",
+          "lineNumber": 899
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "os.path.getsize",
+          "lineNumber": 899
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "hasattr",
+          "lineNumber": 901
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "ACTIVE_TRANSCRIBER.transcribe_segments",
+          "lineNumber": 902
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "print",
+          "lineNumber": 904
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "self._transcribe_vocal_explanation",
+          "lineNumber": 905
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "print",
+          "lineNumber": 907
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "os.path.exists",
+          "lineNumber": 913
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "os.remove",
+          "lineNumber": 915
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "isinstance",
+          "lineNumber": 921
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "click_data.get",
+          "lineNumber": 922
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "dict",
+          "lineNumber": 924
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "AudioAligner",
+          "lineNumber": 928
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "aligner.align_steps",
+          "lineNumber": 929
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "print",
+          "lineNumber": 931
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "step.get",
+          "lineNumber": 935
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "time.time",
+          "lineNumber": 945
+        },
+        {
+          "caller": "trigger_intervention",
+          "callee": "print",
+          "lineNumber": 948
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 1,
+        "functionCount": 0,
+        "classCount": 1
+      }
+    }
+  ]
+}

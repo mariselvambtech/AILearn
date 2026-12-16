@@ -1,0 +1,113 @@
+{
+  "projectRoot": "D:\\AI\\AILearn\\WEBAI_AUTOMATION",
+  "batchFiles": [
+    {
+      "path": "webai_local_server/local_webai_server.py",
+      "language": "python",
+      "sizeLines": 16,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_cache.py",
+      "language": "python",
+      "sizeLines": 6,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_circuit_breaker_anti_loop.py",
+      "language": "python",
+      "sizeLines": 189,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_confidence.py",
+      "language": "python",
+      "sizeLines": 14,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_hermes_features.py",
+      "language": "python",
+      "sizeLines": 43,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_normalize_task.py",
+      "language": "python",
+      "sizeLines": 14,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_retry_helpers.py",
+      "language": "python",
+      "sizeLines": 11,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_success_rules.py",
+      "language": "python",
+      "sizeLines": 15,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_templates.py",
+      "language": "python",
+      "sizeLines": 15,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/webai_local_server/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/webai_local_server/local_webai_server.py",
+      "language": "python",
+      "sizeLines": 12,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "language": "python",
+      "sizeLines": 2895,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "webai_local_server/local_webai_server.py": [
+      "webai_local_server/webai_local_server/local_webai_server.py"
+    ],
+    "webai_local_server/tests/test_cache.py": [
+      "webai_local_server/webai_local_server/local_webai_server.py"
+    ],
+    "webai_local_server/tests/test_circuit_breaker_anti_loop.py": [
+      "webai_local_server/webai_local_server/local_webai_server_guided.py"
+    ],
+    "webai_local_server/tests/test_confidence.py": [
+      "webai_local_server/webai_local_server/local_webai_server.py"
+    ],
+    "webai_local_server/tests/test_hermes_features.py": [
+      "webai_local_server/webai_local_server/local_webai_server_guided.py"
+    ],
+    "webai_local_server/tests/test_normalize_task.py": [
+      "webai_local_server/webai_local_server/local_webai_server.py"
+    ],
+    "webai_local_server/tests/test_retry_helpers.py": [
+      "webai_local_server/webai_local_server/local_webai_server.py"
+    ],
+    "webai_local_server/tests/test_success_rules.py": [
+      "webai_local_server/webai_local_server/local_webai_server.py"
+    ],
+    "webai_local_server/tests/test_templates.py": [
+      "webai_local_server/webai_local_server/local_webai_server.py"
+    ],
+    "webai_local_server/webai_local_server/__init__.py": [
+      "webai_local_server/webai_local_server/local_webai_server_guided.py"
+    ],
+    "webai_local_server/webai_local_server/local_webai_server.py": [
+      "webai_local_server/webai_local_server/local_webai_server_guided.py"
+    ],
+    "webai_local_server/webai_local_server/local_webai_server_guided.py": []
+  }
+}

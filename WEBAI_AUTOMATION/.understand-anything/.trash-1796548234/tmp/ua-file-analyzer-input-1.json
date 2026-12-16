@@ -1,0 +1,156 @@
+{
+  "projectRoot": "D:\\AI\\AILearn\\WEBAI_AUTOMATION",
+  "batchFiles": [
+    {
+      "path": "webai_api_server/add_log_retention_column.py",
+      "language": "python",
+      "sizeLines": 36,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/auth.py",
+      "language": "python",
+      "sizeLines": 276,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/crud.py",
+      "language": "python",
+      "sizeLines": 832,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/database.py",
+      "language": "python",
+      "sizeLines": 173,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/encryption.py",
+      "language": "python",
+      "sizeLines": 149,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/init_db.py",
+      "language": "python",
+      "sizeLines": 106,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/log_crud.py",
+      "language": "python",
+      "sizeLines": 248,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/log_schemas.py",
+      "language": "python",
+      "sizeLines": 60,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/main.py",
+      "language": "python",
+      "sizeLines": 762,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/migrate_hitl_memory.py",
+      "language": "python",
+      "sizeLines": 46,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/migrate_indexes.py",
+      "language": "python",
+      "sizeLines": 71,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/migrate_ist_and_automation_id.py",
+      "language": "python",
+      "sizeLines": 120,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/models.py",
+      "language": "python",
+      "sizeLines": 342,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/schemas.py",
+      "language": "python",
+      "sizeLines": 218,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/utils.py",
+      "language": "python",
+      "sizeLines": 134,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_api_server/view_database.py",
+      "language": "python",
+      "sizeLines": 59,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "webai_api_server/add_log_retention_column.py": [
+      "webai_api_server/database.py"
+    ],
+    "webai_api_server/auth.py": [
+      "webai_api_server/database.py",
+      "webai_api_server/models.py"
+    ],
+    "webai_api_server/crud.py": [
+      "webai_api_server/auth.py",
+      "webai_api_server/encryption.py",
+      "webai_api_server/models.py",
+      "webai_api_server/schemas.py"
+    ],
+    "webai_api_server/database.py": [],
+    "webai_api_server/encryption.py": [],
+    "webai_api_server/init_db.py": [
+      "webai_api_server/database.py"
+    ],
+    "webai_api_server/log_crud.py": [
+      "webai_api_server/log_schemas.py",
+      "webai_api_server/models.py"
+    ],
+    "webai_api_server/log_schemas.py": [],
+    "webai_api_server/main.py": [
+      "webai_api_server/auth.py",
+      "webai_api_server/crud.py",
+      "webai_api_server/database.py",
+      "webai_api_server/encryption.py",
+      "webai_api_server/log_crud.py",
+      "webai_api_server/log_schemas.py",
+      "webai_api_server/models.py",
+      "webai_api_server/schemas.py",
+      "webai_api_server/utils.py"
+    ],
+    "webai_api_server/migrate_hitl_memory.py": [
+      "webai_api_server/database.py",
+      "webai_api_server/models.py"
+    ],
+    "webai_api_server/migrate_indexes.py": [
+      "webai_api_server/database.py"
+    ],
+    "webai_api_server/migrate_ist_and_automation_id.py": [
+      "webai_api_server/database.py"
+    ],
+    "webai_api_server/models.py": [
+      "webai_api_server/database.py"
+    ],
+    "webai_api_server/schemas.py": [],
+    "webai_api_server/utils.py": [],
+    "webai_api_server/view_database.py": [
+      "webai_api_server/database.py",
+      "webai_api_server/models.py"
+    ]
+  }
+}

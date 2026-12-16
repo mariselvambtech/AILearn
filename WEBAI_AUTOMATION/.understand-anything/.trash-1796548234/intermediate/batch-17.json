@@ -1,0 +1,1862 @@
+{
+  "batchIndex": 17,
+  "nodes": [
+    {
+      "id": "file:webai_local_server/tests/test_dash_synthesize.py",
+      "type": "file",
+      "name": "test_dash_synthesize.py",
+      "filePath": "webai_local_server/tests/test_dash_synthesize.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        54
+      ],
+      "summary": "Pytest unit tests verifying synthesize_automation_skill spawns dash_synthesize.py subprocesses and maps CalledProcessError to HTTP 500.",
+      "tags": [
+        "pytest-unit",
+        "skill-synthesis",
+        "dashboard-api",
+        "subprocess"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_dash_synthesize.py:test_synthesize_endpoint_spawns_subprocess",
+      "type": "function",
+      "name": "test_synthesize_endpoint_spawns_subprocess",
+      "filePath": "webai_local_server/tests/test_dash_synthesize.py",
+      "lineRange": [
+        19,
+        37
+      ],
+      "summary": "Test function `test_synthesize_endpoint_spawns_subprocess` verifying test synthesize endpoint spawns subprocess.",
+      "tags": [
+        "pytest-test",
+        "test-dash-synthesize",
+        "test-synthesize",
+        "endpoint-spawns"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_dash_synthesize.py:test_synthesize_endpoint_handles_called_process_error",
+      "type": "function",
+      "name": "test_synthesize_endpoint_handles_called_process_error",
+      "filePath": "webai_local_server/tests/test_dash_synthesize.py",
+      "lineRange": [
+        40,
+        54
+      ],
+      "summary": "Test function `test_synthesize_endpoint_handles_called_process_error` verifying test synthesize endpoint handles called process error.",
+      "tags": [
+        "pytest-test",
+        "test-dash-synthesize",
+        "test-synthesize",
+        "endpoint-handles"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_local_server/tests/test_dashboard_api.py",
+      "type": "file",
+      "name": "test_dashboard_api.py",
+      "filePath": "webai_local_server/tests/test_dashboard_api.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        474
+      ],
+      "summary": "Comprehensive unit and optional live integration test suite for dashboard_server covering step validation, auth enforcement, API proxy, import, run, and autonomous endpoints.",
+      "tags": [
+        "pytest-suite",
+        "dashboard-api",
+        "auth-testing",
+        "integration-tests"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:webai_local_server/tests/test_dashboard_api.py:FakeResponse",
+      "type": "class",
+      "name": "FakeResponse",
+      "filePath": "webai_local_server/tests/test_dashboard_api.py",
+      "lineRange": [
+        53,
+        62
+      ],
+      "summary": "Pytest test class `FakeResponse` grouping 2 tests for FakeResponse.",
+      "tags": [
+        "pytest-test",
+        "test-dashboard-api",
+        "fakeresponse"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:webai_local_server/tests/test_dashboard_api.py:TestValidateStepsPayload",
+      "type": "class",
+      "name": "TestValidateStepsPayload",
+      "filePath": "webai_local_server/tests/test_dashboard_api.py",
+      "lineRange": [
+        69,
+        88
+      ],
+      "summary": "Pytest test class `TestValidateStepsPayload` grouping 4 tests for TestValidateStepsPayload.",
+      "tags": [
+        "pytest-test",
+        "test-dashboard-api",
+        "testvalidatestepspayload"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:webai_local_server/tests/test_dashboard_api.py:TestDeriveBaseUrl",
+      "type": "class",
+      "name": "TestDeriveBaseUrl",
+      "filePath": "webai_local_server/tests/test_dashboard_api.py",
+      "lineRange": [
+        91,
+        103
+      ],
+      "summary": "Pytest test class `TestDeriveBaseUrl` grouping 3 tests for TestDeriveBaseUrl.",
+      "tags": [
+        "pytest-test",
+        "test-dashboard-api",
+        "testderivebaseurl"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:webai_local_server/tests/test_dashboard_api.py:TestBuildTaskText",
+      "type": "class",
+      "name": "TestBuildTaskText",
+      "filePath": "webai_local_server/tests/test_dashboard_api.py",
+      "lineRange": [
+        106,
+        118
+      ],
+      "summary": "Pytest test class `TestBuildTaskText` grouping 2 tests for TestBuildTaskText.",
+      "tags": [
+        "pytest-test",
+        "test-dashboard-api",
+        "testbuildtasktext"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:webai_local_server/tests/test_dashboard_api.py:TestAuthEnforcement",
+      "type": "class",
+      "name": "TestAuthEnforcement",
+      "filePath": "webai_local_server/tests/test_dashboard_api.py",
+      "lineRange": [
+        125,
+        143
+      ],
+      "summary": "Pytest test class `TestAuthEnforcement` grouping 4 tests for TestAuthEnforcement.",
+      "tags": [
+        "pytest-test",
+        "test-dashboard-api",
+        "testauthenforcement"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:webai_local_server/tests/test_dashboard_api.py:TestProxyBehavior",
+      "type": "class",
+      "name": "TestProxyBehavior",
+      "filePath": "webai_local_server/tests/test_dashboard_api.py",
+      "lineRange": [
+        158,
+        206
+      ],
+      "summary": "Pytest test class `TestProxyBehavior` grouping 5 tests for TestProxyBehavior.",
+      "tags": [
+        "pytest-test",
+        "test-dashboard-api",
+        "testproxybehavior"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:webai_local_server/tests/test_dashboard_api.py:TestImportValidation",
+      "type": "class",
+      "name": "TestImportValidation",
+      "filePath": "webai_local_server/tests/test_dashboard_api.py",
+      "lineRange": [
+        209,
+        256
+      ],
+      "summary": "Pytest test class `TestImportValidation` grouping 3 tests for TestImportValidation.",
+      "tags": [
+        "pytest-test",
+        "test-dashboard-api",
+        "testimportvalidation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:webai_local_server/tests/test_dashboard_api.py:TestRunEndpoint",
+      "type": "class",
+      "name": "TestRunEndpoint",
+      "filePath": "webai_local_server/tests/test_dashboard_api.py",
+      "lineRange": [
+        259,
+        326
+      ],
+      "summary": "Pytest test class `TestRunEndpoint` grouping 3 tests for TestRunEndpoint.",
+      "tags": [
+        "pytest-test",
+        "test-dashboard-api",
+        "testrunendpoint"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:webai_local_server/tests/test_dashboard_api.py:TestAutonomousEndpoint",
+      "type": "class",
+      "name": "TestAutonomousEndpoint",
+      "filePath": "webai_local_server/tests/test_dashboard_api.py",
+      "lineRange": [
+        329,
+        429
+      ],
+      "summary": "Pytest test class `TestAutonomousEndpoint` grouping 7 tests for TestAutonomousEndpoint.",
+      "tags": [
+        "pytest-test",
+        "test-dashboard-api",
+        "testautonomousendpoint"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:webai_local_server/tests/test_dashboard_api.py:TestLiveApiServer",
+      "type": "class",
+      "name": "TestLiveApiServer",
+      "filePath": "webai_local_server/tests/test_dashboard_api.py",
+      "lineRange": [
+        451,
+        474
+      ],
+      "summary": "Pytest test class `TestLiveApiServer` grouping 4 tests for TestLiveApiServer.",
+      "tags": [
+        "pytest-test",
+        "test-dashboard-api",
+        "testliveapiserver"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:webai_local_server/tests/test_dashboard_skill_delete.py",
+      "type": "file",
+      "name": "test_dashboard_skill_delete.py",
+      "filePath": "webai_local_server/tests/test_dashboard_skill_delete.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        113
+      ],
+      "summary": "Pytest suite validating DELETE /api/skills/{slug} disk cleanup, registry unregistration, 404 handling, and invalid slug rejection.",
+      "tags": [
+        "pytest-unit",
+        "skill-deletion",
+        "dashboard-api",
+        "skills-registry"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_dashboard_skill_delete.py:mock_skill_environment",
+      "type": "function",
+      "name": "mock_skill_environment",
+      "filePath": "webai_local_server/tests/test_dashboard_skill_delete.py",
+      "lineRange": [
+        17,
+        74
+      ],
+      "summary": "Test function `mock_skill_environment` verifying mock skill environment.",
+      "tags": [
+        "pytest-test",
+        "test-dashboard-skill-delete",
+        "mock-skill",
+        "environment"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_dashboard_skill_delete.py:test_delete_skill_success",
+      "type": "function",
+      "name": "test_delete_skill_success",
+      "filePath": "webai_local_server/tests/test_dashboard_skill_delete.py",
+      "lineRange": [
+        77,
+        98
+      ],
+      "summary": "Test function `test_delete_skill_success` verifying test delete skill success.",
+      "tags": [
+        "pytest-test",
+        "test-dashboard-skill-delete",
+        "test-delete",
+        "skill-success"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py",
+      "type": "file",
+      "name": "test_phase2_ldap_rbac_and_settings_ui.py",
+      "filePath": "webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        283
+      ],
+      "summary": "Phase 2 TDVC test suite verifying Supabase Corporate SSO login, RBAC enforcement across OPERATOR/DEVELOPER/ADMIN roles, /api/settings proxy, dialect-safe init_db, and SPA UI elements.",
+      "tags": [
+        "pytest-suite",
+        "rbac",
+        "corporate-sso",
+        "settings-proxy"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py:test_sso_login_authenticates_against_supabase_and_extracts_metadata",
+      "type": "function",
+      "name": "test_sso_login_authenticates_against_supabase_and_extracts_metadata",
+      "filePath": "webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py",
+      "lineRange": [
+        48,
+        96
+      ],
+      "summary": "Test function `test_sso_login_authenticates_against_supabase_and_extracts_metadata` verifying test sso login authenticates against supabase and extracts metadata.",
+      "tags": [
+        "pytest-test",
+        "test-phase2-ldap-rbac-and-settings-ui",
+        "test-sso",
+        "login-authenticates"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py:test_sso_login_defaults_role_to_operator_and_propagates_400",
+      "type": "function",
+      "name": "test_sso_login_defaults_role_to_operator_and_propagates_400",
+      "filePath": "webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py",
+      "lineRange": [
+        99,
+        137
+      ],
+      "summary": "Test function `test_sso_login_defaults_role_to_operator_and_propagates_400` verifying test sso login defaults role to operator and propagates 400.",
+      "tags": [
+        "pytest-test",
+        "test-phase2-ldap-rbac-and-settings-ui",
+        "test-sso",
+        "login-defaults"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py:test_rbac_operator_blocked_on_admin_and_dev_endpoints",
+      "type": "function",
+      "name": "test_rbac_operator_blocked_on_admin_and_dev_endpoints",
+      "filePath": "webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py",
+      "lineRange": [
+        140,
+        166
+      ],
+      "summary": "Test function `test_rbac_operator_blocked_on_admin_and_dev_endpoints` verifying test rbac operator blocked on admin and dev endpoints.",
+      "tags": [
+        "pytest-test",
+        "test-phase2-ldap-rbac-and-settings-ui",
+        "test-rbac",
+        "operator-blocked"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py:test_rbac_developer_and_admin_permissions",
+      "type": "function",
+      "name": "test_rbac_developer_and_admin_permissions",
+      "filePath": "webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py",
+      "lineRange": [
+        169,
+        207
+      ],
+      "summary": "Test function `test_rbac_developer_and_admin_permissions` verifying test rbac developer and admin permissions.",
+      "tags": [
+        "pytest-test",
+        "test-phase2-ldap-rbac-and-settings-ui",
+        "test-rbac",
+        "developer-and"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py:test_settings_proxy_get_and_put",
+      "type": "function",
+      "name": "test_settings_proxy_get_and_put",
+      "filePath": "webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py",
+      "lineRange": [
+        210,
+        259
+      ],
+      "summary": "Test function `test_settings_proxy_get_and_put` verifying test settings proxy get and put.",
+      "tags": [
+        "pytest-test",
+        "test-phase2-ldap-rbac-and-settings-ui",
+        "test-settings",
+        "proxy-get"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py:test_dashboard_spa_includes_sso_rbac_and_settings_ui",
+      "type": "function",
+      "name": "test_dashboard_spa_includes_sso_rbac_and_settings_ui",
+      "filePath": "webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py",
+      "lineRange": [
+        271,
+        283
+      ],
+      "summary": "Test function `test_dashboard_spa_includes_sso_rbac_and_settings_ui` verifying test dashboard spa includes sso rbac and settings ui.",
+      "tags": [
+        "pytest-test",
+        "test-phase2-ldap-rbac-and-settings-ui",
+        "test-dashboard",
+        "spa-includes"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py:FakeResponse",
+      "type": "class",
+      "name": "FakeResponse",
+      "filePath": "webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py",
+      "lineRange": [
+        29,
+        38
+      ],
+      "summary": "Pytest test class `FakeResponse` grouping 2 tests for FakeResponse.",
+      "tags": [
+        "pytest-test",
+        "test-phase2-ldap-rbac-and-settings-ui",
+        "fakeresponse"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_local_server/webai_dashboard/__init__.py",
+      "type": "file",
+      "name": "__init__.py",
+      "filePath": "webai_local_server/webai_dashboard/__init__.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        1
+      ],
+      "summary": "Package marker for webai_dashboard, the WebAI front-end automation dashboard server package.",
+      "tags": [
+        "package-init",
+        "webai-dashboard",
+        "fastapi"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "type": "file",
+      "name": "dashboard_server.py",
+      "filePath": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        1457
+      ],
+      "summary": "FastAPI dashboard orchestration server serving the SPA UI and proxying/managing auth, Corporate SSO, RBAC, skills, automations, playback runs, autonomous tasks, logs, and runtime settings.",
+      "tags": [
+        "fastapi-server",
+        "dashboard-orchestration",
+        "rbac",
+        "sso-auth",
+        "playback-api"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/dashboard_server.py:_require_api_key",
+      "type": "function",
+      "name": "_require_api_key",
+      "filePath": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "lineRange": [
+        164,
+        182
+      ],
+      "summary": "FastAPI dependency validating presence of the X-API-Key header.",
+      "tags": [
+        "dashboard-api",
+        "dashboard-server",
+        "require-api",
+        "key"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/dashboard_server.py:_decode_jwt_claims",
+      "type": "function",
+      "name": "_decode_jwt_claims",
+      "filePath": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "lineRange": [
+        185,
+        197
+      ],
+      "summary": "Decode base64url JWT claims payload without external signature verification libraries.",
+      "tags": [
+        "dashboard-api",
+        "dashboard-server",
+        "decode-jwt",
+        "claims"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/dashboard_server.py:_resolve_user_role",
+      "type": "function",
+      "name": "_resolve_user_role",
+      "filePath": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "lineRange": [
+        200,
+        222
+      ],
+      "summary": "Resolve caller RBAC role (OPERATOR, DEVELOPER, ADMIN) from X-User-Role header or JWT metadata.",
+      "tags": [
+        "dashboard-api",
+        "dashboard-server",
+        "resolve-user",
+        "role"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/dashboard_server.py:require_role",
+      "type": "function",
+      "name": "require_role",
+      "filePath": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "lineRange": [
+        225,
+        249
+      ],
+      "summary": "FastAPI dependency factory enforcing minimum RBAC role permissions on dashboard endpoints.",
+      "tags": [
+        "dashboard-api",
+        "dashboard-server",
+        "require-role"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/dashboard_server.py:_safe_detail",
+      "type": "function",
+      "name": "_safe_detail",
+      "filePath": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "lineRange": [
+        252,
+        265
+      ],
+      "summary": "Safely extract structured error detail from upstream API HTTP responses.",
+      "tags": [
+        "dashboard-api",
+        "dashboard-server",
+        "safe-detail"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/dashboard_server.py:_proxy_get",
+      "type": "function",
+      "name": "_proxy_get",
+      "filePath": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "lineRange": [
+        268,
+        298
+      ],
+      "summary": "Proxy authenticated GET requests from dashboard endpoints to the upstream WebAI API server.",
+      "tags": [
+        "dashboard-api",
+        "dashboard-server",
+        "proxy-get"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/dashboard_server.py:_probe_ws",
+      "type": "function",
+      "name": "_probe_ws",
+      "filePath": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "lineRange": [
+        310,
+        341
+      ],
+      "summary": "Probe local AI WebSocket server responsiveness via minimal HTTP upgrade check.",
+      "tags": [
+        "dashboard-api",
+        "dashboard-server",
+        "probe-ws"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/dashboard_server.py:validate_steps_payload",
+      "type": "function",
+      "name": "validate_steps_payload",
+      "filePath": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "lineRange": [
+        352,
+        377
+      ],
+      "summary": "Validate imported recording JSON structure ensuring non-empty list of action dictionaries.",
+      "tags": [
+        "dashboard-api",
+        "dashboard-server",
+        "validate-steps",
+        "payload"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/dashboard_server.py:derive_base_url",
+      "type": "function",
+      "name": "derive_base_url",
+      "filePath": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "lineRange": [
+        380,
+        394
+      ],
+      "summary": "Extract the first HTTP/HTTPS starting URL from a sequence of recorded automation steps.",
+      "tags": [
+        "dashboard-api",
+        "dashboard-server",
+        "derive-base",
+        "url"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/dashboard_server.py:build_task_text",
+      "type": "function",
+      "name": "build_task_text",
+      "filePath": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "lineRange": [
+        397,
+        416
+      ],
+      "summary": "Generate the natural-language task prompt written to generated_task.txt for guided playback.",
+      "tags": [
+        "dashboard-api",
+        "dashboard-server",
+        "build-task",
+        "text"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/dashboard_server.py:_select_playback_python",
+      "type": "function",
+      "name": "_select_playback_python",
+      "filePath": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "lineRange": [
+        419,
+        431
+      ],
+      "summary": "Resolve the Playwright virtualenv Python interpreter or fall back to sys.executable.",
+      "tags": [
+        "dashboard-api",
+        "dashboard-server",
+        "select-playback",
+        "python"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/dashboard_server.py:_flush_orchestration_logs",
+      "type": "function",
+      "name": "_flush_orchestration_logs",
+      "filePath": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "lineRange": [
+        434,
+        458
+      ],
+      "summary": "Best-effort flush of buffered dashboard orchestration logs to the API server /logs/batch endpoint.",
+      "tags": [
+        "dashboard-api",
+        "dashboard-server",
+        "flush-orchestration",
+        "logs"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/dashboard_server.py:_buffer_log",
+      "type": "function",
+      "name": "_buffer_log",
+      "filePath": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "lineRange": [
+        461,
+        470
+      ],
+      "summary": "Append a structured orchestration log entry into the execution log buffer.",
+      "tags": [
+        "dashboard-api",
+        "dashboard-server",
+        "buffer-log"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/dashboard_server.py:dashboard_health",
+      "type": "function",
+      "name": "dashboard_health",
+      "filePath": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "lineRange": [
+        478,
+        493
+      ],
+      "summary": "Health endpoint probing API server, local WebSocket AI brain, and Ollama reachability.",
+      "tags": [
+        "dashboard-api",
+        "dashboard-server",
+        "dashboard-health"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/dashboard_server.py:login",
+      "type": "function",
+      "name": "login",
+      "filePath": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "lineRange": [
+        497,
+        518
+      ],
+      "summary": "Proxy username/password login requests to the WebAI API server.",
+      "tags": [
+        "dashboard-api",
+        "dashboard-server",
+        "login"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/dashboard_server.py:sso_login",
+      "type": "function",
+      "name": "sso_login",
+      "filePath": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "lineRange": [
+        522,
+        579
+      ],
+      "summary": "Authenticate corporate LDAP/SSO users against Supabase Auth and return mapped role and API key.",
+      "tags": [
+        "dashboard-api",
+        "dashboard-server",
+        "sso-login"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/dashboard_server.py:register",
+      "type": "function",
+      "name": "register",
+      "filePath": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "lineRange": [
+        583,
+        602
+      ],
+      "summary": "Proxy user registration requests to the WebAI API server.",
+      "tags": [
+        "dashboard-api",
+        "dashboard-server",
+        "register"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/dashboard_server.py:list_skills",
+      "type": "function",
+      "name": "list_skills",
+      "filePath": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "lineRange": [
+        615,
+        690
+      ],
+      "summary": "List synthesized skills from local storage and GCS bucket when GCS storage backend is active.",
+      "tags": [
+        "dashboard-api",
+        "dashboard-server",
+        "list-skills"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/dashboard_server.py:execute_skill_endpoint",
+      "type": "function",
+      "name": "execute_skill_endpoint",
+      "filePath": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "lineRange": [
+        694,
+        757
+      ],
+      "summary": "Spawn run_skill.py in the Playwright environment to execute a synthesized skill.",
+      "tags": [
+        "dashboard-api",
+        "dashboard-server",
+        "execute-skill",
+        "endpoint"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/dashboard_server.py:delete_skill_endpoint",
+      "type": "function",
+      "name": "delete_skill_endpoint",
+      "filePath": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "lineRange": [
+        761,
+        856
+      ],
+      "summary": "Delete a synthesized skill's JSON artifact, directory, and skills_registry.json entry.",
+      "tags": [
+        "dashboard-api",
+        "dashboard-server",
+        "delete-skill",
+        "endpoint"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/dashboard_server.py:synthesize_automation_skill",
+      "type": "function",
+      "name": "synthesize_automation_skill",
+      "filePath": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "lineRange": [
+        879,
+        932
+      ],
+      "summary": "Invoke dash_synthesize.py subprocess to synthesize a reusable skill from a database automation.",
+      "tags": [
+        "dashboard-api",
+        "dashboard-server",
+        "synthesize-automation",
+        "skill"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/dashboard_server.py:run_automation_endpoint",
+      "type": "function",
+      "name": "run_automation_endpoint",
+      "filePath": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "lineRange": [
+        936,
+        1081
+      ],
+      "summary": "Fetch automation steps, create an execution record, and spawn guided playback via PlaybackProcessManager.",
+      "tags": [
+        "dashboard-api",
+        "dashboard-server",
+        "run-automation",
+        "endpoint"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/dashboard_server.py:run_autonomous_task_endpoint",
+      "type": "function",
+      "name": "run_autonomous_task_endpoint",
+      "filePath": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "lineRange": [
+        1085,
+        1176
+      ],
+      "summary": "Write an autonomous prompt and spawn run_autonomous.py for DEVELOPER/ADMIN roles.",
+      "tags": [
+        "dashboard-api",
+        "dashboard-server",
+        "run-autonomous",
+        "task-endpoint"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/dashboard_server.py:record_automation_endpoint",
+      "type": "function",
+      "name": "record_automation_endpoint",
+      "filePath": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "lineRange": [
+        1180,
+        1239
+      ],
+      "summary": "Spawn an interactive Playwright recording session from the dashboard.",
+      "tags": [
+        "dashboard-api",
+        "dashboard-server",
+        "record-automation",
+        "endpoint"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/dashboard_server.py:delete_automation",
+      "type": "function",
+      "name": "delete_automation",
+      "filePath": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "lineRange": [
+        1243,
+        1291
+      ],
+      "summary": "Delete an automation via the upstream API server for authorized roles.",
+      "tags": [
+        "dashboard-api",
+        "dashboard-server",
+        "delete-automation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/dashboard_server.py:import_automation",
+      "type": "function",
+      "name": "import_automation",
+      "filePath": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "lineRange": [
+        1295,
+        1358
+      ],
+      "summary": "Validate and import an uploaded recorded_steps.json file into the API server database.",
+      "tags": [
+        "dashboard-api",
+        "dashboard-server",
+        "import-automation"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/dashboard_server.py:list_executions",
+      "type": "function",
+      "name": "list_executions",
+      "filePath": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "lineRange": [
+        1366,
+        1380
+      ],
+      "summary": "Proxy execution history from API server enriched with live subprocess status.",
+      "tags": [
+        "dashboard-api",
+        "dashboard-server",
+        "list-executions"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/dashboard_server.py:get_system_settings",
+      "type": "function",
+      "name": "get_system_settings",
+      "filePath": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "lineRange": [
+        1402,
+        1414
+      ],
+      "summary": "Proxy GET /settings to the API server to inspect live runtime configuration.",
+      "tags": [
+        "dashboard-api",
+        "dashboard-server",
+        "get-system",
+        "settings"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_dashboard/dashboard_server.py:update_system_settings",
+      "type": "function",
+      "name": "update_system_settings",
+      "filePath": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "lineRange": [
+        1418,
+        1439
+      ],
+      "summary": "Proxy PUT /settings to update runtime configuration (restricted to ADMIN role).",
+      "tags": [
+        "dashboard-api",
+        "dashboard-server",
+        "update-system",
+        "settings"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_local_server/webai_dashboard/process_manager.py",
+      "type": "file",
+      "name": "process_manager.py",
+      "filePath": "webai_local_server/webai_dashboard/process_manager.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        226
+      ],
+      "summary": "Thread-safe subprocess lifecycle manager tracking dashboard-spawned playback runs, finalizing execution statuses on exit, and reconciling stale RUNNING executions.",
+      "tags": [
+        "process-manager",
+        "subprocess-lifecycle",
+        "threading",
+        "execution-reconciler"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:webai_local_server/webai_dashboard/process_manager.py:PlaybackRun",
+      "type": "class",
+      "name": "PlaybackRun",
+      "filePath": "webai_local_server/webai_dashboard/process_manager.py",
+      "lineRange": [
+        24,
+        54
+      ],
+      "summary": "State snapshot wrapping a spawned subprocess, live status property, and JSON serialization.",
+      "tags": [
+        "process-manager",
+        "playbackrun",
+        "tag-3"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:webai_local_server/webai_dashboard/process_manager.py:PlaybackProcessManager",
+      "type": "class",
+      "name": "PlaybackProcessManager",
+      "filePath": "webai_local_server/webai_dashboard/process_manager.py",
+      "lineRange": [
+        57,
+        227
+      ],
+      "summary": "Thread-safe registry spawning playback subprocesses, running daemon watcher threads, and reconciling stale RUNNING executions.",
+      "tags": [
+        "process-manager",
+        "playbackprocessmanager",
+        "tag-3"
+      ],
+      "complexity": "complex"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:webai_local_server/tests/test_dash_synthesize.py",
+      "target": "function:webai_local_server/tests/test_dash_synthesize.py:test_synthesize_endpoint_spawns_subprocess",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_dash_synthesize.py",
+      "target": "function:webai_local_server/tests/test_dash_synthesize.py:test_synthesize_endpoint_handles_called_process_error",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_dashboard_api.py",
+      "target": "class:webai_local_server/tests/test_dashboard_api.py:FakeResponse",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_dashboard_api.py",
+      "target": "class:webai_local_server/tests/test_dashboard_api.py:TestValidateStepsPayload",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_dashboard_api.py",
+      "target": "class:webai_local_server/tests/test_dashboard_api.py:TestDeriveBaseUrl",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_dashboard_api.py",
+      "target": "class:webai_local_server/tests/test_dashboard_api.py:TestBuildTaskText",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_dashboard_api.py",
+      "target": "class:webai_local_server/tests/test_dashboard_api.py:TestAuthEnforcement",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_dashboard_api.py",
+      "target": "class:webai_local_server/tests/test_dashboard_api.py:TestProxyBehavior",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_dashboard_api.py",
+      "target": "class:webai_local_server/tests/test_dashboard_api.py:TestImportValidation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_dashboard_api.py",
+      "target": "class:webai_local_server/tests/test_dashboard_api.py:TestRunEndpoint",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_dashboard_api.py",
+      "target": "class:webai_local_server/tests/test_dashboard_api.py:TestAutonomousEndpoint",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_dashboard_api.py",
+      "target": "class:webai_local_server/tests/test_dashboard_api.py:TestLiveApiServer",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_dashboard_skill_delete.py",
+      "target": "function:webai_local_server/tests/test_dashboard_skill_delete.py:mock_skill_environment",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_dashboard_skill_delete.py",
+      "target": "function:webai_local_server/tests/test_dashboard_skill_delete.py:test_delete_skill_success",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py",
+      "target": "function:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py:test_sso_login_authenticates_against_supabase_and_extracts_metadata",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py",
+      "target": "function:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py:test_sso_login_defaults_role_to_operator_and_propagates_400",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py",
+      "target": "function:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py:test_rbac_operator_blocked_on_admin_and_dev_endpoints",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py",
+      "target": "function:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py:test_rbac_developer_and_admin_permissions",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py",
+      "target": "function:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py:test_settings_proxy_get_and_put",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py",
+      "target": "function:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py:test_dashboard_spa_includes_sso_rbac_and_settings_ui",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py",
+      "target": "class:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py:FakeResponse",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_require_api_key",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_decode_jwt_claims",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_resolve_user_role",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:require_role",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_safe_detail",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_proxy_get",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_probe_ws",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:validate_steps_payload",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:derive_base_url",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:build_task_text",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_select_playback_python",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_flush_orchestration_logs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_buffer_log",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:dashboard_health",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:login",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:sso_login",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:register",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:list_skills",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:execute_skill_endpoint",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:delete_skill_endpoint",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:synthesize_automation_skill",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:run_automation_endpoint",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:run_autonomous_task_endpoint",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:record_automation_endpoint",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:delete_automation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:import_automation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:list_executions",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:get_system_settings",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:update_system_settings",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/process_manager.py",
+      "target": "class:webai_local_server/webai_dashboard/process_manager.py:PlaybackRun",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/process_manager.py",
+      "target": "class:webai_local_server/webai_dashboard/process_manager.py:PlaybackProcessManager",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_dash_synthesize.py",
+      "target": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_local_server/tests/test_dashboard_api.py",
+      "target": "file:webai_local_server/webai_dashboard/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_local_server/tests/test_dashboard_api.py",
+      "target": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_local_server/tests/test_dashboard_skill_delete.py",
+      "target": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py",
+      "target": "file:webai_local_server/webai_dashboard/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py",
+      "target": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "file:webai_local_server/webai_dashboard/process_manager.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "function:webai_local_server/tests/test_dash_synthesize.py:test_synthesize_endpoint_spawns_subprocess",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:synthesize_automation_skill",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/tests/test_dash_synthesize.py:test_synthesize_endpoint_handles_called_process_error",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:synthesize_automation_skill",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py:test_rbac_operator_blocked_on_admin_and_dev_endpoints",
+      "target": "class:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py:FakeResponse",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py:test_rbac_developer_and_admin_permissions",
+      "target": "class:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py:FakeResponse",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:_resolve_user_role",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_decode_jwt_claims",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:_proxy_get",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_safe_detail",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:dashboard_health",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_probe_ws",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:login",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_safe_detail",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:sso_login",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_safe_detail",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:register",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_safe_detail",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:delete_skill_endpoint",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:require_role",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:synthesize_automation_skill",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:require_role",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:synthesize_automation_skill",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_require_api_key",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:synthesize_automation_skill",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_select_playback_python",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:run_automation_endpoint",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_require_api_key",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:run_automation_endpoint",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_buffer_log",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:run_automation_endpoint",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_safe_detail",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:run_automation_endpoint",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_proxy_get",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:run_automation_endpoint",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:build_task_text",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:run_automation_endpoint",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_select_playback_python",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:run_automation_endpoint",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_flush_orchestration_logs",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:run_autonomous_task_endpoint",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:require_role",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:run_autonomous_task_endpoint",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_require_api_key",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:run_autonomous_task_endpoint",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_buffer_log",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:run_autonomous_task_endpoint",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_select_playback_python",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:run_autonomous_task_endpoint",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_flush_orchestration_logs",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:record_automation_endpoint",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:require_role",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:record_automation_endpoint",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_require_api_key",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:record_automation_endpoint",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_buffer_log",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:record_automation_endpoint",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_flush_orchestration_logs",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:record_automation_endpoint",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_select_playback_python",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:delete_automation",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:require_role",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:delete_automation",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_require_api_key",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:delete_automation",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_buffer_log",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:delete_automation",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_safe_detail",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:import_automation",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:require_role",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:import_automation",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_require_api_key",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:import_automation",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:validate_steps_payload",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:import_automation",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:derive_base_url",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:import_automation",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_safe_detail",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:list_executions",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_require_api_key",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:list_executions",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_proxy_get",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:get_system_settings",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_safe_detail",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:update_system_settings",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:require_role",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_dashboard/dashboard_server.py:update_system_settings",
+      "target": "function:webai_local_server/webai_dashboard/dashboard_server.py:_safe_detail",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "file:webai_playwright_python/webai_playwright/storage_adapter.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "file:webai_local_server/tests/test_dash_synthesize.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "file:webai_local_server/tests/test_dashboard_api.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "file:webai_local_server/tests/test_dashboard_skill_delete.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "target": "file:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "service:webai_local_server/Dockerfile",
+      "target": "file:webai_local_server/tests/test_dashboard_api.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_playwright_python/run_autonomous.py",
+      "target": "file:webai_local_server/tests/test_dashboard_api.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/index.html",
+      "target": "file:webai_local_server/tests/test_dashboard_api.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "file:webai_local_server/tests/test_dashboard_api.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_api_server/init_db.py",
+      "target": "file:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/index.html",
+      "target": "file:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_local_server/webai_dashboard/static/app.js",
+      "target": "file:webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

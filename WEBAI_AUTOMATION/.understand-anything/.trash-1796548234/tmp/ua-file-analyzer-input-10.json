@@ -1,0 +1,70 @@
+{
+  "projectRoot": "D:\\AI\\AILearn\\WEBAI_AUTOMATION",
+  "batchFiles": [
+    {
+      "path": "memory-bank/AI_RULES.md",
+      "language": "markdown",
+      "sizeLines": 101,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "memory-bank/activeContext.md",
+      "language": "markdown",
+      "sizeLines": 785,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "memory-bank/decisionLog.md",
+      "language": "markdown",
+      "sizeLines": 925,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "memory-bank/how_to_run.md",
+      "language": "markdown",
+      "sizeLines": 162,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "memory-bank/productContext.md",
+      "language": "markdown",
+      "sizeLines": 162,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "memory-bank/progress.md",
+      "language": "markdown",
+      "sizeLines": 286,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "memory-bank/projectbrief.md",
+      "language": "markdown",
+      "sizeLines": 100,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "memory-bank/systemPatterns.md",
+      "language": "markdown",
+      "sizeLines": 464,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "memory-bank/techContext.md",
+      "language": "markdown",
+      "sizeLines": 310,
+      "fileCategory": "docs"
+    }
+  ],
+  "batchImportData": {
+    "memory-bank/AI_RULES.md": [],
+    "memory-bank/activeContext.md": [],
+    "memory-bank/decisionLog.md": [],
+    "memory-bank/how_to_run.md": [],
+    "memory-bank/productContext.md": [],
+    "memory-bank/progress.md": [],
+    "memory-bank/projectbrief.md": [],
+    "memory-bank/systemPatterns.md": [],
+    "memory-bank/techContext.md": []
+  }
+}

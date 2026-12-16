@@ -1,0 +1,1470 @@
+{
+  "batchIndex": 3,
+  "nodes": [
+    {
+      "id": "file:webai_local_server/local_webai_server.py",
+      "type": "file",
+      "name": "local_webai_server.py",
+      "filePath": "webai_local_server/local_webai_server.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        16
+      ],
+      "summary": "Top-level compatibility shim re-exporting symbols from webai_local_server.local_webai_server for direct root-level imports and tests.",
+      "tags": [
+        "compatibility-shim",
+        "module-reexport",
+        "local-server"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_local_server/tests/test_cache.py",
+      "type": "file",
+      "name": "test_cache.py",
+      "filePath": "webai_local_server/tests/test_cache.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        6
+      ],
+      "summary": "Pytest unit test verifying deterministic cache key generation in _cache_key.",
+      "tags": [
+        "pytest-unit",
+        "plan-cache",
+        "local-server"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_local_server/tests/test_circuit_breaker_anti_loop.py",
+      "type": "file",
+      "name": "test_circuit_breaker_anti_loop.py",
+      "filePath": "webai_local_server/tests/test_circuit_breaker_anti_loop.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        189
+      ],
+      "summary": "Pytest suite validating read-first prompt directives, action signature consistency, repeat-action circuit breaker escalation to HITL, and informational done summaries.",
+      "tags": [
+        "pytest-unit",
+        "circuit-breaker",
+        "anti-loop",
+        "hitl-escalation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_circuit_breaker_anti_loop.py:_simulate_circuit_breaker",
+      "type": "function",
+      "name": "_simulate_circuit_breaker",
+      "filePath": "webai_local_server/tests/test_circuit_breaker_anti_loop.py",
+      "lineRange": [
+        13,
+        44
+      ],
+      "summary": "Test function `_simulate_circuit_breaker` verifying simulate circuit breaker behavior.",
+      "tags": [
+        "unit-test",
+        "test-circuit-breaker-anti-loop",
+        "simulate-circuit",
+        "breaker"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_circuit_breaker_anti_loop.py:test_make_action_sig_consistency",
+      "type": "function",
+      "name": "test_make_action_sig_consistency",
+      "filePath": "webai_local_server/tests/test_circuit_breaker_anti_loop.py",
+      "lineRange": [
+        76,
+        92
+      ],
+      "summary": "Test function `test_make_action_sig_consistency` verifying test make action sig consistency behavior.",
+      "tags": [
+        "unit-test",
+        "test-circuit-breaker-anti-loop",
+        "test-make",
+        "action-sig"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_circuit_breaker_anti_loop.py:test_circuit_breaker_detects_repeat_and_escalates",
+      "type": "function",
+      "name": "test_circuit_breaker_detects_repeat_and_escalates",
+      "filePath": "webai_local_server/tests/test_circuit_breaker_anti_loop.py",
+      "lineRange": [
+        95,
+        128
+      ],
+      "summary": "Test function `test_circuit_breaker_detects_repeat_and_escalates` verifying test circuit breaker detects repeat and escalates behavior.",
+      "tags": [
+        "unit-test",
+        "test-circuit-breaker-anti-loop",
+        "test-circuit",
+        "breaker-detects"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_circuit_breaker_anti_loop.py:test_circuit_breaker_resets_on_navigation",
+      "type": "function",
+      "name": "test_circuit_breaker_resets_on_navigation",
+      "filePath": "webai_local_server/tests/test_circuit_breaker_anti_loop.py",
+      "lineRange": [
+        131,
+        151
+      ],
+      "summary": "Test function `test_circuit_breaker_resets_on_navigation` verifying test circuit breaker resets on navigation behavior.",
+      "tags": [
+        "unit-test",
+        "test-circuit-breaker-anti-loop",
+        "test-circuit",
+        "breaker-resets"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_circuit_breaker_anti_loop.py:test_circuit_breaker_resets_on_different_action",
+      "type": "function",
+      "name": "test_circuit_breaker_resets_on_different_action",
+      "filePath": "webai_local_server/tests/test_circuit_breaker_anti_loop.py",
+      "lineRange": [
+        154,
+        173
+      ],
+      "summary": "Test function `test_circuit_breaker_resets_on_different_action` verifying test circuit breaker resets on different action behavior.",
+      "tags": [
+        "unit-test",
+        "test-circuit-breaker-anti-loop",
+        "test-circuit",
+        "breaker-resets"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/tests/test_circuit_breaker_anti_loop.py:test_done_with_summary_accepted_without_prior_action",
+      "type": "function",
+      "name": "test_done_with_summary_accepted_without_prior_action",
+      "filePath": "webai_local_server/tests/test_circuit_breaker_anti_loop.py",
+      "lineRange": [
+        176,
+        188
+      ],
+      "summary": "Test function `test_done_with_summary_accepted_without_prior_action` verifying test done with summary accepted without prior action behavior.",
+      "tags": [
+        "unit-test",
+        "test-circuit-breaker-anti-loop",
+        "test-done",
+        "with-summary"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_local_server/tests/test_confidence.py",
+      "type": "file",
+      "name": "test_confidence.py",
+      "filePath": "webai_local_server/tests/test_confidence.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        14
+      ],
+      "summary": "Pytest unit tests verifying compute_confidence scoring across verified runs, failure penalties, and unverified strict plans.",
+      "tags": [
+        "pytest-unit",
+        "confidence-scoring",
+        "verification"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_local_server/tests/test_hermes_features.py",
+      "type": "file",
+      "name": "test_hermes_features.py",
+      "filePath": "webai_local_server/tests/test_hermes_features.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        43
+      ],
+      "summary": "Unittest suite covering JSON action array extraction from markdown/chatter, DOM snapshot pruning, and healed step writeback error handling.",
+      "tags": [
+        "unittest",
+        "json-extraction",
+        "dom-pruning",
+        "self-healing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:webai_local_server/tests/test_hermes_features.py:TestHermesFeatures",
+      "type": "class",
+      "name": "TestHermesFeatures",
+      "filePath": "webai_local_server/tests/test_hermes_features.py",
+      "lineRange": [
+        17,
+        39
+      ],
+      "summary": "Unittest test case verifying JSON array extraction, DOM snapshot pruning, and healed step writeback fallback.",
+      "tags": [
+        "unit-test",
+        "test-hermes-features",
+        "testhermesfeatures"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:webai_local_server/tests/test_normalize_task.py",
+      "type": "file",
+      "name": "test_normalize_task.py",
+      "filePath": "webai_local_server/tests/test_normalize_task.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        14
+      ],
+      "summary": "Pytest unit tests verifying normalize_task converts short prompts into structured Goal/Requirements/Success Criteria format while preserving already structured tasks.",
+      "tags": [
+        "pytest-unit",
+        "task-normalization",
+        "prompt-engineering"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_local_server/tests/test_retry_helpers.py",
+      "type": "file",
+      "name": "test_retry_helpers.py",
+      "filePath": "webai_local_server/tests/test_retry_helpers.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        11
+      ],
+      "summary": "Pytest unit tests checking _looks_like_not_found and _looks_like_navigation_issue error classification helpers.",
+      "tags": [
+        "pytest-unit",
+        "error-classification",
+        "retry-logic"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_local_server/tests/test_success_rules.py",
+      "type": "file",
+      "name": "test_success_rules.py",
+      "filePath": "webai_local_server/tests/test_success_rules.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        15
+      ],
+      "summary": "Pytest unit tests verifying extraction of expected URL substrings and quoted text criteria plus URL expectation matching.",
+      "tags": [
+        "pytest-unit",
+        "success-criteria",
+        "url-verification"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_local_server/tests/test_templates.py",
+      "type": "file",
+      "name": "test_templates.py",
+      "filePath": "webai_local_server/tests/test_templates.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        15
+      ],
+      "summary": "Pytest unit tests ensuring build_system_prompt injects navigation and search prompt templates based on task expectations.",
+      "tags": [
+        "pytest-unit",
+        "system-prompt",
+        "prompt-templates"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_local_server/webai_local_server/__init__.py",
+      "type": "file",
+      "name": "__init__.py",
+      "filePath": "webai_local_server/webai_local_server/__init__.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        1
+      ],
+      "summary": "Package initializer aliasing local_webai_server_guided as local_webai_server inside the webai_local_server package.",
+      "tags": [
+        "package-init",
+        "module-alias",
+        "local-server"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_local_server/webai_local_server/local_webai_server.py",
+      "type": "file",
+      "name": "local_webai_server.py",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        12
+      ],
+      "summary": "Backwards-compatibility proxy module re-exporting public and internal helper symbols from local_webai_server_guided.",
+      "tags": [
+        "compatibility-proxy",
+        "module-reexport",
+        "local-server"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "type": "file",
+      "name": "local_webai_server_guided.py",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        2895
+      ],
+      "summary": "Core WebSocket AI planning server implementing guided/autonomous execution, Vision LLM routing, DOM pruning, HITL escalation, circuit breaker, plan caching, and multi-format extraction export.",
+      "tags": [
+        "websocket-server",
+        "ai-planner",
+        "hitl-loop",
+        "vision-llm",
+        "dom-pruning"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_auto_export_summary",
+      "type": "function",
+      "name": "_auto_export_summary",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "lineRange": [
+        1,
+        62
+      ],
+      "summary": "Auto-export extracted summary data to disk when an informational or extraction task finishes.",
+      "tags": [
+        "function",
+        "local-webai-server-guided",
+        "auto-export",
+        "summary"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_save_txt_extraction",
+      "type": "function",
+      "name": "_save_txt_extraction",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "lineRange": [
+        114,
+        141
+      ],
+      "summary": "Write extracted text or structured summary data to a UTF-8 .txt file.",
+      "tags": [
+        "function",
+        "local-webai-server-guided",
+        "save-txt",
+        "extraction"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_save_excel_extraction",
+      "type": "function",
+      "name": "_save_excel_extraction",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "lineRange": [
+        144,
+        197
+      ],
+      "summary": "Write extracted tabular or text records to an Excel .xlsx workbook using openpyxl.",
+      "tags": [
+        "function",
+        "local-webai-server-guided",
+        "save-excel",
+        "extraction"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_save_csv_extraction",
+      "type": "function",
+      "name": "_save_csv_extraction",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "lineRange": [
+        200,
+        223
+      ],
+      "summary": "Write extracted tabular rows or records to a CSV file.",
+      "tags": [
+        "function",
+        "local-webai-server-guided",
+        "save-csv",
+        "extraction"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_save_word_extraction",
+      "type": "function",
+      "name": "_save_word_extraction",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "lineRange": [
+        226,
+        260
+      ],
+      "summary": "Write extracted content into a formatted Word .docx document using python-docx.",
+      "tags": [
+        "function",
+        "local-webai-server-guided",
+        "save-word",
+        "extraction"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_fmt_target",
+      "type": "function",
+      "name": "_fmt_target",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "lineRange": [
+        283,
+        301
+      ],
+      "summary": "Format a structured locator target dictionary into a concise human-readable string.",
+      "tags": [
+        "function",
+        "local-webai-server-guided",
+        "fmt-target"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_build_spatial_prompt",
+      "type": "function",
+      "name": "_build_spatial_prompt",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "lineRange": [
+        314,
+        348
+      ],
+      "summary": "Construct a spatial element-graph prompt embedding interactive bounding boxes, centers, and roles.",
+      "tags": [
+        "function",
+        "local-webai-server-guided",
+        "build-spatial",
+        "prompt"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_extract_coords",
+      "type": "function",
+      "name": "_extract_coords",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "lineRange": [
+        351,
+        382
+      ],
+      "summary": "Parse {x, y} coordinate dictionaries from raw LLM JSON or markdown responses.",
+      "tags": [
+        "function",
+        "local-webai-server-guided",
+        "extract-coords"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_make_action_sig",
+      "type": "function",
+      "name": "_make_action_sig",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "lineRange": [
+        385,
+        405
+      ],
+      "summary": "Generate a canonical action signature string to detect repeated no-progress loops.",
+      "tags": [
+        "function",
+        "local-webai-server-guided",
+        "make-action",
+        "sig"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_normalize_history_step",
+      "type": "function",
+      "name": "_normalize_history_step",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "lineRange": [
+        408,
+        504
+      ],
+      "summary": "Normalize autonomous or HITL action history entries into replayable recorded step dictionaries.",
+      "tags": [
+        "function",
+        "local-webai-server-guided",
+        "normalize-history",
+        "step"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:build_subgoal_prompt",
+      "type": "function",
+      "name": "build_subgoal_prompt",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "lineRange": [
+        535,
+        574
+      ],
+      "summary": "Build a phase-specific LLM prompt tailored to the current task subgoal.",
+      "tags": [
+        "function",
+        "local-webai-server-guided",
+        "build-subgoal",
+        "prompt"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:ollama_chat",
+      "type": "function",
+      "name": "ollama_chat",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "lineRange": [
+        610,
+        641
+      ],
+      "summary": "Invoke the local Ollama chat API asynchronously for vision/text action planning.",
+      "tags": [
+        "function",
+        "local-webai-server-guided",
+        "ollama-chat"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:llm_plan_chat",
+      "type": "function",
+      "name": "llm_plan_chat",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "lineRange": [
+        650,
+        667
+      ],
+      "summary": "Route LLM planning calls through vision_llm_router using live runtime settings.",
+      "tags": [
+        "function",
+        "local-webai-server-guided",
+        "llm-plan",
+        "chat"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_compact_context",
+      "type": "function",
+      "name": "_compact_context",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "lineRange": [
+        703,
+        719
+      ],
+      "summary": "Compact the DOM interactive element inventory to reduce LLM token usage and hallucinations.",
+      "tags": [
+        "function",
+        "local-webai-server-guided",
+        "compact-context"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_extract_json_array",
+      "type": "function",
+      "name": "_extract_json_array",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "lineRange": [
+        722,
+        746
+      ],
+      "summary": "Extract and parse the first valid JSON action array from raw LLM text or markdown fences.",
+      "tags": [
+        "function",
+        "local-webai-server-guided",
+        "extract-json",
+        "array"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_prune_dom_snapshot",
+      "type": "function",
+      "name": "_prune_dom_snapshot",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "lineRange": [
+        749,
+        798
+      ],
+      "summary": "Prune raw HTML snapshots to retain interactive elements and relevant content while stripping noise.",
+      "tags": [
+        "function",
+        "local-webai-server-guided",
+        "prune-dom",
+        "snapshot"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_writeback_healed_step",
+      "type": "function",
+      "name": "_writeback_healed_step",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "lineRange": [
+        801,
+        840
+      ],
+      "summary": "Persist newly self-healed locator targets back to webai_api_server over HTTP.",
+      "tags": [
+        "function",
+        "local-webai-server-guided",
+        "writeback-healed",
+        "step"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:selector_to_target",
+      "type": "function",
+      "name": "selector_to_target",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "lineRange": [
+        852,
+        881
+      ],
+      "summary": "Convert legacy selector strings into structured Playwright target dictionaries.",
+      "tags": [
+        "function",
+        "local-webai-server-guided",
+        "selector-to",
+        "target"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:normalize_task",
+      "type": "function",
+      "name": "normalize_task",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "lineRange": [
+        899,
+        951
+      ],
+      "summary": "Normalize short natural-language prompts into Goal, Requirements, and Success Criteria sections.",
+      "tags": [
+        "function",
+        "local-webai-server-guided",
+        "normalize-task"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_infer_task_type",
+      "type": "function",
+      "name": "_infer_task_type",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "lineRange": [
+        961,
+        975
+      ],
+      "summary": "Classify a task prompt as informational, search, navigation, or general automation.",
+      "tags": [
+        "function",
+        "local-webai-server-guided",
+        "infer-task",
+        "type"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:extract_success_expectations",
+      "type": "function",
+      "name": "extract_success_expectations",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "lineRange": [
+        983,
+        1038
+      ],
+      "summary": "Parse expected URL substrings, expected texts, and task type from a normalized task prompt.",
+      "tags": [
+        "function",
+        "local-webai-server-guided",
+        "extract-success",
+        "expectations"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_looks_like_not_found",
+      "type": "function",
+      "name": "_looks_like_not_found",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "lineRange": [
+        1061,
+        1073
+      ],
+      "summary": "Detect element-not-found and locator timeout patterns in Playwright error messages.",
+      "tags": [
+        "function",
+        "local-webai-server-guided",
+        "looks-like",
+        "not-found"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:compute_confidence",
+      "type": "function",
+      "name": "compute_confidence",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "lineRange": [
+        1094,
+        1108
+      ],
+      "summary": "Compute a 0-100 execution confidence score from progress, strictness, URL/text checks, and failures.",
+      "tags": [
+        "function",
+        "local-webai-server-guided",
+        "compute-confidence"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:verify_texts",
+      "type": "function",
+      "name": "verify_texts",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "lineRange": [
+        1111,
+        1120
+      ],
+      "summary": "Verify whether expected text strings appear in the current page DOM snapshot.",
+      "tags": [
+        "function",
+        "local-webai-server-guided",
+        "verify-texts"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:cache_put_plan",
+      "type": "function",
+      "name": "cache_put_plan",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "lineRange": [
+        1160,
+        1169
+      ],
+      "summary": "Store a successful action plan in the local plan cache keyed by URL and task.",
+      "tags": [
+        "function",
+        "local-webai-server-guided",
+        "cache-put",
+        "plan"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:build_system_prompt",
+      "type": "function",
+      "name": "build_system_prompt",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "lineRange": [
+        1175,
+        1248
+      ],
+      "summary": "Assemble the system prompt with anti-loop rules and task-type templates (navigation, search, informational).",
+      "tags": [
+        "function",
+        "local-webai-server-guided",
+        "build-system",
+        "prompt"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:handle_client",
+      "type": "function",
+      "name": "handle_client",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "lineRange": [
+        1274,
+        2801
+      ],
+      "summary": "Main WebSocket session loop orchestrating observation, LLM planning, action dispatch, circuit breaking, HITL recovery, and skill synthesis.",
+      "tags": [
+        "function",
+        "local-webai-server-guided",
+        "handle-client"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_http_health_response",
+      "type": "function",
+      "name": "_http_health_response",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "lineRange": [
+        2832,
+        2848
+      ],
+      "summary": "Respond to plain HTTP health probes cleanly before WebSocket upgrade.",
+      "tags": [
+        "function",
+        "local-webai-server-guided",
+        "http-health",
+        "response"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "lineRange": [
+        2851,
+        2891
+      ],
+      "summary": "Start the Local WebAI WebSocket server with HTTP health probe handling and logging filters.",
+      "tags": [
+        "function",
+        "local-webai-server-guided",
+        "main"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:webai_local_server/webai_local_server/local_webai_server_guided.py:_EmptyProbeNoiseFilter",
+      "type": "class",
+      "name": "_EmptyProbeNoiseFilter",
+      "filePath": "webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "lineRange": [
+        2804,
+        2829
+      ],
+      "summary": "Logging filter downgrading noisy WebSocket handshake tracebacks caused by empty TCP health probes.",
+      "tags": [
+        "class",
+        "local-webai-server-guided",
+        "emptyprobenoisefilter"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:webai_local_server/tests/test_circuit_breaker_anti_loop.py",
+      "target": "function:webai_local_server/tests/test_circuit_breaker_anti_loop.py:_simulate_circuit_breaker",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_circuit_breaker_anti_loop.py",
+      "target": "function:webai_local_server/tests/test_circuit_breaker_anti_loop.py:test_make_action_sig_consistency",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_circuit_breaker_anti_loop.py",
+      "target": "function:webai_local_server/tests/test_circuit_breaker_anti_loop.py:test_circuit_breaker_detects_repeat_and_escalates",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_circuit_breaker_anti_loop.py",
+      "target": "function:webai_local_server/tests/test_circuit_breaker_anti_loop.py:test_circuit_breaker_resets_on_navigation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_circuit_breaker_anti_loop.py",
+      "target": "function:webai_local_server/tests/test_circuit_breaker_anti_loop.py:test_circuit_breaker_resets_on_different_action",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_circuit_breaker_anti_loop.py",
+      "target": "function:webai_local_server/tests/test_circuit_breaker_anti_loop.py:test_done_with_summary_accepted_without_prior_action",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/tests/test_hermes_features.py",
+      "target": "class:webai_local_server/tests/test_hermes_features.py:TestHermesFeatures",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_auto_export_summary",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_save_txt_extraction",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_save_excel_extraction",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_save_csv_extraction",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_save_word_extraction",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_fmt_target",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_build_spatial_prompt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_extract_coords",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_make_action_sig",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_normalize_history_step",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:build_subgoal_prompt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:ollama_chat",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:llm_plan_chat",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_compact_context",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_extract_json_array",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_prune_dom_snapshot",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_writeback_healed_step",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:selector_to_target",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:normalize_task",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_infer_task_type",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:extract_success_expectations",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_looks_like_not_found",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:compute_confidence",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:verify_texts",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:cache_put_plan",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:build_system_prompt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:handle_client",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_http_health_response",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "class:webai_local_server/webai_local_server/local_webai_server_guided.py:_EmptyProbeNoiseFilter",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/local_webai_server.py",
+      "target": "file:webai_local_server/webai_local_server/local_webai_server.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_local_server/tests/test_cache.py",
+      "target": "file:webai_local_server/webai_local_server/local_webai_server.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_local_server/tests/test_circuit_breaker_anti_loop.py",
+      "target": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_local_server/tests/test_confidence.py",
+      "target": "file:webai_local_server/webai_local_server/local_webai_server.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_local_server/tests/test_hermes_features.py",
+      "target": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_local_server/tests/test_normalize_task.py",
+      "target": "file:webai_local_server/webai_local_server/local_webai_server.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_local_server/tests/test_retry_helpers.py",
+      "target": "file:webai_local_server/webai_local_server/local_webai_server.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_local_server/tests/test_success_rules.py",
+      "target": "file:webai_local_server/webai_local_server/local_webai_server.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_local_server/tests/test_templates.py",
+      "target": "file:webai_local_server/webai_local_server/local_webai_server.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/__init__.py",
+      "target": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server.py",
+      "target": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "function:webai_local_server/tests/test_circuit_breaker_anti_loop.py:test_make_action_sig_consistency",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_make_action_sig",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/tests/test_circuit_breaker_anti_loop.py:test_circuit_breaker_detects_repeat_and_escalates",
+      "target": "function:webai_local_server/tests/test_circuit_breaker_anti_loop.py:_simulate_circuit_breaker",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/tests/test_circuit_breaker_anti_loop.py:test_circuit_breaker_resets_on_navigation",
+      "target": "function:webai_local_server/tests/test_circuit_breaker_anti_loop.py:_simulate_circuit_breaker",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/tests/test_circuit_breaker_anti_loop.py:test_circuit_breaker_resets_on_different_action",
+      "target": "function:webai_local_server/tests/test_circuit_breaker_anti_loop.py:_simulate_circuit_breaker",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:extract_success_expectations",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_infer_task_type",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:build_system_prompt",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_infer_task_type",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:handle_client",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:normalize_task",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:handle_client",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:extract_success_expectations",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:handle_client",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:build_system_prompt",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:handle_client",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_normalize_history_step",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:handle_client",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_writeback_healed_step",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:handle_client",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_compact_context",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:handle_client",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:verify_texts",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:handle_client",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_prune_dom_snapshot",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:handle_client",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_build_spatial_prompt",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:handle_client",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:build_subgoal_prompt",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:handle_client",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:llm_plan_chat",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:handle_client",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_extract_coords",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:handle_client",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_extract_json_array",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:handle_client",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:_make_action_sig",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:handle_client",
+      "target": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:cache_put_plan",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/webai_local_server/local_webai_server_guided.py:main",
+      "target": "class:webai_local_server/webai_local_server/local_webai_server_guided.py:_EmptyProbeNoiseFilter",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server.py",
+      "target": "file:webai_local_server/tests/test_cache.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "file:webai_local_server/tests/test_cache.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server.py",
+      "target": "file:webai_local_server/tests/test_confidence.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "file:webai_local_server/tests/test_confidence.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server.py",
+      "target": "file:webai_local_server/tests/test_normalize_task.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "file:webai_local_server/tests/test_normalize_task.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server.py",
+      "target": "file:webai_local_server/tests/test_retry_helpers.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "file:webai_local_server/tests/test_retry_helpers.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server.py",
+      "target": "file:webai_local_server/tests/test_success_rules.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "file:webai_local_server/tests/test_success_rules.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server.py",
+      "target": "file:webai_local_server/tests/test_templates.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "file:webai_local_server/tests/test_templates.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "file:webai_local_server/tests/test_circuit_breaker_anti_loop.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "target": "file:webai_local_server/tests/test_hermes_features.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

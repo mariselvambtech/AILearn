@@ -1,0 +1,187 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 5,
+  "filesSkipped": [
+    "webai_playwright_python/extracted_data.txt",
+    "webai_playwright_python/generated_task.txt",
+    "webai_playwright_python/requirements.txt",
+    "webai_playwright_python/tests_e2e_page.html"
+  ],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 5,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 5
+    }
+  },
+  "results": [
+    {
+      "path": "webai_playwright_python/README_QUICK_START.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 34,
+      "nonEmptyLines": 23,
+      "sections": [
+        {
+          "heading": "Quick Start Commands",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. Record New Automation",
+          "level": 2,
+          "line": 3
+        },
+        {
+          "heading": "2. Import to Database",
+          "level": 2,
+          "line": 8
+        },
+        {
+          "heading": "3. Run from Database",
+          "level": 2,
+          "line": 13
+        },
+        {
+          "heading": "API Credentials",
+          "level": 2,
+          "line": 20
+        },
+        {
+          "heading": "Servers Running",
+          "level": 2,
+          "line": 29
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 6
+      }
+    },
+    {
+      "path": "webai_playwright_python/pyproject.toml",
+      "language": "toml",
+      "fileCategory": "config",
+      "totalLines": 10,
+      "nonEmptyLines": 9,
+      "sections": [
+        {
+          "heading": "project",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "tool.setuptools.packages.find",
+          "level": 4,
+          "line": 8
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 2
+      }
+    },
+    {
+      "path": "webai_playwright_python/recorded_steps.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 366,
+      "nonEmptyLines": 366,
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 0
+      }
+    },
+    {
+      "path": "webai_playwright_python/synthesized_skill.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 376,
+      "nonEmptyLines": 376,
+      "sections": [
+        {
+          "heading": "skill_name",
+          "level": 1,
+          "line": 2
+        },
+        {
+          "heading": "description",
+          "level": 1,
+          "line": 3
+        },
+        {
+          "heading": "trigger_phrases",
+          "level": 1,
+          "line": 4
+        },
+        {
+          "heading": "parameters_schema",
+          "level": 1,
+          "line": 8
+        },
+        {
+          "heading": "parameterized_steps",
+          "level": 1,
+          "line": 9
+        },
+        {
+          "heading": "source_automation_id",
+          "level": 1,
+          "line": 375
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 6
+      }
+    },
+    {
+      "path": "webai_playwright_python/webai.config.json",
+      "language": "json",
+      "fileCategory": "config",
+      "totalLines": 5,
+      "nonEmptyLines": 5,
+      "sections": [
+        {
+          "heading": "TOKEN",
+          "level": 1,
+          "line": 2
+        },
+        {
+          "heading": "WEBSOCKET_PROTOCOL",
+          "level": 1,
+          "line": 3
+        },
+        {
+          "heading": "WEBSOCKET_HOST",
+          "level": 1,
+          "line": 4
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 3
+      }
+    }
+  ]
+}

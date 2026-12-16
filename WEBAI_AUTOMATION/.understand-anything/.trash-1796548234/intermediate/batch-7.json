@@ -1,0 +1,33 @@
+{
+  "nodes": [
+    {
+      "id": "service:webai_local_server/Dockerfile",
+      "type": "service",
+      "name": "Dockerfile",
+      "filePath": "webai_local_server/Dockerfile",
+      "lineRange": [
+        1,
+        42
+      ],
+      "language": "dockerfile",
+      "summary": "Python 3.11-slim container bundling the Dashboard, AI Brain server, and Playwright Chromium runtime, launched via start_cloud_services.py on ports 8080 and 8765.",
+      "tags": [
+        "docker",
+        "container",
+        "playwright",
+        "cloud-run",
+        "dashboard"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "service:webai_local_server/Dockerfile",
+      "target": "file:webai_local_server/start_cloud_services.py",
+      "type": "deploys",
+      "direction": "forward",
+      "weight": 0.7
+    }
+  ]
+}

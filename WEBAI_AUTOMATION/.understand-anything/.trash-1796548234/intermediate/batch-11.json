@@ -1,0 +1,178 @@
+{
+  "batchIndex": 11,
+  "nodes": [
+    {
+      "id": "document:webai_api_server/QUICK_START.md",
+      "type": "document",
+      "name": "QUICK_START.md",
+      "filePath": "webai_api_server/QUICK_START.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "summary": "Quick start guide for the WebAI FastAPI API server detailing endpoint groups (auth, automations, templates, configs, execution, scheduling, migration), curl examples, and variable substitution.",
+      "tags": [
+        "quick-start",
+        "api-endpoints",
+        "fastapi",
+        "documentation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:webai_api_server/RESTART_INSTRUCTIONS.md",
+      "type": "document",
+      "name": "RESTART_INSTRUCTIONS.md",
+      "filePath": "webai_api_server/RESTART_INSTRUCTIONS.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "summary": "Short operational guide for restarting the API server via run.py, validating execution logging with test_full_flow.py and run_from_database.py, and checking DB tables.",
+      "tags": [
+        "restart-guide",
+        "api-server",
+        "verification",
+        "logging"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:webai_api_server/SETUP_GUIDE.md",
+      "type": "document",
+      "name": "SETUP_GUIDE.md",
+      "filePath": "webai_api_server/SETUP_GUIDE.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "summary": "Database integration setup guide explaining API server modules (database.py, models.py, encryption.py, schemas.py, auth.py), Fernet key generation, SQL Server creation, and ER schema.",
+      "tags": [
+        "setup-guide",
+        "database",
+        "encryption",
+        "api-server"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:webai_api_server/START_SERVER.md",
+      "type": "document",
+      "name": "START_SERVER.md",
+      "filePath": "webai_api_server/START_SERVER.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "summary": "Minimal Windows command reference for activating the API server virtual environment and running run.py.",
+      "tags": [
+        "startup",
+        "windows",
+        "api-server",
+        "cli-commands"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:webai_api_server/requirements.txt",
+      "type": "document",
+      "name": "requirements.txt",
+      "filePath": "webai_api_server/requirements.txt",
+      "language": "txt",
+      "fileCategory": "docs",
+      "summary": "Pinned Python package dependencies for webai_api_server including FastAPI, Uvicorn, SQLAlchemy, pyodbc, psycopg2-binary, passlib, cryptography, slowapi, and google-cloud-storage.",
+      "tags": [
+        "dependencies",
+        "requirements",
+        "api-server",
+        "python-packages"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "document:webai_api_server/QUICK_START.md",
+      "target": "file:webai_api_server/main.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:webai_api_server/QUICK_START.md",
+      "target": "file:webai_api_server/schemas.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:webai_api_server/QUICK_START.md",
+      "target": "file:webai_api_server/utils.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:webai_api_server/RESTART_INSTRUCTIONS.md",
+      "target": "file:webai_api_server/run.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:webai_api_server/RESTART_INSTRUCTIONS.md",
+      "target": "file:webai_api_server/test_full_flow.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:webai_api_server/RESTART_INSTRUCTIONS.md",
+      "target": "file:webai_playwright_python/run_from_database.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:webai_api_server/SETUP_GUIDE.md",
+      "target": "file:webai_api_server/database.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:webai_api_server/SETUP_GUIDE.md",
+      "target": "file:webai_api_server/models.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:webai_api_server/SETUP_GUIDE.md",
+      "target": "file:webai_api_server/encryption.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:webai_api_server/SETUP_GUIDE.md",
+      "target": "file:webai_api_server/schemas.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:webai_api_server/SETUP_GUIDE.md",
+      "target": "file:webai_api_server/auth.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:webai_api_server/START_SERVER.md",
+      "target": "file:webai_api_server/run.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:webai_api_server/requirements.txt",
+      "target": "service:webai_api_server/Dockerfile",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    }
+  ]
+}

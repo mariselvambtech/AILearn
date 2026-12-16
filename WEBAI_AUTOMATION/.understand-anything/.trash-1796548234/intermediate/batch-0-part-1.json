@@ -1,0 +1,1629 @@
+{
+  "nodes": [
+    {
+      "id": "file:webai_playwright_python/run_from_task_txt.py",
+      "type": "file",
+      "name": "run_from_task_txt.py",
+      "filePath": "webai_playwright_python/run_from_task_txt.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        46
+      ],
+      "summary": "CLI runner that reads natural-language instructions from generated_task.txt, preloads any initial URL, and executes the task via standard ai() mode.",
+      "tags": [
+        "cli-runner",
+        "task-execution",
+        "playwright-client",
+        "natural-language"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/run_from_task_txt.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "webai_playwright_python/run_from_task_txt.py",
+      "language": "python",
+      "lineRange": [
+        18,
+        43
+      ],
+      "summary": "Reads generated_task.txt, launches headed Chromium, preloads any Open URL, runs ai(), and waits for user confirmation before closing.",
+      "tags": [
+        "cli-entrypoint",
+        "task-runner",
+        "playwright-launch"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_playwright_python/run_from_task_txt_guided.py",
+      "type": "file",
+      "name": "run_from_task_txt_guided.py",
+      "filePath": "webai_playwright_python/run_from_task_txt_guided.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        61
+      ],
+      "summary": "Guided-mode CLI client that pairs generated_task.txt with recorded_steps.json and executes browser steps via local_webai_server_guided over WebSocket.",
+      "tags": [
+        "cli-runner",
+        "guided-mode",
+        "playwright-client",
+        "three-tier-architecture"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/run_from_task_txt_guided.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "webai_playwright_python/run_from_task_txt_guided.py",
+      "language": "python",
+      "lineRange": [
+        32,
+        57
+      ],
+      "summary": "Loads generated_task.txt and recorded_steps.json, launches Chromium via resolve_headless_mode(), and runs ai() in guided mode.",
+      "tags": [
+        "cli-entrypoint",
+        "guided-execution",
+        "recorded-steps"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_playwright_python/run_skill.py",
+      "type": "file",
+      "name": "run_skill.py",
+      "filePath": "webai_playwright_python/run_skill.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        103
+      ],
+      "summary": "Interactive CLI runner that resolves synthesized skill JSON files, prompts for schema-defined runtime parameters, and replays skills via SkillExecutor.",
+      "tags": [
+        "cli-runner",
+        "skill-execution",
+        "parameter-prompting",
+        "playwright-client"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/run_skill.py:resolve_skill_path",
+      "type": "function",
+      "name": "resolve_skill_path",
+      "filePath": "webai_playwright_python/run_skill.py",
+      "language": "python",
+      "lineRange": [
+        24,
+        39
+      ],
+      "summary": "Resolves a skill JSON path from an explicit file path, project-relative path, skills/ directory, or default synthesized_skill.json.",
+      "tags": [
+        "path-resolution",
+        "skill-lookup",
+        "cli-helper"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/run_skill.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "webai_playwright_python/run_skill.py",
+      "language": "python",
+      "lineRange": [
+        42,
+        99
+      ],
+      "summary": "Loads a synthesized skill via SkillExecutor, prompts for missing runtime parameter values, launches Chromium, and prints execution results.",
+      "tags": [
+        "cli-entrypoint",
+        "skill-runner",
+        "interactive-prompts"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/__init__.py",
+      "type": "file",
+      "name": "__init__.py",
+      "filePath": "webai_playwright_python/webai_playwright/__init__.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        5
+      ],
+      "summary": "Package initializer re-exporting ai, ai_sync, and close entrypoints from webai_playwright.ai.",
+      "tags": [
+        "package-init",
+        "public-api",
+        "playwright-client"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/ai.py",
+      "type": "file",
+      "name": "ai.py",
+      "filePath": "webai_playwright_python/webai_playwright/ai.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        525
+      ],
+      "summary": "High-level WebAI Playwright entrypoint managing WebSocket task-start handshakes, DOM/screenshot snapshots, HITL fallback hooks, and command dispatch.",
+      "tags": [
+        "ai-orchestration",
+        "websocket-client",
+        "command-dispatch",
+        "playwright-client"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/ai.py:_send_task_start",
+      "type": "function",
+      "name": "_send_task_start",
+      "filePath": "webai_playwright_python/webai_playwright/ai.py",
+      "language": "python",
+      "lineRange": [
+        37,
+        60
+      ],
+      "summary": "Captures an initial page snapshot via get_snapshot and sends the task-start payload over WebSocket.",
+      "tags": [
+        "websocket-protocol",
+        "task-init",
+        "snapshot-capture"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/ai.py:_send_command_response",
+      "type": "function",
+      "name": "_send_command_response",
+      "filePath": "webai_playwright_python/webai_playwright/ai.py",
+      "language": "python",
+      "lineRange": [
+        62,
+        78
+      ],
+      "summary": "Serializes an action execution result and sends a command-response message back to the AI server.",
+      "tags": [
+        "websocket-protocol",
+        "command-response",
+        "json-serialization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/ai.py:_execute_command",
+      "type": "function",
+      "name": "_execute_command",
+      "filePath": "webai_playwright_python/webai_playwright/ai.py",
+      "language": "python",
+      "lineRange": [
+        80,
+        90
+      ],
+      "summary": "Executes a dispatched AI command on the active tab under an action timeout, raising ClientError on failures or timeouts.",
+      "tags": [
+        "command-execution",
+        "active-tab",
+        "timeout-guard"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/ai.py:_dispatch_command",
+      "type": "function",
+      "name": "_dispatch_command",
+      "filePath": "webai_playwright_python/webai_playwright/ai.py",
+      "language": "python",
+      "lineRange": [
+        93,
+        443
+      ],
+      "summary": "Routes incoming server commands across CDP primitives, Playwright semantic actions, fallback helpers, HITLPlugin interventions, and data extraction.",
+      "tags": [
+        "command-router",
+        "cdp-actions",
+        "hitl-trigger",
+        "data-extraction"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/ai.py:ai",
+      "type": "function",
+      "name": "ai",
+      "filePath": "webai_playwright_python/webai_playwright/ai.py",
+      "language": "python",
+      "lineRange": [
+        445,
+        502
+      ],
+      "summary": "Primary async task runner validating token and task length, sending task-start, listening for server commands, and returning task completion state.",
+      "tags": [
+        "public-api",
+        "ai-loop",
+        "websocket-session",
+        "task-runner"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/ai.py:_run_in_parallel",
+      "type": "function",
+      "name": "_run_in_parallel",
+      "filePath": "webai_playwright_python/webai_playwright/ai.py",
+      "language": "python",
+      "lineRange": [
+        504,
+        515
+      ],
+      "summary": "Executes a sequence of tasks against ai() bounded by an asyncio.Semaphore concurrency limit.",
+      "tags": [
+        "concurrency",
+        "batch-tasks",
+        "async-helper"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/cdp.py",
+      "type": "file",
+      "name": "cdp.py",
+      "filePath": "webai_playwright_python/webai_playwright/cdp.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        331
+      ],
+      "summary": "Chrome DevTools Protocol wrapper caching CDPSessions per page and providing DOM snapshots, layout metrics, content quads, and interactive element extraction.",
+      "tags": [
+        "cdp-protocol",
+        "accessibility-tree",
+        "dom-snapshot",
+        "browser-automation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/cdp.py:get_cdp",
+      "type": "function",
+      "name": "get_cdp",
+      "filePath": "webai_playwright_python/webai_playwright/cdp.py",
+      "language": "python",
+      "lineRange": [
+        20,
+        29
+      ],
+      "summary": "Lazily creates and caches a Playwright CDPSession for a Chromium page.",
+      "tags": [
+        "cdp-session",
+        "session-cache",
+        "chromium"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/cdp.py:execute_script",
+      "type": "function",
+      "name": "execute_script",
+      "filePath": "webai_playwright_python/webai_playwright/cdp.py",
+      "language": "python",
+      "lineRange": [
+        70,
+        88
+      ],
+      "summary": "Evaluates a JavaScript function expression in the page context via CDP Runtime.evaluate or Runtime.callFunctionOn.",
+      "tags": [
+        "cdp-runtime",
+        "js-evaluation",
+        "browser-scripting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/cdp.py:run_function_on",
+      "type": "function",
+      "name": "run_function_on",
+      "filePath": "webai_playwright_python/webai_playwright/cdp.py",
+      "language": "python",
+      "lineRange": [
+        90,
+        110
+      ],
+      "summary": "Resolves a backendNodeId to a remote object when needed and invokes a JS function via CDP Runtime.callFunctionOn.",
+      "tags": [
+        "cdp-runtime",
+        "node-resolution",
+        "remote-object"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/cdp.py:_get_content_quads",
+      "type": "function",
+      "name": "_get_content_quads",
+      "filePath": "webai_playwright_python/webai_playwright/cdp.py",
+      "language": "python",
+      "lineRange": [
+        148,
+        179
+      ],
+      "summary": "Scrolls a node into view via CDP and computes its viewport center coordinates from DOM.getContentQuads or getBoxModel.",
+      "tags": [
+        "cdp-dom",
+        "element-coordinates",
+        "viewport-geometry"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/cdp.py:click_element",
+      "type": "function",
+      "name": "click_element",
+      "filePath": "webai_playwright_python/webai_playwright/cdp.py",
+      "language": "python",
+      "lineRange": [
+        182,
+        218
+      ],
+      "summary": "Dispatches CDP mousePressed/mouseReleased events at an element's content-quad center or triggers JS click fallback.",
+      "tags": [
+        "cdp-input",
+        "mouse-click",
+        "element-interaction"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/cdp.py:scroll_element",
+      "type": "function",
+      "name": "scroll_element",
+      "filePath": "webai_playwright_python/webai_playwright/cdp.py",
+      "language": "python",
+      "lineRange": [
+        234,
+        247
+      ],
+      "summary": "Scrolls a CDP-referenced element in the requested direction or into view using Runtime.callFunctionOn.",
+      "tags": [
+        "cdp-dom",
+        "element-scroll",
+        "viewport-navigation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/cdp.py:get_element_at_location",
+      "type": "function",
+      "name": "get_element_at_location",
+      "filePath": "webai_playwright_python/webai_playwright/cdp.py",
+      "language": "python",
+      "lineRange": [
+        262,
+        276
+      ],
+      "summary": "Resolves the DOM node at (x, y) viewport coordinates using CDP DOM.getNodeForLocation.",
+      "tags": [
+        "cdp-dom",
+        "hit-testing",
+        "coordinate-lookup"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/cdp.py:get_interactive_elements",
+      "type": "function",
+      "name": "get_interactive_elements",
+      "filePath": "webai_playwright_python/webai_playwright/cdp.py",
+      "language": "python",
+      "lineRange": [
+        278,
+        331
+      ],
+      "summary": "Fetches the full CDP accessibility tree and enriches interactive nodes with bounding rects and visibility metadata.",
+      "tags": [
+        "accessibility-tree",
+        "interactive-elements",
+        "cdp-dom"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/config.py",
+      "type": "file",
+      "name": "config.py",
+      "filePath": "webai_playwright_python/webai_playwright/config.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        63
+      ],
+      "summary": "Client configuration loader resolving TOKEN/AI_TOKEN, WebSocket host/protocol, logging flags, and task limits from environment variables and webai.config.json.",
+      "tags": [
+        "configuration",
+        "environment-vars",
+        "websocket-url",
+        "client-settings"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/config.py:_load_config_file",
+      "type": "function",
+      "name": "_load_config_file",
+      "filePath": "webai_playwright_python/webai_playwright/config.py",
+      "language": "python",
+      "lineRange": [
+        17,
+        29
+      ],
+      "summary": "Reads and caches JSON configuration values from webai.config.json in the working directory.",
+      "tags": [
+        "config-loader",
+        "json-config",
+        "caching"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/config.py:get_config_value",
+      "type": "function",
+      "name": "get_config_value",
+      "filePath": "webai_playwright_python/webai_playwright/config.py",
+      "language": "python",
+      "lineRange": [
+        31,
+        40
+      ],
+      "summary": "Resolves a configuration key prioritizing AI_TOKEN/environment variables over cached webai.config.json defaults.",
+      "tags": [
+        "config-lookup",
+        "env-override",
+        "client-settings"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/config.py:websocket_url",
+      "type": "function",
+      "name": "websocket_url",
+      "filePath": "webai_playwright_python/webai_playwright/config.py",
+      "language": "python",
+      "lineRange": [
+        51,
+        63
+      ],
+      "summary": "Constructs the ws:// or wss:// server endpoint URL with the configured API token query parameter.",
+      "tags": [
+        "websocket-url",
+        "endpoint-builder",
+        "auth-token"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "type": "file",
+      "name": "fallback_helpers.py",
+      "filePath": "webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        730
+      ],
+      "summary": "Self-healing 13-strategy locator fallback engine implementing prioritized click, type, select, drag-and-drop, table pagination extraction, and URL validation.",
+      "tags": [
+        "self-healing",
+        "locator-fallback",
+        "table-extraction",
+        "playwright-actions"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:_get_active_page",
+      "type": "function",
+      "name": "_get_active_page",
+      "filePath": "webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "language": "python",
+      "lineRange": [
+        30,
+        39
+      ],
+      "summary": "Returns the most recently opened tab from page.context.pages when multiple browser tabs exist.",
+      "tags": [
+        "multi-tab",
+        "active-page",
+        "playwright-helper"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:_create_locator_obj",
+      "type": "function",
+      "name": "_create_locator_obj",
+      "filePath": "webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "language": "python",
+      "lineRange": [
+        42,
+        74
+      ],
+      "summary": "Translates any of the 13 standardized locator strategy dictionaries into a Playwright Locator object.",
+      "tags": [
+        "locator-factory",
+        "thirteen-strategies",
+        "playwright-locator"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:drag_and_drop_with_fallback",
+      "type": "function",
+      "name": "drag_and_drop_with_fallback",
+      "filePath": "webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "language": "python",
+      "lineRange": [
+        77,
+        123
+      ],
+      "summary": "Performs drag-and-drop using prioritized source/target locators with mouse coordinate fallback.",
+      "tags": [
+        "drag-and-drop",
+        "locator-fallback",
+        "mouse-fallback"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:click_with_fallback",
+      "type": "function",
+      "name": "click_with_fallback",
+      "filePath": "webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "language": "python",
+      "lineRange": [
+        126,
+        262
+      ],
+      "summary": "Attempts element click across prioritized locators and iframes, enforcing optional semantic context verification via Rich Element Snapshots.",
+      "tags": [
+        "click-fallback",
+        "iframe-traversal",
+        "semantic-verification",
+        "self-healing"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:type_with_fallback",
+      "type": "function",
+      "name": "type_with_fallback",
+      "filePath": "webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "language": "python",
+      "lineRange": [
+        265,
+        342
+      ],
+      "summary": "Attempts clear-and-fill text entry across prioritized locators and frames until one succeeds.",
+      "tags": [
+        "type-fallback",
+        "form-input",
+        "locator-priority"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:select_with_fallback",
+      "type": "function",
+      "name": "select_with_fallback",
+      "filePath": "webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "language": "python",
+      "lineRange": [
+        345,
+        416
+      ],
+      "summary": "Attempts dropdown option selection across prioritized locators using label or value matching.",
+      "tags": [
+        "select-fallback",
+        "dropdown-handling",
+        "locator-priority"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:extract_with_fallback",
+      "type": "function",
+      "name": "extract_with_fallback",
+      "filePath": "webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "language": "python",
+      "lineRange": [
+        419,
+        480
+      ],
+      "summary": "Extracts element text or attribute values across prioritized locators and frames.",
+      "tags": [
+        "data-extraction",
+        "locator-fallback",
+        "attribute-reader"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:extract_table_data",
+      "type": "function",
+      "name": "extract_table_data",
+      "filePath": "webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "language": "python",
+      "lineRange": [
+        483,
+        700
+      ],
+      "summary": "Extracts structured table rows and headers with column filtering, multi-page pagination, and page-change detection.",
+      "tags": [
+        "table-extraction",
+        "pagination",
+        "dom-scraping"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:validate_page",
+      "type": "function",
+      "name": "validate_page",
+      "filePath": "webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "language": "python",
+      "lineRange": [
+        703,
+        730
+      ],
+      "summary": "Polls the active page URL until it contains the expected substring or times out.",
+      "tags": [
+        "url-validation",
+        "navigation-check",
+        "assertion-helper"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/meta.py",
+      "type": "file",
+      "name": "meta.py",
+      "filePath": "webai_playwright_python/webai_playwright/meta.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        35
+      ],
+      "summary": "Package metadata reader that caches and returns the package version parsed from pyproject.toml.",
+      "tags": [
+        "package-metadata",
+        "versioning",
+        "pyproject-reader"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/meta.py:_load_meta",
+      "type": "function",
+      "name": "_load_meta",
+      "filePath": "webai_playwright_python/webai_playwright/meta.py",
+      "language": "python",
+      "lineRange": [
+        15,
+        31
+      ],
+      "summary": "Parses and caches the package version from webai_playwright_python/pyproject.toml.",
+      "tags": [
+        "metadata-loader",
+        "version-parsing",
+        "caching"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/skill_executor.py",
+      "type": "file",
+      "name": "skill_executor.py",
+      "filePath": "webai_playwright_python/webai_playwright/skill_executor.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        548
+      ],
+      "summary": "Synthesized skill replay engine supporting parameter substitution, rich element semantic verification, HITL memory self-healing, and live HITL recovery.",
+      "tags": [
+        "skill-replay",
+        "self-healing",
+        "semantic-verification",
+        "hitl-recovery"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/skill_executor.py:resolve_headless_mode",
+      "type": "function",
+      "name": "resolve_headless_mode",
+      "filePath": "webai_playwright_python/webai_playwright/skill_executor.py",
+      "language": "python",
+      "lineRange": [
+        45,
+        60
+      ],
+      "summary": "Determines Chromium headless mode from WEBAI_HEADLESS/HEADLESS env vars or Linux headless display detection.",
+      "tags": [
+        "headless-mode",
+        "env-config",
+        "cloud-run"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/skill_executor.py:extract_rich_snapshot",
+      "type": "function",
+      "name": "extract_rich_snapshot",
+      "filePath": "webai_playwright_python/webai_playwright/skill_executor.py",
+      "language": "python",
+      "lineRange": [
+        85,
+        102
+      ],
+      "summary": "Evaluates a Playwright Locator to capture text, value, aria-label, title, and checked state.",
+      "tags": [
+        "rich-snapshot",
+        "element-state",
+        "semantic-guard"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/skill_executor.py:verify_semantic_context",
+      "type": "function",
+      "name": "verify_semantic_context",
+      "filePath": "webai_playwright_python/webai_playwright/skill_executor.py",
+      "language": "python",
+      "lineRange": [
+        105,
+        131
+      ],
+      "summary": "Asserts expected_context appears in an element's Rich Element Snapshot or raises SemanticVerificationError.",
+      "tags": [
+        "semantic-verification",
+        "pre-click-guard",
+        "assertion"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:webai_playwright_python/webai_playwright/skill_executor.py:SkillExecutor",
+      "type": "class",
+      "name": "SkillExecutor",
+      "filePath": "webai_playwright_python/webai_playwright/skill_executor.py",
+      "language": "python",
+      "lineRange": [
+        134,
+        548
+      ],
+      "summary": "Loads parameterized skill recipes, substitutes runtime arguments, replays steps with 13-locator fallbacks, and self-heals via HITL memory or live HITLPlugin intervention.",
+      "tags": [
+        "skill-executor",
+        "parameter-injection",
+        "self-healing",
+        "hitl-recovery"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/websocket_client.py",
+      "type": "file",
+      "name": "websocket_client.py",
+      "filePath": "webai_playwright_python/webai_playwright/websocket_client.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        113
+      ],
+      "summary": "Async WebSocket transport managing a shared connection lock, version-agnostic close detection, 401 auth errors, and task message streaming.",
+      "tags": [
+        "websocket-transport",
+        "async-client",
+        "auth-handling",
+        "messaging"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/websocket_client.py:_is_ws_closed",
+      "type": "function",
+      "name": "_is_ws_closed",
+      "filePath": "webai_playwright_python/webai_playwright/websocket_client.py",
+      "language": "python",
+      "lineRange": [
+        28,
+        62
+      ],
+      "summary": "Checks WebSocket connection state across multiple versions of the Python websockets library.",
+      "tags": [
+        "websocket-state",
+        "version-compat",
+        "connection-check"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/websocket_client.py:get_ws",
+      "type": "function",
+      "name": "get_ws",
+      "filePath": "webai_playwright_python/webai_playwright/websocket_client.py",
+      "language": "python",
+      "lineRange": [
+        65,
+        82
+      ],
+      "summary": "Returns or establishes a locked singleton WebSocket connection, raising WebAIAuthError on HTTP 401.",
+      "tags": [
+        "websocket-connect",
+        "singleton-client",
+        "auth-error"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/webai_playwright/websocket_client.py:listen",
+      "type": "function",
+      "name": "listen",
+      "filePath": "webai_playwright_python/webai_playwright/websocket_client.py",
+      "language": "python",
+      "lineRange": [
+        101,
+        113
+      ],
+      "summary": "Streams incoming JSON WebSocket messages to an async handler until the handler signals stop.",
+      "tags": [
+        "websocket-listener",
+        "message-loop",
+        "async-stream"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:webai_playwright_python/run_from_task_txt.py",
+      "target": "function:webai_playwright_python/run_from_task_txt.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/run_from_task_txt.py",
+      "target": "file:webai_playwright_python/webai_playwright/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/run_from_task_txt.py",
+      "target": "file:webai_playwright_python/webai_playwright/ai.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/run_from_task_txt_guided.py",
+      "target": "function:webai_playwright_python/run_from_task_txt_guided.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/run_from_task_txt_guided.py",
+      "target": "file:webai_playwright_python/webai_playwright/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/run_from_task_txt_guided.py",
+      "target": "file:webai_playwright_python/webai_playwright/ai.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/run_from_task_txt_guided.py",
+      "target": "file:webai_playwright_python/webai_playwright/skill_executor.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/run_skill.py",
+      "target": "function:webai_playwright_python/run_skill.py:resolve_skill_path",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/run_skill.py",
+      "target": "function:webai_playwright_python/run_skill.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/run_skill.py",
+      "target": "file:webai_playwright_python/webai_playwright/skill_executor.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/ai.py",
+      "target": "function:webai_playwright_python/webai_playwright/ai.py:_send_task_start",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/ai.py",
+      "target": "function:webai_playwright_python/webai_playwright/ai.py:_send_command_response",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/ai.py",
+      "target": "function:webai_playwright_python/webai_playwright/ai.py:_execute_command",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/ai.py",
+      "target": "function:webai_playwright_python/webai_playwright/ai.py:_dispatch_command",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/ai.py",
+      "target": "function:webai_playwright_python/webai_playwright/ai.py:ai",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/ai.py",
+      "target": "function:webai_playwright_python/webai_playwright/ai.py:_run_in_parallel",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/ai.py",
+      "target": "file:webai_playwright_python/webai_playwright/cdp.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/ai.py",
+      "target": "file:webai_playwright_python/webai_playwright/config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/ai.py",
+      "target": "file:webai_playwright_python/webai_playwright/meta.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/ai.py",
+      "target": "file:webai_playwright_python/webai_playwright/playwright_actions.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/ai.py",
+      "target": "file:webai_playwright_python/webai_playwright/websocket_client.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/cdp.py",
+      "target": "function:webai_playwright_python/webai_playwright/cdp.py:get_cdp",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/cdp.py",
+      "target": "function:webai_playwright_python/webai_playwright/cdp.py:execute_script",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/cdp.py",
+      "target": "function:webai_playwright_python/webai_playwright/cdp.py:run_function_on",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/cdp.py",
+      "target": "function:webai_playwright_python/webai_playwright/cdp.py:_get_content_quads",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/cdp.py",
+      "target": "function:webai_playwright_python/webai_playwright/cdp.py:click_element",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/cdp.py",
+      "target": "function:webai_playwright_python/webai_playwright/cdp.py:scroll_element",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/cdp.py",
+      "target": "function:webai_playwright_python/webai_playwright/cdp.py:get_element_at_location",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/cdp.py",
+      "target": "function:webai_playwright_python/webai_playwright/cdp.py:get_interactive_elements",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/cdp.py",
+      "target": "file:webai_playwright_python/webai_playwright/config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/config.py",
+      "target": "function:webai_playwright_python/webai_playwright/config.py:_load_config_file",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/config.py",
+      "target": "function:webai_playwright_python/webai_playwright/config.py:get_config_value",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/config.py",
+      "target": "function:webai_playwright_python/webai_playwright/config.py:websocket_url",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "target": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:_get_active_page",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "target": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:_create_locator_obj",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "target": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:drag_and_drop_with_fallback",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "target": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:click_with_fallback",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "target": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:type_with_fallback",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "target": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:select_with_fallback",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "target": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:extract_with_fallback",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "target": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:extract_table_data",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "target": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:validate_page",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/meta.py",
+      "target": "function:webai_playwright_python/webai_playwright/meta.py:_load_meta",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/skill_executor.py",
+      "target": "function:webai_playwright_python/webai_playwright/skill_executor.py:resolve_headless_mode",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/skill_executor.py",
+      "target": "function:webai_playwright_python/webai_playwright/skill_executor.py:extract_rich_snapshot",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/skill_executor.py",
+      "target": "function:webai_playwright_python/webai_playwright/skill_executor.py:verify_semantic_context",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/skill_executor.py",
+      "target": "class:webai_playwright_python/webai_playwright/skill_executor.py:SkillExecutor",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/skill_executor.py",
+      "target": "file:webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/websocket_client.py",
+      "target": "function:webai_playwright_python/webai_playwright/websocket_client.py:_is_ws_closed",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/websocket_client.py",
+      "target": "function:webai_playwright_python/webai_playwright/websocket_client.py:get_ws",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/websocket_client.py",
+      "target": "function:webai_playwright_python/webai_playwright/websocket_client.py:listen",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/websocket_client.py",
+      "target": "file:webai_playwright_python/webai_playwright/config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "function:webai_playwright_python/run_from_task_txt.py:main",
+      "target": "function:webai_playwright_python/webai_playwright/ai.py:ai",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/run_from_task_txt_guided.py:main",
+      "target": "function:webai_playwright_python/webai_playwright/ai.py:ai",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/run_from_task_txt_guided.py:main",
+      "target": "function:webai_playwright_python/webai_playwright/skill_executor.py:resolve_headless_mode",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/run_skill.py:main",
+      "target": "function:webai_playwright_python/run_skill.py:resolve_skill_path",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/run_skill.py:main",
+      "target": "class:webai_playwright_python/webai_playwright/skill_executor.py:SkillExecutor",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/run_skill.py:main",
+      "target": "function:webai_playwright_python/webai_playwright/skill_executor.py:resolve_headless_mode",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/ai.py:_run_in_parallel",
+      "target": "function:webai_playwright_python/webai_playwright/ai.py:ai",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/ai.py:ai",
+      "target": "function:webai_playwright_python/webai_playwright/ai.py:_send_task_start",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/ai.py:ai",
+      "target": "function:webai_playwright_python/webai_playwright/ai.py:_execute_command",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/ai.py:ai",
+      "target": "function:webai_playwright_python/webai_playwright/ai.py:_send_command_response",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/ai.py:ai",
+      "target": "function:webai_playwright_python/webai_playwright/websocket_client.py:listen",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/ai.py:_execute_command",
+      "target": "function:webai_playwright_python/webai_playwright/ai.py:_dispatch_command",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/ai.py:_send_task_start",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:get_snapshot",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/ai.py:_send_task_start",
+      "target": "file:webai_playwright_python/webai_playwright/meta.py",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/ai.py:_dispatch_command",
+      "target": "function:webai_playwright_python/webai_playwright/cdp.py:get_interactive_elements",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/ai.py:_dispatch_command",
+      "target": "function:webai_playwright_python/webai_playwright/cdp.py:scroll_element",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/ai.py:_dispatch_command",
+      "target": "function:webai_playwright_python/webai_playwright/cdp.py:get_element_at_location",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/ai.py:_dispatch_command",
+      "target": "function:webai_playwright_python/webai_playwright/cdp.py:execute_script",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/ai.py:_dispatch_command",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:click_by_role",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/ai.py:_dispatch_command",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:click_by_text",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/ai.py:_dispatch_command",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:click_by_label",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/ai.py:_dispatch_command",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:select_smart",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/ai.py:_dispatch_command",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:select_search_smart",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/ai.py:_dispatch_command",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:extract_text",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/ai.py:_dispatch_command",
+      "target": "function:webai_playwright_python/webai_playwright/playwright_actions.py:extract_table",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/ai.py:_dispatch_command",
+      "target": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:click_with_fallback",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/ai.py:_dispatch_command",
+      "target": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:type_with_fallback",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/ai.py:_dispatch_command",
+      "target": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:drag_and_drop_with_fallback",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/ai.py:_dispatch_command",
+      "target": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:validate_page",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/ai.py:_dispatch_command",
+      "target": "class:webai_playwright_python/webai_playwright/plugins/hitl_plugin.py:HITLPlugin",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/websocket_client.py:get_ws",
+      "target": "function:webai_playwright_python/webai_playwright/config.py:websocket_url",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/websocket_client.py:listen",
+      "target": "function:webai_playwright_python/webai_playwright/websocket_client.py:get_ws",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/config.py:get_config_value",
+      "target": "function:webai_playwright_python/webai_playwright/config.py:_load_config_file",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "config:webai_playwright_python/webai.config.json",
+      "target": "file:webai_playwright_python/webai_playwright/config.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/cdp.py:click_element",
+      "target": "function:webai_playwright_python/webai_playwright/cdp.py:_get_content_quads",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/cdp.py:_get_content_quads",
+      "target": "function:webai_playwright_python/webai_playwright/cdp.py:get_cdp",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/cdp.py:get_interactive_elements",
+      "target": "function:webai_playwright_python/webai_playwright/cdp.py:get_cdp",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/cdp.py:scroll_element",
+      "target": "function:webai_playwright_python/webai_playwright/cdp.py:run_function_on",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:click_with_fallback",
+      "target": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:_create_locator_obj",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:click_with_fallback",
+      "target": "function:webai_playwright_python/webai_playwright/skill_executor.py:extract_rich_snapshot",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:click_with_fallback",
+      "target": "function:webai_playwright_python/webai_playwright/skill_executor.py:verify_semantic_context",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:webai_playwright_python/webai_playwright/skill_executor.py:SkillExecutor",
+      "target": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:click_with_fallback",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:webai_playwright_python/webai_playwright/skill_executor.py:SkillExecutor",
+      "target": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:type_with_fallback",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:webai_playwright_python/webai_playwright/skill_executor.py:SkillExecutor",
+      "target": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:extract_with_fallback",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:webai_playwright_python/webai_playwright/skill_executor.py:SkillExecutor",
+      "target": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:select_with_fallback",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:webai_playwright_python/webai_playwright/skill_executor.py:SkillExecutor",
+      "target": "function:webai_playwright_python/webai_playwright/fallback_helpers.py:drag_and_drop_with_fallback",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:webai_playwright_python/webai_playwright/skill_executor.py:SkillExecutor",
+      "target": "class:webai_playwright_python/webai_playwright/plugins/hitl_plugin.py:HITLPlugin",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/ai.py",
+      "target": "file:webai_playwright_python/test_agentic_extraction.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/ai.py",
+      "target": "file:webai_playwright_python/test_multi_tab.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/ai.py",
+      "target": "file:webai_playwright_python/test_webai.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/fallback_helpers.py",
+      "target": "file:webai_playwright_python/test_agentic_extraction.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/config.py",
+      "target": "file:webai_playwright_python/test_webai.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

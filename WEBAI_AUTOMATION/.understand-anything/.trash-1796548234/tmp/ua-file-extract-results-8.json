@@ -1,0 +1,80 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 1,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 1,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 1
+    }
+  },
+  "results": [
+    {
+      "path": "webai_playwright_python/Dockerfile",
+      "language": "dockerfile",
+      "fileCategory": "infra",
+      "totalLines": 15,
+      "nonEmptyLines": 10,
+      "services": [
+        {
+          "name": "python",
+          "image": "mcr.microsoft.com/playwright/python:v1.48.0-jammy",
+          "ports": [],
+          "startLine": 1,
+          "endLine": 16
+        }
+      ],
+      "steps": [
+        {
+          "name": "FROM mcr.microsoft.com/playwright/python:v1.48.0-jammy",
+          "startLine": 1,
+          "endLine": 1
+        },
+        {
+          "name": "ENV PYTHONDONTWRITEBYTECODE=1 \\",
+          "startLine": 3,
+          "endLine": 3
+        },
+        {
+          "name": "WORKDIR /app",
+          "startLine": 8,
+          "endLine": 8
+        },
+        {
+          "name": "COPY requirements.txt .",
+          "startLine": 10,
+          "endLine": 10
+        },
+        {
+          "name": "RUN pip install --no-cache-dir -r requirements.txt",
+          "startLine": 11,
+          "endLine": 11
+        },
+        {
+          "name": "COPY . .",
+          "startLine": 13,
+          "endLine": 13
+        },
+        {
+          "name": "CMD [\"python\", \"run_from_task_txt_guided.py\"]",
+          "startLine": 15,
+          "endLine": 15
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "serviceCount": 1,
+        "stepCount": 7
+      }
+    }
+  ]
+}

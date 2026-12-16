@@ -1,0 +1,1318 @@
+{
+  "nodes": [
+    {
+      "id": "document:.agents/AGENTS.md",
+      "type": "document",
+      "name": "AGENTS.md",
+      "filePath": ".agents/AGENTS.md",
+      "language": "markdown",
+      "lineRange": [
+        1,
+        15
+      ],
+      "summary": "Agent operating rules requiring AI_RULES.md compliance and graphify knowledge graph queries before code exploration.",
+      "tags": [
+        "agent-rules",
+        "graphify-workflow",
+        "memory-bank"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:.agents/rules/graphify.md",
+      "type": "document",
+      "name": "graphify.md",
+      "filePath": ".agents/rules/graphify.md",
+      "language": "markdown",
+      "lineRange": [
+        1,
+        14
+      ],
+      "summary": "Always-on rule instructing agents to query graphify-out/ before browsing raw source files and update the graph after edits.",
+      "tags": [
+        "graphify-rules",
+        "knowledge-graph",
+        "agent-guidance"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:.agents/workflows/graphify.md",
+      "type": "document",
+      "name": "graphify.md",
+      "filePath": ".agents/workflows/graphify.md",
+      "language": "markdown",
+      "lineRange": [
+        1,
+        10
+      ],
+      "summary": "Workflow definition directing agents to run the installed graphify skill pipeline to build a navigable knowledge graph.",
+      "tags": [
+        "graphify-workflow",
+        "knowledge-graph",
+        "automation-docs"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:.clinerules",
+      "type": "file",
+      "name": ".clinerules",
+      "filePath": ".clinerules",
+      "language": "unknown",
+      "lineRange": [
+        1,
+        14
+      ],
+      "summary": "Cline assistant instruction file enforcing memory-bank/AI_RULES.md adherence and graphify-out/ query-first navigation.",
+      "tags": [
+        "cline-rules",
+        "graphify-guidance",
+        "agent-config"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:e",
+      "type": "file",
+      "name": "e",
+      "filePath": "e",
+      "language": "unknown",
+      "lineRange": [
+        1,
+        240
+      ],
+      "summary": "Snapshot copy of the WebAI Platform progress markdown table tracking phase status across recorder, API server, and playback features.",
+      "tags": [
+        "progress-snapshot",
+        "platform-status",
+        "project-tracking"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:memory-bank/activeContext",
+      "type": "file",
+      "name": "activeContext",
+      "filePath": "memory-bank/activeContext",
+      "language": "unknown",
+      "lineRange": [
+        1,
+        277
+      ],
+      "summary": "Extensionless copy of activeContext tracking July 2026 dashboard enhancements, execution reconciliation, and deployment status.",
+      "tags": [
+        "active-context",
+        "memory-bank",
+        "session-notes"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:run_hybrid.py",
+      "type": "file",
+      "name": "run_hybrid.py",
+      "filePath": "run_hybrid.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        195
+      ],
+      "summary": "Hybrid skill-first CLI runner that routes user tasks to synthesized local skills via IntentRouter and executes them with SkillExecutor.",
+      "tags": [
+        "hybrid-runner",
+        "intent-routing",
+        "skill-execution"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:run_hybrid.py:load_local_skills",
+      "type": "function",
+      "name": "load_local_skills",
+      "filePath": "run_hybrid.py",
+      "language": "python",
+      "lineRange": [
+        44,
+        77
+      ],
+      "summary": "Discovers and loads deduplicated JSON skill recipes from webai_playwright_python/skills and synthesized_skill.json.",
+      "tags": [
+        "skill-loading",
+        "json-discovery",
+        "hybrid-runner"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:run_hybrid.py:action_listener_loop",
+      "type": "function",
+      "name": "action_listener_loop",
+      "filePath": "run_hybrid.py",
+      "language": "python",
+      "lineRange": [
+        80,
+        114
+      ],
+      "summary": "Listens for WebSocket AI commands and executes Playwright actions or logs fallback/task_done messages during autonomous handoff.",
+      "tags": [
+        "websocket-listener",
+        "playwright-dispatch",
+        "agentic-handoff"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:run_hybrid.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "run_hybrid.py",
+      "language": "python",
+      "lineRange": [
+        117,
+        188
+      ],
+      "summary": "Prompts for a task, routes intent against loaded skills, launches Playwright Chromium, and runs SkillExecutor or falls back to WebSocket loop.",
+      "tags": [
+        "cli-entrypoint",
+        "playwright-launch",
+        "intent-routing"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:scripts/deploy_gcp_cloudrun.ps1",
+      "type": "file",
+      "name": "deploy_gcp_cloudrun.ps1",
+      "filePath": "scripts/deploy_gcp_cloudrun.ps1",
+      "language": "powershell",
+      "lineRange": [
+        1,
+        157
+      ],
+      "summary": "PowerShell deployment script syncing .env secrets to GCP Secret Manager and deploying webai-api-server and webai-dashboard-brain to Cloud Run.",
+      "tags": [
+        "gcp-deployment",
+        "cloud-run",
+        "powershell-script"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/deploy_gcp_cloudrun.ps1:Read-DotEnvFile",
+      "type": "function",
+      "name": "Read-DotEnvFile",
+      "filePath": "scripts/deploy_gcp_cloudrun.ps1",
+      "language": "powershell",
+      "lineRange": [
+        24,
+        38
+      ],
+      "summary": "Parses key-value pairs from a local .env file while skipping blank lines and comments and stripping surrounding quotes.",
+      "tags": [
+        "dotenv-parser",
+        "secret-loading",
+        "powershell-helper"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/deploy_gcp_cloudrun.ps1:Upsert-GcpSecret",
+      "type": "function",
+      "name": "Upsert-GcpSecret",
+      "filePath": "scripts/deploy_gcp_cloudrun.ps1",
+      "language": "powershell",
+      "lineRange": [
+        40,
+        65
+      ],
+      "summary": "Creates a GCP Secret Manager secret if absent and pipes the secret value via stdin to add a new secret version.",
+      "tags": [
+        "secret-manager",
+        "gcp-secrets",
+        "powershell-helper"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:scripts/deploy_gcp_cloudrun.sh",
+      "type": "file",
+      "name": "deploy_gcp_cloudrun.sh",
+      "filePath": "scripts/deploy_gcp_cloudrun.sh",
+      "language": "shell",
+      "lineRange": [
+        1,
+        113
+      ],
+      "summary": "Bash deployment script syncing .env secrets to GCP Secret Manager and deploying webai-api-server and webai-dashboard-brain to Cloud Run.",
+      "tags": [
+        "gcp-deployment",
+        "cloud-run",
+        "bash-script"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/deploy_gcp_cloudrun.sh:load_env_key",
+      "type": "function",
+      "name": "load_env_key",
+      "filePath": "scripts/deploy_gcp_cloudrun.sh",
+      "language": "shell",
+      "lineRange": [
+        11,
+        30
+      ],
+      "summary": "Searches local .env files in precedence order and prints the unquoted value for a requested environment key.",
+      "tags": [
+        "dotenv-parser",
+        "secret-loading",
+        "shell-helper"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/deploy_gcp_cloudrun.sh:upsert_secret",
+      "type": "function",
+      "name": "upsert_secret",
+      "filePath": "scripts/deploy_gcp_cloudrun.sh",
+      "language": "shell",
+      "lineRange": [
+        32,
+        45
+      ],
+      "summary": "Creates a GCP Secret Manager secret if missing and uploads a new version from stdin without exposing the secret in command arguments.",
+      "tags": [
+        "secret-manager",
+        "gcp-secrets",
+        "shell-helper"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:scripts/graphify_to_mermaid.py",
+      "type": "file",
+      "name": "graphify_to_mermaid.py",
+      "filePath": "scripts/graphify_to_mermaid.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        217
+      ],
+      "summary": "Converts graphify-out/graph.json into an interactive HTML dashboard with community subgraphs and god-node Mermaid diagrams.",
+      "tags": [
+        "graphify-export",
+        "mermaid-diagrams",
+        "html-generator"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/graphify_to_mermaid.py:generate_community_mermaid",
+      "type": "function",
+      "name": "generate_community_mermaid",
+      "filePath": "scripts/graphify_to_mermaid.py",
+      "language": "python",
+      "lineRange": [
+        30,
+        73
+      ],
+      "summary": "Builds a Mermaid flowchart grouping graphify nodes into top-level community subgraphs with intra-community edges.",
+      "tags": [
+        "mermaid-flowchart",
+        "community-graph",
+        "diagram-builder"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/graphify_to_mermaid.py:generate_god_nodes_mermaid",
+      "type": "function",
+      "name": "generate_god_nodes_mermaid",
+      "filePath": "scripts/graphify_to_mermaid.py",
+      "language": "python",
+      "lineRange": [
+        76,
+        124
+      ],
+      "summary": "Identifies the top 15 highest-degree god nodes from graph.json and renders their interconnecting subgraph in Mermaid syntax.",
+      "tags": [
+        "god-nodes",
+        "mermaid-flowchart",
+        "degree-ranking"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/graphify_to_mermaid.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "scripts/graphify_to_mermaid.py",
+      "language": "python",
+      "lineRange": [
+        127,
+        213
+      ],
+      "summary": "Reads graphify-out/graph.json, generates community and god-node Mermaid definitions, and writes graphify-out/graph_diagrams.html.",
+      "tags": [
+        "cli-entrypoint",
+        "html-rendering",
+        "graphify-export"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:web",
+      "type": "file",
+      "name": "web",
+      "filePath": "web",
+      "language": "unknown",
+      "lineRange": [
+        1,
+        77
+      ],
+      "summary": "Extensionless Python migration script ensuring SQL Server indexes on execution_logs(execution_id) and execution_history(automation_id).",
+      "tags": [
+        "database-migration",
+        "sql-indexes",
+        "sqlalchemy-script"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:web:migrate_indexes",
+      "type": "function",
+      "name": "migrate_indexes",
+      "filePath": "web",
+      "language": "python",
+      "lineRange": [
+        16,
+        74
+      ],
+      "summary": "Executes idempotent IF NOT EXISTS SQL statements to create missing indexes on execution_logs and execution_history.",
+      "tags": [
+        "index-creation",
+        "idempotent-migration",
+        "sql-server"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:webai_api_server/__init__.py",
+      "type": "file",
+      "name": "__init__.py",
+      "filePath": "webai_api_server/__init__.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        3
+      ],
+      "summary": "Package initializer marking webai_api_server as an importable Python package.",
+      "tags": [
+        "package-init",
+        "api-server",
+        "python-module"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_api_server/check_executions.py",
+      "type": "file",
+      "name": "check_executions.py",
+      "filePath": "webai_api_server/check_executions.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        35
+      ],
+      "summary": "Diagnostic script querying GET /executions on localhost:8000 and comparing recent execution timestamps across local time and UTC.",
+      "tags": [
+        "execution-check",
+        "diagnostic-script",
+        "api-client"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_api_server/run.py",
+      "type": "file",
+      "name": "run.py",
+      "filePath": "webai_api_server/run.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        26
+      ],
+      "summary": "Uvicorn startup script launching webai_api_server main:app on 0.0.0.0:8000 with auto-reload enabled.",
+      "tags": [
+        "uvicorn-runner",
+        "api-entrypoint",
+        "dev-server"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_api_server/test_connection.py",
+      "type": "file",
+      "name": "test_connection.py",
+      "filePath": "webai_api_server/test_connection.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        42
+      ],
+      "summary": "Manual SQL Server ODBC connection verification script using SQLAlchemy and DATABASE_URL from .env.",
+      "tags": [
+        "db-connection-test",
+        "mssql-odbc",
+        "diagnostic-script"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_api_server/test_endpoint.py",
+      "type": "file",
+      "name": "test_endpoint.py",
+      "filePath": "webai_api_server/test_endpoint.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        13
+      ],
+      "summary": "Quick manual HTTP check hitting GET /execute/1/steps on the local API server.",
+      "tags": [
+        "endpoint-check",
+        "http-client",
+        "manual-test"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_api_server/test_endpoints.py",
+      "type": "file",
+      "name": "test_endpoints.py",
+      "filePath": "webai_api_server/test_endpoints.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        67
+      ],
+      "summary": "Manual API verification script exercising /health, /automations, /automations/1, and POST /execute.",
+      "tags": [
+        "endpoint-smoke-test",
+        "http-client",
+        "api-verification"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_api_server/test_full_flow.py",
+      "type": "file",
+      "name": "test_full_flow.py",
+      "filePath": "webai_api_server/test_full_flow.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        86
+      ],
+      "summary": "Manual end-to-end API flow script creating an execution, uploading batch logs, and fetching stored execution logs.",
+      "tags": [
+        "e2e-flow-test",
+        "execution-logging",
+        "api-verification"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_api_server/test_logging.py",
+      "type": "file",
+      "name": "test_logging.py",
+      "filePath": "webai_api_server/test_logging.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        107
+      ],
+      "summary": "Integration test script exercising single log creation, batch log upload, log retrieval, and log stats API endpoints.",
+      "tags": [
+        "logging-tests",
+        "api-endpoints",
+        "http-integration"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/test_logging.py:test_create_log",
+      "type": "function",
+      "name": "test_create_log",
+      "filePath": "webai_api_server/test_logging.py",
+      "language": "python",
+      "lineRange": [
+        11,
+        30
+      ],
+      "summary": "Sends a POST request to /executions/4/logs with a sample INFO log payload and prints the API response.",
+      "tags": [
+        "log-creation",
+        "http-test",
+        "api-logging"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/test_logging.py:test_batch_logs",
+      "type": "function",
+      "name": "test_batch_logs",
+      "filePath": "webai_api_server/test_logging.py",
+      "language": "python",
+      "lineRange": [
+        34,
+        69
+      ],
+      "summary": "Posts a batch of three server log entries to /logs/batch and prints the server response.",
+      "tags": [
+        "batch-logging",
+        "http-test",
+        "api-logging"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_api_server/test_logging.py:test_get_logs",
+      "type": "function",
+      "name": "test_get_logs",
+      "filePath": "webai_api_server/test_logging.py",
+      "language": "python",
+      "lineRange": [
+        73,
+        83
+      ],
+      "summary": "Retrieves execution logs via GET /executions/4/logs and displays summary counts and sample messages.",
+      "tags": [
+        "log-retrieval",
+        "http-test",
+        "api-logging"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_api_server/test_phase1_config_and_postgres.py",
+      "type": "file",
+      "name": "test_phase1_config_and_postgres.py",
+      "filePath": "webai_api_server/test_phase1_config_and_postgres.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        266
+      ],
+      "summary": "Phase 1 pytest suite verifying PostgreSQL/PgBouncer URL normalization, dialect-safe ORM models, SystemSetting APIs, and rate limiting.",
+      "tags": [
+        "pytest-suite",
+        "postgres-config",
+        "rate-limiting"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_api_server/test_phase1_config_and_postgres.py:test_normalize_database_url_and_pgbouncer_pool",
+      "type": "function",
+      "name": "test_normalize_database_url_and_pgbouncer_pool",
+      "filePath": "webai_api_server/test_phase1_config_and_postgres.py",
+      "language": "python",
+      "lineRange": [
+        28,
+        62
+      ],
+      "summary": "Tests database.normalize_database_url and build_engine for postgres://, postgresql://, PgBouncer NullPool, SQLite, and MSSQL ODBC.",
+      "tags": [
+        "url-normalization",
+        "pgbouncer-pool",
+        "database-test"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/test_phase1_config_and_postgres.py:test_postgres_compatible_models_insert_and_indexes",
+      "type": "function",
+      "name": "test_postgres_compatible_models_insert_and_indexes",
+      "filePath": "webai_api_server/test_phase1_config_and_postgres.py",
+      "language": "python",
+      "lineRange": [
+        65,
+        156
+      ],
+      "summary": "Verifies ORM model DDL compilation against PostgreSQL dialect and tests CRUD inserts plus index definitions in isolated SQLite.",
+      "tags": [
+        "orm-models",
+        "postgres-dialect",
+        "index-verification"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:webai_api_server/test_phase1_config_and_postgres.py:api_client",
+      "type": "function",
+      "name": "api_client",
+      "filePath": "webai_api_server/test_phase1_config_and_postgres.py",
+      "language": "python",
+      "lineRange": [
+        160,
+        189
+      ],
+      "summary": "Pytest fixture creating an isolated SQLite database and FastAPI TestClient wired with overridden get_db dependency.",
+      "tags": [
+        "pytest-fixture",
+        "fastapi-testclient",
+        "sqlite-isolation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/test_phase1_config_and_postgres.py:test_get_settings_seeds_industrial_defaults",
+      "type": "function",
+      "name": "test_get_settings_seeds_industrial_defaults",
+      "filePath": "webai_api_server/test_phase1_config_and_postgres.py",
+      "language": "python",
+      "lineRange": [
+        192,
+        215
+      ],
+      "summary": "Asserts GET /settings requires authentication and automatically seeds default vision, storage, and RBAC SystemSetting rows.",
+      "tags": [
+        "system-settings",
+        "auth-check",
+        "default-seeding"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/test_phase1_config_and_postgres.py:test_put_settings_updates_runtime_config_live",
+      "type": "function",
+      "name": "test_put_settings_updates_runtime_config_live",
+      "filePath": "webai_api_server/test_phase1_config_and_postgres.py",
+      "language": "python",
+      "lineRange": [
+        218,
+        249
+      ],
+      "summary": "Tests PUT /settings updates runtime settings in-place and persists across subsequent GET /settings calls.",
+      "tags": [
+        "system-settings",
+        "live-update",
+        "api-test"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_api_server/test_phase1_config_and_postgres.py:test_rate_limiting_middleware_active_on_health_and_settings",
+      "type": "function",
+      "name": "test_rate_limiting_middleware_active_on_health_and_settings",
+      "filePath": "webai_api_server/test_phase1_config_and_postgres.py",
+      "language": "python",
+      "lineRange": [
+        252,
+        266
+      ],
+      "summary": "Verifies RateLimitHeadersMiddleware attaches X-RateLimit-Limit and X-RateLimit-Remaining headers on /health and /settings.",
+      "tags": [
+        "rate-limit-middleware",
+        "http-headers",
+        "api-test"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_api_server/test_schema_changes.py",
+      "type": "file",
+      "name": "test_schema_changes.py",
+      "filePath": "webai_api_server/test_schema_changes.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        72
+      ],
+      "summary": "Manual verification script testing IST timestamp columns and automation_id tracking across execution and log endpoints.",
+      "tags": [
+        "schema-verification",
+        "ist-timestamps",
+        "manual-test"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_api_server/timezone_fix.py",
+      "type": "file",
+      "name": "timezone_fix.py",
+      "filePath": "webai_api_server/timezone_fix.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        29
+      ],
+      "summary": "Utility module defining the IST (UTC+5:30) timezone constant and get_ist_now helper for consistent Indian Standard Time timestamps.",
+      "tags": [
+        "ist-timezone",
+        "datetime-helper",
+        "time-utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:webai_local_server/extracted_output.txt",
+      "type": "document",
+      "name": "extracted_output.txt",
+      "filePath": "webai_local_server/extracted_output.txt",
+      "language": "txt",
+      "lineRange": [
+        1,
+        57
+      ],
+      "summary": "Sample extracted data log containing SASTRA University UG/PG programme summaries captured during automation playback.",
+      "tags": [
+        "extracted-data",
+        "sample-output",
+        "automation-log"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:webai_local_server/pytest.ini",
+      "type": "config",
+      "name": "pytest.ini",
+      "filePath": "webai_local_server/pytest.ini",
+      "language": "config",
+      "lineRange": [
+        1,
+        3
+      ],
+      "summary": "Pytest configuration setting pythonpath to the local server root and enabling quiet output (-q).",
+      "tags": [
+        "pytest-config",
+        "test-runner",
+        "pythonpath-setup"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_local_server/start_cloud_services.py",
+      "type": "file",
+      "name": "start_cloud_services.py",
+      "filePath": "webai_local_server/start_cloud_services.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        105
+      ],
+      "summary": "Cloud Run multi-service entrypoint launching local_webai_server_guided on port 8765 and dashboard_server on $PORT (8080).",
+      "tags": [
+        "cloud-run-entrypoint",
+        "process-supervisor",
+        "multi-service"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/start_cloud_services.py:build_service_environments",
+      "type": "function",
+      "name": "build_service_environments",
+      "filePath": "webai_local_server/start_cloud_services.py",
+      "language": "python",
+      "lineRange": [
+        24,
+        50
+      ],
+      "summary": "Builds isolated environment dictionaries with PYTHONPATH, host bindings, and Cloud Run port settings for AI Brain and Dashboard.",
+      "tags": [
+        "env-config",
+        "cloud-run",
+        "service-isolation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_local_server/start_cloud_services.py:_terminate_process",
+      "type": "function",
+      "name": "_terminate_process",
+      "filePath": "webai_local_server/start_cloud_services.py",
+      "language": "python",
+      "lineRange": [
+        53,
+        63
+      ],
+      "summary": "Gracefully terminates a child subprocess with SIGTERM and falls back to kill on timeout.",
+      "tags": [
+        "process-shutdown",
+        "signal-handling",
+        "subprocess-cleanup"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_local_server/start_cloud_services.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "webai_local_server/start_cloud_services.py",
+      "language": "python",
+      "lineRange": [
+        66,
+        101
+      ],
+      "summary": "Spawns the AI WebSocket Brain in the background, runs the Dashboard server in the foreground, and forwards termination signals.",
+      "tags": [
+        "service-launcher",
+        "signal-forwarding",
+        "cloud-entrypoint"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:run_hybrid.py",
+      "target": "function:run_hybrid.py:load_local_skills",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:run_hybrid.py",
+      "target": "function:run_hybrid.py:action_listener_loop",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:run_hybrid.py",
+      "target": "function:run_hybrid.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/deploy_gcp_cloudrun.ps1",
+      "target": "function:scripts/deploy_gcp_cloudrun.ps1:Read-DotEnvFile",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/deploy_gcp_cloudrun.ps1",
+      "target": "function:scripts/deploy_gcp_cloudrun.ps1:Upsert-GcpSecret",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/deploy_gcp_cloudrun.sh",
+      "target": "function:scripts/deploy_gcp_cloudrun.sh:load_env_key",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/deploy_gcp_cloudrun.sh",
+      "target": "function:scripts/deploy_gcp_cloudrun.sh:upsert_secret",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/graphify_to_mermaid.py",
+      "target": "function:scripts/graphify_to_mermaid.py:generate_community_mermaid",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/graphify_to_mermaid.py",
+      "target": "function:scripts/graphify_to_mermaid.py:generate_god_nodes_mermaid",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/graphify_to_mermaid.py",
+      "target": "function:scripts/graphify_to_mermaid.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:web",
+      "target": "function:web:migrate_indexes",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/test_logging.py",
+      "target": "function:webai_api_server/test_logging.py:test_create_log",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/test_logging.py",
+      "target": "function:webai_api_server/test_logging.py:test_batch_logs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/test_logging.py",
+      "target": "function:webai_api_server/test_logging.py:test_get_logs",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/test_phase1_config_and_postgres.py",
+      "target": "function:webai_api_server/test_phase1_config_and_postgres.py:test_normalize_database_url_and_pgbouncer_pool",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/test_phase1_config_and_postgres.py",
+      "target": "function:webai_api_server/test_phase1_config_and_postgres.py:test_postgres_compatible_models_insert_and_indexes",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/test_phase1_config_and_postgres.py",
+      "target": "function:webai_api_server/test_phase1_config_and_postgres.py:api_client",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/test_phase1_config_and_postgres.py",
+      "target": "function:webai_api_server/test_phase1_config_and_postgres.py:test_get_settings_seeds_industrial_defaults",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/test_phase1_config_and_postgres.py",
+      "target": "function:webai_api_server/test_phase1_config_and_postgres.py:test_put_settings_updates_runtime_config_live",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_api_server/test_phase1_config_and_postgres.py",
+      "target": "function:webai_api_server/test_phase1_config_and_postgres.py:test_rate_limiting_middleware_active_on_health_and_settings",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/start_cloud_services.py",
+      "target": "function:webai_local_server/start_cloud_services.py:build_service_environments",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/start_cloud_services.py",
+      "target": "function:webai_local_server/start_cloud_services.py:_terminate_process",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_local_server/start_cloud_services.py",
+      "target": "function:webai_local_server/start_cloud_services.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "function:run_hybrid.py:main",
+      "target": "function:run_hybrid.py:load_local_skills",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:run_hybrid.py:main",
+      "target": "function:run_hybrid.py:action_listener_loop",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:scripts/graphify_to_mermaid.py:main",
+      "target": "function:scripts/graphify_to_mermaid.py:generate_community_mermaid",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:scripts/graphify_to_mermaid.py:main",
+      "target": "function:scripts/graphify_to_mermaid.py:generate_god_nodes_mermaid",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/start_cloud_services.py:main",
+      "target": "function:webai_local_server/start_cloud_services.py:build_service_environments",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/start_cloud_services.py:main",
+      "target": "function:webai_local_server/start_cloud_services.py:_terminate_process",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:run_hybrid.py",
+      "target": "file:webai_local_server/webai_local_server/intent_router.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:run_hybrid.py",
+      "target": "file:webai_playwright_python/webai_playwright/skill_executor.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:run_hybrid.py",
+      "target": "file:webai_playwright_python/webai_playwright/ai.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:run_hybrid.py",
+      "target": "file:webai_playwright_python/webai_playwright/websocket_client.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "function:run_hybrid.py:main",
+      "target": "file:webai_local_server/webai_local_server/intent_router.py",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:run_hybrid.py:main",
+      "target": "file:webai_playwright_python/webai_playwright/skill_executor.py",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:run_hybrid.py:action_listener_loop",
+      "target": "file:webai_playwright_python/webai_playwright/ai.py",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:run_hybrid.py:action_listener_loop",
+      "target": "file:webai_playwright_python/webai_playwright/websocket_client.py",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:web",
+      "target": "file:webai_api_server/database.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "function:web:migrate_indexes",
+      "target": "file:webai_api_server/database.py",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:webai_api_server/run.py",
+      "target": "file:webai_api_server/main.py",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/start_cloud_services.py:main",
+      "target": "file:webai_local_server/webai_local_server/local_webai_server_guided.py",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_local_server/start_cloud_services.py:main",
+      "target": "file:webai_local_server/webai_dashboard/dashboard_server.py",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:webai_api_server/test_phase1_config_and_postgres.py",
+      "target": "file:webai_api_server/database.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_api_server/test_phase1_config_and_postgres.py",
+      "target": "file:webai_api_server/models.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_api_server/test_phase1_config_and_postgres.py",
+      "target": "file:webai_api_server/main.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:scripts/deploy_gcp_cloudrun.ps1",
+      "target": "service:webai_api_server/Dockerfile",
+      "type": "deploys",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:scripts/deploy_gcp_cloudrun.ps1",
+      "target": "service:webai_local_server/Dockerfile",
+      "type": "deploys",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:scripts/deploy_gcp_cloudrun.sh",
+      "target": "service:webai_api_server/Dockerfile",
+      "type": "deploys",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:scripts/deploy_gcp_cloudrun.sh",
+      "target": "service:webai_local_server/Dockerfile",
+      "type": "deploys",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "document:.agents/AGENTS.md",
+      "target": "document:memory-bank/AI_RULES.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:.agents/rules/graphify.md",
+      "target": "file:scripts/graphify_to_mermaid.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:.clinerules",
+      "target": "document:memory-bank/AI_RULES.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:webai_local_server/pytest.ini",
+      "target": "file:webai_local_server/tests/conftest.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:webai_api_server/database.py",
+      "target": "file:webai_api_server/test_connection.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "file:webai_api_server/test_endpoint.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "file:webai_api_server/test_endpoints.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "file:webai_api_server/test_full_flow.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "file:webai_api_server/test_logging.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_api_server/log_crud.py",
+      "target": "file:webai_api_server/test_logging.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_api_server/database.py",
+      "target": "file:webai_api_server/test_phase1_config_and_postgres.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_api_server/models.py",
+      "target": "file:webai_api_server/test_phase1_config_and_postgres.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "file:webai_api_server/test_phase1_config_and_postgres.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_api_server/main.py",
+      "target": "file:webai_api_server/test_schema_changes.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_api_server/models.py",
+      "target": "file:webai_api_server/test_schema_changes.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

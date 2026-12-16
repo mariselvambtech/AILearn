@@ -1,0 +1,128 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 1,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 1,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 1
+    }
+  },
+  "results": [
+    {
+      "path": "webai_local_server/Dockerfile",
+      "language": "dockerfile",
+      "fileCategory": "infra",
+      "totalLines": 42,
+      "nonEmptyLines": 33,
+      "services": [
+        {
+          "name": "python",
+          "image": "python:3.11-slim",
+          "ports": [
+            8080,
+            8765
+          ],
+          "startLine": 1,
+          "endLine": 43
+        }
+      ],
+      "steps": [
+        {
+          "name": "FROM python:3.11-slim",
+          "startLine": 1,
+          "endLine": 1
+        },
+        {
+          "name": "ENV PYTHONDONTWRITEBYTECODE=1 \\",
+          "startLine": 3,
+          "endLine": 3
+        },
+        {
+          "name": "WORKDIR /app",
+          "startLine": 12,
+          "endLine": 12
+        },
+        {
+          "name": "RUN apt-get update && apt-get install -y --no-install-recommends",
+          "startLine": 14,
+          "endLine": 14
+        },
+        {
+          "name": "COPY webai_local_server/webai_dashboard/requirements.txt /tmp/das",
+          "startLine": 19,
+          "endLine": 19
+        },
+        {
+          "name": "COPY webai_playwright_python/requirements.txt /app/webai_playwrig",
+          "startLine": 20,
+          "endLine": 20
+        },
+        {
+          "name": "RUN pip install --no-cache-dir -r /tmp/dashboard-requirements.tx",
+          "startLine": 21,
+          "endLine": 21
+        },
+        {
+          "name": "COPY webai_local_server /app/webai_local_server",
+          "startLine": 31,
+          "endLine": 31
+        },
+        {
+          "name": "COPY webai_playwright_python/webai_playwright /app/webai_playwrig",
+          "startLine": 32,
+          "endLine": 32
+        },
+        {
+          "name": "COPY webai_playwright_python/run_autonomous.py /app/webai_playwri",
+          "startLine": 33,
+          "endLine": 33
+        },
+        {
+          "name": "COPY webai_playwright_python/run_from_task_txt_guided.py /app/web",
+          "startLine": 34,
+          "endLine": 34
+        },
+        {
+          "name": "COPY webai_playwright_python/run_skill.py /app/webai_playwright_p",
+          "startLine": 35,
+          "endLine": 35
+        },
+        {
+          "name": "COPY webai_playwright_python/dash_synthesize.py /app/webai_playwr",
+          "startLine": 36,
+          "endLine": 36
+        },
+        {
+          "name": "WORKDIR /app/webai_local_server",
+          "startLine": 38,
+          "endLine": 38
+        },
+        {
+          "name": "EXPOSE 8080 8765",
+          "startLine": 40,
+          "endLine": 40
+        },
+        {
+          "name": "CMD [\"python\", \"/app/webai_local_server/start_cloud_services.py\"",
+          "startLine": 42,
+          "endLine": 42
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "serviceCount": 1,
+        "stepCount": 16
+      }
+    }
+  ]
+}

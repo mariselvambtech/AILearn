@@ -1,0 +1,417 @@
+{
+  "nodes": [
+    {
+      "id": "file:webai_playwright_python/record_then_run.py",
+      "type": "file",
+      "name": "record_then_run.py",
+      "filePath": "webai_playwright_python/record_then_run.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        152
+      ],
+      "summary": "Interactive record-and-replay CLI orchestrating WebRecorder capture, AudioAligner voice alignment, SkillSynthesizer skill generation, optional ai() check, and DB import.",
+      "tags": [
+        "cli-recorder",
+        "audio-alignment",
+        "skill-synthesis",
+        "workflow-orchestrator"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/record_then_run.py:ask_yes_no",
+      "type": "function",
+      "name": "ask_yes_no",
+      "filePath": "webai_playwright_python/record_then_run.py",
+      "language": "python",
+      "lineRange": [
+        37,
+        47
+      ],
+      "summary": "Prompts the terminal user for a y/n confirmation with a configurable default response.",
+      "tags": [
+        "cli-prompt",
+        "user-confirmation",
+        "input-helper"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/record_then_run.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "webai_playwright_python/record_then_run.py",
+      "language": "python",
+      "lineRange": [
+        50,
+        148
+      ],
+      "summary": "Runs live browser recording via WebRecorder, saves JSON/task outputs, aligns session audio, synthesizes skills, optionally executes ai(), and uploads to the API DB.",
+      "tags": [
+        "cli-entrypoint",
+        "browser-recording",
+        "post-processing",
+        "db-upload"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:webai_playwright_python/test_event_bus_core.py",
+      "type": "file",
+      "name": "test_event_bus_core.py",
+      "filePath": "webai_playwright_python/test_event_bus_core.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        122
+      ],
+      "summary": "Phase 1 test suite verifying WebRecorder pub/sub broadcasts, 13-locator payload integrity, plugin exception isolation, and DataExtractionPlugin attachment.",
+      "tags": [
+        "unit-tests",
+        "event-bus",
+        "plugin-isolation",
+        "pytest"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:webai_playwright_python/test_event_bus_core.py:test_event_bus_click_and_type_events",
+      "type": "function",
+      "name": "test_event_bus_click_and_type_events",
+      "filePath": "webai_playwright_python/test_event_bus_core.py",
+      "language": "python",
+      "lineRange": [
+        22,
+        65
+      ],
+      "summary": "Asserts WebRecorder.emit delivers click and type Steps with all 13 locator strategies intact to subscribers.",
+      "tags": [
+        "unit-test",
+        "event-bus",
+        "thirteen-locators"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/test_event_bus_core.py:test_plugin_exception_isolation",
+      "type": "function",
+      "name": "test_plugin_exception_isolation",
+      "filePath": "webai_playwright_python/test_event_bus_core.py",
+      "language": "python",
+      "lineRange": [
+        68,
+        86
+      ],
+      "summary": "Asserts WebRecorder.emit catches exceptions thrown by faulty plugin subscribers without crashing the event loop.",
+      "tags": [
+        "unit-test",
+        "exception-isolation",
+        "event-bus"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:webai_playwright_python/test_event_bus_core.py:test_data_extraction_plugin_subscription",
+      "type": "function",
+      "name": "test_data_extraction_plugin_subscription",
+      "filePath": "webai_playwright_python/test_event_bus_core.py",
+      "language": "python",
+      "lineRange": [
+        89,
+        113
+      ],
+      "summary": "Asserts DataExtractionPlugin attaches to WebRecorder and handles emitted extract events safely.",
+      "tags": [
+        "unit-test",
+        "data-extraction-plugin",
+        "pub-sub"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/plugins/__init__.py",
+      "type": "file",
+      "name": "__init__.py",
+      "filePath": "webai_playwright_python/webai_playwright/plugins/__init__.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        6
+      ],
+      "summary": "Plugins package initializer exporting DataExtractionPlugin.",
+      "tags": [
+        "package-init",
+        "recorder-plugins",
+        "public-api"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/plugins/data_extraction_plugin.py",
+      "type": "file",
+      "name": "data_extraction_plugin.py",
+      "filePath": "webai_playwright_python/webai_playwright/plugins/data_extraction_plugin.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        841
+      ],
+      "summary": "Recorder plugin providing injected browser context-menu extraction dialogs and immediate Excel (.xlsx), Word (.docx), and text (.txt) persistence.",
+      "tags": [
+        "recorder-plugin",
+        "data-extraction",
+        "excel-word-export",
+        "injected-ui"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:webai_playwright_python/webai_playwright/plugins/data_extraction_plugin.py:DataExtractionPlugin",
+      "type": "class",
+      "name": "DataExtractionPlugin",
+      "filePath": "webai_playwright_python/webai_playwright/plugins/data_extraction_plugin.py",
+      "language": "python",
+      "lineRange": [
+        677,
+        841
+      ],
+      "summary": "Event-bus subscriber handling 'extract' and 'extract_table' events and persisting extracted values immediately to Excel, Word, or text logs.",
+      "tags": [
+        "extraction-plugin",
+        "event-subscriber",
+        "file-persistence"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:webai_playwright_python/webai_playwright/recorder.py",
+      "type": "file",
+      "name": "recorder.py",
+      "filePath": "webai_playwright_python/webai_playwright/recorder.py",
+      "language": "python",
+      "lineRange": [
+        1,
+        1067
+      ],
+      "summary": "Core browser recording engine and Event Bus injecting DOM listeners across tabs, capturing 13-strategy locators, auto-attaching plugins, and exporting JSON/task text.",
+      "tags": [
+        "browser-recorder",
+        "event-bus",
+        "dom-injection",
+        "step-serialization"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:webai_playwright_python/webai_playwright/recorder.py:WebRecorder",
+      "type": "class",
+      "name": "WebRecorder",
+      "filePath": "webai_playwright_python/webai_playwright/recorder.py",
+      "language": "python",
+      "lineRange": [
+        732,
+        1067
+      ],
+      "summary": "Pub/sub recording engine managing browser context init scripts, multi-tab binding exposure, Step creation, plugin lifecycle, and task text generation.",
+      "tags": [
+        "recorder-engine",
+        "event-bus",
+        "multi-tab",
+        "plugin-host"
+      ],
+      "complexity": "complex"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:webai_playwright_python/record_then_run.py",
+      "target": "function:webai_playwright_python/record_then_run.py:ask_yes_no",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/record_then_run.py",
+      "target": "function:webai_playwright_python/record_then_run.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/record_then_run.py",
+      "target": "file:webai_playwright_python/webai_playwright/__init__.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/record_then_run.py",
+      "target": "file:webai_playwright_python/webai_playwright/ai.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/record_then_run.py",
+      "target": "file:webai_playwright_python/webai_playwright/recorder.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/test_event_bus_core.py",
+      "target": "function:webai_playwright_python/test_event_bus_core.py:test_event_bus_click_and_type_events",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_event_bus_core.py",
+      "target": "function:webai_playwright_python/test_event_bus_core.py:test_plugin_exception_isolation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_event_bus_core.py",
+      "target": "function:webai_playwright_python/test_event_bus_core.py:test_data_extraction_plugin_subscription",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/test_event_bus_core.py",
+      "target": "file:webai_playwright_python/webai_playwright/plugins/data_extraction_plugin.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/test_event_bus_core.py",
+      "target": "file:webai_playwright_python/webai_playwright/recorder.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/plugins/__init__.py",
+      "target": "file:webai_playwright_python/webai_playwright/plugins/data_extraction_plugin.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/plugins/data_extraction_plugin.py",
+      "target": "class:webai_playwright_python/webai_playwright/plugins/data_extraction_plugin.py:DataExtractionPlugin",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/recorder.py",
+      "target": "class:webai_playwright_python/webai_playwright/recorder.py:WebRecorder",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "function:webai_playwright_python/record_then_run.py:main",
+      "target": "class:webai_playwright_python/webai_playwright/recorder.py:WebRecorder",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/record_then_run.py:main",
+      "target": "function:webai_playwright_python/record_then_run.py:ask_yes_no",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/record_then_run.py:main",
+      "target": "function:webai_playwright_python/webai_playwright/ai.py:ai",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/record_then_run.py:main",
+      "target": "class:webai_playwright_python/webai_playwright/audio_aligner.py:AudioAligner",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/record_then_run.py:main",
+      "target": "class:webai_playwright_python/webai_playwright/skill_synthesizer.py:SkillSynthesizer",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/record_then_run.py:main",
+      "target": "file:webai_playwright_python/import_to_database.py",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:webai_playwright_python/webai_playwright/recorder.py:WebRecorder",
+      "target": "class:webai_playwright_python/webai_playwright/plugins/data_extraction_plugin.py:DataExtractionPlugin",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:webai_playwright_python/webai_playwright/recorder.py:WebRecorder",
+      "target": "class:webai_playwright_python/webai_playwright/plugins/audio_plugin.py:AudioCapturePlugin",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "class:webai_playwright_python/webai_playwright/recorder.py:WebRecorder",
+      "target": "class:webai_playwright_python/webai_playwright/plugins/hitl_plugin.py:HITLPlugin",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/test_event_bus_core.py:test_event_bus_click_and_type_events",
+      "target": "class:webai_playwright_python/webai_playwright/recorder.py:WebRecorder",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/test_event_bus_core.py:test_plugin_exception_isolation",
+      "target": "class:webai_playwright_python/webai_playwright/recorder.py:WebRecorder",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:webai_playwright_python/test_event_bus_core.py:test_data_extraction_plugin_subscription",
+      "target": "class:webai_playwright_python/webai_playwright/plugins/data_extraction_plugin.py:DataExtractionPlugin",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/recorder.py",
+      "target": "file:webai_playwright_python/test_event_bus_core.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:webai_playwright_python/webai_playwright/plugins/data_extraction_plugin.py",
+      "target": "file:webai_playwright_python/test_event_bus_core.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

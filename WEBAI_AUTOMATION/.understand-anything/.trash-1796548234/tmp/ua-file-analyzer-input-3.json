@@ -1,0 +1,68 @@
+{
+  "projectRoot": "D:\\AI\\AILearn\\WEBAI_AUTOMATION",
+  "batchFiles": [
+    {
+      "path": "webai_local_server/tests/test_dash_synthesize.py",
+      "language": "python",
+      "sizeLines": 54,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_dashboard_api.py",
+      "language": "python",
+      "sizeLines": 474,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_dashboard_skill_delete.py",
+      "language": "python",
+      "sizeLines": 113,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py",
+      "language": "python",
+      "sizeLines": 283,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/webai_dashboard/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/webai_dashboard/dashboard_server.py",
+      "language": "python",
+      "sizeLines": 1457,
+      "fileCategory": "code"
+    },
+    {
+      "path": "webai_local_server/webai_dashboard/process_manager.py",
+      "language": "python",
+      "sizeLines": 226,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "webai_local_server/tests/test_dash_synthesize.py": [
+      "webai_local_server/webai_dashboard/dashboard_server.py"
+    ],
+    "webai_local_server/tests/test_dashboard_api.py": [
+      "webai_local_server/webai_dashboard/__init__.py",
+      "webai_local_server/webai_dashboard/dashboard_server.py"
+    ],
+    "webai_local_server/tests/test_dashboard_skill_delete.py": [
+      "webai_local_server/webai_dashboard/dashboard_server.py"
+    ],
+    "webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py": [
+      "webai_local_server/webai_dashboard/__init__.py",
+      "webai_local_server/webai_dashboard/dashboard_server.py"
+    ],
+    "webai_local_server/webai_dashboard/__init__.py": [],
+    "webai_local_server/webai_dashboard/dashboard_server.py": [
+      "webai_local_server/webai_dashboard/process_manager.py"
+    ],
+    "webai_local_server/webai_dashboard/process_manager.py": []
+  }
+}
