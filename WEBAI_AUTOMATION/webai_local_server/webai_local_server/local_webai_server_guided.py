@@ -813,6 +813,218 @@ def _compact_context(url: str, title: str, elements: List[Dict[str, Any]]) -> st
     return "\n".join(lines)
 
 
+ARIA_SNAPSHOT_DEFAULT_MAX_CHARS: int = 12000
+
+_TRUTHY_FLAGS = {"1", "true", "yes", "on"}
+_FALSY_FLAGS = {"0", "false", "no", "off"}
+
+_JS_ARIA_SNAPSHOT_SCRIPT: str = r"""
+return (() => {
+  try {
+    const root = document.body || document.documentElement;
+    if (!root) return "";
+    const skipTags = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "SVG", "TEMPLATE"]);
+    const roleMap = {
+      A: "link", BUTTON: "button", INPUT: "textbox", TEXTAREA: "textbox",
+      SELECT: "combobox", H1: "heading", H2: "heading", H3: "heading",
+      H4: "heading", H5: "heading", H6: "heading", NAV: "navigation",
+      MAIN: "main", HEADER: "banner", FOOTER: "contentinfo", FORM: "form",
+      UL: "list", OL: "list", LI: "listitem", TABLE: "table", IMG: "img"
+    };
+    const lines = [];
+    const walk = (el, depth) => {
+      if (!el || el.nodeType !== 1 || lines.length >= 250 || depth > 8) return;
+      if (skipTags.has(el.tagName) || el.id === "webai-hitl-observer-panel") return;
+      const st = window.getComputedStyle(el);
+      if (st && (st.display === "none" || st.visibility === "hidden")) return;
+      let role = el.getAttribute("role") || roleMap[el.tagName] || "";
+      if (el.tagName === "INPUT") {
+        const t = (el.getAttribute("type") || "text").toLowerCase();
+        if (t === "checkbox") role = "checkbox";
+        else if (t === "radio") role = "radio";
+        else if (t === "submit" || t === "button" || t === "reset") role = "button";
+        else if (t === "search") role = "searchbox";
+      }
+      const name = (
+        el.getAttribute("aria-label") ||
+        el.getAttribute("placeholder") ||
+        el.getAttribute("alt") ||
+        el.getAttribute("title") ||
+        (role ? (el.innerText || el.textContent || "") : "")
+      ).replace(/\s+/g, " ").trim().slice(0, 100);
+      let nextDepth = depth;
+      if (role && (name || ["main", "navigation", "form", "list", "table"].includes(role))) {
+        const indent = "  ".repeat(depth);
+        lines.push(name ? `${indent}- ${role} "${name.replace(/"/g, '\\"')}"` : `${indent}- ${role}:`);
+        nextDepth = depth + 1;
+      }
+      for (const child of el.children) {
+        if (lines.length >= 250) break;
+        walk(child, nextDepth);
+      }
+    };
+    walk(root, 0);
+    return lines.join("\n");
+  } catch (e) {
+    return "";
+  }
+})();
+""".strip()
+
+
+def is_aria_snapshot_mode(
+    options: Optional[Dict[str, Any]] = None,
+    env_val: Optional[str] = None,
+) -> bool:
+    """
+    Determine whether optional ``aria_snapshot`` freeform planning mode is enabled.
+
+    Default is ``False`` (OFF) so existing freeform and guided runs stay unchanged.
+    Request ``options`` take precedence over ``WEBAI_ARIA_SNAPSHOT_MODE``.
+
+    Args:
+        options: Optional task-start ``options`` dictionary.
+        env_val: Optional override string for testing env behavior directly.
+
+    Returns:
+        ``True`` only when explicitly opted in, else ``False``.
+    """
+    if isinstance(options, dict):
+        if "aria_snapshot_mode" in options and options["aria_snapshot_mode"] is not None:
+            raw_opt = options["aria_snapshot_mode"]
+            if isinstance(raw_opt, bool):
+                return raw_opt
+            if isinstance(raw_opt, (int, float)):
+                return bool(raw_opt)
+            if isinstance(raw_opt, str):
+                cleaned = raw_opt.strip().lower()
+                if cleaned in _TRUTHY_FLAGS:
+                    return True
+                if cleaned in _FALSY_FLAGS:
+                    return False
+
+        for key in ("planning_mode", "mode"):
+            mode_val = options.get(key)
+            if isinstance(mode_val, str) and mode_val.strip().lower() == "aria_snapshot":
+                return True
+
+    raw_env = env_val if env_val is not None else _env("WEBAI_ARIA_SNAPSHOT_MODE", "0")
+    return str(raw_env).strip().lower() in _TRUTHY_FLAGS
+
+
+def _resolve_aria_snapshot_max_chars(options: Optional[Dict[str, Any]] = None) -> int:
+    """
+    Resolve the maximum character budget for formatted ``aria_snapshot`` context.
+
+    Args:
+        options: Optional task-start ``options`` dictionary.
+
+    Returns:
+        Positive integer character limit (defaults to ``ARIA_SNAPSHOT_DEFAULT_MAX_CHARS``).
+    """
+    raw_val: Any = None
+    if isinstance(options, dict) and options.get("aria_snapshot_max_chars") is not None:
+        raw_val = options.get("aria_snapshot_max_chars")
+    else:
+        raw_val = _env("WEBAI_ARIA_SNAPSHOT_MAX_CHARS", str(ARIA_SNAPSHOT_DEFAULT_MAX_CHARS))
+
+    try:
+        parsed = int(raw_val)
+        return parsed if parsed > 0 else ARIA_SNAPSHOT_DEFAULT_MAX_CHARS
+    except (TypeError, ValueError):
+        return ARIA_SNAPSHOT_DEFAULT_MAX_CHARS
+
+
+def _format_aria_snapshot_context(
+    aria_snapshot: Any,
+    url: str,
+    title: str,
+    max_chars: int = ARIA_SNAPSHOT_DEFAULT_MAX_CHARS,
+) -> str:
+    """
+    Normalize and bound an ARIA snapshot payload for freeform LLM prompt injection.
+
+    Supports YAML/text snapshots (e.g. Playwright ``locator.aria_snapshot()``) as well
+    as JSON-serializable ``dict``/``list`` trees. Returns ``""`` on missing, empty, or
+    malformed payloads so callers can safely fall back to ``_compact_context``.
+
+    Args:
+        aria_snapshot: Raw ARIA snapshot string, dict, or list.
+        url: Current page URL.
+        title: Current page title.
+        max_chars: Maximum character budget for the snapshot body.
+
+    Returns:
+        Formatted context string, or ``""`` when ``aria_snapshot`` is empty/invalid.
+    """
+    if aria_snapshot is None:
+        return ""
+
+    raw_text = ""
+    if isinstance(aria_snapshot, str):
+        raw_text = aria_snapshot.strip()
+    elif isinstance(aria_snapshot, (dict, list)):
+        if not aria_snapshot:
+            return ""
+        try:
+            raw_text = json.dumps(aria_snapshot, ensure_ascii=False, indent=2).strip()
+        except (TypeError, ValueError) as exc:
+            print(f"⚠️ [aria_snapshot] Failed to serialize snapshot payload: {exc}")
+            return ""
+    else:
+        print(f"⚠️ [aria_snapshot] Unsupported snapshot payload type: {type(aria_snapshot).__name__}")
+        return ""
+
+    if not raw_text:
+        return ""
+
+    if max_chars > 0 and len(raw_text) > max_chars:
+        suffix = "\n... [truncated]"
+        if max_chars > len(suffix):
+            raw_text = raw_text[: max_chars - len(suffix)] + suffix
+        else:
+            raw_text = raw_text[:max_chars]
+
+    return (
+        f"URL: {url}\n"
+        f"TITLE: {title}\n"
+        f"ARIA SNAPSHOT (accessibility tree):\n"
+        f"{raw_text}"
+    )
+
+
+def build_aria_freeform_context(
+    url: str,
+    title: str,
+    elements: List[Dict[str, Any]],
+    aria_snapshot: Any,
+    max_chars: int = ARIA_SNAPSHOT_DEFAULT_MAX_CHARS,
+) -> str:
+    """
+    Build freeform planning context using a bounded ARIA snapshot when valid,
+    falling back gracefully to ``_compact_context`` when missing or malformed.
+
+    Args:
+        url: Current page URL.
+        title: Current page title.
+        elements: Interactive DOM element metadata list for fallback.
+        aria_snapshot: Optional ARIA snapshot string/dict/list.
+        max_chars: Maximum character budget for the ARIA snapshot body.
+
+    Returns:
+        Context string ready for freeform LLM planning.
+    """
+    formatted = _format_aria_snapshot_context(
+        aria_snapshot,
+        url=url,
+        title=title,
+        max_chars=max_chars,
+    )
+    if formatted:
+        return formatted
+    return _compact_context(url, title, elements)
+
+
 def _extract_json_array(text: str) -> List[Dict[str, Any]]:
     """Strict parser: expects a JSON array; extracts first [...] if extra text exists."""
     text = (text or "").strip()
@@ -1266,7 +1478,30 @@ def cache_put_plan(url: str, task_text: str, plan: List[Dict[str, Any]]) -> None
 # -----------------------------
 # Templates / Skill registry
 # -----------------------------
-def build_system_prompt(task_text: str, expect: Dict[str, Any]) -> str:
+ARIA_SNAPSHOT_SYSTEM_GUIDANCE: str = (
+    "\n\nARIA SNAPSHOT MODE:\n"
+    "- The page context provides an ARIA SNAPSHOT accessibility tree.\n"
+    "- Prefer targeting elements using by='role' (with exact accessible role and name from the tree) or by='label'.\n"
+    "- Do NOT invent roles, names, or selectors that do not appear in the ARIA SNAPSHOT."
+)
+
+
+def build_system_prompt(
+    task_text: str,
+    expect: Dict[str, Any],
+    aria_snapshot_mode: bool = False,
+) -> str:
+    """
+    Build the system prompt for browser automation planning.
+
+    Args:
+        task_text: Normalized task description.
+        expect: Extracted task expectations dictionary.
+        aria_snapshot_mode: When True, appends ARIA snapshot targeting guidance for freeform mode.
+
+    Returns:
+        Complete system prompt string.
+    """
     task_type = (expect.get("task_type") or _infer_task_type(task_text) or "generic").strip().lower()
 
     INFORMATIONAL_TEMPLATE = (
@@ -1339,7 +1574,10 @@ def build_system_prompt(task_text: str, expect: Dict[str, Any]) -> str:
     if expected_texts:
         hints += f"- Expected text (use wait_text): {expected_texts[:3]}\n"
 
-    return BASE_PROMPT + "\n" + template + "\n" + hints + "\n\n" + ALLOWED_ACTIONS
+    prompt = BASE_PROMPT + "\n" + template + "\n" + hints + "\n\n" + ALLOWED_ACTIONS
+    if aria_snapshot_mode:
+        prompt += ARIA_SNAPSHOT_SYSTEM_GUIDANCE
+    return prompt
 
 OPEN_LINE_RE = re.compile(r"^\s*Open:\s*(https?://\S+)\s*$", re.IGNORECASE | re.MULTILINE)
 
@@ -2573,6 +2811,13 @@ async def handle_client(ws: Any):
             _attach_extracted_artifacts(guided_complete, session_extracted_files, session_extracted_data)
             await send_json(guided_complete)
             return
+        aria_mode = is_aria_snapshot_mode(options)
+        aria_max_chars = _resolve_aria_snapshot_max_chars(options)
+        used_start_aria_snapshot = False
+        if aria_mode:
+            system = build_system_prompt(task_text, expect, aria_snapshot_mode=True)
+            print(f"{log_prefix} 🌳 [aria_snapshot] Freeform aria_snapshot mode enabled (max_chars={aria_max_chars})")
+
         force_fresh_snapshot = False
         for round_idx in range(max_rounds):
             if force_fresh_snapshot:
@@ -2595,7 +2840,43 @@ async def handle_client(ws: Any):
 
             title = await send_command("getTitle", {})
             elements = await send_command("getInteractiveElements", {}) or []
-            context = _compact_context(url, title, elements)
+            if aria_mode:
+                raw_aria_snapshot: Any = None
+                if isinstance(options, dict) and options.get("aria_snapshot") is not None:
+                    raw_aria_snapshot = options.get("aria_snapshot")
+                elif (
+                    not used_start_aria_snapshot
+                    and not did_force_open
+                    and not did_any_action
+                    and isinstance(start_msg.get("snapshot"), dict)
+                ):
+                    snap_obj = start_msg["snapshot"]
+                    if "aria_snapshot" in snap_obj:
+                        raw_aria_snapshot = snap_obj.get("aria_snapshot")
+                    elif "ariaSnapshot" in snap_obj:
+                        raw_aria_snapshot = snap_obj.get("ariaSnapshot")
+                    used_start_aria_snapshot = True
+
+                if raw_aria_snapshot is None:
+                    try:
+                        aria_res = await send_command("executeScript", {"script": _JS_ARIA_SNAPSHOT_SCRIPT})
+                        if isinstance(aria_res, dict):
+                            raw_aria_snapshot = aria_res.get("result") or aria_res.get("value")
+                        else:
+                            raw_aria_snapshot = aria_res
+                    except Exception as aria_err:
+                        print(f"{log_prefix} ⚠️ [aria_snapshot] Live capture warning, falling back to interactive elements: {aria_err}")
+                        raw_aria_snapshot = None
+
+                context = build_aria_freeform_context(
+                    url,
+                    title,
+                    elements,
+                    raw_aria_snapshot,
+                    max_chars=aria_max_chars,
+                )
+            else:
+                context = _compact_context(url, title, elements)
 
             strict = plan_requires_strict_success(task_text)
             url_ok = url_meets_expectations(url, expect.get("expected_url_substrings", []))
@@ -2818,7 +3099,7 @@ async def handle_client(ws: Any):
                             f"Analyze the CURRENT DOM below and take the next logical step to complete the original task."
                         )
                         task_text = raw_task_text + override_prompt
-                        system = build_system_prompt(task_text, expect)
+                        system = build_system_prompt(task_text, expect, aria_snapshot_mode=aria_mode)
                         failures = 0
                         last_errors = []
                         repeat_action_count = 0
@@ -2884,7 +3165,7 @@ async def handle_client(ws: Any):
                                     f"Analyze the CURRENT DOM below and take the next logical step to complete the original task."
                                 )
                                 task_text = raw_task_text + override_prompt
-                                system = build_system_prompt(task_text, expect)
+                                system = build_system_prompt(task_text, expect, aria_snapshot_mode=aria_mode)
                                 failures = 0
                                 last_errors = []
                                 repeat_action_count = 0

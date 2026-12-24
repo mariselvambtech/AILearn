@@ -1019,6 +1019,22 @@ Redeploying `webai-api-server` and `webai-dashboard-brain` without explicit `--s
 
 ---
 
+## Decision 39: Playwright MCP-Inspired Enhancements (Storage State, Native Actions, Failure Telemetry & Opt-In ARIA Mode)
+
+**Date:** 2026-12-24
+**Status:** Implemented ✅
+
+### Context
+To bring Playwright MCP-style reliability and diagnostics into autonomous/scheduled browser runs without disturbing guided-mode playback or the 13-tier `LOCATOR_PRIORITY` cascade, four additive capabilities were scoped across non-overlapping tracks: reusable authenticated browser state, native dialog/upload/hover actions, HTTP/console failure diagnostics, and optional ARIA-tree context in freeform mode.
+
+### Decision
+1. **Opt-In Session `storage_state.json` Persistence (`job_recorder.py`, `skill_executor.py`):** Kept default OFF (`resolve_storage_state_config`), stored under `<client_dir>/sessions/<slug>/storage_state.json` outside `recordings/` retention pruning, passed to `browser.new_context()` only when valid JSON dict, and saved atomically pre-close only on `success=True`.
+2. **Native Client Actions (`playwright_actions.py`, `ai.py`):** Added `hover`/`hover_by_text`/`hover_target`, `file_upload` (`set_input_files` with `expect_file_chooser` fallback and path/root containment validation), and self-detaching `handle_dialog` wired strictly inside `ai._dispatch_command`.
+3. **Failure-Only HTTP 4xx/5xx & Console Telemetry (`job_recorder.py`, `run_autonomous.py`, `run_from_task_txt_guided.py`):** Attached bounded (`deque` max 50, timeline max 100), PII-sanitized `PageTelemetryCollector` listeners and omitted `"telemetry"`/`"timeline"` on successful runs so normal `run_{id}_output.json` payloads stay clean.
+4. **Option A for `aria_snapshot` Freeform Mode (`local_webai_server_guided.py`):** Kept `aria_snapshot_mode` strictly opt-in (default `False`) and self-contained inside `local_webai_server_guided.py` (with `_compact_context` fallback), leaving `ai.py` single-owned by the actions track and keeping guided mode and all 13 tiers of `LOCATOR_PRIORITY` untouched.
+
+---
+
 ## Future Decisions Pending
 
 ### Decision 25: Jira Integration Approach (Pending)

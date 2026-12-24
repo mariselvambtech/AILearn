@@ -159,6 +159,60 @@ class SkillExecutor:
         self.parameterized_steps = self.recipe.get("parameterized_steps", [])
         self.hitl_plugin = hitl_plugin
 
+    async def create_context(
+        self,
+        browser: Any,
+        storage_state_path: Optional[Union[str, Path]] = None,
+        client_dir: Optional[Path] = None,
+        **context_kwargs: Any,
+    ) -> Any:
+        """
+        Create a Playwright BrowserContext, loading ``storage_state.json`` when opted in and valid.
+
+        Gracefully starts a fresh context if ``storage_state.json`` is missing or corrupt.
+        """
+        from .job_recorder import load_valid_storage_state_path, resolve_storage_state_config
+
+        kwargs = dict(context_kwargs)
+        ss_cfg = resolve_storage_state_config(
+            client_dir=client_dir,
+            storage_state_path=storage_state_path,
+        )
+        if ss_cfg["enabled"] and ss_cfg["path"] is not None:
+            valid_state = load_valid_storage_state_path(ss_cfg["path"])
+            if valid_state is not None:
+                kwargs["storage_state"] = str(valid_state)
+        return await browser.new_context(**kwargs)
+
+    async def save_session_state(
+        self,
+        page_or_context: Any,
+        storage_state_path: Optional[Union[str, Path]] = None,
+        client_dir: Optional[Path] = None,
+        save_storage_state: Optional[bool] = None,
+    ) -> Optional[Path]:
+        """
+        Persist session ``storage_state.json`` from a Playwright Page or BrowserContext when opted in.
+        """
+        from .job_recorder import resolve_storage_state_config, save_context_storage_state
+
+        ss_cfg = resolve_storage_state_config(
+            client_dir=client_dir,
+            storage_state_path=storage_state_path,
+            save_storage_state=save_storage_state,
+        )
+        if not ss_cfg["save_enabled"] or ss_cfg["path"] is None:
+            return None
+
+        context = (
+            page_or_context
+            if hasattr(page_or_context, "storage_state")
+            else getattr(page_or_context, "context", None)
+        )
+        if context is None:
+            return None
+        return await save_context_storage_state(context, ss_cfg["path"])
+
     async def _handle_stuck_recovery(
         self,
         page: Page,
@@ -320,12 +374,16 @@ class SkillExecutor:
         page: Page,
         runtime_params: Optional[Dict[str, Any]] = None,
         keep_alive: bool = False,
-        handoff_intent: Optional[str] = None
+        handoff_intent: Optional[str] = None,
+        storage_state_path: Optional[Union[str, Path]] = None,
+        save_storage_state: Optional[bool] = None,
     ) -> Dict[str, Any]:
         """
         Replays resolved skill steps sequentially in Playwright with multi-locator fallbacks.
         If keep_alive=True and handoff_intent is provided, skips browser closing and hands off
         live page context to the AI Brain server via a WebSocket task-start message.
+        When ``save_storage_state`` (or ``WEBAI_STORAGE_STATE_SAVE``) is enabled, persists
+        the active context's ``storage_state.json`` upon completion.
         """
         steps = self.resolve_steps(runtime_params)
         safe_print(f"\n=== Executing Skill: '{self.skill_name}' ({len(steps)} steps) ===")
@@ -516,6 +574,15 @@ class SkillExecutor:
             executed_count += 1
 
         safe_print(f"=== Skill Execution Finished Successfully ({executed_count}/{len(steps)} steps) ===\n")
+
+        try:
+            await self.save_session_state(
+                page,
+                storage_state_path=storage_state_path,
+                save_storage_state=save_storage_state,
+            )
+        except (OSError, TypeError, ValueError, RuntimeError) as state_err:
+            logger.warning(f"Failed to persist storage_state after skill execution: {state_err}")
 
         status = "success"
         if keep_alive and handoff_intent:

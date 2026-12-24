@@ -172,6 +172,7 @@ async def main() -> None:
 
     async with async_playwright() as p:
         from webai_playwright.job_recorder import (
+            attach_page_telemetry,
             collect_and_persist_exports,
             create_recorded_context,
             finalize_job_recording,
@@ -191,6 +192,7 @@ async def main() -> None:
             client_dir=CLIENT_DIR,
         )
         page = await context.new_page()
+        attach_page_telemetry(page, run_start_ts=run_start_ts)
         run_success = False
         result: Any = None
 
@@ -229,6 +231,8 @@ async def main() -> None:
                 storage_adapter=storage,
                 error_traceback=server_tb,
                 export_file=export_meta,
+                page=page,
+                success=run_success,
             )
 
             # Skill Synthesis Prompt (non-interactive when WEBAI_SAVE_SKILL_NAME, WEBAI_NON_INTERACTIVE, or non-TTY stdin)
@@ -284,6 +288,8 @@ async def main() -> None:
                 storage_adapter=storage,
                 error_traceback=tb,
                 export_file=export_meta,
+                page=page,
+                success=False,
             )
         except TaskComplete as tc:
             run_success = True
@@ -301,6 +307,8 @@ async def main() -> None:
                 storage_adapter=storage,
                 error_traceback=tb,
                 export_file=export_meta,
+                page=page,
+                success=False,
             )
         finally:
             print("[run_autonomous] Finalizing job recording and cleaning up browser resources...")

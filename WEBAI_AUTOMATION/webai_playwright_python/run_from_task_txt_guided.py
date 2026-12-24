@@ -21,6 +21,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from webai_playwright import ai
 from webai_playwright.job_recorder import (
+    attach_page_telemetry,
     collect_and_persist_exports,
     create_recorded_context,
     finalize_job_recording,
@@ -62,6 +63,7 @@ async def main():
             client_dir=PROJECT_ROOT,
         )
         page = await context.new_page()
+        attach_page_telemetry(page, run_start_ts=run_start_ts)
         run_success = False
         result = None
 
@@ -87,6 +89,8 @@ async def main():
                 extracted_data=getattr(page, "__extracted_data__", None),
                 storage_adapter=storage,
                 export_file=export_meta,
+                page=page,
+                success=run_success,
             )
         except Exception as exc:
             export_meta = collect_and_persist_exports(PROJECT_ROOT, rec_cfg["run_id"], run_start_ts, storage_adapter=storage)
@@ -97,6 +101,8 @@ async def main():
                 extracted_data=getattr(page, "__extracted_data__", None),
                 storage_adapter=storage,
                 export_file=export_meta,
+                page=page,
+                success=False,
             )
             raise
         finally:
