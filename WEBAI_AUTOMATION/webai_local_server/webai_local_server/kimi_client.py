@@ -17,7 +17,7 @@ logger = logging.getLogger("webai_kimi")
 def _get_env(name: str, default: str = "") -> str:
     """Read an environment variable with a default fallback."""
     val = os.getenv(name)
-    return default if val is None or val == "" else val
+    return default if val is None or val == "" else val.strip()
 
 
 def format_vision_message(
@@ -79,24 +79,44 @@ async def kimi_chat(
     system: str,
     user: str,
     screenshot_base64: Optional[str] = None,
-    history: Optional[List[Dict[str, Any]]] = None
+    history: Optional[List[Dict[str, Any]]] = None,
+    model: Optional[str] = None,
+    temperature: Optional[float] = None,
 ) -> str:
     """
-    Perform an asynchronous chat completion against the Kimi K3 provider.
-    
+    Perform an asynchronous chat completion against Kimi K3 / OpenRouter.
+
     Args:
         system: System instructions or base prompt.
         user: User prompt text.
         screenshot_base64: Optional base64-encoded image string for visual reasoning.
         history: Optional list of previous conversation turns (with envelopes preserved).
-        
+        model: Optional runtime model override forwarded from VisionLLMRouter.
+        temperature: Optional runtime temperature override forwarded from VisionLLMRouter.
+
     Returns:
         The content string produced by the assistant.
     """
     api_key = _get_env("KIMI_API_KEY") or _get_env("MOONSHOT_API_KEY")
-    base_url = _get_env("KIMI_BASE_URL", "https://api.moonshot.cn/v1").rstrip("/")
-    model = _get_env("KIMI_MODEL", "kimi-k3")
-    temperature = float(_get_env("KIMI_TEMPERATURE", "0.2"))
+    raw_base_url = _get_env("KIMI_BASE_URL")
+    is_openrouter = api_key.startswith("sk-or-") or ("openrouter.ai" in raw_base_url)
+
+    if raw_base_url:
+        base_url = raw_base_url.rstrip("/")
+    elif is_openrouter:
+        base_url = "https://openrouter.ai/api/v1"
+    else:
+        base_url = "https://api.moonshot.cn/v1"
+
+    env_model = _get_env("KIMI_MODEL")
+    resolved_model = (model or env_model or "kimi-k3").strip()
+    if is_openrouter and not (env_model and "/" in env_model):
+        if "/" not in resolved_model and resolved_model.lower() in {"kimi-k3", "kimi-k2", "kimi"}:
+            resolved_model = "moonshotai/kimi-k2.5"
+    elif env_model and "/" in env_model and not model:
+        resolved_model = env_model
+
+    resolved_temp = float(temperature) if temperature is not None else float(_get_env("KIMI_TEMPERATURE", "0.2"))
     timeout = float(_get_env("KIMI_TIMEOUT", "60.0"))
     max_tokens = int(_get_env("KIMI_MAX_TOKENS", "2048"))
 
@@ -105,6 +125,9 @@ async def kimi_chat(
     headers: Dict[str, str] = {
         "Content-Type": "application/json",
     }
+    if is_openrouter:
+        headers["HTTP-Referer"] = _get_env("OPENROUTER_REFERER", "https://webai-dashboard-brain.run.app")
+        headers["X-Title"] = "WebAI Automation"
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
     else:
@@ -122,9 +145,9 @@ async def kimi_chat(
     messages.append(format_vision_message(user, image_base64=screenshot_base64))
 
     payload: Dict[str, Any] = {
-        "model": model,
+        "model": resolved_model,
         "messages": messages,
-        "temperature": temperature,
+        "temperature": resolved_temp,
         "max_tokens": max_tokens,
     }
 
@@ -149,8 +172,8 @@ async def kimi_chat(
         return content
 
     except httpx.HTTPStatusError as err:
-        logger.error(f"❌ Kimi K3 HTTP error {err.response.status_code}: {err.response.text}")
+        logger.error(f"❌ Kimi K3 HTTP error {err.response.status_code} at {endpoint}: {err.response.text}")
         raise
     except Exception as exc:
-        logger.error(f"❌ Kimi K3 request failed: {exc}")
-        raise
+        logger.error(f"❌ Kimi K3 request to {endpoint} failed: {exc}")
+        raise RuntimeError(f"Kimi K3 request to {endpoint} failed: {exc}") from exc

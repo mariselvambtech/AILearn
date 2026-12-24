@@ -10,10 +10,74 @@
  */
 "use strict";
 
+const DEFAULT_CURATED_VISION_MODELS = {
+    kimi_k3: [
+        { id: "moonshotai/kimi-k2.5", label: "Kimi K2.5 (1M | Multimodal)" },
+        { id: "kimi-k3", label: "Kimi K3 (Default)" },
+        { id: "google/gemini-2.5-flash", label: "Gemini 2.5 Flash (OpenRouter)" },
+    ],
+    gemini: [
+        { id: "gemini-2.5-flash", label: "Gemini 2.5 Flash (Fast)" },
+        { id: "gemini-2.5-pro", label: "Gemini 2.5 Pro (1M | High)" },
+        { id: "gemini-2.0-flash", label: "Gemini 2.0 Flash" },
+    ],
+    openai: [
+        { id: "gpt-4o", label: "GPT-4o (Vision)" },
+        { id: "gpt-4o-mini", label: "GPT-4o Mini (Fast)" },
+        { id: "gpt-4.1", label: "GPT-4.1 (1M | High)" },
+    ],
+    ollama: [
+        { id: "hermes3", label: "Hermes 3 (Local)" },
+        { id: "llama3.2-vision", label: "Llama 3.2 Vision (Local)" },
+        { id: "qwen2.5vl", label: "Qwen 2.5 VL (Local)" },
+    ],
+};
+
+function cloneDefaultCuratedModels() {
+    const out = {};
+    Object.entries(DEFAULT_CURATED_VISION_MODELS).forEach(([prov, items]) => {
+        out[prov] = items.map((it) => ({ id: it.id, label: it.label }));
+    });
+    return out;
+}
+
+function parseCuratedModels(raw) {
+    const base = cloneDefaultCuratedModels();
+    if (!raw || typeof raw !== "string") return base;
+    try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return base;
+        Object.keys(base).forEach((prov) => {
+            const arr = parsed[prov];
+            if (Array.isArray(arr) && arr.length) {
+                const cleaned = arr
+                    .filter((item) => item && typeof item.id === "string" && item.id.trim())
+                    .map((item) => ({
+                        id: item.id.trim(),
+                        label: (typeof item.label === "string" && item.label.trim()) ? item.label.trim() : item.id.trim(),
+                    }));
+                if (cleaned.length) base[prov] = cleaned;
+            }
+        });
+    } catch {
+        return base;
+    }
+    return base;
+}
+
 // ===== State =====
 const state = {
     apiKey: localStorage.getItem("webai_api_key") || null,
     username: localStorage.getItem("webai_username") || null,
+    accessToken: localStorage.getItem("webai_access_token") || null,
+    user: (() => {
+        try {
+            const raw = localStorage.getItem("webai_user");
+            return raw ? JSON.parse(raw) : null;
+        } catch {
+            return null;
+        }
+    })(),
     automations: [],
     skills: [],                // all loaded synthesized skills
     pendingRunId: null,        // automation id awaiting run confirmation
@@ -21,6 +85,13 @@ const state = {
     executionsTimer: null,     // polling timer for executions table
     stepsCache: {},            // automationId -> steps array (modal perf cache)
     trackedRuns: {},           // run_id -> { name, status } (live process tracker)
+    runs: [],                  // dashboard-spawned subprocesses from /api/runs
+    machines: [],              // registered target machines from /api/machines
+    selectedMachineId: localStorage.getItem("webai_target_machine") || "cloud_run",
+    schedules: [],             // cron triggers from /api/schedules
+    timelineTimer: null,       // 1.5s live modal polling timer
+    activeTimelineRunId: null, // active run_id in #videoTimelineModal
+    curatedModels: cloneDefaultCuratedModels(), // per-provider curated {id, label} vision models
 };
 
 // ===== DOM helpers =====
@@ -49,6 +120,8 @@ function escapeHtml(value) {
 async function api(path, options = {}) {
     const headers = options.headers ? { ...options.headers } : {};
     if (state.apiKey) headers["X-API-Key"] = state.apiKey;
+    if (state.accessToken) headers["Authorization"] = `Bearer ${state.accessToken}`;
+    if (state.user && state.user.role) headers["X-User-Role"] = state.user.role;
     if (options.json !== undefined) {
         headers["Content-Type"] = "application/json";
         options.body = JSON.stringify(options.json);
@@ -80,35 +153,206 @@ async function refreshHealth() {
     }
 }
 
+function formatMachineOptionLabel(m) {
+    const statusUpper = String(m.status || "offline").toUpperCase();
+    if (m.machine_id === "cloud_run") {
+        return `${m.machine_name} — ${m.os_info || "Linux Container"} (${statusUpper})`;
+    }
+    const cpu = Math.round(Number(m.cpu_percent || 0));
+    const ram = Math.round(Number(m.ram_percent || 0));
+    return `${m.machine_name} — ${m.os_info || "Worker"} (${statusUpper} | ${cpu}% CPU / ${ram}% RAM)`;
+}
+
+function syncMachineSelectors() {
+    const selectors = [$("targetMachineSelect"), $("runTargetMachineSelect"), $("autonomousTargetMachineSelect")].filter(Boolean);
+    const machines = state.machines && state.machines.length
+        ? state.machines
+        : [{ machine_id: "cloud_run", machine_name: "Cloud Run (Built-in)", os_info: "Linux Container", status: "online" }];
+
+    const availableIds = new Set(machines.map((m) => m.machine_id));
+    if (!availableIds.has(state.selectedMachineId)) {
+        state.selectedMachineId = "cloud_run";
+    }
+
+    for (const sel of selectors) {
+        sel.innerHTML = machines.map((m) => {
+            const disabled = String(m.status || "").toLowerCase() === "offline" ? "disabled" : "";
+            return `<option value="${escapeHtml(m.machine_id)}" ${disabled}>${escapeHtml(formatMachineOptionLabel(m))}</option>`;
+        }).join("");
+        sel.value = state.selectedMachineId;
+    }
+}
+
+function setSelectedMachineId(machineId) {
+    state.selectedMachineId = machineId || "cloud_run";
+    localStorage.setItem("webai_target_machine", state.selectedMachineId);
+    syncMachineSelectors();
+}
+
+async function loadMachines() {
+    try {
+        const machines = await api("/api/machines");
+        if (Array.isArray(machines) && machines.length) {
+            state.machines = machines;
+            syncMachineSelectors();
+        }
+    } catch {
+        // Keep previously cached machine list if transient network error occurs
+    }
+}
+
 function setBadge(id, status) {
     const badge = $(id);
     badge.classList.remove("online", "offline");
     badge.classList.add(status === "online" ? "online" : "offline");
 }
 
-// ===== Auth =====
-function setSession(apiKey, username) {
+// ===== RBAC & Auth =====
+function getEffectiveRole() {
+    if (state.user && state.user.role) {
+        return String(state.user.role).toUpperCase();
+    }
+    return "ADMIN";
+}
+
+function isAdminRole() {
+    return getEffectiveRole() === "ADMIN";
+}
+
+function canDevelopRole() {
+    const role = getEffectiveRole();
+    return role === "ADMIN" || role === "DEVELOPER";
+}
+
+function setSession(apiKey, username, accessToken = null, user = null) {
     state.apiKey = apiKey;
-    state.username = username || null;
+    state.username = username || (user && user.email) || null;
+    state.accessToken = accessToken || null;
+    state.user = user || null;
     localStorage.setItem("webai_api_key", apiKey);
-    if (username) localStorage.setItem("webai_username", username);
+    if (state.username) localStorage.setItem("webai_username", state.username);
+    else localStorage.removeItem("webai_username");
+    if (state.accessToken) localStorage.setItem("webai_access_token", state.accessToken);
+    else localStorage.removeItem("webai_access_token");
+    if (state.user) localStorage.setItem("webai_user", JSON.stringify(state.user));
+    else localStorage.removeItem("webai_user");
     renderAuthArea();
+    applyRbacUI();
 }
 
 function clearSession() {
     state.apiKey = null;
     state.username = null;
+    state.accessToken = null;
+    state.user = null;
     localStorage.removeItem("webai_api_key");
     localStorage.removeItem("webai_username");
+    localStorage.removeItem("webai_access_token");
+    localStorage.removeItem("webai_user");
     renderAuthArea();
+    applyRbacUI();
 }
 
 function renderAuthArea() {
-    const loggedIn = Boolean(state.apiKey);
+    const loggedIn = Boolean(state.apiKey || state.accessToken);
     $("loginBtn").hidden = loggedIn;
     $("logoutBtn").hidden = !loggedIn;
     $("userChip").classList.toggle("hidden", !loggedIn);
-    if (loggedIn) $("userChip").textContent = state.username ? `@${state.username}` : "API key session";
+    $("settingsBtn").classList.toggle("hidden", !loggedIn);
+
+    const displayEl = $("userDisplayName");
+    const roleEl = $("userRoleBadge");
+    const deptEl = $("userDept");
+    const dnEl = $("userLdapDn");
+
+    if (!loggedIn) return;
+
+    if (state.user) {
+        const role = getEffectiveRole();
+        displayEl.textContent = state.user.full_name || state.user.email || state.username || "SSO User";
+        roleEl.textContent = role;
+        roleEl.className = `role-badge role-${role.toLowerCase()}`;
+        roleEl.classList.remove("hidden");
+
+        if (state.user.department) {
+            deptEl.textContent = state.user.department;
+            deptEl.classList.remove("hidden");
+        } else {
+            deptEl.classList.add("hidden");
+        }
+
+        if (state.user.ldap_dn) {
+            dnEl.textContent = state.user.ldap_dn;
+            dnEl.title = state.user.ldap_dn;
+            dnEl.classList.remove("hidden");
+        } else {
+            dnEl.classList.add("hidden");
+        }
+    } else {
+        displayEl.textContent = state.username ? `@${state.username}` : "API key session";
+        roleEl.classList.add("hidden");
+        deptEl.classList.add("hidden");
+        dnEl.classList.add("hidden");
+    }
+}
+
+function applyRbacUI() {
+    const allowDelete = isAdminRole();
+    const allowDevelop = canDevelopRole();
+
+    if ($("autonomousBtn")) {
+        $("autonomousBtn").classList.toggle("hidden", !allowDevelop);
+    }
+    if ($("recordBtn")) {
+        $("recordBtn").classList.toggle("hidden", !allowDevelop);
+    }
+    if ($("importBtn")) {
+        $("importBtn").classList.toggle("hidden", !allowDevelop);
+    }
+    if ($("scheduleForm")) {
+        $("scheduleForm").classList.toggle("hidden", !allowDevelop);
+    }
+    if ($("saveSettingsBtn")) {
+        $("saveSettingsBtn").disabled = !allowDelete;
+        $("saveSettingsBtn").classList.toggle("hidden", !allowDelete);
+    }
+    if ($("manageCuratedModelsBtn")) {
+        $("manageCuratedModelsBtn").classList.toggle("hidden", !allowDelete);
+    }
+    if (!allowDelete && $("curatedModelsManager")) {
+        $("curatedModelsManager").classList.add("hidden");
+    }
+    if ($("settingsRbacNotice")) {
+        $("settingsRbacNotice").textContent = allowDelete
+            ? "ADMIN role active — changes save live to the runtime configuration store."
+            : `Read-only view (${getEffectiveRole()} role) — ADMIN role is required to modify runtime settings.`;
+    }
+}
+
+async function handleSsoLogin(event) {
+    event.preventDefault();
+    $("authError").classList.add("hidden");
+    const submitBtn = $("ssoSubmitBtn");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Signing in…";
+    try {
+        const data = await api("/api/auth/sso-login", {
+            method: "POST",
+            json: {
+                email: $("ssoEmail").value.trim(),
+                password: $("ssoPassword").value,
+            },
+        });
+        setSession(data.api_key || "", data.user?.email || null, data.access_token, data.user);
+        hideModal("authModal");
+        toast(`Signed in as ${data.user?.full_name || data.user?.email} (${data.user?.role || "OPERATOR"})`, "success");
+        loadDashboard();
+    } catch (err) {
+        showAuthError(err.message);
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Sign in with Corporate SSO";
+    }
 }
 
 async function handleLogin(event) {
@@ -187,6 +431,9 @@ async function loadAutomations() {
 }
 
 function renderAutomations() {
+    if (typeof populateScheduleAutomations === "function") {
+        populateScheduleAutomations();
+    }
     const grid = $("automationGrid");
     if (!state.automations.length) {
         grid.innerHTML = `<div class="empty-state">No automations yet. Record one, then use “Import Recording”.</div>`;
@@ -225,7 +472,7 @@ function renderAutomations() {
                       ${paramFields}
                       <div style="display: flex; gap: 6px; margin-top: 6px;">
                         <button type="submit" class="btn btn-accent btn-sm" style="flex: 1; padding: 4px 8px; font-size: 0.8rem;">▶ Run Skill</button>
-                        <button type="button" class="btn btn-danger btn-sm" onclick="deleteSkill('${escapeHtml(s.id)}')" style="padding: 4px 8px; font-size: 0.8rem;" title="Delete skill">🗑 Delete</button>
+                        ${isAdminRole() ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteSkill('${escapeHtml(s.id)}')" style="padding: 4px 8px; font-size: 0.8rem;" title="Delete skill">🗑 Delete</button>` : ""}
                       </div>
                     </form>
                   </div>
@@ -246,9 +493,9 @@ function renderAutomations() {
           </div>
           <div class="card-actions">
             <button class="btn btn-success btn-sm" data-run="${a.id}">▶ Run</button>
-            <button class="btn btn-accent btn-sm" data-synthesize="${a.id}" title="Synthesize AI Skill">⚡ Synthesize</button>
+            ${canDevelopRole() ? `<button class="btn btn-accent btn-sm" data-synthesize="${a.id}" title="Synthesize AI Skill">⚡ Synthesize</button>` : ""}
             <button class="btn btn-ghost btn-sm" data-steps="${a.id}">View steps</button>
-            <button class="btn btn-danger btn-sm" data-delete="${a.id}" title="Delete automation">🗑 Delete</button>
+            ${isAdminRole() ? `<button class="btn btn-danger btn-sm" data-delete="${a.id}" title="Delete automation">🗑 Delete</button>` : ""}
           </div>
           ${nestedSkillsHtml}
         </div>
@@ -302,7 +549,13 @@ async function confirmRun() {
     btn.disabled = true;
     btn.textContent = "Starting…";
     try {
-        const result = await api("/api/automations/run", { method: "POST", json: { automation_id: automationId } });
+        const result = await api("/api/automations/run", {
+            method: "POST",
+            json: {
+                automation_id: automationId,
+                target_machine_id: state.selectedMachineId || "cloud_run",
+            },
+        });
         hideModal("runModal");
         toast(`▶ ${result.message}${result.execution_id ? ` (execution #${result.execution_id})` : ""}`, "success", 6000);
         startExecutionsPolling(true);
@@ -434,38 +687,47 @@ async function handleRecord(event) {
 // ===== Executions & Subprocess Runs =====
 async function loadExecutions() {
     let anyLive = false;
+    let executions = [];
+
     try {
-        const executions = await api("/api/executions?limit=15");
-        renderExecutions(executions);
-        if (executions.some((e) => e.live_status === "running" || e.status === "running")) {
+        const runs = await api("/api/runs");
+        state.runs = runs || [];
+        if (state.runs.some((r) => r.status === "running")) {
+            anyLive = true;
+        }
+
+        const runMap = {};
+        state.runs.forEach((r) => { runMap[String(r.run_id)] = r; });
+
+        for (const [runId, tracked] of Object.entries(state.trackedRuns)) {
+            const run = runMap[String(runId)];
+            if (!run) {
+                delete state.trackedRuns[runId];
+                continue;
+            }
+            if (run.status === "success") {
+                delete state.trackedRuns[runId];
+                toast(`🎉 Automation '${tracked.name}' completed successfully!`, "success", 7000);
+                loadAutomations();
+            } else if (run.status !== "running") {
+                delete state.trackedRuns[runId];
+                toast(`⚠ Execution for '${tracked.name}' ended with status: ${run.status}.`, "warning", 7000);
+            }
+        }
+    } catch {
+        /* ignore runs fetch error */
+    }
+
+    try {
+        executions = await api("/api/executions?limit=15");
+        if (executions.some((e) => (e.live_status || e.status) === "running")) {
             anyLive = true;
         }
     } catch {
         /* ignore execution fetch error */
     }
 
-    try {
-        const runs = await api("/api/runs");
-        if (runs.some((r) => r.status === "running")) {
-            anyLive = true;
-        }
-
-        for (const run of runs) {
-            const tracked = state.trackedRuns[run.run_id];
-            if (tracked) {
-                if (run.status === "success") {
-                    delete state.trackedRuns[run.run_id];
-                    toast(`🎉 Automation '${tracked.name}' recorded & imported to database successfully!`, "success", 7000);
-                    loadAutomations();
-                } else if (run.status === "failed") {
-                    delete state.trackedRuns[run.run_id];
-                    toast(`❌ Recording session for '${tracked.name}' failed or exited.`, "error", 7000);
-                }
-            }
-        }
-    } catch {
-        /* ignore runs fetch error */
-    }
+    renderExecutions(executions, state.runs);
 
     if (Object.keys(state.trackedRuns).length > 0) {
         anyLive = true;
@@ -475,28 +737,79 @@ async function loadExecutions() {
     return anyLive;
 }
 
-function renderExecutions(executions) {
+function renderExecutions(executions, runs = state.runs || []) {
     const body = $("executionsBody");
-    if (!executions.length) {
-        body.innerHTML = `<tr><td colspan="6" class="empty-state">No executions yet.</td></tr>`;
-        return;
-    }
-    body.innerHTML = executions.map((e) => {
+    const runByExecId = {};
+    const standaloneRuns = [];
+
+    (runs || []).forEach((r) => {
+        if (r.execution_id != null) {
+            runByExecId[r.execution_id] = r;
+        } else {
+            standaloneRuns.push(r);
+        }
+    });
+
+    const rowsHtml = [];
+
+    standaloneRuns.slice().sort((a, b) => Number(b.run_id) - Number(a.run_id)).forEach((r) => {
+        const isRunning = r.status === "running";
+        const label = r.automation_name || r.task_summary || (r.automation_id === 0 ? "Autonomous AI Task" : automationNameFor(r.automation_id));
+        const dur = r.elapsed_sec != null ? `${Number(r.elapsed_sec).toFixed(1)}s` : "—";
+        rowsHtml.push(`
+      <tr>
+        <td>run-${r.run_id}</td>
+        <td>${escapeHtml(label)}</td>
+        <td><span class="status-pill ${escapeHtml(r.status)}">${escapeHtml(r.status)}</span></td>
+        <td>${r.started_at ? new Date(r.started_at).toLocaleString() : "—"}</td>
+        <td>${dur}</td>
+        <td class="exec-actions">
+          <button class="btn btn-ghost btn-sm" data-timeline="${r.run_id}">📺 Live / Timeline</button>
+          ${isRunning && canDevelopRole() ? `<button class="btn btn-danger btn-sm" data-stop-run="${r.run_id}">⏹ Stop</button>` : ""}
+        </td>
+      </tr>
+    `);
+    });
+
+    (executions || []).forEach((e) => {
+        const linkedRun = runByExecId[e.id];
         const effective = e.live_status || e.status || "unknown";
-        const duration = e.duration_seconds != null ? `${Number(e.duration_seconds).toFixed(1)}s` : "—";
-        return `
+        const isRunning = effective === "running" && linkedRun && linkedRun.status === "running";
+        const duration = e.duration_seconds != null ? `${Number(e.duration_seconds).toFixed(1)}s` : (linkedRun && linkedRun.elapsed_sec != null ? `${Number(linkedRun.elapsed_sec).toFixed(1)}s` : "—");
+        const timelineBtn = linkedRun
+            ? `<button class="btn btn-ghost btn-sm" data-timeline="${linkedRun.run_id}">📺 Live / Timeline</button>`
+            : "";
+        const stopBtn = isRunning && canDevelopRole()
+            ? `<button class="btn btn-danger btn-sm" data-stop-run="${linkedRun.run_id}">⏹ Stop</button>`
+            : "";
+        rowsHtml.push(`
       <tr>
         <td>#${e.id}</td>
         <td>${escapeHtml(automationNameFor(e.automation_id))}</td>
         <td><span class="status-pill ${escapeHtml(effective)}">${escapeHtml(effective)}</span></td>
         <td>${e.started_at ? new Date(e.started_at).toLocaleString() : "—"}</td>
         <td>${duration}</td>
-        <td><button class="btn btn-ghost btn-sm" data-logs="${e.id}">Logs</button></td>
+        <td class="exec-actions">
+          ${timelineBtn}
+          ${stopBtn}
+          <button class="btn btn-ghost btn-sm" data-logs="${e.id}">Logs</button>
+        </td>
       </tr>
-    `;
-    }).join("");
+    `);
+    });
+
+    if (!rowsHtml.length) {
+        body.innerHTML = `<tr><td colspan="6" class="empty-state">No executions yet.</td></tr>`;
+        return;
+    }
+
+    body.innerHTML = rowsHtml.join("");
     body.querySelectorAll("[data-logs]").forEach((btn) =>
         btn.addEventListener("click", () => openLogsModal(Number(btn.dataset.logs))));
+    body.querySelectorAll("[data-timeline]").forEach((btn) =>
+        btn.addEventListener("click", () => openTimelineModal(Number(btn.dataset.timeline))));
+    body.querySelectorAll("[data-stop-run]").forEach((btn) =>
+        btn.addEventListener("click", () => stopJobRun(Number(btn.dataset.stopRun))));
 }
 
 function automationNameFor(automationId) {
@@ -537,7 +850,368 @@ function startExecutionsPolling(fast) {
 function loadDashboard() {
     loadAutomations();
     loadSkills();
+    loadSchedules();
     startExecutionsPolling(false);
+}
+
+// ===== Live Execution & Video Timeline Modal =====
+async function stopJobRun(runId) {
+    try {
+        await api(`/api/runs/${runId}/stop`, { method: "POST" });
+        toast(`⏹ Stop requested for run #${runId}`, "warning", 4000);
+        await loadExecutions();
+        if (state.activeTimelineRunId === runId) {
+            await refreshTimelineRun(runId);
+        }
+    } catch (err) {
+        toast(`Failed to stop job: ${err.message}`, "error", 6000);
+    }
+}
+
+function closeTimelineModal() {
+    if (state.timelineTimer) {
+        clearInterval(state.timelineTimer);
+        state.timelineTimer = null;
+    }
+    state.activeTimelineRunId = null;
+    const vid = $("timelineVideo");
+    if (vid) {
+        vid.pause();
+        vid.removeAttribute("src");
+        vid.removeAttribute("data-loaded-run");
+    }
+    const streamEl = $("timelineStream");
+    if (streamEl) {
+        streamEl.removeAttribute("src");
+        streamEl.removeAttribute("data-streaming-run");
+        streamEl.classList.add("hidden");
+    }
+    $("timelineLiveBadge")?.classList.add("hidden");
+    const dlBtn = $("timelineDownloadExportBtn");
+    if (dlBtn) {
+        dlBtn.classList.add("hidden");
+        dlBtn.onclick = null;
+    }
+    hideModal("videoTimelineModal");
+}
+
+async function downloadRunExport(runId, fallbackFilename) {
+    try {
+        const headers = {};
+        if (state.apiKey) headers["X-API-Key"] = state.apiKey;
+        if (state.accessToken) headers["Authorization"] = `Bearer ${state.accessToken}`;
+        const resp = await fetch(`/api/runs/${runId}/export`, { headers });
+        if (!resp.ok) {
+            throw new Error(`HTTP ${resp.status}`);
+        }
+        const blob = await resp.blob();
+        let filename = fallbackFilename || `run_${runId}_export`;
+        const disp = resp.headers.get("content-disposition") || "";
+        const m = disp.match(/filename="?([^";]+)"?/i);
+        if (m && m[1]) filename = m[1];
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+    } catch (err) {
+        toast(`Download failed: ${err.message}`, "error", 6000);
+    }
+}
+
+async function openTimelineModal(runId) {
+    state.activeTimelineRunId = runId;
+    if (state.timelineTimer) clearInterval(state.timelineTimer);
+    $("timelineModalTitle").textContent = `📺 Live Execution & Video Timeline (Run #${runId})`;
+    $("timelineLogs").innerHTML = `<div class="empty-state">Loading live timeline…</div>`;
+    $("timelineVideo").classList.add("hidden");
+    $("timelineImage").classList.add("hidden");
+    $("timelineStream")?.classList.add("hidden");
+    $("timelineLiveBadge")?.classList.add("hidden");
+    $("timelineDownloadExportBtn")?.classList.add("hidden");
+    const outInit = $("timelineOutputBody");
+    if (outInit) {
+        outInit.textContent = "No extracted output recorded for this run yet.";
+        outInit.classList.add("muted");
+    }
+    const emptyInit = $("timelineMediaEmpty");
+    if (emptyInit) {
+        emptyInit.textContent = "Waiting for run recording…";
+        emptyInit.classList.remove("hidden");
+    }
+    showModal("videoTimelineModal");
+
+    const initialStatus = await refreshTimelineRun(runId);
+    if (initialStatus === "running" && state.activeTimelineRunId === runId) {
+        state.timelineTimer = setInterval(() => {
+            if ($("videoTimelineModal").classList.contains("hidden") || state.activeTimelineRunId !== runId) {
+                clearInterval(state.timelineTimer);
+                state.timelineTimer = null;
+                return;
+            }
+            refreshTimelineRun(runId);
+        }, 1500);
+    }
+}
+
+async function refreshTimelineRun(runId) {
+    try {
+        const live = await api(`/api/runs/${runId}/live`);
+        const badge = $("timelineStatusBadge");
+        badge.textContent = live.status;
+        badge.className = `status-pill ${escapeHtml(live.status)}`;
+        $("timelineElapsed").textContent = `${Number(live.elapsed_sec || 0).toFixed(1)}s`;
+
+        const stopBtn = $("timelineStopBtn");
+        stopBtn.classList.toggle("hidden", !(live.status === "running" && canDevelopRole()));
+        stopBtn.onclick = () => stopJobRun(runId);
+
+        const videoEl = $("timelineVideo");
+        const imgEl = $("timelineImage");
+        const streamEl = $("timelineStream");
+        const liveBadge = $("timelineLiveBadge");
+        const emptyEl = $("timelineMediaEmpty");
+
+        if (live.status === "running" && streamEl) {
+            liveBadge?.classList.remove("hidden");
+            videoEl.classList.add("hidden");
+            imgEl.classList.add("hidden");
+            emptyEl.classList.add("hidden");
+            if (streamEl.getAttribute("data-streaming-run") !== String(runId)) {
+                streamEl.setAttribute("data-streaming-run", String(runId));
+                streamEl.src = `/api/runs/${runId}/stream.mjpg`;
+            }
+            streamEl.classList.remove("hidden");
+        } else {
+            liveBadge?.classList.add("hidden");
+            if (streamEl) {
+                streamEl.removeAttribute("src");
+                streamEl.removeAttribute("data-streaming-run");
+                streamEl.classList.add("hidden");
+            }
+            if (live.has_media) {
+                emptyEl.classList.add("hidden");
+                const mediaUrl = `/api/runs/${runId}/media`;
+                if (live.media_type === "video") {
+                    imgEl.classList.add("hidden");
+                    if (videoEl.getAttribute("data-loaded-run") !== String(runId)) {
+                        videoEl.setAttribute("data-loaded-run", String(runId));
+                        videoEl.src = mediaUrl;
+                    }
+                    videoEl.classList.remove("hidden");
+                } else {
+                    videoEl.classList.add("hidden");
+                    imgEl.src = mediaUrl;
+                    imgEl.classList.remove("hidden");
+                }
+            } else if (live.status !== "running") {
+                videoEl.classList.add("hidden");
+                imgEl.classList.add("hidden");
+                emptyEl.textContent = "No video or screenshot was retained for this completed run.";
+                emptyEl.classList.remove("hidden");
+            }
+        }
+
+        const outEl = $("timelineOutputBody");
+        if (live.output_data) {
+            outEl.innerHTML = renderOutputCard(live.output_data);
+            outEl.classList.remove("muted");
+        } else if (live.status === "running") {
+            outEl.textContent = "Waiting for run completion output…";
+            outEl.classList.add("muted");
+        } else {
+            outEl.textContent = "No extracted output was produced by this run.";
+            outEl.classList.add("muted");
+        }
+
+        const dlBtn = $("timelineDownloadExportBtn");
+        if (dlBtn) {
+            const exportMeta = (live.export_file && live.export_file.rel_path)
+                ? live.export_file
+                : (live.output_data && live.output_data.export_file && live.output_data.export_file.rel_path
+                    ? live.output_data.export_file
+                    : null);
+            if (exportMeta) {
+                dlBtn.textContent = `📥 Download ${exportMeta.filename || "Exported File"}`;
+                dlBtn.classList.remove("hidden");
+                dlBtn.onclick = () => downloadRunExport(runId, exportMeta.filename);
+            } else {
+                dlBtn.classList.add("hidden");
+                dlBtn.onclick = null;
+            }
+        }
+
+        const logs = live.logs || [];
+        const logsBox = $("timelineLogs");
+        if (logs.length) {
+            logsBox.innerHTML = logs.map((log) => {
+                const offset = Number(log.offset_sec || 0);
+                return `
+                  <div class="timeline-log-row ${escapeHtml(log.level || "INFO")}" data-seek="${offset}" title="Click to jump video to ${offset.toFixed(2)}s">
+                    <span class="timeline-offset">[${offset.toFixed(2)}s]</span>
+                    <span class="timeline-level">${escapeHtml(log.level || "INFO")}</span>
+                    <span class="timeline-text">${escapeHtml(log.text || "")}</span>
+                  </div>
+                `;
+            }).join("");
+            logsBox.querySelectorAll("[data-seek]").forEach((row) => {
+                row.addEventListener("click", () => {
+                    const sec = Number(row.dataset.seek || 0);
+                    if (!videoEl.classList.contains("hidden")) {
+                        videoEl.currentTime = sec;
+                        videoEl.play().catch(() => {});
+                    }
+                });
+            });
+            if (live.status === "running") {
+                logsBox.scrollTop = logsBox.scrollHeight;
+            }
+        } else {
+            logsBox.innerHTML = `<div class="empty-state">No log lines captured yet.</div>`;
+        }
+
+        if (live.status !== "running" && state.timelineTimer) {
+            clearInterval(state.timelineTimer);
+            state.timelineTimer = null;
+        }
+        return live.status;
+    } catch (err) {
+        $("timelineLogs").innerHTML = `<div class="empty-state">Timeline unavailable: ${escapeHtml(err.message)}</div>`;
+        return "unknown";
+    }
+}
+
+function renderOutputCard(outputData) {
+    if (!outputData || typeof outputData !== "object") {
+        return `<div class="muted">No output recorded.</div>`;
+    }
+    const res = (outputData.result && typeof outputData.result === "object") ? outputData.result : {};
+    const summaryText = res.summary || res.result || res.value || res.error || (typeof outputData.result === "string" ? outputData.result : "");
+    const parts = [];
+
+    if (summaryText) {
+        const isErr = res.success === false;
+        parts.push(`<div class="output-summary ${isErr ? "error" : ""}">${escapeHtml(String(summaryText))}</div>`);
+    }
+    if (outputData.error_traceback) {
+        parts.push(`<pre class="output-pre" style="color:var(--danger);margin-top:0.5rem;">${escapeHtml(String(outputData.error_traceback))}</pre>`);
+    }
+
+    const extracted = outputData.extracted_data;
+    if (Array.isArray(extracted) && extracted.length) {
+        if (typeof extracted[0] === "object" && extracted[0] !== null) {
+            const cols = Object.keys(extracted[0]).slice(0, 6);
+            const header = cols.map((c) => `<th>${escapeHtml(c)}</th>`).join("");
+            const rows = extracted.slice(0, 15).map((r) =>
+                `<tr>${cols.map((c) => `<td>${escapeHtml(String(r[c] ?? ""))}</td>`).join("")}</tr>`
+            ).join("");
+            parts.push(`<div class="table-wrap" style="margin-top:0.5rem;"><table class="table"><thead><tr>${header}</tr></thead><tbody>${rows}</tbody></table></div>`);
+        } else {
+            parts.push(`<ul style="margin:0.4rem 0 0 1.2rem;">${extracted.slice(0, 15).map((item) => `<li>${escapeHtml(String(item))}</li>`).join("")}</ul>`);
+        }
+    }
+
+    parts.push(`<details style="margin-top:0.65rem;"><summary style="cursor:pointer;font-size:0.78rem;color:var(--text-muted);">Raw Execution JSON</summary><pre class="output-pre" style="margin-top:0.4rem;">${escapeHtml(JSON.stringify(outputData, null, 2))}</pre></details>`);
+    return parts.join("");
+}
+
+// ===== Scheduled Triggers (Cron) =====
+function populateScheduleAutomations() {
+    const sel = $("scheduleAutomationSelect");
+    if (!sel) return;
+    const prev = sel.value;
+    const options = [`<option value="">Select automation…</option>`].concat(
+        (state.automations || []).map((a) => `<option value="${a.id}">#${a.id} — ${escapeHtml(a.name)}</option>`)
+    );
+    sel.innerHTML = options.join("");
+    if (prev) sel.value = prev;
+}
+
+async function loadSchedules() {
+    const body = $("schedulesBody");
+    if (!body) return;
+    try {
+        const schedules = await api("/api/schedules");
+        state.schedules = schedules || [];
+        renderSchedules(state.schedules);
+    } catch (err) {
+        body.innerHTML = `<tr><td colspan="6" class="empty-state">Schedules unavailable: ${escapeHtml(err.message)}</td></tr>`;
+    }
+}
+
+function renderSchedules(schedules) {
+    const body = $("schedulesBody");
+    if (!body) return;
+    if (!schedules.length) {
+        body.innerHTML = `<tr><td colspan="6" class="empty-state">No scheduled triggers configured.</td></tr>`;
+        return;
+    }
+    body.innerHTML = schedules.map((s) => {
+        const badgeCls = s.is_active ? "success" : "failed";
+        const badgeTxt = s.is_active ? "active" : "paused";
+        const canEdit = canDevelopRole();
+        return `
+      <tr>
+        <td>#${s.id}</td>
+        <td>${escapeHtml(automationNameFor(s.automation_id))}</td>
+        <td><code>${escapeHtml(s.cron_expression || "")}</code></td>
+        <td>${s.next_run_at ? new Date(s.next_run_at).toLocaleString() : "—"}</td>
+        <td><span class="status-pill ${badgeCls}">${badgeTxt}</span></td>
+        <td class="exec-actions">
+          ${canEdit ? `<button class="btn btn-ghost btn-sm" data-toggle-schedule="${s.id}" data-active="${s.is_active ? "1" : "0"}">${s.is_active ? "⏸ Pause" : "▶ Enable"}</button>` : ""}
+          ${canEdit ? `<button class="btn btn-danger btn-sm" data-delete-schedule="${s.id}">🗑 Delete</button>` : ""}
+        </td>
+      </tr>
+    `;
+    }).join("");
+
+    body.querySelectorAll("[data-toggle-schedule]").forEach((btn) =>
+        btn.addEventListener("click", () => toggleSchedule(Number(btn.dataset.toggleSchedule), btn.dataset.active !== "1")));
+    body.querySelectorAll("[data-delete-schedule]").forEach((btn) =>
+        btn.addEventListener("click", () => deleteSchedule(Number(btn.dataset.deleteSchedule))));
+}
+
+async function handleCreateSchedule(event) {
+    event.preventDefault();
+    const automationId = Number($("scheduleAutomationSelect").value);
+    const cron = $("scheduleCronInput").value.trim();
+    if (!automationId || !cron) return;
+    try {
+        await api("/api/schedules", {
+            method: "POST",
+            json: { automation_id: automationId, cron_expression: cron, is_active: true },
+        });
+        toast(`⏰ Trigger '${cron}' created for automation #${automationId}`, "success");
+        await loadSchedules();
+    } catch (err) {
+        toast(`Schedule creation failed: ${err.message}`, "error", 6000);
+    }
+}
+
+async function toggleSchedule(scheduleId, nextActive) {
+    try {
+        await api(`/api/schedules/${scheduleId}`, {
+            method: "PATCH",
+            json: { is_active: nextActive },
+        });
+        toast(`Schedule #${scheduleId} ${nextActive ? "enabled" : "paused"}`, "info");
+        await loadSchedules();
+    } catch (err) {
+        toast(`Schedule update failed: ${err.message}`, "error");
+    }
+}
+
+async function deleteSchedule(scheduleId) {
+    try {
+        await api(`/api/schedules/${scheduleId}`, { method: "DELETE" });
+        toast(`Schedule #${scheduleId} deleted`, "success");
+        await loadSchedules();
+    } catch (err) {
+        toast(`Schedule delete failed: ${err.message}`, "error");
+    }
 }
 
 // ===== AI Skills =====
@@ -616,7 +1290,7 @@ function renderSkills(skills) {
                     ${paramFields}
                     <div style="display: flex; gap: 8px; margin-top: 12px;">
                         <button type="submit" class="btn btn-accent" style="flex: 1;">▶ Run Skill</button>
-                        <button type="button" class="btn btn-danger" onclick="deleteSkill('${escapeHtml(skill.id)}')" title="Delete skill">🗑 Delete</button>
+                        ${isAdminRole() ? `<button type="button" class="btn btn-danger" onclick="deleteSkill('${escapeHtml(skill.id)}')" title="Delete skill">🗑 Delete</button>` : ""}
                     </div>
                 </form>
             </div>
@@ -665,15 +1339,276 @@ async function handleSkillExecute(event, skillId, filename) {
     }
 }
 
+// ===== Autonomous AI Task =====
+async function handleAutonomousRun(event) {
+    event.preventDefault();
+    $("autonomousError").classList.add("hidden");
+
+    const submitBtn = $("autonomousSubmitBtn");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Starting…";
+    try {
+        const task = $("autonomousTaskText").value.trim();
+        const startUrl = $("autonomousStartUrl").value.trim() || undefined;
+        const saveAsSkill = $("autonomousSkillName").value.trim() || undefined;
+        const result = await api("/api/automations/autonomous", {
+            method: "POST",
+            json: {
+                task,
+                start_url: startUrl,
+                save_as_skill: saveAsSkill,
+                target_machine_id: state.selectedMachineId || "cloud_run",
+            },
+        });
+        hideModal("autonomousModal");
+        toast(result.message || "Autonomous AI execution started.", "success", 6000);
+        $("autonomousForm").reset();
+        if (result && result.run_id) {
+            state.trackedRuns[result.run_id] = {
+                name: saveAsSkill || "Autonomous AI Task",
+                status: "running",
+            };
+        }
+        startExecutionsPolling(true);
+    } catch (err) {
+        const el = $("autonomousError");
+        el.textContent = err.message;
+        el.classList.remove("hidden");
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "✨ Start Autonomous Run";
+    }
+}
+
+// ===== System Settings =====
+function loadProviderModels(provider, selectedModel = "") {
+    const sel = $("settingVisionModel");
+    if (!sel) return;
+    const prov = (provider || "kimi_k3").trim();
+    const currentVal = (selectedModel || "").trim();
+    const baseItems = (state.curatedModels && Array.isArray(state.curatedModels[prov]))
+        ? state.curatedModels[prov]
+        : (DEFAULT_CURATED_VISION_MODELS[prov] || []);
+    const items = baseItems.map((it) => ({ id: it.id, label: it.label || it.id }));
+
+    if (currentVal && !items.some((it) => it.id === currentVal)) {
+        items.unshift({ id: currentVal, label: `${currentVal} (Saved)` });
+    }
+
+    if (!items.length) {
+        sel.innerHTML = `<option value="">No curated models configured</option>`;
+    } else {
+        sel.innerHTML = items
+            .map((it) => `<option value="${escapeHtml(it.id)}">${escapeHtml(it.label)}</option>`)
+            .join("");
+        if (currentVal) {
+            sel.value = currentVal;
+        } else {
+            sel.selectedIndex = 0;
+        }
+    }
+    renderCuratedModelsManager(prov);
+}
+
+function renderCuratedModelsManager(provider) {
+    const prov = (provider || $("settingVisionProvider")?.value || "kimi_k3").trim();
+    const labelEl = $("curatedModelsProviderLabel");
+    if (labelEl) labelEl.textContent = prov === "kimi_k3" ? "OpenRouter (kimi_k3)" : prov;
+
+    const listEl = $("curatedModelsList");
+    if (!listEl) return;
+    const items = (state.curatedModels && Array.isArray(state.curatedModels[prov]))
+        ? state.curatedModels[prov]
+        : [];
+    if (!items.length) {
+        listEl.innerHTML = `<div class="muted" style="font-size:0.8rem;">No curated models yet for this provider. Add one below.</div>`;
+        return;
+    }
+    listEl.innerHTML = items.map((item) => `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;padding:0.25rem 0.45rem;border:1px solid var(--border);border-radius:6px;font-size:0.82rem;">
+        <span><b>${escapeHtml(item.label)}</b> <span class="muted">(${escapeHtml(item.id)})</span></span>
+        <button type="button" class="btn btn-ghost btn-sm curated-remove-btn" data-remove-provider="${escapeHtml(prov)}" data-remove-id="${escapeHtml(item.id)}" title="Remove">×</button>
+      </div>
+    `).join("");
+
+    listEl.querySelectorAll(".curated-remove-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            removeCuratedModel(btn.dataset.removeProvider, btn.dataset.removeId);
+        });
+    });
+}
+
+function toggleCuratedModelsManager() {
+    const box = $("curatedModelsManager");
+    if (!box) return;
+    box.classList.toggle("hidden");
+    if (!box.classList.contains("hidden")) {
+        renderCuratedModelsManager($("settingVisionProvider")?.value || "kimi_k3");
+    }
+}
+
+function addCuratedModel() {
+    const prov = ($("settingVisionProvider")?.value || "kimi_k3").trim();
+    const idInput = $("curatedModelIdInput");
+    const labelInput = $("curatedModelLabelInput");
+    const modelId = (idInput?.value || "").trim();
+    const modelLabel = (labelInput?.value || "").trim() || modelId;
+    if (!modelId) {
+        toast("Enter a Model ID to add.", "warning", 3000);
+        return;
+    }
+    if (!state.curatedModels || typeof state.curatedModels !== "object") {
+        state.curatedModels = cloneDefaultCuratedModels();
+    }
+    if (!Array.isArray(state.curatedModels[prov])) {
+        state.curatedModels[prov] = [];
+    }
+    const existing = state.curatedModels[prov].find((it) => it.id === modelId);
+    if (existing) {
+        existing.label = modelLabel;
+    } else {
+        state.curatedModels[prov].push({ id: modelId, label: modelLabel });
+    }
+    if (idInput) idInput.value = "";
+    if (labelInput) labelInput.value = "";
+    loadProviderModels(prov, modelId);
+}
+
+function removeCuratedModel(provider, modelId) {
+    const prov = (provider || $("settingVisionProvider")?.value || "kimi_k3").trim();
+    if (!state.curatedModels || !Array.isArray(state.curatedModels[prov])) return;
+    state.curatedModels[prov] = state.curatedModels[prov].filter((it) => it.id !== modelId);
+    const currentSelected = ($("settingVisionModel")?.value || "").trim();
+    const nextSelected = currentSelected === modelId ? "" : currentSelected;
+    loadProviderModels(prov, nextSelected);
+}
+
+async function loadLiveModelSuggestions() {
+    const prov = ($("settingVisionProvider")?.value || "kimi_k3").trim();
+    const btn = $("loadLiveSuggestionsBtn");
+    const dl = $("liveModelSuggestions");
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Loading…";
+    }
+    try {
+        const data = await api(`/api/settings/models?provider=${encodeURIComponent(prov)}`);
+        const models = Array.isArray(data?.models) ? data.models : [];
+        if (dl) {
+            dl.innerHTML = models.map((m) => `<option value="${escapeHtml(m)}"></option>`).join("");
+        }
+        toast(`Loaded ${models.length} ${data?.source || ""} suggestion(s) into Model ID autocomplete.`, "info", 3500);
+    } catch (err) {
+        toast(`Could not load live suggestions: ${err.message}`, "warning", 4000);
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = "Load live suggestions";
+        }
+    }
+}
+
+async function openSettingsModal() {
+    $("settingsError").classList.add("hidden");
+    $("curatedModelsManager")?.classList.add("hidden");
+    applyRbacUI();
+    showModal("settingsModal");
+    await loadSystemSettings();
+    const modelSel = $("settingVisionModel");
+    if (modelSel && !modelSel.options.length) {
+        loadProviderModels($("settingVisionProvider")?.value || "kimi_k3", "");
+    }
+}
+
+async function loadSystemSettings() {
+    try {
+        const data = await api("/api/settings");
+        const map = {};
+        (data.settings || []).forEach((item) => { map[item.key] = item.value; });
+        state.curatedModels = parseCuratedModels(map.curated_vision_models);
+        if (map.vision_provider) $("settingVisionProvider").value = map.vision_provider;
+        loadProviderModels($("settingVisionProvider")?.value || "kimi_k3", map.vision_model || "");
+        if (map.action_timeout_ms) $("settingActionTimeoutMs").value = map.action_timeout_ms;
+        if (map.page_load_timeout_ms) $("settingPageLoadTimeoutMs").value = map.page_load_timeout_ms;
+        if (map.max_llm_rounds) $("settingMaxLlmRounds").value = map.max_llm_rounds;
+        if (map.hitl_threshold) $("settingHitlThreshold").value = map.hitl_threshold;
+        if (map.voice_model) $("settingVoiceModel").value = map.voice_model;
+        if (map.storage_backend) $("settingStorageBackend").value = map.storage_backend;
+        if (map.job_recording_mode && $("settingJobRecordingMode")) $("settingJobRecordingMode").value = map.job_recording_mode;
+        if (map.recording_retention_days && $("settingRecordingRetentionDays")) $("settingRecordingRetentionDays").value = map.recording_retention_days;
+    } catch (err) {
+        const el = $("settingsError");
+        el.textContent = `Failed to load settings: ${err.message}`;
+        el.classList.remove("hidden");
+    }
+}
+
+async function saveSystemSettings() {
+    if (!isAdminRole()) {
+        toast("ADMIN role is required to update system settings.", "error");
+        return;
+    }
+    $("settingsError").classList.add("hidden");
+    const btn = $("saveSettingsBtn");
+    btn.disabled = true;
+    btn.textContent = "Saving…";
+    try {
+        const payload = {
+            settings: [
+                { key: "vision_provider", value: $("settingVisionProvider").value, category: "llm" },
+                { key: "vision_model", value: $("settingVisionModel").value.trim(), category: "llm" },
+                { key: "curated_vision_models", value: JSON.stringify(state.curatedModels || cloneDefaultCuratedModels()), category: "llm" },
+                { key: "action_timeout_ms", value: String($("settingActionTimeoutMs").value), category: "timeouts" },
+                { key: "page_load_timeout_ms", value: String($("settingPageLoadTimeoutMs").value), category: "timeouts" },
+                { key: "max_llm_rounds", value: String($("settingMaxLlmRounds").value), category: "guardrails" },
+                { key: "hitl_threshold", value: String($("settingHitlThreshold").value), category: "guardrails" },
+                { key: "voice_model", value: $("settingVoiceModel").value, category: "voice" },
+                { key: "storage_backend", value: $("settingStorageBackend").value, category: "storage" },
+                { key: "job_recording_mode", value: $("settingJobRecordingMode").value, category: "recording" },
+                { key: "recording_retention_days", value: String($("settingRecordingRetentionDays").value), category: "recording" },
+            ],
+        };
+        await api("/api/settings", { method: "PUT", json: payload });
+        hideModal("settingsModal");
+        toast("System settings saved live!", "success", 5000);
+    } catch (err) {
+        const el = $("settingsError");
+        el.textContent = `Save failed: ${err.message}`;
+        el.classList.remove("hidden");
+    } finally {
+        btn.disabled = !isAdminRole();
+        btn.textContent = "Save Settings";
+    }
+}
+
 function bindEvents() {
     $("loginBtn").addEventListener("click", () => showModal("authModal"));
     $("logoutBtn").addEventListener("click", () => { clearSession(); location.reload(); });
+    $("settingsBtn")?.addEventListener("click", openSettingsModal);
+    $("saveSettingsBtn")?.addEventListener("click", saveSystemSettings);
+    $("manageCuratedModelsBtn")?.addEventListener("click", toggleCuratedModelsManager);
+    $("addCuratedModelBtn")?.addEventListener("click", addCuratedModel);
+    $("loadLiveSuggestionsBtn")?.addEventListener("click", loadLiveModelSuggestions);
+    $("settingVisionProvider")?.addEventListener("change", (e) => {
+        loadProviderModels(e.target.value, "");
+    });
+    [$("targetMachineSelect"), $("runTargetMachineSelect"), $("autonomousTargetMachineSelect")].forEach((sel) => {
+        sel?.addEventListener("change", (e) => setSelectedMachineId(e.target.value));
+    });
+    $("ssoForm")?.addEventListener("submit", handleSsoLogin);
+    document.querySelectorAll("[data-sso-email]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+            $("ssoEmail").value = chip.dataset.ssoEmail || "";
+            $("ssoPassword").focus();
+        });
+    });
     $("loginForm").addEventListener("submit", handleLogin);
     $("registerForm").addEventListener("submit", handleRegister);
     $("apiKeyForm").addEventListener("submit", handleApiKeySubmit);
-    $("tabLogin").addEventListener("click", () => switchTab(true));
-    $("tabRegister").addEventListener("click", () => switchTab(false));
-    $("refreshBtn").addEventListener("click", () => { loadAutomations(); loadSkills(); loadExecutions(); refreshHealth(); });
+    $("tabSso")?.addEventListener("click", () => switchTab("sso"));
+    $("tabLogin").addEventListener("click", () => switchTab("login"));
+    $("tabRegister").addEventListener("click", () => switchTab("register"));
+    $("refreshBtn").addEventListener("click", () => { loadAutomations(); loadSkills(); loadExecutions(); refreshHealth(); loadMachines(); });
     $("refreshSkillsBtn")?.addEventListener("click", () => { loadSkills(); toast("Refreshed AI Skills", "info"); });
     $("importBtn").addEventListener("click", () => {
         if (!state.apiKey) return showModal("authModal");
@@ -685,27 +1620,50 @@ function bindEvents() {
         showModal("recordModal");
     });
     $("recordForm").addEventListener("submit", handleRecord);
+    $("autonomousBtn")?.addEventListener("click", () => {
+        if (!state.apiKey && !state.accessToken) return showModal("authModal");
+        showModal("autonomousModal");
+    });
+    $("autonomousForm")?.addEventListener("submit", handleAutonomousRun);
+    $("scheduleForm")?.addEventListener("submit", handleCreateSchedule);
+    $("refreshSchedulesBtn")?.addEventListener("click", loadSchedules);
     $("confirmRunBtn").addEventListener("click", confirmRun);
     $("confirmDeleteBtn").addEventListener("click", confirmDelete);
     document.querySelectorAll("[data-close]").forEach((btn) =>
-        btn.addEventListener("click", () => hideModal(btn.dataset.close)));
+        btn.addEventListener("click", () => {
+            if (btn.dataset.close === "videoTimelineModal") {
+                closeTimelineModal();
+            } else {
+                hideModal(btn.dataset.close);
+            }
+        }));
     document.querySelectorAll(".modal-backdrop").forEach((backdrop) =>
-        backdrop.addEventListener("click", (e) => { if (e.target === backdrop) backdrop.classList.add("hidden"); }));
+        backdrop.addEventListener("click", (e) => {
+            if (e.target === backdrop) {
+                if (backdrop.id === "videoTimelineModal") closeTimelineModal();
+                else backdrop.classList.add("hidden");
+            }
+        }));
 }
 
-function switchTab(isLogin) {
-    $("tabLogin").classList.toggle("active", isLogin);
-    $("tabRegister").classList.toggle("active", !isLogin);
-    $("loginForm").classList.toggle("hidden", !isLogin);
-    $("registerForm").classList.toggle("hidden", isLogin);
+function switchTab(mode) {
+    $("tabSso")?.classList.toggle("active", mode === "sso");
+    $("tabLogin").classList.toggle("active", mode === "login");
+    $("tabRegister").classList.toggle("active", mode === "register");
+    $("ssoForm")?.classList.toggle("hidden", mode !== "sso");
+    $("loginForm").classList.toggle("hidden", mode !== "login");
+    $("registerForm").classList.toggle("hidden", mode !== "register");
 }
 
 document.addEventListener("DOMContentLoaded", () => {
     bindEvents();
     renderAuthArea();
+    applyRbacUI();
     refreshHealth();
+    loadMachines();
     setInterval(refreshHealth, 30000);
-    if (state.apiKey) {
+    setInterval(loadMachines, 10000);
+    if (state.apiKey || state.accessToken) {
         loadDashboard();
     } else {
         showModal("authModal");

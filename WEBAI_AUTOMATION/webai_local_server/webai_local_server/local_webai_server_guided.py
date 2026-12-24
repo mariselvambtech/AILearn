@@ -100,6 +100,7 @@ def _auto_export_summary(task_text: str, summary_text: str, log_prefix: str = ""
     return saved
 
 import asyncio
+import base64
 import hashlib
 import http
 import json
@@ -127,10 +128,10 @@ try:
     local_env = Path(__file__).resolve().parent.parent / ".env"
     root_env = Path(__file__).resolve().parent.parent.parent / ".env"
     if local_env.exists():
-        load_dotenv(local_env, override=True)
+        load_dotenv(local_env, override=False)
     if root_env.exists():
-        load_dotenv(root_env, override=True)
-    load_dotenv(override=True)
+        load_dotenv(root_env, override=False)
+    load_dotenv(override=False)
 except ImportError:
     pass
 
@@ -139,6 +140,55 @@ except ImportError:
 # ============================================================================
 # PHASE 8.2: SAVE EXTRACTED DATA - Helpers
 # ============================================================================
+
+def _resolve_extraction_filepath(filepath: str) -> str:
+    """Resolve bare relative export filenames inside webai_playwright_python/."""
+    if filepath and not os.path.isabs(filepath) and not os.path.dirname(filepath):
+        pw_dir = Path(__file__).resolve().parents[2] / "webai_playwright_python"
+        if pw_dir.exists():
+            return str(pw_dir / filepath)
+    return filepath
+
+
+_MAX_PROPAGATED_FILE_BYTES = 10 * 1024 * 1024
+
+
+def _record_extracted_file(session_extracted_files: List[str], filepath: str) -> None:
+    """Record a resolved, existing extracted file path once per session."""
+    if not filepath:
+        return
+    resolved = _resolve_extraction_filepath(filepath)
+    if os.path.exists(resolved):
+        abs_path = str(Path(resolved).resolve())
+        if abs_path not in session_extracted_files:
+            session_extracted_files.append(abs_path)
+
+
+def _attach_extracted_artifacts(
+    result_payload: Dict[str, Any],
+    session_extracted_files: List[str],
+    session_extracted_data: Dict[str, Any],
+) -> None:
+    """Encode session extracted files (<= 10 MB) and attach extracted_data onto task-complete."""
+    extracted_files: List[Dict[str, str]] = []
+    for p in session_extracted_files:
+        path_obj = Path(p)
+        try:
+            if not path_obj.is_file():
+                continue
+            size = path_obj.stat().st_size
+            if size > _MAX_PROPAGATED_FILE_BYTES:
+                print(f"⚠️ Skipping oversized extracted file (>10 MB): {p} ({size} bytes)")
+                continue
+            extracted_files.append({
+                "filename": os.path.basename(p),
+                "content_b64": base64.b64encode(path_obj.read_bytes()).decode("ascii"),
+            })
+        except OSError as exc:
+            print(f"⚠️ Failed reading extracted file {p}: {exc}")
+    result_payload["extracted_files"] = extracted_files
+    result_payload["extracted_data"] = dict(session_extracted_data)
+
 
 def _ensure_parent_dir(filepath: str) -> None:
     """Ensure parent directory of filepath exists."""
@@ -158,7 +208,8 @@ def _save_txt_extraction(filepath: str, mode: str, data: Dict[str, Any]) -> None
     """
     import os
     from datetime import datetime
-    
+
+    filepath = _resolve_extraction_filepath(filepath)
     _ensure_parent_dir(filepath)
     write_mode = 'w' if mode == 'new' and os.path.exists(filepath) else 'a'
     
@@ -195,7 +246,8 @@ def _save_excel_extraction(filepath: str, mode: str, data: Dict[str, Any]) -> No
     
     import os
     from datetime import datetime
-    
+
+    filepath = _resolve_extraction_filepath(filepath)
     _ensure_parent_dir(filepath)
     if mode == 'new' or not os.path.exists(filepath):
         wb = openpyxl.Workbook()
@@ -242,7 +294,8 @@ def _save_csv_extraction(filepath: str, mode: str, data: Dict[str, Any]) -> None
     import os
     import csv
     from datetime import datetime
-    
+
+    filepath = _resolve_extraction_filepath(filepath)
     _ensure_parent_dir(filepath)
     file_exists = os.path.exists(filepath) and os.path.getsize(filepath) > 0
     write_mode = 'w' if mode == 'new' else 'a'
@@ -276,7 +329,8 @@ def _save_word_extraction(filepath: str, mode: str, data: Dict[str, Any]) -> Non
     
     import os
     from datetime import datetime
-    
+
+    filepath = _resolve_extraction_filepath(filepath)
     _ensure_parent_dir(filepath)
     if mode == 'new' or not os.path.exists(filepath):
         doc = Document()
@@ -681,21 +735,30 @@ async def ollama_chat(system: str, user: str) -> str:
     return await asyncio.to_thread(_do_request)
 
 
-async def llm_plan_chat(system: str, user: str, screenshot_base64: Optional[str] = None) -> str:
-    """
-    Route planning chat requests to the configured LLM provider.
+try:
+    from .vision_llm_router import fetch_runtime_settings, vision_plan_chat
+except ImportError:
+    from vision_llm_router import fetch_runtime_settings, vision_plan_chat  # type: ignore
 
-    Defaults to local Ollama. When LLM_PROVIDER is set to 'kimi_k3',
-    routes to Kimi K3 with optional base64 screenshot for visual planning.
+
+async def llm_plan_chat(
+    system: str,
+    user: str,
+    screenshot_base64: Optional[str] = None,
+    settings: Optional[Dict[str, str]] = None,
+) -> str:
     """
-    provider = _env("LLM_PROVIDER", "ollama").lower()
-    if provider == "kimi_k3":
-        try:
-            from .kimi_client import kimi_chat
-        except ImportError:
-            from kimi_client import kimi_chat  # type: ignore
-        return await kimi_chat(system, user, screenshot_base64=screenshot_base64)
-    return await ollama_chat(system, user)
+    Route planning chat requests through VisionLLMRouter using live runtime settings.
+
+    Supports ``kimi_k3``, ``gemini``, ``openai``, and ``ollama`` providers
+    configured via ``GET /settings`` (with ``.env`` fallback when offline).
+    """
+    return await vision_plan_chat(
+        system,
+        user,
+        screenshot_b64=screenshot_base64,
+        settings=settings,
+    )
 
 
 ALLOWED_ACTIONS = """
@@ -1312,11 +1375,14 @@ async def handle_client(ws: Any):
     and sends structured execution commands back to the browser.
     
     It manages the lifecycle of a task execution, including subgoal transitions 
-    (navigate -> act -> verify), API server logging, and fallback recovery.
+    (navigate -> act -> verify), API server logging, fallback recovery, and 
+    propagating extracted data/files back in task-complete payloads.
     """
     did_any_action = False
     latest_transcription: str = ""
     session_action_history: List[Dict[str, Any]] = []
+    session_extracted_files: List[str] = []
+    session_extracted_data: Dict[str, Any] = {}
 
     path = get_request_path(ws)
     client_key = get_query_param(path, "key")
@@ -1549,7 +1615,7 @@ async def handle_client(ws: Any):
             return
 
         if kind == "wait_text":
-            await send_command("waitForText", {"text": act.get("text", ""), "timeoutMs": int(act.get("timeout_ms", 10000))})
+            await send_command("waitForText", {"text": act.get("text", ""), "timeoutMs": int(act.get("timeout_ms", action_timeout_ms))})
             return
 
         if kind == "wait_role":
@@ -1557,7 +1623,7 @@ async def handle_client(ws: Any):
                 "role": act.get("role", ""),
                 "name": act.get("name", ""),
                 "exact": bool(act.get("exact", False)),
-                "timeoutMs": int(act.get("timeout_ms", 10000)),
+                "timeoutMs": int(act.get("timeout_ms", action_timeout_ms)),
             })
             return
 
@@ -1699,7 +1765,7 @@ async def handle_client(ws: Any):
         if kind == "verify_element":
             # Option 1: Verify by TEXT only (waitForText)
             target = act.get("target") or {}
-            timeout_ms = int(act.get("timeout_ms", 10000))
+            timeout_ms = int(act.get("timeout_ms", action_timeout_ms))
             by = (target.get("by") or "").strip().lower()
             if by == "text":
                 await send_command("waitForText", {"text": target.get("text", ""), "timeoutMs": timeout_ms})
@@ -1748,12 +1814,18 @@ async def handle_client(ws: Any):
                 print(f"{log_prefix}    Attribute: {attribute_name}")
             print(f"{log_prefix}    Trying {len(locators)} locators...")
             
-            await send_command("extractData", {
+            extract_res = await send_command("extractData", {
                 "key": key,
                 "locators": locators,
                 "extractType": extract_type,
                 "attributeName": attribute_name
             })
+            extracted_val = (
+                extract_res.get("value", act.get("value", ""))
+                if isinstance(extract_res, dict)
+                else (extract_res if extract_res is not None else act.get("value", ""))
+            )
+            session_extracted_data[key] = extracted_val
             
             print(f"{log_prefix} ✅ Extraction complete: '{key}'")
             
@@ -1777,7 +1849,7 @@ async def handle_client(ws: Any):
                 # Prepare data for saving
                 save_data = {
                     'name': key,
-                    'value': act.get("value", ""),
+                    'value': extracted_val,
                     'extract_type': extract_type,
                     'attribute_name': attribute_name,
                     'url': act.get("url", "")
@@ -1789,6 +1861,7 @@ async def handle_client(ws: Any):
                     if formats.get('txt'):
                         filepath = os.path.join(folder, f"{filename}.txt")
                         _save_txt_extraction(filepath, mode, save_data)
+                        _record_extracted_file(session_extracted_files, filepath)
                         saved_files.append(os.path.basename(filepath))
                 except Exception as e:
                     print(f"⚠️ Text save failed: {e}")
@@ -1797,6 +1870,7 @@ async def handle_client(ws: Any):
                     if formats.get('excel'):
                         filepath = os.path.join(folder, f"{filename}.xlsx")
                         _save_excel_extraction(filepath, mode, save_data)
+                        _record_extracted_file(session_extracted_files, filepath)
                         saved_files.append(os.path.basename(filepath))
                 except Exception as e:
                     print(f"⚠️ Excel save failed: {e}")
@@ -1805,6 +1879,7 @@ async def handle_client(ws: Any):
                     if formats.get('word'):
                         filepath = os.path.join(folder, f"{filename}.docx")
                         _save_word_extraction(filepath, mode, save_data)
+                        _record_extracted_file(session_extracted_files, filepath)
                         saved_files.append(os.path.basename(filepath))
                 except Exception as e:
                     print(f"⚠️ Word save failed: {e}")
@@ -1825,6 +1900,7 @@ async def handle_client(ws: Any):
             res = await send_command("extract_text", {"command": "extract_text", "target": target})
             extracted_text = res if isinstance(res, str) else (res.get("value") or res.get("text") or str(res or "") if isinstance(res, dict) else str(res or ""))
             print(f"{log_prefix} ✅ Extracted text: {extracted_text[:100]}...")
+            session_extracted_data[name] = extracted_text
 
             save_data = {
                 "name": name,
@@ -1844,6 +1920,7 @@ async def handle_client(ws: Any):
                 _save_txt_extraction(filepath, "append", save_data)
                 saved_file = filepath
 
+            _record_extracted_file(session_extracted_files, saved_file)
             print(f"{log_prefix} 💾 Saved text extraction to {saved_file}")
             did_any_action = True
             session_action_history.append(_normalize_history_step(act))
@@ -1863,10 +1940,11 @@ async def handle_client(ws: Any):
                 table_rows = res.get("data", []) if isinstance(res, dict) else (res if isinstance(res, list) else [])
                 row_count = len(table_rows) if isinstance(table_rows, list) else 0
                 print(f"{log_prefix} ✅ Extracted {row_count} table rows")
+                session_extracted_data[name] = table_rows
 
                 saved_file = ""
                 if fmt in ("csv",):
-                    filepath = custom_filepath or "extracted_table.csv"
+                    filepath = _resolve_extraction_filepath(custom_filepath or "extracted_table.csv")
                     _ensure_parent_dir(filepath)
                     try:
                         import pandas as pd
@@ -1881,7 +1959,7 @@ async def handle_client(ws: Any):
                                 f.write(str(row) + "\n")
                     saved_file = filepath
                 else: # excel / xlsx
-                    filepath = custom_filepath or "extracted_table.xlsx"
+                    filepath = _resolve_extraction_filepath(custom_filepath or "extracted_table.xlsx")
                     _ensure_parent_dir(filepath)
                     try:
                         import pandas as pd
@@ -1900,6 +1978,7 @@ async def handle_client(ws: Any):
                         })
                     saved_file = filepath
 
+                _record_extracted_file(session_extracted_files, saved_file)
                 print(f"{log_prefix} 💾 Saved table extraction to {saved_file}")
                 did_any_action = True
                 session_action_history.append(_normalize_history_step(act))
@@ -1962,6 +2041,7 @@ async def handle_client(ws: Any):
                 
                 # Get extracted table data from result
                 table_data = result.get('data', [])
+                session_extracted_data[key] = table_data
                 
                 if table_data:
                     saved_files = []
@@ -1978,6 +2058,7 @@ async def handle_client(ws: Any):
                                 df = pd.concat([existing_df, df], ignore_index=True)
                             
                             df.to_excel(filepath, index=False)
+                            _record_extracted_file(session_extracted_files, filepath)
                             saved_files.append(os.path.basename(filepath))
                     except Exception as e:
                         print(f"⚠️ Excel save failed: {e}")
@@ -1993,6 +2074,7 @@ async def handle_client(ws: Any):
                             else:
                                 df.to_csv(filepath, index=False)
                             
+                            _record_extracted_file(session_extracted_files, filepath)
                             saved_files.append(os.path.basename(filepath))
                     except Exception as e:
                         print(f"⚠️ CSV save failed: {e}")
@@ -2003,6 +2085,7 @@ async def handle_client(ws: Any):
                             with open(filepath, 'a' if mode == 'append' else 'w') as f:
                                 for row in table_data:
                                     f.write(str(row) + '\n')
+                            _record_extracted_file(session_extracted_files, filepath)
                             saved_files.append(os.path.basename(filepath))
                     except Exception as e:
                         print(f"⚠️ Text save failed: {e}")
@@ -2068,34 +2151,39 @@ async def handle_client(ws: Any):
             }
             if summary:
                 result_payload["result"] = summary
+                session_extracted_data.setdefault("summary", summary)
                 print(f"{log_prefix} 🎉 Informational query completed with summary: {summary}")
                 # Auto-save extraction if requested in task_text or latest_transcription
                 check_str = (task_text + " " + latest_transcription).lower()
-                if any(w in check_str for w in ["excel", "word", "file", "extract", "store", "save"]):
-                    exported_files = _auto_export_summary(task_text, summary, log_prefix=log_prefix)
-                    if exported_files:
-                        export_dir = Path(exported_files[0]).parent
-                        clean_lines = [
-                            l for l in summary.splitlines()
-                            if "outside the scope of browser automation" not in l.lower()
-                            and "requires local file-system access" not in l.lower()
-                        ]
-                        cleaned_summary = "\n".join(clean_lines).strip()
-                        file_names = ", ".join(Path(f).name for f in exported_files)
-                        result_payload["result"] = f"{cleaned_summary}\n\n[Auto-Export]: Extracted data successfully saved to {export_dir} ({file_names})"
-                    else:
-                        save_payload = {
-                            "name": "Extracted Summary",
-                            "value": summary,
-                            "extract_type": "text",
-                            "url": url,
-                        }
-                        try:
-                            _save_txt_extraction("extracted_output.txt", "new", save_payload)
-                            _save_excel_extraction("extracted_output.xlsx", "new", save_payload)
-                            _save_word_extraction("extracted_output.docx", "new", save_payload)
-                        except Exception as save_err:
-                            print(f"{log_prefix} ⚠️ Fallback save warning: {save_err}")
+                if any(w in check_str for w in ["excel", "word", "file", "extract"]):
+                    save_payload = {
+                        "name": "Extracted Summary",
+                        "value": summary,
+                        "extract_type": "text",
+                        "url": url,
+                    }
+                    txt_path = "extracted_output.txt"
+                    xlsx_path = "extracted_output.xlsx"
+                    docx_path = "extracted_output.docx"
+                    try:
+                        _save_txt_extraction(txt_path, "new", save_payload)
+                        _record_extracted_file(session_extracted_files, txt_path)
+                        print(f"{log_prefix} 💾 Saved text summary to: {os.path.abspath(_resolve_extraction_filepath(txt_path))}")
+                    except Exception as e_txt:
+                        print(f"{log_prefix} ⚠️ Text save warning: {e_txt}")
+                    try:
+                        _save_excel_extraction(xlsx_path, "new", save_payload)
+                        _record_extracted_file(session_extracted_files, xlsx_path)
+                        print(f"{log_prefix} 💾 Saved Excel summary to: {os.path.abspath(_resolve_extraction_filepath(xlsx_path))}")
+                    except Exception as e_xl:
+                        print(f"{log_prefix} ⚠️ Excel save warning: {e_xl}")
+                    try:
+                        _save_word_extraction(docx_path, "new", save_payload)
+                        _record_extracted_file(session_extracted_files, docx_path)
+                        print(f"{log_prefix} 💾 Saved Word summary to: {os.path.abspath(_resolve_extraction_filepath(docx_path))}")
+                    except Exception as e_doc:
+                        print(f"{log_prefix} ⚠️ Word save warning: {e_doc}")
+            _attach_extracted_artifacts(result_payload, session_extracted_files, session_extracted_data)
             await send_json(result_payload)
             raise TaskDone()
 
@@ -2173,10 +2261,13 @@ async def handle_client(ws: Any):
         primary_url = extract_primary_open_url(task_text)
         did_force_open = False
 
-        max_rounds = int(_env("MAX_ROUNDS", "12"))
-        max_actions_per_round = int(_env("MAX_ACTIONS_PER_ROUND", "6"))
+        runtime_settings = await asyncio.to_thread(fetch_runtime_settings)
+        max_rounds = int(runtime_settings.get("max_llm_rounds") or _env("MAX_ROUNDS", "12"))
+        max_actions_per_round = int(runtime_settings.get("max_actions_per_round") or _env("MAX_ACTIONS_PER_ROUND", "6"))
         max_failures = int(_env("MAX_FAILURES", "10"))
-        MAX_CONSECUTIVE_FAILURES = int(_env("MAX_CONSECUTIVE_FAILURES", "2"))
+        MAX_CONSECUTIVE_FAILURES = int(runtime_settings.get("hitl_threshold") or _env("MAX_CONSECUTIVE_FAILURES", "2"))
+        action_timeout_ms = int(runtime_settings.get("action_timeout_ms") or _env("ACTION_TIMEOUT_MS", "10000"))
+        page_load_timeout_ms = int(runtime_settings.get("page_load_timeout_ms") or _env("PAGE_LOAD_TIMEOUT_MS", "30000"))
         consecutive_action_failures = 0
 
         replay_enabled = False  # cache/replay disabled by design
@@ -2258,7 +2349,7 @@ async def handle_client(ws: Any):
                     print(f"\n{log_prefix} 🤖 LLM PROMPT (CLICK):")
                     print(f"{log_prefix}    Target: '{label}'")
                     
-                    out = await llm_plan_chat(sub_system, user)
+                    out = await llm_plan_chat(sub_system, user, settings=runtime_settings)
                     
                     print(f"\n{log_prefix} 🤖 LLM RESPONSE:")
                     print(f"{log_prefix}    {out[:200]}...")
@@ -2319,7 +2410,7 @@ async def handle_client(ws: Any):
                     print(f"{log_prefix}    Value: '{value}'")
                     print(f"{log_prefix}    Instruction: {instruction[:150]}...")
                     
-                    out = await llm_plan_chat(sub_system, user)
+                    out = await llm_plan_chat(sub_system, user, settings=runtime_settings)
                     
                     print(f"\n{log_prefix} 🤖 LLM RESPONSE:")
                     print(f"{log_prefix}    {out[:200]}...")
@@ -2473,12 +2564,14 @@ async def handle_client(ws: Any):
 
             # After all recorded steps, complete task
             print(f"{log_prefix} 🎉 TASK COMPLETE (guided) success=True did_any_action={did_any_action}")
-            await send_json({
+            guided_complete: Dict[str, Any] = {
                 "type": "task-complete",
                 "taskId": task_id,
                 "success": True,
                 "action_history": session_action_history,
-            })
+            }
+            _attach_extracted_artifacts(guided_complete, session_extracted_files, session_extracted_data)
+            await send_json(guided_complete)
             return
         force_fresh_snapshot = False
         for round_idx in range(max_rounds):
@@ -2518,12 +2611,14 @@ async def handle_client(ws: Any):
             # - user explicitly asked verification (Verify ... lines present)
             # - and we actually executed actions
             if strict and explicit_verify and did_any_action and (url_ok or text_ok):
-                await send_json({
+                early_complete: Dict[str, Any] = {
                     "type": "task-complete",
                     "taskId": task_id,
                     "success": True,
                     "action_history": session_action_history,
-                })
+                }
+                _attach_extracted_artifacts(early_complete, session_extracted_files, session_extracted_data)
+                await send_json(early_complete)
                 return
 
 
@@ -2600,7 +2695,7 @@ async def handle_client(ws: Any):
             if isinstance(start_msg.get("snapshot"), dict):
                 snap_b64 = start_msg["snapshot"].get("screenshot")
 
-            llm_out = await llm_plan_chat(system, user_prompt, screenshot_base64=snap_b64)
+            llm_out = await llm_plan_chat(system, user_prompt, screenshot_base64=snap_b64, settings=runtime_settings)
             print(f"{log_prefix} 🤖 Raw LLM Output: {llm_out}")
 
             plan = []
@@ -2642,7 +2737,7 @@ async def handle_client(ws: Any):
                         f"and output JSON: [{{\"action\": \"done\", \"summary\": \"<extracted details>\"}}]\n\n"
                         f"PAGE TEXT:\n{pruned_dom}"
                     )
-                    extract_out = await llm_plan_chat(system, extract_prompt)
+                    extract_out = await llm_plan_chat(system, extract_prompt, settings=runtime_settings)
                     try:
                         parsed_extract = json.loads(extract_out.strip().replace("```json", "").replace("```", ""))
                         if isinstance(parsed_extract, list) and parsed_extract:
@@ -2829,11 +2924,15 @@ async def handle_client(ws: Any):
         return
 
     except Exception as e:
+        import traceback
+        tb = traceback.format_exc()
+        print(f"{log_prefix} ❌ [handle_client EXCEPTION] {e}\n{tb}", flush=True)
         await send_json({
             "type": "task-complete",
             "taskId": task_id or "unknown",
             "success": False,
             "error": str(e),
+            "traceback": tb,
         })
         raise
 

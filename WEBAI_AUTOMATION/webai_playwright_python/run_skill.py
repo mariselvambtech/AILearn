@@ -18,7 +18,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from webai_playwright.skill_executor import SkillExecutor
+from webai_playwright.skill_executor import SkillExecutor, resolve_headless_mode
 
 
 def resolve_skill_path(arg_path: Optional[str] = None, base_dir: Optional[str] = None) -> str:
@@ -79,7 +79,7 @@ async def main():
 
     print(f"Starting Playwright Browser for '{executor.skill_name}'...")
     async with async_playwright() as p:
-        browser = await p.chromium.launch(headless=False)
+        browser = await p.chromium.launch(headless=resolve_headless_mode())
         context = await browser.new_context()
         page = await context.new_page()
 

@@ -16,13 +16,25 @@
             <span class="header-subtitle">Automation Dashboard</span>
         </div>
         <div class="header-right">
+            <div class="machine-picker" title="Select target execution machine">
+                <span class="machine-picker-label">Target:</span>
+                <select id="targetMachineSelect" aria-label="Target Machine">
+                    <option value="cloud_run">Cloud Run (Built-in) — Linux Container (ONLINE)</option>
+                </select>
+            </div>
             <div class="health-badges" id="healthBadges">
                 <span class="badge" id="badgeApi" title="API Server :8000"><i class="dot"></i>API</span>
                 <span class="badge" id="badgeAi" title="AI Server :8765"><i class="dot"></i>AI</span>
                 <span class="badge" id="badgeOllama" title="Ollama :11434"><i class="dot"></i>Ollama</span>
             </div>
             <div class="auth-area" id="authArea">
-                <span class="user-chip hidden" id="userChip"></span>
+                <div class="user-chip hidden" id="userChip">
+                    <span id="userDisplayName"></span>
+                    <span class="role-badge hidden" id="userRoleBadge"></span>
+                    <span class="user-dept hidden" id="userDept"></span>
+                    <span class="user-dn hidden" id="userLdapDn"></span>
+                </div>
+                <button class="btn btn-ghost btn-sm hidden" id="settingsBtn" title="System Runtime Settings">⚙ System Settings</button>
                 <button class="btn btn-ghost" id="logoutBtn" hidden>Log out</button>
                 <button class="btn btn-primary" id="loginBtn">Log in</button>
             </div>
@@ -36,6 +48,7 @@
                 <h2>Automations</h2>
                 <div class="toolbar-actions">
                     <button class="btn btn-ghost" id="refreshBtn" title="Refresh automations">↻ Refresh</button>
+                    <button class="btn btn-primary" id="autonomousBtn">✨ Run AI Prompt</button>
                     <button class="btn btn-danger" id="recordBtn">🔴 Record New</button>
                     <button class="btn btn-accent" id="importBtn">⬆ Import Recording</button>
                 </div>
@@ -84,6 +97,40 @@
                 </table>
             </div>
         </section>
+
+        <!-- ===== Scheduled Triggers (Cron) ===== -->
+        <section class="panel" id="schedulesSection">
+            <div class="panel-toolbar">
+                <h2>⏰ Scheduled Triggers</h2>
+                <button class="btn btn-ghost btn-sm" id="refreshSchedulesBtn">↻ Refresh Triggers</button>
+            </div>
+            <form id="scheduleForm" class="schedule-form">
+                <select id="scheduleAutomationSelect" required>
+                    <option value="">Select automation…</option>
+                </select>
+                <input type="text" id="scheduleCronInput" value="0 9 * * 1-5" placeholder="Cron e.g. 0 9 * * 1-5" required />
+                <button type="submit" class="btn btn-primary btn-sm" id="createScheduleBtn">+ Add Trigger</button>
+            </form>
+            <div class="table-wrap">
+                <table class="table" id="schedulesTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Automation</th>
+                            <th>Cron</th>
+                            <th>Next Run</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="schedulesBody">
+                        <tr>
+                            <td colspan="6" class="empty-state">No scheduled triggers configured.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </main>
 
     <!-- ===== Auth Modal ===== -->
@@ -94,11 +141,23 @@
                 <button class="modal-close" data-close="authModal">×</button>
             </div>
             <div class="tabs">
-                <button class="tab active" id="tabLogin">Login</button>
+                <button class="tab active" id="tabSso">Corporate LDAP / SSO Sign-In</button>
+                <button class="tab" id="tabLogin">Legacy Login</button>
                 <button class="tab" id="tabRegister">Register</button>
             </div>
             <div class="modal-body">
-                <form id="loginForm">
+                <form id="ssoForm">
+                    <div class="demo-chips">
+                        <span class="demo-chips-label">Quick-fill corporate demo identity:</span>
+                        <button type="button" class="demo-chip" data-sso-email="admin.priya@acmecorp.in">admin.priya@acmecorp.in (ADMIN)</button>
+                        <button type="button" class="demo-chip" data-sso-email="dev.arjun@acmecorp.in">dev.arjun@acmecorp.in (DEVELOPER)</button>
+                        <button type="button" class="demo-chip" data-sso-email="ops.karthik@acmecorp.in">ops.karthik@acmecorp.in (OPERATOR)</button>
+                    </div>
+                    <label>Corporate Email<input type="email" id="ssoEmail" required autocomplete="email" placeholder="user@acmecorp.in" /></label>
+                    <label>LDAP / SSO Password<input type="password" id="ssoPassword" required autocomplete="current-password" /></label>
+                    <button type="submit" class="btn btn-primary btn-block" id="ssoSubmitBtn">Sign in with Corporate SSO</button>
+                </form>
+                <form id="loginForm" class="hidden">
                     <label>Username<input type="text" id="loginUsername" required autocomplete="username" /></label>
                     <label>Password<input type="password" id="loginPassword" required
                             autocomplete="current-password" /></label>
@@ -130,8 +189,11 @@
             </div>
             <div class="modal-body">
                 <p class="muted" id="runModalDesc"></p>
+                <label class="modal-machine-label">Target Machine
+                    <select id="runTargetMachineSelect" aria-label="Run Target Machine"></select>
+                </label>
                 <div class="steps-preview" id="runStepsPreview"></div>
-                <p class="hint">A browser window will open on this machine and execute the recorded steps.</p>
+                <p class="hint">A browser window will open on the selected target machine and execute the recorded steps.</p>
             </div>
             <div class="modal-footer">
                 <button class="btn btn-ghost" data-close="runModal">Cancel</button>
@@ -231,9 +293,161 @@
         </div>
     </div>
 
+    <!-- ===== System Settings Modal ===== -->
+    <div class="modal-backdrop hidden" id="settingsModal">
+        <div class="modal modal-lg">
+            <div class="modal-header">
+                <h3>⚙ System Runtime Settings</h3>
+                <button class="modal-close" data-close="settingsModal">×</button>
+            </div>
+            <div class="modal-body">
+                <p class="muted" id="settingsRbacNotice" style="margin-bottom: 0.75rem;"></p>
+                <form id="settingsForm" class="settings-grid">
+                    <label>Vision LLM Provider
+                        <select id="settingVisionProvider">
+                            <option value="kimi_k3">OpenRouter (kimi_k3)</option>
+                            <option value="gemini">gemini</option>
+                            <option value="openai">openai</option>
+                            <option value="ollama">ollama</option>
+                        </select>
+                    </label>
+                    <label>Vision Model Name
+                        <div style="display:flex;gap:0.4rem;align-items:center;">
+                            <select id="settingVisionModel" required style="flex:1;"></select>
+                            <button type="button" class="btn btn-ghost btn-sm" id="manageCuratedModelsBtn" title="Manage curated model presets">+ Manage</button>
+                        </div>
+                    </label>
+                    <label>Action Timeout (ms)
+                        <input type="number" id="settingActionTimeoutMs" min="1000" step="500" required />
+                    </label>
+                    <label>Page Load Timeout (ms)
+                        <input type="number" id="settingPageLoadTimeoutMs" min="1000" step="1000" required />
+                    </label>
+                    <label>Max LLM Rounds
+                        <input type="number" id="settingMaxLlmRounds" min="1" max="100" required />
+                    </label>
+                    <label>HITL Threshold
+                        <input type="number" id="settingHitlThreshold" min="1" max="20" required />
+                    </label>
+                    <label>Voice Model
+                        <select id="settingVoiceModel">
+                            <option value="whisper">whisper</option>
+                            <option value="sensevoice">sensevoice</option>
+                        </select>
+                    </label>
+                    <label>Storage Backend
+                        <select id="settingStorageBackend">
+                            <option value="local">local</option>
+                            <option value="gcs">gcs</option>
+                        </select>
+                    </label>
+                    <label>Job Recording Mode
+                        <select id="settingJobRecordingMode">
+                            <option value="off">off</option>
+                            <option value="failed_only">failed_only</option>
+                            <option value="all_jobs">all_jobs</option>
+                            <option value="screenshot_only">screenshot_only</option>
+                        </select>
+                    </label>
+                    <label>Recording Retention (days)
+                        <input type="number" id="settingRecordingRetentionDays" min="1" max="365" value="7" required />
+                    </label>
+                </form>
+                <div id="curatedModelsManager" class="hidden" style="margin-top:0.85rem;padding:0.75rem;border:1px solid var(--border);border-radius:8px;background:var(--bg-card);">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+                        <strong style="font-size:0.85rem;">Curated Models — <span id="curatedModelsProviderLabel">kimi_k3</span></strong>
+                        <button type="button" class="btn btn-ghost btn-sm" id="loadLiveSuggestionsBtn">Load live suggestions</button>
+                    </div>
+                    <div id="curatedModelsList" style="display:flex;flex-direction:column;gap:0.35rem;margin-bottom:0.6rem;"></div>
+                    <div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">
+                        <input type="text" id="curatedModelIdInput" list="liveModelSuggestions" placeholder="Model ID (e.g. moonshotai/kimi-k2.5)" style="flex:2;min-width:170px;" />
+                        <datalist id="liveModelSuggestions"></datalist>
+                        <input type="text" id="curatedModelLabelInput" placeholder="Display Label (e.g. 1M | High)" style="flex:1;min-width:140px;" />
+                        <button type="button" class="btn btn-primary btn-sm" id="addCuratedModelBtn">Add</button>
+                    </div>
+                </div>
+                <p class="form-error hidden" id="settingsError"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" data-close="settingsModal">Close</button>
+                <button class="btn btn-primary" id="saveSettingsBtn">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Autonomous AI Prompt Modal ===== -->
+    <div class="modal-backdrop hidden" id="autonomousModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>✨ Run Autonomous AI Task</h3>
+                <button class="modal-close" data-close="autonomousModal">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="autonomousForm">
+                    <label>Target Machine
+                        <select id="autonomousTargetMachineSelect" aria-label="Autonomous Target Machine"></select>
+                    </label>
+                    <label>Start URL (optional)
+                        <input type="url" id="autonomousStartUrl" placeholder="https://www.google.com" />
+                    </label>
+                    <label>Plain-English Instructions
+                        <textarea id="autonomousTaskText" rows="5" required
+                            placeholder="Describe what you want the AI agent to do in plain English..."></textarea>
+                    </label>
+                    <label>Save as reusable skill name (optional)
+                        <input type="text" id="autonomousSkillName" placeholder="e.g. Daily Price Check" />
+                    </label>
+                    <button type="submit" class="btn btn-primary btn-block" id="autonomousSubmitBtn">✨ Start Autonomous Run</button>
+                </form>
+                <p class="form-error hidden" id="autonomousError"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Live Job / Video Timeline Modal ===== -->
+    <div class="modal-backdrop hidden" id="videoTimelineModal">
+        <div class="modal modal-xl">
+            <div class="modal-header">
+                <div style="display:flex;align-items:center;gap:0.75rem;">
+                    <h3 id="timelineModalTitle">📺 Live Execution &amp; Video Timeline</h3>
+                    <span class="live-badge hidden" id="timelineLiveBadge"><i class="pulse"></i> LIVE</span>
+                    <span class="status-pill" id="timelineStatusBadge">running</span>
+                    <span class="muted" id="timelineElapsed">0.0s</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:0.5rem;">
+                    <button class="btn btn-danger btn-sm hidden" id="timelineStopBtn">⏹ Stop Job</button>
+                    <button class="modal-close" data-close="videoTimelineModal">×</button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="timeline-layout">
+                    <div class="timeline-media-pane">
+                        <img id="timelineStream" class="timeline-image hidden" alt="Live browser stream" />
+                        <video id="timelineVideo" class="timeline-video hidden" controls preload="metadata"></video>
+                        <img id="timelineImage" class="timeline-image hidden" alt="Failure screenshot" />
+                        <div id="timelineMediaEmpty" class="empty-state">Waiting for live browser frames or recorded video…</div>
+                        <div class="output-card">
+                            <div class="output-card-header" style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
+                                <span>📦 Extracted Output</span>
+                                <button class="btn btn-accent btn-sm hidden" id="timelineDownloadExportBtn" type="button">📥 Download Exported File</button>
+                            </div>
+                            <div id="timelineOutputBody" class="output-card-body muted">No extracted output recorded for this run yet.</div>
+                        </div>
+                    </div>
+                    <div class="timeline-logs-pane">
+                        <div class="output-card-header">🕒 Timestamped Actions &amp; Logs <span class="muted">(click to seek video)</span></div>
+                        <div id="timelineLogs" class="timeline-logs">
+                            <div class="empty-state">Waiting for live stream…</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="toast-container" id="toastContainer"></div>
 
-    <script src="app.js"></script>
+    <script src="app.js?v=3"></script>
 </body>
 
 </html>

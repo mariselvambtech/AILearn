@@ -161,3 +161,10 @@ Guided mode (replaying pre-recorded steps with existing locators) intentionally 
 2. In Terminal , run the autonomous client:PowerShellcd webai_playwright_python
 .\.venv\Scripts\Activate.ps1
 python run_autonomous.py
+
+
+To make your local machine appear in the Target dropdown on webai-dashboard-brain-ugx5v2g5dq-el.a.run.app (instead of only Cloud Run (Built-in) — Linux Container), run the remote worker agent from your repository root:
+
+cd D:\AI\AILearn\WEBAI_AUTOMATION
+.\webai_playwright_python\.venv\Scripts\Activate.ps1
+python worker\webai_worker.py

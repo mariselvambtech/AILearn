@@ -1,2 +1,3 @@
-Go to https://sastra.edu/ and tell me the list of courses available for UG/PG programmes offered at Thanjavur Campus and 
-store the extracted courses into excel or word whichever supported.store the documents to D:\output folder. then use the done action to complete the bot
+Open https://sairam.edu.in/
+can you go to Sairam engineering college - https://sairam.edu.in/ and under Departments menu,select ECE, a new browser tab will open. in the new tab, there is overview section.
+donot click anything on overview section. just read the text or paragraph under overview section and extract the paragraph or text under overview section in a text format. then use the done action to complete the bot

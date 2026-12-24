@@ -794,6 +794,231 @@ Implemented end-to-end Simultaneous Voice + Multi-Action recording with database
 
 ---
 
+## Decision 26: Multi-Backend Database Layer (Supabase PgBouncer + Legacy MSSQL) & Dynamic `SystemSetting` Runtime Config
+
+**Date:** 2026-12-05
+**Status:** Implemented ✅
+
+### Context
+The API server previously hardcoded `mssql+pyodbc:///?odbc_connect=...`, set `echo=True`, relied on MSSQL-specific `server_default=FetchedValue()` computed columns (`*_ist`) that break PostgreSQL inserts, left CORS wide open (`["*"]`), lacked rate limiting, and required server restarts to tune Vision LLM providers, timeouts, and guardrails.
+
+### Decision
+1. **Multi-Backend `database.py`:** Normalized `postgres://` / `postgresql://` URLs to `postgresql+psycopg2://` while preserving `sqlite://` and legacy MSSQL ODBC strings; configured `NullPool`, `pool_pre_ping=True`, and `sslmode` when PgBouncer (`:6543/` or `USE_PGBOUNCER=true`) is active; gated `echo` via `DB_ECHO` (default `false`).
+2. **Dialect-Safe `models.py`:** Replaced unconditional `FetchedValue()` on `*_ist` columns with `_ist_column()` (preserving `FetchedValue()` on MSSQL and using `nullable=True` + Python IST default on PostgreSQL/SQLite), added composite indexes on `execution_history(automation_id, status)` and `hitl_learned_memory(domain, url_pattern)`, and introduced `SystemSetting`.
+3. **Runtime Settings & API Security:** Added `GET /settings` and `PUT /settings` backed by `get_or_seed_settings` / `upsert_settings` with 12 industrial defaults, added `slowapi` rate limiting (`120/minute`), and restricted CORS via `CORS_ORIGINS`.
+
+### Impact
+- Enables seamless migration to Supabase PostgreSQL + PgBouncer transaction pooling while remaining backward-compatible with MSSQL and SQLite test environments.
+- Dependencies added to `webai_api_server/requirements.txt`: `psycopg2-binary==2.9.9`, `slowapi==0.1.9`, `google-cloud-storage==2.16.0`.
+
+---
+
+## Decision 27: Corporate LDAP / SSO (Supabase Auth) & Role-Based Access Control (RBAC) in Dashboard
+
+**Date:** 2026-12-05
+**Status:** Implemented ✅
+
+### Context
+The WebAI Dashboard previously supported only local username/password or raw `X-API-Key` authentication with no role separation (`OPERATOR` vs `DEVELOPER` vs `ADMIN`) and no UI to manage Phase 1 runtime settings (`GET/PUT /settings`).
+
+### Decision
+1. **Supabase Auth SSO Proxy (`dashboard_server.py`):** Added `POST /api/auth/sso-login` forwarding `{email, password}` to `{SUPABASE_URL}/auth/v1/token?grant_type=password`, extracting `user_metadata` (`full_name`, `role`, `department`, `ldap_dn`), and mapping an upstream API key (`WEBAI_DEFAULT_API_KEY` fallback).
+2. **RBAC Dependency (`require_role`):** Added header/JWT-claim inspection (`X-User-Role` or Bearer JWT `user_metadata.role`) enforcing `OPERATOR` (read/run), `DEVELOPER` (+ synthesize/import/record), and `ADMIN` (+ delete automations/skills and `PUT /api/settings`). Legacy calls omitting SSO headers resolve to `ADMIN` to preserve existing API-key workflows and tests.
+3. **Dashboard SPA Controls:** Added Corporate SSO tab with demo quick-fill chips, header identity/role/LDAP DN badge, visual RBAC button gating, and a System Settings modal wired to `GET/PUT /api/settings`.
+
+### Impact
+- Enterprise operators, developers, and admins receive scoped capabilities in both UI and backend APIs while keeping legacy local workflows intact.
+
+---
+
+## Decision 28: Stateless Artifact `StorageAdapter` (GCS + Local) & Unified `VisionLLMRouter`
+
+**Date:** 2026-12-05
+**Status:** Implemented ✅
+
+### Context
+Skill recipes and playback step files were tied exclusively to local disk paths (blocking stateless Cloud Run scaling), while `local_webai_server_guided.py` supported only static `.env`-configured `ollama` and `kimi_k3` providers with hardcoded/startup-only round and timeout caps.
+
+### Decision
+1. **Stateless `StorageAdapter` (`webai_playwright/storage_adapter.py`):** Abstracted JSON/bytes CRUD and prefix listing across `local` filesystem and Google Cloud Storage (`webai-enterprise-artifacts-demo` default bucket), wired into `SkillSynthesizer.save_skill()` and `dashboard_server.py` (`list_skills`, `delete_skill_endpoint`, `run_automation_endpoint`).
+2. **Unified `VisionLLMRouter` (`webai_local_server/vision_llm_router.py`):** Centralized multimodal screenshot + prompt routing across `gemini`, `kimi_k3`, `openai`, and `ollama`, driven by `fetch_runtime_settings()` (15s TTL cache on `GET /settings` with `.env` fallback).
+3. **Guided Mode Preservation:** Wired live runtime settings into `local_webai_server_guided.py` (`handle_client` & `llm_plan_chat`) while leaving `plan_for_step()`'s 13-locator `LOCATOR_PRIORITY` fallback and LLM bypass completely unchanged.
+
+### Impact
+- Dashboard and AI servers can switch Vision LLM providers, round/HITL limits, timeouts, and GCS artifact storage live via the Dashboard Settings UI without restarting servers.
+
+---
+
+## Decision 29: Google Cloud Run Containerization, Headless Safeguards & Secret Manager Bootstrap
+
+**Date:** 2026-12-05
+**Status:** Implemented ✅
+
+### Context
+WebAI services were previously runnable only via local Windows scripts (`headless=False`, hardcoded localhost ports, local `.env` secrets) without container definitions or automated Cloud Run deployment.
+
+### Decision
+1. **Three-Tier Dockerfiles + `.dockerignore`:** Added `webai_api_server/Dockerfile` (`python:3.11-slim`, `$PORT` binding), `webai_local_server/Dockerfile` + `start_cloud_services.py` (co-hosting AI Brain `:8765` and Dashboard `:${PORT:-8080}` with `PYTHONPATH` including `webai_playwright_python`), and `webai_playwright_python/Dockerfile` (`mcr.microsoft.com/playwright/python:v1.48.0-jammy`).
+2. **Environment-Aware Headless Safeguard:** Added `resolve_headless_mode()` in `skill_executor.py` so Linux containers without `$DISPLAY` or `WEBAI_HEADLESS=true` launch headless automatically while local desktops stay interactive (`headless=False`).
+3. **GCP Deployment Automation (`scripts/deploy_gcp_cloudrun.{ps1,sh}`):** Syncs secrets silently to GCP Secret Manager and deploys `webai-api-server` (`max-instances 5`, `min-instances 0`) and `webai-dashboard-brain` (`max-instances 3`, `min-instances 0`, `--session-affinity`) to `asia-south1` under project `webai-browseruse`.
+
+### Impact
+- Full platform is Cloud Run deployment-ready with bounded autoscaling/cost caps and zero regressions to local desktop workflows.
+
+---
+
+## Decision 30: Concurrency-Safe Cold-Start Settings Seeding & Enterprise Demo Readiness Verification
+
+**Date:** 2026-12-05
+**Status:** Implemented ✅
+
+### Context
+Under 25-worker concurrent load against a fresh database, simultaneous `GET /settings` requests could race to seed the 12 default `SystemSetting` rows and collide on the unique `key` constraint (`IntegrityError`). Additionally, executive demo documentation and an end-to-end Phase 1–5 verification suite were needed before client handoff.
+
+### Decision
+1. **Concurrency-Safe Settings Seeding (`webai_api_server/crud.py`):** Caught `IntegrityError` on `db.commit()` inside `get_or_seed_settings()`, rolling back and re-querying the committed rows so concurrent cold-start bursts never return HTTP 500.
+2. **Phase 5 Verification & Runbook:** Authored `test_phase5_enterprise_load_and_demo.py` (50-request concurrency + `slowapi` 429 check, SSO/RBAC matrix, live LLM/GCS hot-swap, zero-token guided invariant, and secret scan) alongside `CLIENT_DEMO_RUNBOOK.md` documenting live Cloud Run URLs, Supabase PgBouncer `:6543`, and GCS bucket `webai-enterprise-artifacts-demo`.
+
+### Impact
+- Full Phase 1–5 enterprise cloud roadmap verified end-to-end with zero test failures.
+
+---
+
+## Decision 31: Dashboard Autonomous AI Prompt Execution & Cloud Run Chromium Bundling
+
+**Date:** 2026-12-06
+**Status:** Implemented ✅
+
+### Context
+The Dashboard previously only launched pre-recorded automations (`run_from_task_txt_guided.py`) or synthesized skills, while `webai_local_server/Dockerfile` lacked the Playwright runner scripts, Chromium browser binary, and default `TOKEN` required to run `run_autonomous.py` headlessly inside Cloud Run.
+
+### Decision
+1. **Cloud Run Chromium & Runner Bundling (`webai_local_server/Dockerfile`):** Copied `run_autonomous.py`, `run_from_task_txt_guided.py`, `run_skill.py`, and `dash_synthesize.py` into `/app/webai_playwright_python/`, installed `playwright` + Chromium (`playwright install --with-deps chromium`), and set default `TOKEN=cloud-session-token` and `WEBAI_HEADLESS=true`.
+2. **Non-Interactive Skill Auto-Save (`run_autonomous.py`):** Added `WEBAI_SAVE_SKILL_NAME` env var handling to call `save_synthesized_skill(...)` automatically without blocking on `input()`.
+3. **Dashboard Endpoint & SPA Modal (`dashboard_server.py`, `index.html`, `app.js`, `styles.css`):** Added `POST /api/automations/autonomous` (RBAC `DEVELOPER`/`ADMIN`) and the `✨ Run AI Prompt` modal (`#autonomousModal`).
+
+### Impact
+- Developers and Admins can launch plain-English autonomous AI tasks directly from the Cloud Run Dashboard UI and optionally save successful runs as reusable skills.
+
+---
+
+## Decision 32: UiPath-Style Distributed Control Plane & Remote Worker Agent Architecture
+
+**Date:** 2026-12-08
+**Status:** Implemented ✅
+
+### Context
+Running Playwright solely inside the Cloud Run container limits desktop/intranet visibility and shares container RAM/CPU across concurrent jobs. An unattended/attended Remote Worker Agent pattern (like UiPath Orchestrator + Robot) was needed so Windows PCs and external VMs can register outbound over HTTPS/WSS (`443`), stream live telemetry/CDP frames on demand, reuse the Cloud Run AI Brain without exposing port `8765`, and upload recordings/exports back to GCS without requiring GCP credentials on worker machines.
+
+### Decision
+1. **Modular Worker Hub (`webai_local_server/webai_dashboard/worker_hub.py`, Rule 9 Isolation):** Implemented `WorkerRegistry` & `WorkerConnection` managing worker auth (`WORKER_API_KEY` with `WEBAI_DEFAULT_API_KEY` fallback), atomic `online` -> `busy` -> `online` reservation to eliminate double-dispatch races, a bounded single-slot latest-frame buffer (`Dict[int, bytes]`), viewer-count-gated `stream_control` toggling (`enabled: true/false` only when MJPEG viewers exist), and optional 20s-debounced Supabase `worker_machines` upserts.
+2. **Remote Run Tracking (`webai_local_server/webai_dashboard/process_manager.py`):** Added `RemotePlaybackRun` matching `PlaybackRun` (`run_id`, `automation_id`, `execution_id`, `status`, `elapsed_sec`, `logs`, `append_log()`, `to_dict()`), `reserve_run_id()`, `register_remote_run()`, and non-blocking `complete_remote_run()` so `/api/runs`, `/api/runs/{id}/live`, `/api/runs/{id}/stop`, and `_persist_run_logs()` work uniformly across Cloud Run and remote workers.
+3. **Control Plane Endpoints & AI Bridge (`webai_local_server/webai_dashboard/dashboard_server.py`):** Added `GET /api/machines`, `@app.websocket("/ws/worker")`, `@app.websocket("/ws/ai-bridge")` (WSS `443` tunnel to internal `127.0.0.1:8765/api`), `POST /api/runs/{run_id}/artifacts` (worker-authenticated multipart upload to local disk + GCS), `target_machine_id` dispatch + `409 Conflict` guards + sliding-window rate limiting on run/artifact endpoints, and on-demand MJPEG relay in `/api/runs/{run_id}/stream.mjpg`.
+4. **Standalone Worker Agent & Deployment (`worker/webai_worker.py`, `worker/requirements.txt`, `worker/.env.example`, `scripts/deploy_gcp_cloudrun.{ps1,sh}`):** Built outbound WSS worker agent with `2s -> 30s` exponential backoff, 10s `psutil` heartbeats, `WEBAI_WS_URL` routed through `/ws/ai-bridge`, `MAX_STEPS=25` guardrail, gated `live_frame` streaming, `stop_run` termination, and multipart artifact/export uploads; updated GCP deploy scripts to optionally sync `WORKER_API_KEY` to Secret Manager.
+5. **Core Engine Untouched:** Preserved `local_webai_server_guided.py` core loops and 13-tier `LOCATOR_PRIORITY` without modification.
+
+### Impact
+- Users can select **Cloud Run (Built-in)** or any connected Windows/Linux worker machine directly from the Dashboard SPA (`#targetMachineSelect`) with real-time CPU/RAM telemetry, live video/log streaming, and zero-GCP-credential artifact persistence to GCS.
+
+---
+
+## Decision 33: Non-Interactive Runner Guard & `task-complete` Extracted Artifact Propagation
+
+**Date:** 2026-12-09
+**Status:** Implemented ✅
+
+### Context
+Two runtime blockers surfaced in distributed worker executions via `/ws/ai-bridge`:
+1. `webai_playwright_python/run_autonomous.py` prompted `input()` after `save_job_output()` whenever `WEBAI_SAVE_SKILL_NAME` was unset, causing headless/remote worker subprocesses (`worker/webai_worker.py`) to hang indefinitely.
+2. When the Cloud Run AI Brain (`local_webai_server_guided.py`) wrote extraction files (`.xlsx`/`.docx`/`.csv`/`.txt`) during `extract_text`, `extract_table`, `extract`, or `done` summary auto-export, those files lived on the Cloud Run container filesystem rather than the remote worker's `CLIENT_DIR`, preventing `collect_and_persist_exports()` and `upload_run_artifacts()` from uploading them to GCS. (Additionally, two local `import os` statements inside `exec_action()` shadowed module-level `os` and caused `UnboundLocalError` in `done` auto-export.)
+
+### Decision
+1. **Non-Interactive Input Guard (`run_autonomous.py`, `worker/webai_worker.py`):** Checked `WEBAI_NON_INTERACTIVE` (`1`/`true`/`yes`) or non-TTY `sys.stdin` in `run_autonomous.main()` to skip `input()` prompts when `WEBAI_SAVE_SKILL_NAME` is unset; configured `RemoteWorkerAgent._execute_job()` to inject `WEBAI_NON_INTERACTIVE="1"` and `stdin=subprocess.DEVNULL`.
+2. **Inline Base64 & Structured Data Propagation (`local_webai_server_guided.py`):** Initialized `session_extracted_files` and `session_extracted_data` in `handle_client()`, recorded extracted values and resolved file paths across `extract`, `extract_text`, `extract_table`, and `done` summary auto-export (removing the shadowed local `import os` statements), and attached `extracted_files` (`<= 10 MB` base64 payloads) + `extracted_data` onto `task-complete` via `_attach_extracted_artifacts()`. Preserved 13-tier `LOCATOR_PRIORITY` untouched.
+3. **Client Artifact Materialization (`webai_playwright_python/webai_playwright/ai.py`):** Added `_materialize_task_complete_artifacts(page, completion)` invoked inside `ai()` on `task-complete` to merge `extracted_data` into `page.__extracted_data__`, write `CLIENT_DIR / safe_filename`, and mirror the first export per extension to `CLIENT_DIR / "recordings" / f"run_{run_id}_export{ext}"` when `WEBAI_RUN_ID` is set.
+
+### Impact
+- Remote worker jobs exit cleanly without hanging on stdin and automatically mirror Cloud Run-generated extraction files back to local `CLIENT_DIR`, `recordings/`, and GCS.
+
+---
+
+## Decision 34: WebSocket Keepalive Hardening, Graceful `/ws/ai-bridge` Close & `_target_locator` Await Fix
+
+**Date:** 2026-12-09
+**Status:** Implemented ✅
+
+### Context
+Remote worker executions over Cloud Run's `/ws/ai-bridge` tunnel encountered `websockets.exceptions.ConnectionClosedError: no close frame received or sent` when long-running OpenRouter LLM calls or HITL voice turns exceeded default 20s ping timeouts, or when the upstream server closed immediately after sending `task-complete`. Separately, `select_smart()` and `select_search_smart()` in `playwright_actions.py` called `async def _target_locator()` without `await`, emitting `RuntimeWarning: coroutine '_target_locator' was never awaited` and causing menu/dropdown clicks to fall into recovery loops.
+
+### Decision
+1. **Client Keepalive & Send Retry (`webai_playwright_python/webai_playwright/websocket_client.py`):** Configured `websockets.connect(url, max_size=None, ping_interval=20, ping_timeout=120, close_timeout=10)` in `get_ws()` and added a single reconnect-and-retry guard in `send_message()` on `ConnectionClosed`.
+2. **Bridge Tunnel Keepalive & Flush (`webai_local_server/webai_dashboard/dashboard_server.py`):** Configured upstream `websockets.connect(upstream_url, max_size=None, ping_interval=20, ping_timeout=120, close_timeout=10)` in `ai_bridge_websocket()`, drained buffered upstream frames before cancelling pending tasks, and closed the client `WebSocket` cleanly with `code=1000` in `_upstream_to_client()`.
+3. **Post-Completion Tolerance (`webai_playwright_python/webai_playwright/ai.py`):** Caught `websockets.exceptions.ConnectionClosed` around `listen(task_id, handler)` in `ai()` and returned `completion` cleanly whenever `completion.get("type") == "task-complete"` had already been received.
+4. **Coroutine Await Fix (`webai_playwright_python/webai_playwright/playwright_actions.py`):** Updated `select_smart()` and `select_search_smart()` to use `dropdown = (await _target_locator(page, target)).first`. Preserved `local_webai_server_guided.py` and 13-tier `LOCATOR_PRIORITY` untouched.
+
+### Impact
+- Eliminates premature WebSocket keepalive drops and post-`task-complete` close errors over `/ws/ai-bridge`, and removes the unawaited `_target_locator` coroutine failure in smart dropdown selection.
+
+---
+
+## Decision 35: Export Metadata Reconciliation & Null `execution_id` Finalization UX
+
+**Date:** 2026-12-20
+**Status:** Implemented ✅
+
+### Context
+In multi-format extractions (`run-9763245`), `collect_and_persist_exports()` sorted candidates solely by `mtime`, picking a trailing `.docx` summary into `output.json` while `find_latest_export_file()` uploaded `.xlsx` to `recordings/run_{run_id}_export.xlsx`, causing `_resolve_export_meta()` to return stale `.docx` metadata. Additionally, autonomous remote runs with `execution_id=None` could leave stale `state.trackedRuns` polling or `"Waiting for..."` placeholders in the Dashboard UI after `run_finished`.
+
+### Decision
+1. **Format Priority & Reconciliation (`job_recorder.py`, `dashboard_server.py`):** Ranked export candidates in `collect_and_persist_exports()` by `(".xlsx", ".csv", ".docx", ".txt")` then newest `mtime`; updated `upload_run_artifacts()` to reconcile `run_{run_id}_output.json["export_file"]` locally and in GCS to match the uploaded export (removing stale conflicting extension files); updated `_resolve_export_meta()` to verify `rel_path` existence before returning `output.json` metadata.
+2. **Remote Run & Null `execution_id` Finalization (`process_manager.py`, `dashboard_server.py`, `app.js`):** Added `task_summary` to `RemotePlaybackRun`, fallback `output.json` persistence in `_persist_run_logs()`, `output_data` ID fallback in `get_run_live()`, and `app.js` cleanup for stale/completed `trackedRuns`, `(e.live_status || e.status) === "running"` polling, and post-completion modal empty states.
+
+---
+
+## Decision 36: Remote Worker Recording Policy & Missing-Video Diagnostics
+
+**Date:** 2026-12-20
+**Status:** Implemented ✅
+
+### Context
+`RemoteWorkerAgent._execute_job()` did not explicitly configure `WEBAI_RECORDING_MODE` or `WEBAI_RETENTION_DAYS`, causing remote runs to fall back to `job_recorder.py`'s `failed_only` default and omit `.webm` recordings on successful runs without diagnostic logs.
+
+### Decision
+1. **Worker Recording Defaults (`worker/webai_worker.py`, `worker/.env.example`):** Parsed `self.recording_mode` (`WEBAI_RECORDING_MODE`, default `"all_jobs"`) and `self.retention_days` (`WEBAI_RETENTION_DAYS`, `>= 1`, default `7`) in `RemoteWorkerAgent.__init__()`, passed them into `child_env` in `_execute_job()` (honoring `job_msg` overrides), and documented both in `worker/.env.example`.
+2. **Upload Diagnostics (`upload_run_artifacts()`):** Logged a clear warning when `recordings/run_{run_id}.webm` is absent prior to multipart upload.
+
+---
+
+## Decision 37: Least-Privilege Cloud Run Service Accounts, IAM, Lifecycle & Security Env Drift Guard
+
+**Date:** 2026-12-21
+**Status:** Implemented ✅
+
+### Context
+Redeploying `webai-api-server` and `webai-dashboard-brain` without explicit `--service-account`, per-secret/bucket IAM bindings, lifecycle rules, `CORS_ORIGINS`, and `WEBAI_ALLOW_LEGACY_ADMIN_FALLBACK=false` risked drifting back to overly broad default compute permissions or insecure fallback flags.
+
+### Decision
+1. **Dedicated Service Accounts (`scripts/deploy_gcp_cloudrun.{ps1,sh}`):** Added `ApiServiceAccount` (`webai-api-sa@<project>.iam.gserviceaccount.com`) and `DashboardServiceAccount` (`webai-dashboard-sa@<project>.iam.gserviceaccount.com`) and passed `--service-account` to both `gcloud run deploy` commands.
+2. **Least-Privilege Secret & Bucket IAM + Optional Lifecycle Sync:** Bound `roles/secretmanager.secretAccessor` on `WEBAI_DATABASE_URL` and `WEBAI_ENCRYPTION_KEY` solely to `ApiServiceAccount`, bound the dashboard/AI secrets solely to `DashboardServiceAccount`, bound `roles/storage.objectUser` on `gs://<BucketName>` to `DashboardServiceAccount`, and applied `lifecycle_artifacts.json`, `lifecycle_build.json`, and `lifecycle_cloudbuild_logs.json` when present in `RepoRoot` or cwd.
+3. **Explicit Dashboard Security Env Vars:** Added `WEBAI_ALLOW_LEGACY_ADMIN_FALLBACK=false` and `CORS_ORIGINS` (default `"http://localhost:8080,http://127.0.0.1:8080"`, passed via `gcloud`'s `^@^` custom delimiter) to `webai-dashboard-brain`.
+
+---
+
+## Decision 38: Dashboard CORS Restriction, Server-Side Supabase JWT Verification & Skill Execute Auth Guard
+
+**Date:** 2026-12-21
+**Status:** Implemented ✅
+
+### Context
+`dashboard_server.py` previously configured `allow_origins=["*"]` with `allow_credentials=True`, trusted `X-User-Role` headers and unsigned JWT payloads unconditionally, defaulted missing auth headers to `ADMIN`, and exposed `POST /api/skills/execute` without checking `X-API-Key`.
+
+### Decision
+1. **CORS Hardening (`_parse_cors_origins`):** Parsed `CORS_ORIGINS` (default `"http://localhost:8080,http://127.0.0.1:8080,https://webai-dashboard-brain-121130827270.asia-south1.run.app"`) and set `allow_credentials=False` whenever `"*"` is present.
+2. **Server-Side Supabase Verification & Fail-Closed RBAC (`_is_test_mode`, `_verify_supabase_bearer_token`, `_resolve_user_role`):** In non-test/production mode, ignored `X-User-Role`, verified Bearer tokens against `{SUPABASE_URL}/auth/v1/user` (`apikey=SUPABASE_ANON_KEY`, 60s SHA-256-keyed TTL cache, specific exception handling, `401` on invalid tokens), and gated legacy `ADMIN` fallback behind `WEBAI_ALLOW_LEGACY_ADMIN_FALLBACK` (default `"false"`, failing closed to `"OPERATOR"` / `403`). Preserved `_is_test_mode()` compatibility for existing pytest suites.
+3. **API-Key Guard (`execute_skill_endpoint`):** Required `_require_api_key(x_api_key)` on `POST /api/skills/execute`.
+
+---
+
 ## Future Decisions Pending
 
 ### Decision 25: Jira Integration Approach (Pending)

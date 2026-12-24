@@ -10,6 +10,8 @@ import json
 import os
 import re
 import sys
+import time
+import traceback
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
 
@@ -143,9 +145,11 @@ def _resolve_task_file() -> Path:
 
 
 async def main() -> None:
-    """Main execution loop for purely autonomous AI navigation."""
+    """Main execution loop for purely autonomous AI navigation (supports non-interactive worker runs)."""
     from playwright.async_api import async_playwright
     from webai_playwright.ai import ai, ClientError
+    from webai_playwright.config import sanitize_ws_url, websocket_url
+    from webai_playwright.skill_executor import resolve_headless_mode
 
     task_file = _resolve_task_file()
     if not task_file.exists():
@@ -157,18 +161,38 @@ async def main() -> None:
 
     print(f"[run_autonomous] Loaded task from {task_file}:")
     print(f"  '{task_text}'\n")
+    print(f"[run_autonomous] WebSocket target: {sanitize_ws_url(websocket_url())}")
 
     # Check for optional initial URL command (e.g. 'Open https://...')
     first_url = None
     open_re = re.compile(r"^\s*Open\s+(https?://\S+)\s*$", re.IGNORECASE | re.MULTILINE)
     m = open_re.search(task_text)
     if m:
-        first_url = m.group(1)
+        first_url = m.group(1).strip().rstrip(",; ")
 
     async with async_playwright() as p:
-        browser = await p.chromium.launch(headless=False)
-        context = await browser.new_context()
+        from webai_playwright.job_recorder import (
+            collect_and_persist_exports,
+            create_recorded_context,
+            finalize_job_recording,
+            resolve_recording_config,
+            save_job_output,
+        )
+        from webai_playwright.storage_adapter import get_storage_adapter
+
+        rec_cfg = resolve_recording_config()
+        storage = get_storage_adapter(local_base_dir=CLIENT_DIR)
+        run_start_ts = time.time()
+
+        browser = await p.chromium.launch(headless=resolve_headless_mode())
+        context = await create_recorded_context(
+            browser,
+            recording_mode=rec_cfg["recording_mode"],
+            client_dir=CLIENT_DIR,
+        )
         page = await context.new_page()
+        run_success = False
+        result: Any = None
 
         try:
             if first_url:
@@ -181,44 +205,121 @@ async def main() -> None:
             print("[run_autonomous] Delegating navigation to local AI server...")
             # Pure autonomous execution: No recorded_steps loaded or passed
             result = await ai(task_text, page=page, options={"max_rounds": 25})
+            run_success = bool(isinstance(result, dict) and result.get("success", False))
 
             print("\n=== AI RESULT ===")
             print(result)
             print("=================\n")
 
-            # Skill Synthesis Prompt
-            if result and result.get("success") and result.get("action_history"):
-                try:
-                    save_prompt = "✨ Task completed successfully! Would you like to save this workflow as a reusable skill? (y/n): "
-                    save_choice = input(save_prompt).strip().lower()
-                except (EOFError, KeyboardInterrupt):
-                    save_choice = "n"
+            server_tb = result.get("traceback") if isinstance(result, dict) else None
+            if server_tb:
+                print(f"[run_autonomous] Remote server traceback:\n{server_tb}", flush=True)
 
-                if save_choice in ("y", "yes"):
+            export_meta = collect_and_persist_exports(
+                client_dir=CLIENT_DIR,
+                run_id=rec_cfg["run_id"],
+                run_start_ts=run_start_ts,
+                storage_adapter=storage,
+            )
+            save_job_output(
+                client_dir=CLIENT_DIR,
+                run_id=rec_cfg["run_id"],
+                result=result,
+                extracted_data=getattr(page, "__extracted_data__", None),
+                storage_adapter=storage,
+                error_traceback=server_tb,
+                export_file=export_meta,
+            )
+
+            # Skill Synthesis Prompt (non-interactive when WEBAI_SAVE_SKILL_NAME, WEBAI_NON_INTERACTIVE, or non-TTY stdin)
+            non_interactive = (
+                os.getenv("WEBAI_NON_INTERACTIVE", "").strip().lower() in ("1", "true", "yes")
+                or not sys.stdin
+                or not sys.stdin.isatty()
+            )
+            if run_success and result and result.get("action_history"):
+                auto_skill_name = os.getenv("WEBAI_SAVE_SKILL_NAME", "").strip()
+                if auto_skill_name:
+                    save_synthesized_skill(
+                        skill_name=auto_skill_name,
+                        trigger_desc=task_text.splitlines()[0] if task_text else auto_skill_name,
+                        action_history=result["action_history"],
+                    )
+                    print(f"\n[run_autonomous] Auto-saved synthesized skill '{auto_skill_name}'!\n")
+                elif non_interactive:
+                    print("[run_autonomous] Non-interactive mode: skipping skill save prompt.")
+                else:
                     try:
-                        s_name = input("Skill Name: ").strip()
-                        t_desc = input("Trigger Description: ").strip()
+                        save_prompt = "✨ Task completed successfully! Would you like to save this workflow as a reusable skill? (y/n): "
+                        save_choice = input(save_prompt).strip().lower()
                     except (EOFError, KeyboardInterrupt):
-                        s_name = ""
-                        t_desc = ""
+                        save_choice = "n"
 
-                    if s_name:
-                        save_synthesized_skill(
-                            skill_name=s_name,
-                            trigger_desc=t_desc or s_name,
-                            action_history=result["action_history"],
-                        )
-                        print(f"\n[run_autonomous] ✅ Successfully saved synthesized skill '{s_name}'!\n")
+                    if save_choice in ("y", "yes"):
+                        try:
+                            s_name = input("Skill Name: ").strip()
+                            t_desc = input("Trigger Description: ").strip()
+                        except (EOFError, KeyboardInterrupt):
+                            s_name = ""
+                            t_desc = ""
+
+                        if s_name:
+                            save_synthesized_skill(
+                                skill_name=s_name,
+                                trigger_desc=t_desc or s_name,
+                                action_history=result["action_history"],
+                            )
+                            print(f"\n[run_autonomous] ✅ Successfully saved synthesized skill '{s_name}'!\n")
 
         except ClientError as ce:
-            print(f"\n[ClientError] WebAI client error occurred: {ce}")
+            run_success = False
+            tb = traceback.format_exc()
+            print(f"\n[ClientError] WebAI client error occurred: {ce}\n{tb}", flush=True)
+            export_meta = collect_and_persist_exports(CLIENT_DIR, rec_cfg["run_id"], run_start_ts, storage_adapter=storage)
+            save_job_output(
+                client_dir=CLIENT_DIR,
+                run_id=rec_cfg["run_id"],
+                result={"success": False, "error": str(ce)},
+                extracted_data=getattr(page, "__extracted_data__", None),
+                storage_adapter=storage,
+                error_traceback=tb,
+                export_file=export_meta,
+            )
         except TaskComplete as tc:
+            run_success = True
             print(f"\n[TaskComplete] Task completed successfully: {tc}")
         except Exception as e:
-            print(f"\n[Error] Unexpected error during autonomous execution: {e}")
+            run_success = False
+            tb = traceback.format_exc()
+            print(f"\n[Error] Unexpected error during autonomous execution: {e}\n{tb}", flush=True)
+            export_meta = collect_and_persist_exports(CLIENT_DIR, rec_cfg["run_id"], run_start_ts, storage_adapter=storage)
+            save_job_output(
+                client_dir=CLIENT_DIR,
+                run_id=rec_cfg["run_id"],
+                result={"success": False, "error": str(e)},
+                extracted_data=getattr(page, "__extracted_data__", None),
+                storage_adapter=storage,
+                error_traceback=tb,
+                export_file=export_meta,
+            )
         finally:
-            print("[run_autonomous] Cleaning up browser resources...")
+            print("[run_autonomous] Finalizing job recording and cleaning up browser resources...")
+            await finalize_job_recording(
+                context=context,
+                page=page,
+                recording_mode=rec_cfg["recording_mode"],
+                run_id=rec_cfg["run_id"],
+                execution_id=rec_cfg["execution_id"],
+                success=run_success,
+                storage_adapter=storage,
+                client_dir=CLIENT_DIR,
+                retention_days=rec_cfg["retention_days"],
+            )
             await browser.close()
+
+        if not run_success:
+            print("[run_autonomous] Exiting with code 1 because task did not succeed.")
+            sys.exit(1)
 
 
 if __name__ == "__main__":

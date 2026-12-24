@@ -14,7 +14,7 @@ from typing import Any, Awaitable, Callable, Dict, Optional
 
 import websockets
 
-from .config import LOGS_ENABLED, websocket_url
+from .config import LOGS_ENABLED, sanitize_ws_url, websocket_url
 
 _ws: Optional[Any] = None
 _ws_lock = asyncio.Lock()
@@ -63,21 +63,31 @@ def _is_ws_closed(ws: Any) -> bool:
 
 
 async def get_ws() -> Any:
+    """Return a cached or newly connected WebSocket with generous keepalive timeouts."""
     global _ws
     async with _ws_lock:
         if _ws and not _is_ws_closed(_ws):
             return _ws
 
         url = websocket_url()
+        safe_url = sanitize_ws_url(url)
 
         try:
-            _ws = await websockets.connect(url, max_size=None)
+            _ws = await websockets.connect(
+                url,
+                max_size=None,
+                ping_interval=20,
+                ping_timeout=120,
+                close_timeout=10,
+            )
         except websockets.exceptions.InvalidStatusCode as e:
             if getattr(e, "status_code", None) == 401:
                 raise WebAIAuthError(
-                    "Authentication failed. Make sure TOKEN / AI_TOKEN is set correctly."
+                    f"Authentication failed at {safe_url}. Make sure TOKEN / AI_TOKEN is set correctly."
                 ) from e
-            raise
+            raise ConnectionError(f"WebSocket handshake error connecting to {safe_url}: {e}") from e
+        except (OSError, Exception) as e:
+            raise ConnectionError(f"WebSocket connection to {safe_url} failed: {e}") from e
 
         return _ws
 
@@ -91,11 +101,20 @@ async def close_ws() -> None:
 
 
 async def send_message(message: Dict[str, Any]) -> None:
-    ws = await get_ws()
+    """Serialize and send a JSON message, reconnecting once if the cached socket closed."""
+    global _ws
     data = json.dumps(message)
     if LOGS_ENABLED:
         print("> ws send:", data[:250])
-    await ws.send(data)
+    ws = await get_ws()
+    try:
+        await ws.send(data)
+    except websockets.exceptions.ConnectionClosed:
+        async with _ws_lock:
+            if _ws is ws:
+                _ws = None
+        ws = await get_ws()
+        await ws.send(data)
 
 
 async def listen(task_id: str, handler: Callable[[Dict[str, Any]], Awaitable[bool]]) -> None:

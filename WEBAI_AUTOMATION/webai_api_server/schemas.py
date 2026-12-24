@@ -142,6 +142,11 @@ class ScheduleCreate(BaseModel):
     is_active: bool = True
 
 
+class ScheduleUpdate(BaseModel):
+    is_active: Optional[bool] = None
+    cron_expression: Optional[str] = None
+
+
 class ScheduleResponse(BaseModel):
     id: int
     automation_id: int
@@ -191,4 +196,28 @@ class HITLMemoryQuery(BaseModel):
     url: str
     automation_id: Optional[int] = None
     skill_name: Optional[str] = None
+
+
+# ===== SYSTEM SETTINGS SCHEMAS =====
+
+class SystemSettingItem(BaseModel):
+    """Single runtime configuration key-value entry."""
+    key: str
+    value: str
+    category: Optional[str] = "general"
+    description: Optional[str] = None
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+class SystemSettingsUpdate(BaseModel):
+    """Payload for updating one or more runtime configuration entries."""
+    settings: List[SystemSettingItem]
+
+
+class SystemSettingsResponse(BaseModel):
+    """Response payload returning all persisted runtime configuration entries."""
+    settings: List[SystemSettingItem]
 
