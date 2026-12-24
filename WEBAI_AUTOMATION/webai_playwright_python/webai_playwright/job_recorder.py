@@ -4,13 +4,17 @@ pruning for Playwright browser runs (local disk + optional GCS mirroring).
 """
 from __future__ import annotations
 
+from collections import deque
+from dataclasses import dataclass, field
 import json
 import os
+import re
 import shutil
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Union
+from urllib.parse import urlsplit
 
 VALID_RECORDING_MODES = {"off", "failed_only", "all_jobs", "screenshot_only"}
 
@@ -58,26 +62,166 @@ def resolve_recording_config() -> Dict[str, Any]:
     }
 
 
+def _sanitize_session_slug(raw_session: str) -> str:
+    """Sanitize a session identifier into a safe single directory name."""
+    cleaned = "".join(
+        ch if (ch.isalnum() or ch in ("-", "_")) else "_"
+        for ch in raw_session.strip()
+    )
+    cleaned = cleaned.strip("._-")
+    return cleaned or "default"
+
+
+def resolve_storage_state_config(
+    client_dir: Optional[Path] = None,
+    storage_state_path: Optional[Union[str, Path]] = None,
+    save_storage_state: Optional[bool] = None,
+) -> Dict[str, Any]:
+    """
+    Resolve opt-in Playwright ``storage_state.json`` load/save settings.
+
+    Disabled by default unless ``storage_state_path`` is provided or one of
+    ``WEBAI_STORAGE_STATE_PATH`` / ``WEBAI_STORAGE_STATE_SESSION`` is set.
+    Session-based paths are confined strictly under ``<client_dir>/sessions/``.
+    """
+    base_dir = Path(client_dir) if client_dir else Path.cwd()
+    raw_explicit = str(storage_state_path).strip() if storage_state_path is not None else ""
+    env_path = (os.getenv("WEBAI_STORAGE_STATE_PATH") or "").strip()
+    env_session = (os.getenv("WEBAI_STORAGE_STATE_SESSION") or "").strip()
+
+    resolved_path: Optional[Path] = None
+    if raw_explicit:
+        resolved_path = Path(raw_explicit)
+    elif env_path:
+        resolved_path = Path(env_path)
+    elif env_session:
+        sessions_root = (base_dir / "sessions").resolve()
+        slug = _sanitize_session_slug(env_session)
+        candidate = (sessions_root / slug / "storage_state.json").resolve()
+        if sessions_root in candidate.parents:
+            resolved_path = candidate
+
+    if save_storage_state is not None:
+        save_enabled = bool(save_storage_state) and resolved_path is not None
+    else:
+        raw_save = (os.getenv("WEBAI_STORAGE_STATE_SAVE") or "").strip().lower()
+        save_enabled = (raw_save in ("1", "true", "yes", "on")) and resolved_path is not None
+
+    return {
+        "enabled": resolved_path is not None,
+        "save_enabled": save_enabled,
+        "path": resolved_path,
+    }
+
+
+def load_valid_storage_state_path(path: Union[str, Path]) -> Optional[Path]:
+    """
+    Validate that ``path`` points to a readable JSON object ``storage_state.json``.
+
+    Degrades gracefully by logging a warning and returning ``None`` when the file
+    is missing, a directory, empty, unreadable, or contains corrupt/non-dict JSON.
+    """
+    try:
+        candidate = Path(path)
+        if not candidate.exists() or not candidate.is_file():
+            return None
+        raw_text = candidate.read_text(encoding="utf-8").strip()
+        if not raw_text:
+            print(f"[job_recorder] WARN: storage_state file is empty, ignoring: {candidate}")
+            return None
+        parsed = json.loads(raw_text)
+        if not isinstance(parsed, dict):
+            print(f"[job_recorder] WARN: storage_state JSON root must be an object, ignoring: {candidate}")
+            return None
+        return candidate
+    except (OSError, json.JSONDecodeError, ValueError, TypeError) as exc:
+        print(f"[job_recorder] WARN: invalid storage_state '{path}', starting fresh context: {exc}")
+        return None
+
+
+async def save_context_storage_state(
+    context: Any,
+    target_path: Union[str, Path],
+) -> Optional[Path]:
+    """
+    Atomically persist Playwright ``context.storage_state`` JSON to ``target_path``.
+
+    Returns the written ``Path`` on success or ``None`` if saving fails.
+    """
+    if context is None or not hasattr(context, "storage_state"):
+        return None
+
+    import tempfile
+
+    dest = Path(target_path)
+    tmp_path: Optional[Path] = None
+    try:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=str(dest.parent),
+            prefix=f".{dest.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as handle:
+            tmp_path = Path(handle.name)
+
+        state_data = await context.storage_state(path=str(tmp_path))
+        if tmp_path.exists() and tmp_path.stat().st_size > 0:
+            os.replace(str(tmp_path), str(dest))
+            return dest
+        if isinstance(state_data, dict):
+            tmp_path.write_text(
+                json.dumps(state_data, indent=2, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            os.replace(str(tmp_path), str(dest))
+            return dest
+        return None
+    except (OSError, TypeError, ValueError, RuntimeError) as exc:
+        print(f"[job_recorder] WARN: failed to save storage_state to '{dest}': {exc}")
+        return None
+    finally:
+        if tmp_path is not None and tmp_path.exists():
+            try:
+                tmp_path.unlink(missing_ok=True)
+            except OSError:
+                pass
+
+
 async def create_recorded_context(
     browser: Any,
     recording_mode: str = "failed_only",
     client_dir: Optional[Path] = None,
+    storage_state_path: Optional[Union[str, Path]] = None,
 ) -> Any:
     """
-    Create a Playwright BrowserContext configured for the active recording policy.
+    Create a Playwright BrowserContext configured for the active recording policy
+    and optional ``storage_state.json`` session restoration.
 
     Enables 1280x720 WebM recording for ``failed_only`` and ``all_jobs`` modes.
     """
     mode = normalize_recording_mode(recording_mode)
+    base_dir = Path(client_dir) if client_dir else Path.cwd()
+    context_kwargs: Dict[str, Any] = {}
+
     if mode in {"failed_only", "all_jobs"}:
-        base_dir = Path(client_dir) if client_dir else Path.cwd()
         tmp_dir = base_dir / "recordings" / "_tmp"
         tmp_dir.mkdir(parents=True, exist_ok=True)
-        return await browser.new_context(
-            record_video_dir=str(tmp_dir),
-            record_video_size={"width": 1280, "height": 720},
-        )
-    return await browser.new_context()
+        context_kwargs["record_video_dir"] = str(tmp_dir)
+        context_kwargs["record_video_size"] = {"width": 1280, "height": 720}
+
+    ss_cfg = resolve_storage_state_config(
+        client_dir=base_dir,
+        storage_state_path=storage_state_path,
+    )
+    if ss_cfg["enabled"] and ss_cfg["path"] is not None:
+        valid_state = load_valid_storage_state_path(ss_cfg["path"])
+        if valid_state is not None:
+            context_kwargs["storage_state"] = str(valid_state)
+
+    return await browser.new_context(**context_kwargs)
 
 
 def collect_and_persist_exports(
@@ -199,8 +343,14 @@ def save_job_output(
     storage_adapter: Optional[Any] = None,
     error_traceback: Optional[str] = None,
     export_file: Optional[Dict[str, Any]] = None,
+    telemetry: Optional[Dict[str, Any]] = None,
+    page: Optional[Any] = None,
+    success: Optional[bool] = None,
 ) -> Path:
-    """Persist structured job result, traceback, export metadata, and extracted data JSON."""
+    """
+    Persist structured job result, traceback, export metadata, extracted data JSON,
+    and (on failed runs) captured Playwright HTTP 4xx/5xx & console/pageerror telemetry.
+    """
     base_dir = Path(client_dir)
     rec_dir = base_dir / "recordings"
     rec_dir.mkdir(parents=True, exist_ok=True)
@@ -211,7 +361,14 @@ def save_job_output(
     if not resolved_tb and isinstance(result, dict):
         resolved_tb = result.get("traceback") or result.get("error_traceback")
 
-    payload = {
+    if success is not None:
+        is_failure = not bool(success)
+    elif isinstance(result, dict) and "success" in result:
+        is_failure = not bool(result.get("success"))
+    else:
+        is_failure = bool(resolved_tb)
+
+    payload: Dict[str, Any] = {
         "run_id": run_id,
         "saved_at": datetime.now(timezone.utc).isoformat(),
         "result": result,
@@ -219,6 +376,33 @@ def save_job_output(
         "error_traceback": resolved_tb,
         "export_file": export_file,
     }
+
+    if telemetry is not None:
+        payload["telemetry"] = telemetry
+        payload["timeline"] = _build_timeline_events(
+            telemetry.get("http_errors", []),
+            telemetry.get("console_errors", []),
+        )
+    elif is_failure and page is not None:
+        failure_diag = build_failure_telemetry(
+            page,
+            result=result,
+            error_traceback=resolved_tb,
+            success=False,
+        )
+        if failure_diag is not None:
+            payload["telemetry"] = failure_diag["telemetry"]
+            payload["timeline"] = failure_diag["timeline"]
+            counts = failure_diag["telemetry"].get("counts", {})
+            http_cnt = counts.get("http_error_count", 0)
+            console_cnt = counts.get("console_error_count", 0)
+            if http_cnt or console_cnt:
+                print(
+                    f"[job_recorder] TELEMETRY failure diagnostics: "
+                    f"http_errors={http_cnt}, console_errors={console_cnt}",
+                    flush=True,
+                )
+
     out_path.write_text(json.dumps(payload, indent=2, default=str, ensure_ascii=False), encoding="utf-8")
 
     if storage_adapter is not None and getattr(storage_adapter, "backend", "local") == "gcs":
@@ -284,14 +468,18 @@ async def finalize_job_recording(
     storage_adapter: Optional[Any] = None,
     client_dir: Optional[Path] = None,
     retention_days: int = 7,
+    storage_state_path: Optional[Union[str, Path]] = None,
+    save_storage_state: Optional[bool] = None,
 ) -> Optional[Path]:
     """
-    Finalize Playwright video or failure screenshot after task completion.
+    Finalize Playwright video, failure screenshot, and optional session ``storage_state``.
 
     - In ``failed_only``: deletes the temporary `.webm` if ``success`` is True,
       otherwise saves ``recordings/run_{run_id}.webm`` and mirrors to GCS.
     - In ``all_jobs``: always saves ``recordings/run_{run_id}.webm`` and mirrors to GCS.
     - In ``screenshot_only``: captures ``recordings/run_{run_id}.png`` when ``success`` is False.
+    - When ``success`` is True and storage-state saving is opted in, persists ``storage_state.json``
+      before closing ``context``.
     - Prunes recordings older than ``retention_days``.
     """
     mode = normalize_recording_mode(recording_mode)
@@ -315,8 +503,18 @@ async def finalize_job_recording(
 
         video_obj = getattr(page, "video", None) if page is not None else None
 
+        if success and context is not None:
+            ss_cfg = resolve_storage_state_config(
+                client_dir=base_dir,
+                storage_state_path=storage_state_path,
+                save_storage_state=save_storage_state,
+            )
+            if ss_cfg["save_enabled"] and ss_cfg["path"] is not None:
+                await save_context_storage_state(context, ss_cfg["path"])
+
         if context is not None:
             await context.close()
+        detach_page_telemetry(page)
 
         if mode in {"failed_only", "all_jobs"} and video_obj is not None:
             raw_video_path = await video_obj.path()
@@ -339,6 +537,7 @@ async def finalize_job_recording(
     except Exception as exc:
         print(f"[job_recorder] WARN: recording finalization error (exec={execution_id}): {exc}")
     finally:
+        detach_page_telemetry(page)
         prune_expired_recordings(
             base_dir,
             retention_days=retention_days,
@@ -346,3 +545,332 @@ async def finalize_job_recording(
         )
 
     return saved_artifact
+
+
+# ---------------------------------------------------------------------------
+# Page Failure Telemetry & Timeline Diagnostics
+# ---------------------------------------------------------------------------
+
+MAX_TELEMETRY_HTTP_ERRORS: int = 50
+MAX_TELEMETRY_CONSOLE_ERRORS: int = 50
+MAX_TELEMETRY_TIMELINE_EVENTS: int = 100
+MAX_TELEMETRY_URL_CHARS: int = 300
+MAX_TELEMETRY_MSG_CHARS: int = 500
+
+_BEARER_RE = re.compile(r"(?i)\bBearer\s+[A-Za-z0-9\-._~+/]+=*")
+_EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
+_SECRET_KV_RE = re.compile(
+    r"(?i)\b(token|password|passwd|secret|api_key|apikey|access_token|refresh_token|session_id|authorization)\b(\s*[=:]\s*)([^\s,;\"'&]+)"
+)
+_INLINE_QUERY_RE = re.compile(r"(https?://[^\s?#]+)\?[^\s#]*(#[^\s]*)?")
+
+
+def _truncate_text(text: str, max_len: int) -> str:
+    """Truncate ``text`` to at most ``max_len`` characters with an ellipsis."""
+    if max_len <= 0:
+        return ""
+    if len(text) <= max_len:
+        return text
+    if max_len <= 3:
+        return text[:max_len]
+    return text[: max_len - 3] + "..."
+
+
+def _sanitize_telemetry_url(raw_url: Any, max_len: int = MAX_TELEMETRY_URL_CHARS) -> str:
+    """Strip credentials, query parameters, and fragments from a URL and truncate safely."""
+    text = str(raw_url or "").strip()
+    if not text:
+        return ""
+    if text.lower().startswith("data:"):
+        return "data:[redacted]"
+    try:
+        parts = urlsplit(text)
+        if parts.scheme and parts.hostname:
+            host = parts.hostname
+            if parts.port is not None:
+                host = f"{host}:{parts.port}"
+            cleaned = f"{parts.scheme}://{host}{parts.path or ''}"
+        else:
+            cleaned = parts.path or text.split("?", 1)[0].split("#", 1)[0]
+    except ValueError:
+        cleaned = text.split("?", 1)[0].split("#", 1)[0]
+    return _truncate_text(cleaned, max_len)
+
+
+def _sanitize_telemetry_message(raw_text: Any, max_len: int = MAX_TELEMETRY_MSG_CHARS) -> str:
+    """Collapse whitespace, redact common PII/secret patterns, and truncate safely."""
+    text = re.sub(r"\s+", " ", str(raw_text or "")).strip()
+    if not text:
+        return ""
+    text = _INLINE_QUERY_RE.sub(r"\1", text)
+    text = _BEARER_RE.sub("Bearer [REDACTED]", text)
+    text = _EMAIL_RE.sub("[REDACTED_EMAIL]", text)
+    text = _SECRET_KV_RE.sub(r"\1\2[REDACTED]", text)
+    return _truncate_text(text, max_len)
+
+
+def _build_timeline_events(
+    http_errors: Any,
+    console_errors: Any,
+) -> list[Dict[str, Any]]:
+    """Build a bounded, chronologically sorted list of error timeline events."""
+    events: list[Dict[str, Any]] = []
+    if isinstance(http_errors, (list, deque)):
+        for item in http_errors:
+            if not isinstance(item, dict):
+                continue
+            status = item.get("status")
+            method = item.get("method") or "HTTP"
+            url = item.get("url") or ""
+            events.append({
+                "offset_sec": float(item.get("offset_sec") or 0.0),
+                "timestamp": item.get("timestamp") or "",
+                "kind": "http_error",
+                "level": "ERROR",
+                "status": status,
+                "url": url,
+                "summary": _truncate_text(f"HTTP {status} {method} {url}".strip(), MAX_TELEMETRY_MSG_CHARS),
+            })
+
+    if isinstance(console_errors, (list, deque)):
+        for item in console_errors:
+            if not isinstance(item, dict):
+                continue
+            source = str(item.get("source") or "console")
+            msg = str(item.get("message") or "")
+            ev: Dict[str, Any] = {
+                "offset_sec": float(item.get("offset_sec") or 0.0),
+                "timestamp": item.get("timestamp") or "",
+                "kind": "pageerror" if source == "pageerror" else "console_error",
+                "level": "ERROR",
+                "summary": _truncate_text(msg, MAX_TELEMETRY_MSG_CHARS),
+            }
+            if item.get("url"):
+                ev["url"] = item["url"]
+            events.append(ev)
+
+    events.sort(key=lambda ev: (ev["offset_sec"], ev["timestamp"]))
+    if len(events) > MAX_TELEMETRY_TIMELINE_EVENTS:
+        events = events[-MAX_TELEMETRY_TIMELINE_EVENTS:]
+    return events
+
+
+@dataclass
+class PageTelemetryCollector:
+    """Bounded per-page collector for Playwright HTTP 4xx/5xx, console error, and pageerror events."""
+
+    run_start_ts: float = field(default_factory=time.time)
+    http_errors: deque[Dict[str, Any]] = field(
+        default_factory=lambda: deque(maxlen=MAX_TELEMETRY_HTTP_ERRORS)
+    )
+    console_errors: deque[Dict[str, Any]] = field(
+        default_factory=lambda: deque(maxlen=MAX_TELEMETRY_CONSOLE_ERRORS)
+    )
+    dropped_http_errors: int = 0
+    dropped_console_errors: int = 0
+    _listeners: Dict[str, Any] = field(default_factory=dict, repr=False)
+
+    def _offset_and_ts(self) -> tuple[float, str]:
+        now = time.time()
+        offset = round(max(0.0, now - self.run_start_ts), 3)
+        ts = datetime.fromtimestamp(now, tz=timezone.utc).isoformat()
+        return offset, ts
+
+    def record_response(self, response: Any) -> None:
+        """Capture HTTP 4xx/5xx responses with PII-safe URL and status truncation."""
+        try:
+            status = getattr(response, "status", None)
+            if callable(status):
+                status = status()
+            if not isinstance(status, int) or status < 400:
+                return
+
+            req = getattr(response, "request", None)
+            method = getattr(req, "method", None) if req is not None else None
+            if callable(method):
+                method = method()
+            resource_type = getattr(req, "resource_type", None) if req is not None else None
+            if callable(resource_type):
+                resource_type = resource_type()
+
+            raw_url = getattr(response, "url", "")
+            if callable(raw_url):
+                raw_url = raw_url()
+            raw_status_text = getattr(response, "status_text", "")
+            if callable(raw_status_text):
+                raw_status_text = raw_status_text()
+
+            offset, ts = self._offset_and_ts()
+            if self.http_errors.maxlen is not None and len(self.http_errors) >= self.http_errors.maxlen:
+                self.dropped_http_errors += 1
+            self.http_errors.append({
+                "timestamp": ts,
+                "offset_sec": offset,
+                "status": status,
+                "status_text": _sanitize_telemetry_message(raw_status_text, max_len=120),
+                "method": str(method or "").upper()[:16],
+                "resource_type": str(resource_type or "")[:32],
+                "url": _sanitize_telemetry_url(raw_url),
+            })
+        except (AttributeError, TypeError, ValueError, RuntimeError) as exc:
+            print(f"[job_recorder] WARN: response telemetry capture failed: {exc}")
+
+    def record_console(self, msg: Any) -> None:
+        """Capture Playwright console error events with PII-safe message sanitization."""
+        try:
+            msg_type = getattr(msg, "type", "")
+            if callable(msg_type):
+                msg_type = msg_type()
+            if str(msg_type or "").strip().lower() != "error":
+                return
+
+            raw_text = getattr(msg, "text", "")
+            if callable(raw_text):
+                raw_text = raw_text()
+
+            loc = getattr(msg, "location", None)
+            if callable(loc):
+                loc = loc()
+            loc_url = ""
+            loc_line: Optional[int] = None
+            if isinstance(loc, dict):
+                loc_url = _sanitize_telemetry_url(loc.get("url"))
+                raw_line = loc.get("lineNumber")
+                if isinstance(raw_line, int):
+                    loc_line = raw_line
+
+            offset, ts = self._offset_and_ts()
+            if self.console_errors.maxlen is not None and len(self.console_errors) >= self.console_errors.maxlen:
+                self.dropped_console_errors += 1
+            entry: Dict[str, Any] = {
+                "timestamp": ts,
+                "offset_sec": offset,
+                "source": "console",
+                "level": "error",
+                "message": _sanitize_telemetry_message(raw_text),
+                "url": loc_url,
+            }
+            if loc_line is not None:
+                entry["line"] = loc_line
+            self.console_errors.append(entry)
+        except (AttributeError, TypeError, ValueError, RuntimeError) as exc:
+            print(f"[job_recorder] WARN: console telemetry capture failed: {exc}")
+
+    def record_pageerror(self, err: Any) -> None:
+        """Capture uncaught browser pageerror exceptions with PII-safe sanitization."""
+        try:
+            offset, ts = self._offset_and_ts()
+            if self.console_errors.maxlen is not None and len(self.console_errors) >= self.console_errors.maxlen:
+                self.dropped_console_errors += 1
+            self.console_errors.append({
+                "timestamp": ts,
+                "offset_sec": offset,
+                "source": "pageerror",
+                "level": "error",
+                "message": _sanitize_telemetry_message(err),
+                "url": "",
+            })
+        except (AttributeError, TypeError, ValueError, RuntimeError) as exc:
+            print(f"[job_recorder] WARN: pageerror telemetry capture failed: {exc}")
+
+    def to_payload(self) -> Dict[str, Any]:
+        """Serialize collected error buffers and chronological timeline events."""
+        http_list = list(self.http_errors)
+        console_list = list(self.console_errors)
+        return {
+            "telemetry": {
+                "http_errors": http_list,
+                "console_errors": console_list,
+                "counts": {
+                    "http_error_count": len(http_list),
+                    "console_error_count": len(console_list),
+                    "dropped_http_errors": self.dropped_http_errors,
+                    "dropped_console_errors": self.dropped_console_errors,
+                },
+            },
+            "timeline": _build_timeline_events(http_list, console_list),
+        }
+
+
+def attach_page_telemetry(
+    page: Any,
+    run_start_ts: Optional[float] = None,
+) -> Optional[PageTelemetryCollector]:
+    """
+    Idempotently attach Playwright ``response``, ``console``, and ``pageerror``
+    failure telemetry listeners to ``page``.
+
+    Returns the attached ``PageTelemetryCollector`` or ``None`` if ``page`` does not
+    expose ``on(...)``. Never raises into the browser automation flow.
+    """
+    if page is None:
+        return None
+    existing = getattr(page, "_webai_telemetry", None)
+    if isinstance(existing, PageTelemetryCollector):
+        return existing
+
+    on_fn = getattr(page, "on", None)
+    if not callable(on_fn):
+        return None
+
+    collector = PageTelemetryCollector(
+        run_start_ts=float(run_start_ts) if run_start_ts is not None else time.time()
+    )
+    listeners = {
+        "response": collector.record_response,
+        "console": collector.record_console,
+        "pageerror": collector.record_pageerror,
+    }
+    try:
+        for event_name, callback in listeners.items():
+            on_fn(event_name, callback)
+            collector._listeners[event_name] = callback
+        setattr(page, "_webai_telemetry", collector)
+    except (AttributeError, TypeError, ValueError, RuntimeError) as exc:
+        print(f"[job_recorder] WARN: failed to attach page telemetry: {exc}")
+        return None
+    return collector
+
+
+def detach_page_telemetry(page: Any) -> None:
+    """Safely remove attached telemetry listeners from ``page`` without raising."""
+    if page is None:
+        return
+    collector = getattr(page, "_webai_telemetry", None)
+    if not isinstance(collector, PageTelemetryCollector):
+        return
+    remove_fn = getattr(page, "remove_listener", None)
+    if not callable(remove_fn) or not collector._listeners:
+        return
+    for event_name, callback in list(collector._listeners.items()):
+        try:
+            remove_fn(event_name, callback)
+        except (AttributeError, TypeError, ValueError, RuntimeError):
+            pass
+    collector._listeners.clear()
+
+
+def build_failure_telemetry(
+    page: Optional[Any],
+    result: Any = None,
+    error_traceback: Optional[str] = None,
+    success: Optional[bool] = None,
+) -> Optional[Dict[str, Any]]:
+    """
+    Return serialized failure telemetry and timeline events when the run failed
+    and ``page`` has an attached ``PageTelemetryCollector``; otherwise ``None``.
+    """
+    if success is not None:
+        is_failure = not bool(success)
+    elif isinstance(result, dict) and "success" in result:
+        is_failure = not bool(result.get("success"))
+    else:
+        is_failure = bool(error_traceback)
+
+    if not is_failure or page is None:
+        return None
+
+    collector = getattr(page, "_webai_telemetry", None)
+    if not isinstance(collector, PageTelemetryCollector):
+        return None
+    return collector.to_payload()

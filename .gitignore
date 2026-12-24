@@ -170,3 +170,7 @@ cython_debug/
 # PyPI configuration file
 .pypirc
 .aider*
+
+# Graphify Output
+graphify-out/
+*.graphify

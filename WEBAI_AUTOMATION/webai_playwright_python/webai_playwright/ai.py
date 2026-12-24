@@ -494,6 +494,53 @@ async def _dispatch_command(page: Page, command: Dict[str, Any]) -> Any:
         return await pw.extract_table(active_page, target)
 
     # ================================================
+    # Native Browser Actions (hover, handle_dialog, file_upload)
+    # ================================================
+    if name in ("hover", "hoverTarget"):
+        target = args.get("target") if isinstance(args, dict) and "target" in args else None
+        if target is None:
+            target = args.get("locators") or args.get("selector") or command.get("target")
+        timeout_ms = int(args.get("timeoutMs", args.get("timeout_ms", pw.DEFAULT_ACTION_TIMEOUT_MS)))
+        return await pw.hover_target(active_page, target, timeout_ms=timeout_ms)
+
+    if name == "hoverByText":
+        timeout_ms = int(args.get("timeoutMs", args.get("timeout_ms", pw.DEFAULT_ACTION_TIMEOUT_MS)))
+        return await pw.hover_by_text(
+            active_page,
+            args.get("text", "") or "",
+            bool(args.get("exact", False)),
+            timeout_ms=timeout_ms,
+        )
+
+    if name in ("handle_dialog", "handleDialog"):
+        timeout_ms = int(args.get("timeoutMs", args.get("timeout_ms", pw.DEFAULT_ACTION_TIMEOUT_MS)))
+        prompt_text = args.get("promptText", args.get("prompt_text"))
+        wait_for_dialog = bool(args.get("waitForDialog", args.get("wait_for_dialog", False)))
+        return await pw.handle_dialog(
+            active_page,
+            action=str(args.get("action", "accept") or "accept"),
+            prompt_text=prompt_text,
+            timeout_ms=timeout_ms,
+            wait_for_dialog=wait_for_dialog,
+        )
+
+    if name in ("file_upload", "fileUpload"):
+        target = args.get("target") if isinstance(args, dict) and "target" in args else None
+        if target is None:
+            target = args.get("locators") or args.get("selector") or command.get("target")
+        file_paths = args.get(
+            "filePaths",
+            args.get("file_paths", args.get("files", args.get("file_path", args.get("path", [])))),
+        )
+        timeout_ms = int(args.get("timeoutMs", args.get("timeout_ms", pw.DEFAULT_ACTION_TIMEOUT_MS)))
+        return await pw.file_upload(
+            active_page,
+            target=target,
+            file_paths=file_paths,
+            timeout_ms=timeout_ms,
+        )
+
+    # ================================================
 
 
     raise ClientError(f"Unsupported command: {name}")

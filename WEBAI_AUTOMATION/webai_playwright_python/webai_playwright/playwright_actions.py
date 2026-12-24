@@ -7,16 +7,29 @@ Playwright interactions on the actual browser page, handling waiting and targeti
 """
 from __future__ import annotations
 
+import asyncio
 import base64
 import json
-import asyncio
-from typing import Any, Dict, Union, List, Optional
+import os
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence, Union
 
-from playwright.async_api import Page, Frame, ElementHandle, Locator
+from playwright.async_api import (
+    Dialog,
+    ElementHandle,
+    Error as PlaywrightError,
+    FileChooser,
+    Frame,
+    Locator,
+    Page,
+    TimeoutError as PlaywrightTimeoutError,
+)
 
 from . import cdp
 
 from .fallback_helpers import (
+    LOCATOR_PRIORITY,
+    _create_locator_obj,
     type_with_fallback,
     click_with_fallback,
     validate_page,
@@ -109,8 +122,13 @@ async def click_and_input_location(page: Page, x: float, y: float, value: str) -
     return True
 
 
-async def hover(page: Page, selector: str) -> bool:
-    await page.locator(selector).hover()
+async def hover(page: Page, selector: str, timeout_ms: int = DEFAULT_ACTION_TIMEOUT_MS) -> bool:
+    """Hover over an element matching a Playwright selector string."""
+    clean_selector = (selector or "").strip()
+    if not clean_selector:
+        raise ValueError("hover requires a non-empty selector.")
+    await page.locator(clean_selector).hover(timeout=timeout_ms)
+    await _post_action_wait(page, settle_ms=150)
     return True
 
 
@@ -464,6 +482,291 @@ async def press_key(page: Page, key: str) -> bool:
     await page.keyboard.press(key)
     await _post_action_wait(page, settle_ms=150)
     return True
+
+
+_ARMED_DIALOG_HANDLER_ATTR = "_webai_dialog_handler"
+
+
+def _iter_target_locators_sync_dict(page: Page, target: Dict[str, Any]) -> Locator:
+    """Resolve a semantic target dictionary (`{"by": ...}`) into a Playwright Locator."""
+    by = (target.get("by") or "").strip().lower()
+    exact = bool(target.get("exact", False))
+
+    if by == "label":
+        return page.get_by_label(target.get("label") or target.get("value", ""), exact=exact)
+    if by == "placeholder":
+        return page.get_by_placeholder(target.get("placeholder") or target.get("value", ""), exact=exact)
+    if by == "text":
+        return page.get_by_text(target.get("text") or target.get("value", ""), exact=exact)
+    if by == "role":
+        role = target.get("role", "")
+        name = target.get("name")
+        return page.get_by_role(role, name=name, exact=exact)
+    if by in ("test-id", "testid", "test_id"):
+        val = target.get("value") or target.get("test_id") or target.get("testId") or ""
+        return page.get_by_test_id(val)
+    if by == "id":
+        val = target.get("id") or target.get("value") or ""
+        return page.locator(f"#{val}")
+    if by == "name":
+        val = target.get("name") or target.get("value") or ""
+        return page.locator(f"[name='{val}']")
+    if by in ("aria-label", "aria_label"):
+        val = target.get("aria_label") or target.get("value") or ""
+        return page.locator(f"[aria-label='{val}']")
+    if by in ("css", "selector"):
+        val = target.get("css") or target.get("selector") or target.get("value") or ""
+        return page.locator(val)
+    if by == "xpath":
+        val = target.get("xpath") or target.get("value") or ""
+        return page.locator(f"xpath={val}")
+
+    raise ValueError(f"Unsupported locator strategy in target: {by!r}")
+
+
+async def _iter_target_locators(
+    page: Page,
+    target: Union[str, Dict[str, Any], List[Dict[str, Any]]],
+) -> List[Locator]:
+    """Resolve a selector string, semantic target dict, or prioritized locator list into Playwright Locators."""
+    if isinstance(target, str):
+        clean_selector = target.strip()
+        if not clean_selector:
+            raise ValueError("Target selector string must not be empty.")
+        return [page.locator(clean_selector)]
+
+    if isinstance(target, dict):
+        if "by" in target:
+            return [_iter_target_locators_sync_dict(page, target)]
+        if "type" in target and "value" in target:
+            loc_obj = await _create_locator_obj(page, target)
+            if loc_obj is None:
+                raise ValueError(f"Unsupported locator entry: {target!r}")
+            return [loc_obj]
+        selector_val = target.get("selector") or target.get("css")
+        if isinstance(selector_val, str) and selector_val.strip():
+            return [page.locator(selector_val.strip())]
+        raise ValueError(f"Invalid target dictionary: {target!r}")
+
+    if isinstance(target, list):
+        sorted_locs = sorted(
+            (loc for loc in target if isinstance(loc, dict)),
+            key=lambda item: LOCATOR_PRIORITY.get(item.get("type"), 99),
+        )
+        resolved: List[Locator] = []
+        for loc_dict in sorted_locs:
+            loc_obj = await _create_locator_obj(page, loc_dict)
+            if loc_obj is not None:
+                resolved.append(loc_obj)
+        if not resolved:
+            raise ValueError(f"No valid locators found in target list: {target!r}")
+        return resolved
+
+    raise ValueError(f"Unsupported target type: {type(target).__name__}")
+
+
+async def hover_by_text(
+    page: Page,
+    text: str,
+    exact: bool = False,
+    timeout_ms: int = DEFAULT_ACTION_TIMEOUT_MS,
+) -> bool:
+    """Hover over the first element matching the given visible text."""
+    clean_text = (text or "").strip()
+    if not clean_text:
+        raise ValueError("hover_by_text requires non-empty text.")
+    await page.get_by_text(clean_text, exact=exact).first.hover(timeout=timeout_ms)
+    await _post_action_wait(page, settle_ms=150)
+    return True
+
+
+async def hover_target(
+    page: Page,
+    target: Union[str, Dict[str, Any], List[Dict[str, Any]]],
+    timeout_ms: int = DEFAULT_ACTION_TIMEOUT_MS,
+) -> bool:
+    """Hover over a target resolved from a CSS selector, semantic target dict, or 13-tier locator list."""
+    locators = await _iter_target_locators(page, target)
+    last_exc: Optional[Exception] = None
+    for locator in locators:
+        try:
+            await locator.first.hover(timeout=timeout_ms)
+            await _post_action_wait(page, settle_ms=150)
+            return True
+        except (PlaywrightTimeoutError, PlaywrightError, RuntimeError) as exc:
+            last_exc = exc
+            continue
+    if last_exc is not None:
+        raise last_exc
+    return False
+
+
+def _validate_upload_paths(
+    file_paths: Union[str, Sequence[str]],
+    allowed_roots: Optional[Sequence[Union[str, Path]]] = None,
+) -> List[str]:
+    """Validate upload file paths, optionally enforcing allowed root directories."""
+    if isinstance(file_paths, str):
+        raw_list: List[str] = [file_paths]
+    elif isinstance(file_paths, Sequence):
+        raw_list = [str(p) for p in file_paths]
+    else:
+        raise ValueError(f"file_paths must be a path string or sequence of paths, got {type(file_paths).__name__}")
+
+    if not raw_list:
+        raise ValueError("file_paths must contain at least one file path.")
+
+    roots_to_check: List[Path] = []
+    if allowed_roots:
+        roots_to_check = [Path(r).expanduser().resolve(strict=False) for r in allowed_roots]
+    else:
+        env_root = (os.getenv("WEBAI_UPLOAD_ROOT") or "").strip()
+        if env_root:
+            roots_to_check = [Path(env_root).expanduser().resolve(strict=False)]
+
+    validated: List[str] = []
+    for raw_path in raw_list:
+        cleaned = raw_path.strip()
+        if not cleaned or "\x00" in cleaned:
+            raise ValueError(f"Invalid upload file path: {raw_path!r}")
+
+        resolved = Path(cleaned).expanduser().resolve(strict=False)
+        if roots_to_check and not any(resolved.is_relative_to(root) for root in roots_to_check):
+            raise PermissionError(f"Upload path '{resolved}' is outside allowed upload directories.")
+        if not resolved.exists():
+            raise FileNotFoundError(f"Upload file not found: '{resolved}'")
+        if not resolved.is_file():
+            raise ValueError(f"Upload path is not a regular file: '{resolved}'")
+        validated.append(str(resolved))
+
+    return validated
+
+
+async def file_upload(
+    page: Page,
+    target: Union[str, Dict[str, Any], List[Dict[str, Any]]],
+    file_paths: Union[str, Sequence[str]],
+    timeout_ms: int = DEFAULT_ACTION_TIMEOUT_MS,
+    allowed_roots: Optional[Sequence[Union[str, Path]]] = None,
+) -> Dict[str, Any]:
+    """Upload one or more validated files via `locator.set_input_files` with `file_chooser` fallback."""
+    validated_paths = _validate_upload_paths(file_paths, allowed_roots=allowed_roots)
+    locators = await _iter_target_locators(page, target)
+
+    last_exc: Optional[Exception] = None
+    for locator in locators:
+        try:
+            await locator.first.set_input_files(validated_paths, timeout=timeout_ms)
+            await _post_action_wait(page, settle_ms=200)
+            return {
+                "success": True,
+                "method": "set_input_files",
+                "files": validated_paths,
+            }
+        except (PlaywrightTimeoutError, TimeoutError) as exc:
+            last_exc = exc
+            continue
+        except (PlaywrightError, RuntimeError, TypeError, ValueError) as exc:
+            # Non-file-input triggers (e.g., styled upload buttons) require native file_chooser interception.
+            last_exc = exc
+            try:
+                async with page.expect_file_chooser(timeout=timeout_ms) as fc_info:
+                    await locator.first.click(timeout=timeout_ms)
+                file_chooser: FileChooser = await fc_info.value
+                await file_chooser.set_files(validated_paths)
+                await _post_action_wait(page, settle_ms=200)
+                return {
+                    "success": True,
+                    "method": "file_chooser",
+                    "files": validated_paths,
+                }
+            except (PlaywrightTimeoutError, PlaywrightError, TimeoutError, RuntimeError, ValueError) as fc_exc:
+                last_exc = fc_exc
+                continue
+
+    if last_exc is not None:
+        raise last_exc
+    raise RuntimeError("Failed to upload files: no matching upload locator succeeded.")
+
+
+async def handle_dialog(
+    page: Page,
+    action: str = "accept",
+    prompt_text: Optional[str] = None,
+    timeout_ms: int = DEFAULT_ACTION_TIMEOUT_MS,
+    wait_for_dialog: bool = False,
+) -> Dict[str, Any]:
+    """Safely arm or await a one-shot Playwright `dialog` listener without leaking handlers."""
+    clean_action = (action or "").strip().lower()
+    if clean_action not in {"accept", "dismiss"}:
+        raise ValueError(f"Invalid dialog action: {action!r}. Expected 'accept' or 'dismiss'.")
+
+    if not hasattr(page, "on") or not hasattr(page, "remove_listener"):
+        raise TypeError("Page object must support 'on' and 'remove_listener' for dialog handling.")
+
+    prev_handler = getattr(page, _ARMED_DIALOG_HANDLER_ATTR, None)
+    if prev_handler is not None:
+        try:
+            page.remove_listener("dialog", prev_handler)
+        except (AttributeError, RuntimeError, TypeError):
+            pass
+        setattr(page, _ARMED_DIALOG_HANDLER_ATTR, None)
+
+    loop = asyncio.get_running_loop()
+    dialog_future: asyncio.Future[Dict[str, Any]] = loop.create_future()
+
+    async def _on_dialog(dialog: Dialog) -> None:
+        try:
+            page.remove_listener("dialog", _on_dialog)
+        except (AttributeError, RuntimeError, TypeError):
+            pass
+        if getattr(page, _ARMED_DIALOG_HANDLER_ATTR, None) is _on_dialog:
+            setattr(page, _ARMED_DIALOG_HANDLER_ATTR, None)
+
+        try:
+            dialog_type = str(getattr(dialog, "type", "") or "")
+            dialog_message = str(getattr(dialog, "message", "") or "")
+            if clean_action == "accept":
+                if prompt_text is not None:
+                    await dialog.accept(prompt_text)
+                else:
+                    await dialog.accept()
+            else:
+                await dialog.dismiss()
+
+            payload: Dict[str, Any] = {
+                "handled": True,
+                "action": clean_action,
+                "dialog_type": dialog_type,
+                "message": dialog_message,
+            }
+            if not dialog_future.done():
+                dialog_future.set_result(payload)
+        except (PlaywrightError, PlaywrightTimeoutError, RuntimeError, ValueError, TypeError) as exc:
+            if not dialog_future.done():
+                dialog_future.set_exception(exc)
+
+    setattr(page, _ARMED_DIALOG_HANDLER_ATTR, _on_dialog)
+    page.on("dialog", _on_dialog)
+
+    if not wait_for_dialog:
+        return {
+            "armed": True,
+            "action": clean_action,
+            "prompt_text": prompt_text,
+        }
+
+    try:
+        return await asyncio.wait_for(dialog_future, timeout=max(0.001, timeout_ms / 1000.0))
+    except (asyncio.TimeoutError, TimeoutError) as exc:
+        raise TimeoutError(f"Timed out after {timeout_ms}ms waiting for browser dialog.") from exc
+    finally:
+        try:
+            page.remove_listener("dialog", _on_dialog)
+        except (AttributeError, RuntimeError, TypeError):
+            pass
+        if getattr(page, _ARMED_DIALOG_HANDLER_ATTR, None) is _on_dialog:
+            setattr(page, _ARMED_DIALOG_HANDLER_ATTR, None)
 
 
 async def select_smart(page: Page, target: Dict[str, Any], option_text: str) -> bool:
