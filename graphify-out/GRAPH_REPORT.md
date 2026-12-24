@@ -1,16 +1,16 @@
 # Graph Report - AILearn  (2026-12-24)
 
 ## Corpus Check
-- 817 files · ~1,770,906 words
+- 821 files · ~1,771,836 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 8532 nodes · 13602 edges · 670 communities (595 shown, 75 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 338 edges (avg confidence: 0.58)
+- 8544 nodes · 13616 edges · 683 communities (602 shown, 81 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 336 edges (avg confidence: 0.58)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `623f2685`
+- Built from commit: `c9ddfb00`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -553,15 +553,28 @@
 - validateIncrementalSymbols
 - .spawn
 - download_run_export
+- validateIncrementalSymbols
+- config.py
 - nodeName
 - status
+- test_dash_synthesize.py
+- TestAuthEnforcement
 - Previous Session (2026-09-09)
+- worker_hub.py
+- test_dynamic_popup_handling.py
 - Decision 17: Action Deduplication Circuit Breaker & Proactive HITL Escalation
 - Decision 24: Simultaneous Voice + Multi-Action HITL Recording, MSSQL HITL Learned Memory Store & Voice+DOM Self-Healing
 - deploy_gcp_cloudrun copy.sh
 - Decision 35: Export Metadata Reconciliation & Null `execution_id` Finalization UX
 - Decision 36: Remote Worker Recording Policy & Missing-Video Diagnostics
 - TaskComplete
+- stream_run_mjpeg
+- TestAiBridgeTunnel
+- extracted_data_59d0f164.md
+- _probe_tcp
+- require_role
+- Any
+- Exception
 
 ## God Nodes (most connected - your core abstractions)
 1. `TreeSitterNode` - 196 edges
@@ -590,7 +603,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (670 total, 75 thin omitted)
+## Communities (683 total, 81 thin omitted)
 
 ### Community 0 - "Recent Work Completed"
 Cohesion: 0.10
@@ -605,8 +618,8 @@ Cohesion: 0.08
 Nodes (26): TDVC Test Harness for AudioCapturePlugin & WebRecorder Synchronization. Verifies, test_audio_plugin_synchronization(), main(), Phase 1 Test Suite: test_event_bus_core.py  Tests the WebRecorder Event Bus pub/, Tests that WebRecorder correctly broadcasts click and type events     with full, Tests that if a subscriber plugin raises an exception during execution,     the, Tests that DataExtractionPlugin subscribes to extract channel and safely handles, test_data_extraction_plugin_subscription() (+18 more)
 
 ### Community 3 - "Immediate Next Steps (If User Requests)"
-Cohesion: 0.10
-Nodes (24): main(), test_click_with_fallback_semantic_guard(), TDVC Test Suite: Verifying Structural CSS Demotion (:nth-child / :nth-of-type) i, DOM Scenario:     - Container with 3 children:       1. Header       2. <div cla, test_structural_css_demoted_behind_semantic_text(), click_with_fallback(), _create_locator_obj(), drag_and_drop_with_fallback() (+16 more)
+Cohesion: 0.09
+Nodes (26): main(), test_click_with_fallback_semantic_guard(), TDVC Test Suite: Verifying Structural CSS Demotion (:nth-child / :nth-of-type) i, DOM Scenario:     - Container with 3 children:       1. Header       2. <div cla, test_structural_css_demoted_behind_semantic_text(), Verify drag_and_drop_with_fallback executes locator drag_to and coordinate fallb, test_drag_and_drop_with_fallback(), click_with_fallback() (+18 more)
 
 ### Community 4 - "Current Session (2026-07-18)"
 Cohesion: 0.18
@@ -617,8 +630,8 @@ Cohesion: 0.07
 Nodes (58): LogBatchCreate, LogEntryCreate, cleanup_old_logs(), create_automation(), create_config(), create_log(), create_log_batch(), create_schedule() (+50 more)
 
 ### Community 8 - "test_cdp_fixes.py"
-Cohesion: 0.07
-Nodes (35): Test suite for Phase 29: Simultaneous Voice + Multi-Action HITL Recording, MSSQ, Test creating and retrieving HITL learned memory via SQLAlchemy Session and CRUD, Test hitl_memory_store.py save and lookup with local JSON fallback., Verify drag_and_drop_with_fallback executes locator drag_to and coordinate fallb, Verify that when SkillExecutor action fails, it looks up learned memory and repl, Verify _normalize_history_step preserves multi-actions (drag_and_drop, scroll_pa, Verify that a second HITL intervention on the same page/context resolves cleanly, Verify that hitl_memory_store can be imported and executed from AI server contex (+27 more)
+Cohesion: 0.09
+Nodes (23): Verify _normalize_history_step retains extract_text and extract_table action sem, test_normalize_history_step_extraction(), Test suite for Phase 29: Simultaneous Voice + Multi-Action HITL Recording, MSSQ, Test creating and retrieving HITL learned memory via SQLAlchemy Session and CRUD, Test hitl_memory_store.py save and lookup with local JSON fallback., Verify _normalize_history_step preserves multi-actions (drag_and_drop, scroll_pa, Verify that a second HITL intervention on the same page/context resolves cleanly, Verify that _prune_dom_snapshot extracts readable text from tables, lists, and h (+15 more)
 
 ### Community 9 - "fallback_helpers.py"
 Cohesion: 0.08
@@ -677,24 +690,24 @@ Cohesion: 0.06
 Nodes (32): 1. Install ODBC Driver 17 for SQL Server, 2. Create Database, 3. Install Python Dependencies, 4. Initialize Database Tables, 5. Pull Ollama Model, Additional (for data extraction features), AI Server (optional env vars, with defaults), Dashboard Server (optional env vars, with defaults) (+24 more)
 
 ### Community 25 - "PlaybackProcessManager"
-Cohesion: 0.12
-Nodes (14): Popen, build_service_environments(), main(), Cloud Run Multi-Service Entrypoint for WebAI Local Server & Dashboard.  Launches, Build isolated environment dictionaries for the AI WebSocket Brain and Dashboard, Gracefully stop a child subprocess with SIGTERM, escalating to kill on timeout., Start AI Brain in background and Dashboard server in foreground with signal forw, _terminate_process() (+6 more)
+Cohesion: 0.27
+Nodes (8): Popen, build_service_environments(), main(), Cloud Run Multi-Service Entrypoint for WebAI Local Server & Dashboard.  Launches, Build isolated environment dictionaries for the AI WebSocket Brain and Dashboard, Gracefully stop a child subprocess with SIGTERM, escalating to kill on timeout., Start AI Brain in background and Dashboard server in foreground with signal forw, _terminate_process()
 
 ### Community 26 - "Any"
-Cohesion: 0.03
-Nodes (131): Request, Response, StreamingResponse, UploadFile, Tests for decoupled skill synthesis execution.  Validates that: 1. dash_synthesi, Verify that synthesize_automation_skill spawns dash_synthesize.py with the corre, Verify that CalledProcessError from subprocess.run is mapped to HTTPException(50, test_synthesize_endpoint_handles_called_process_error() (+123 more)
+Cohesion: 0.04
+Nodes (115): Request, Response, UploadFile, _buffer_log(), _client_ip_from_request(), create_schedule_proxy(), dashboard_health(), _decode_jwt_claims() (+107 more)
 
 ### Community 27 - "run_automation_endpoint"
-Cohesion: 0.08
-Nodes (23): AutonomousTaskRequest, LoginPayload, BaseModel, Lightweight in-memory sliding-window rate limiter keyed by (bucket, client_ip)., Clear all tracked rate-limit buckets (used by automated tests)., Credentials forwarded to the API server's /auth/login endpoint., Corporate LDAP / SSO credentials forwarded to Supabase Auth., Registration details forwarded to the API server's /auth/register endpoint. (+15 more)
+Cohesion: 0.40
+Nodes (3): Lightweight in-memory sliding-window rate limiter keyed by (bucket, client_ip)., Clear all tracked rate-limit buckets (used by automated tests)., _SlidingWindowRateLimiter
 
 ### Community 28 - "dashboard_server.py"
-Cohesion: 0.09
-Nodes (20): _FakeBlob, _FakeBucket, _FakeGCSClient, Any, MonkeyPatch, Path, Phase 3 TDVC Test Suite: Stateless StorageAdapter (local + GCS), Unified VisionL, StorageAdapter in gcs mode uploads, downloads, lists, and deletes blobs in the t (+12 more)
+Cohesion: 0.10
+Nodes (17): _FakeBlob, _FakeBucket, _FakeGCSClient, Any, Path, Phase 3 TDVC Test Suite: Stateless StorageAdapter (local + GCS), Unified VisionL, StorageAdapter in gcs mode uploads, downloads, lists, and deletes blobs in the t, In-memory stand-in for google.cloud.storage.Blob. (+9 more)
 
 ### Community 29 - "MonkeyPatch"
 Cohesion: 0.04
-Nodes (48): _api_server_online(), FakeResponse, Any, MonkeyPatch, QA suite for the WebAI Dashboard Server (webai_dashboard).  Covers two layers:, TDVC suite for GCS export artifact persistence and dashboard download endpoint., TDVC suite for collision-free run IDs, live GCS isolation, and /api/runs hydrati, X-API-Key header enforcement on protected endpoints. (+40 more)
+Nodes (41): _api_server_online(), FakeResponse, Any, MonkeyPatch, QA suite for the WebAI Dashboard Server (webai_dashboard).  Covers two layers:, TDVC suite for GCS export artifact persistence and dashboard download endpoint., TDVC suite for collision-free run IDs, live GCS isolation, and /api/runs hydrati, TDVC suite for persisted run logs, sibling cwd exports, start_url trim, and outp (+33 more)
 
 ### Community 30 - "test_dashboard_enhancements.py"
 Cohesion: 0.23
@@ -706,7 +719,7 @@ Nodes (11): bare_tcp_probe(), garbage_probe(), http_get_probe(), main(), E2E ver
 
 ### Community 32 - ".json"
 Cohesion: 0.07
-Nodes (30): _arrayLikeToArray(), augment(), buildAstral(), cacheAstral(), cacheInvertedBmp(), charCode(), clipDuplicates(), copyRegex() (+22 more)
+Nodes (29): _arrayLikeToArray(), augment(), buildAstral(), cacheAstral(), cacheInvertedBmp(), charCode(), clipDuplicates(), copyRegex() (+21 more)
 
 ### Community 33 - "Implementation Plan — WebAI Front-End Automation Dashboard"
 Cohesion: 0.18
@@ -729,8 +742,8 @@ Cohesion: 0.14
 Nodes (14): TDVC Test Suite for Phase 6: Semantic Intent Router & Agentic Handoff Engine (Ru, test_intent_routing_and_variable_extraction(), test_no_matching_skill_fallback(), IntentRouter, load_local_skills(), Any, Semantic Intent Router & Agentic Handoff Module for WebAI Local AI Server.  Anal, Extracts and binds JSON classification output from Ollama to full skill dict. (+6 more)
 
 ### Community 38 - "validate_steps_payload"
-Cohesion: 0.11
-Nodes (3): TODO: JSON Schema files have no unique extension — *.schema.json files will matc, TODO: Kubernetes manifests are YAML files with no unique extension or filename., LanguageConfig
+Cohesion: 0.06
+Nodes (15): builtinLanguageConfigs, TODO: JSON Schema files have no unique extension — *.schema.json files will matc, TODO: Kubernetes manifests are YAML files with no unique extension or filename., FrameworkRegistry, builtinFrameworkConfigs, LanguageRegistry, FilePatternConfig, FilePatternConfigSchema (+7 more)
 
 ### Community 39 - "Decision Log — WebAI Platform"
 Cohesion: 0.09
@@ -806,7 +819,7 @@ Nodes (60): ElementHandle, Locator, ScrollType, _dispatch_command(), Internal di
 
 ### Community 57 - "TestAuthEnforcement"
 Cohesion: 0.06
-Nodes (27): EnvParser, registerAllParsers(), findTopLevelJsonKeys(), JSONConfigParser, stripJsoncSyntax(), MakefileParser, MarkdownParser, ShellParser (+19 more)
+Nodes (29): EnvParser, registerAllParsers(), findTopLevelJsonKeys(), JSONConfigParser, stripJsoncSyntax(), MakefileParser, MarkdownParser, ShellParser (+21 more)
 
 ### Community 58 - "Decision 18: Probe-Tolerant WebSocket Server (process_request + logging filter)"
 Cohesion: 0.40
@@ -833,16 +846,16 @@ Cohesion: 0.10
 Nodes (3): AllowClear(), InputData(), MaximumSelectionLength()
 
 ### Community 65 - "HITLPlugin"
-Cohesion: 0.14
-Nodes (16): _default_gcs_client(), Any, datetime, Path, Load and parse JSON data from the configured backend.          Args:, Persist raw bytes to the configured backend.          Args:             relat, Load raw bytes from the configured backend.          Args:             relati, List relative object keys paired with their UTC modification timestamps. (+8 more)
+Cohesion: 0.09
+Nodes (23): Edge Patterns, JSON Language Prompt Snippet, Key Concepts, Notable File Patterns, Summary Style, Playback subprocess lifecycle manager for the WebAI dashboard server.  The das, _default_gcs_client(), Any (+15 more)
 
 ### Community 66 - "Step"
 Cohesion: 0.08
 Nodes (23): TDVC Test Harness for SkillSynthesizer. Verifies Ollama synthesis, JSON parsing,, test_skill_synthesis(), fetch_automation(), main(), Any, CLI script to synthesize an AI Skill recipe from database automation steps.  Thi, Fetch an automation record and its recorded steps from the API server.      Args, Parse arguments, retrieve automation steps, synthesize the skill, and save it. (+15 more)
 
 ### Community 67 - "handle_client"
-Cohesion: 0.06
-Nodes (52): run_e2e_test(), test_build_spatial_prompt(), _attach_extracted_artifacts(), _build_spatial_prompt(), build_subgoal_prompt(), cache_get_plan(), _cache_key(), cache_put_plan() (+44 more)
+Cohesion: 0.08
+Nodes (41): Any, run_e2e_test(), _attach_extracted_artifacts(), build_subgoal_prompt(), cache_get_plan(), _cache_key(), cache_put_plan(), _compact_context() (+33 more)
 
 ### Community 68 - "ai.py"
 Cohesion: 0.17
@@ -857,8 +870,8 @@ Cohesion: 0.06
 Nodes (44): FakeResponse, _make_fake_jwt(), Any, MonkeyPatch, Path, Phase 2 TDVC Test Suite: Corporate LDAP / SSO Auth (Supabase Auth), Role-Based, Missing role metadata defaults to OPERATOR; invalid Supabase login returns upstr, OPERATOR role gets 403 on delete, settings update, synthesize, and import, but c (+36 more)
 
 ### Community 71 - "_compact_context"
-Cohesion: 0.50
-Nodes (3): LogRecord, _EmptyProbeNoiseFilter, Downgrade 'opening handshake failed' tracebacks caused by bare TCP probes.
+Cohesion: 0.25
+Nodes (7): LogRecord, _EmptyProbeNoiseFilter, _http_health_response(), main(), Downgrade 'opening handshake failed' tracebacks caused by bare TCP probes., Answer plain HTTP requests cleanly instead of failing the WS handshake.      R, Entrypoint for the Local WebAI Server.          Starts a WebSocket server that
 
 ### Community 72 - "AudioCapturePlugin"
 Cohesion: 0.18
@@ -869,8 +882,8 @@ Cohesion: 0.10
 Nodes (23): TDVC Test Suite for Phase 15: Kimi K3 Provider Integration.  Covers: 1. Provider, llm_plan_chat routes to kimi_chat when LLM_PROVIDER is 'kimi_k3', else to ollama, When a recorded step has locators, guided execution must NEVER invoke LLM (Ollam, Text-only message should produce a clean user message., Multimodal message must include OpenAI-compatible text and image_url blocks., Reasoning content and tool calls must be preserved in assistant envelopes for mu, kimi_chat must call OpenAI-compatible /chat/completions via httpx.AsyncClient an, test_format_vision_message_text_only() (+15 more)
 
 ### Community 74 - "test_phase8_autonomous_handoff.py"
-Cohesion: 0.16
-Nodes (11): TestHermesFeatures, Verify that _prune_dom_snapshot extracts readable text from tables, lists, and h, Verify that _prune_dom_snapshot strips header, nav, and footer mega-menus     s, test_informational_and_post_hitl_includes_pruned_dom_text(), test_prune_dom_snapshot_strips_header_nav_and_preserves_tables(), _extract_json_array(), _prune_dom_snapshot(), Strict parser: expects a JSON array; extracts first [...] if extra text exists. (+3 more)
+Cohesion: 0.31
+Nodes (5): TestHermesFeatures, _extract_json_array(), Strict parser: expects a JSON array; extracts first [...] if extra text exists., Sends an HTTP request to webai_api_server to persist a newly self-healed     st, _writeback_healed_step()
 
 ### Community 75 - "test_run_hybrid.py"
 Cohesion: 0.53
@@ -886,7 +899,7 @@ Nodes (7): action_listener_loop(), load_local_skills(), main(), Any, End-to-End 
 
 ### Community 78 - "test_circuit_breaker_anti_loop.py"
 Cohesion: 0.09
-Nodes (28): Any, Verify circuit breaker resets repeat_action_count when URL changes., Verify circuit breaker resets repeat_action_count when action signature changes., Verify that an early done action with summary is accepted for informational quer, Simulates the circuit breaker logic implemented in handle_client loop.     Retur, Verify BASE_PROMPT includes read-first, dropdown toggle, and anti-loop directive, Verify informational queries ('check', 'find out', 'what is') are inferred corre, Verify normalize_task injects read-first, anti-loop, and dropdown requirements. (+20 more)
+Nodes (29): Any, Verify circuit breaker resets repeat_action_count when URL changes., Verify circuit breaker resets repeat_action_count when action signature changes., Verify that an early done action with summary is accepted for informational quer, Simulates the circuit breaker logic implemented in handle_client loop.     Retur, Verify BASE_PROMPT includes read-first, dropdown toggle, and anti-loop directive, Verify informational queries ('check', 'find out', 'what is') are inferred corre, Verify normalize_task injects read-first, anti-loop, and dropdown requirements. (+21 more)
 
 ### Community 81 - "Any"
 Cohesion: 0.10
@@ -897,8 +910,8 @@ Cohesion: 0.06
 Nodes (34): 1. Health Check, 2. Interactive API Docs, 📖 API Endpoints Overview, **Authentication**, **Automations (CRUD)**, 🔄 Client Integration (Next Step), ❓ Common Questions, **Configs (Variables & Secrets)** (+26 more)
 
 ### Community 83 - "MockPage"
-Cohesion: 0.08
-Nodes (42): addSwiftModuleFile(), applyTsAlias(), __dirname, extractExtraImportSources(), extractKotlinSources(), extractRequireSources(), extractRustModSources(), findNearestConfigDir() (+34 more)
+Cohesion: 0.09
+Nodes (61): addSwiftModuleFile(), applyTsAlias(), buildPackageIndex(), buildResolutionContext(), buildSuffixIndex(), buildSwiftModuleIndex(), comparePaths(), compareScalaPackageMembers() (+53 more)
 
 ### Community 84 - "dashboard_health"
 Cohesion: 0.05
@@ -913,24 +926,24 @@ Cohesion: 0.06
 Nodes (31): 1. Encrypted Credentials, 1. Password Hashing, 2. Encrypted Credentials, 2. Execution History, 3. API Key Authentication, 3. Template System, 4. Scheduled Runs, 4. Variable Substitution (+23 more)
 
 ### Community 88 - "_prune_dom_snapshot"
-Cohesion: 0.10
-Nodes (18): Ae(), B(), Be(), $e(), fe(), Ge(), ht(), Ie() (+10 more)
+Cohesion: 0.09
+Nodes (23): Ae(), B(), Be(), $e(), fe(), Ge(), ht(), Ie() (+15 more)
 
 ### Community 89 - ".json"
 Cohesion: 0.08
 Nodes (15): callDep(), ContainerCSS(), countResults(), DropdownCSS(), handler(), hasProp(), makeNormalize(), makeRelParts() (+7 more)
 
 ### Community 90 - "test_skill_mapping.py"
-Cohesion: 0.17
-Nodes (13): Path, Verify save_synthesized_skill creates slug directory, recorded_steps.json, skill, Verify that saving an updated skill with the same name updates the existing regi, test_save_synthesized_skill_creates_expected_artifacts(), test_save_synthesized_skill_updates_existing_entry(), Any, Path, Find the task prompt file, checking local and parent directories. (+5 more)
+Cohesion: 0.14
+Nodes (15): Path, Verify save_synthesized_skill creates slug directory, recorded_steps.json, skill, Verify action normalization extracts clean, replay-compatible step structures., Verify that saving an updated skill with the same name updates the existing regi, test_normalize_history_step(), test_save_synthesized_skill_creates_expected_artifacts(), test_save_synthesized_skill_updates_existing_entry(), Any (+7 more)
 
 ### Community 91 - "test_run_hybrid.py"
 Cohesion: 0.12
 Nodes (4): MockKeyboard, MockLocator, MockPage, TDVC Test Suite for run_hybrid.py & TaskId Handoff Fix (Rule 7) Verifies: 1. tas
 
 ### Community 92 - "test_unified_13_locators.py"
-Cohesion: 0.14
-Nodes (19): fetch_runtime_settings fetches /settings with a 15s TTL cache and falls back to, test_fetch_runtime_settings_caches_and_falls_back_to_env(), clear_settings_cache(), _env_fallback_settings(), fetch_runtime_settings(), _gemini_vision_chat(), _ollama_vision_chat(), _openai_vision_chat() (+11 more)
+Cohesion: 0.18
+Nodes (15): _env_fallback_settings(), fetch_runtime_settings(), _gemini_vision_chat(), _ollama_vision_chat(), _openai_vision_chat(), Unified Vision LLM Router & Live Runtime Configuration Client.  Fetches dynami, Return raw base64 payload without any ``data:<mime>;base64,`` prefix., Call Google Gemini REST generateContent API with optional inline JPEG screenshot (+7 more)
 
 ### Community 93 - "skill_executor.py"
 Cohesion: 0.15
@@ -941,12 +954,12 @@ Cohesion: 0.08
 Nodes (38): Breadcrumb(), DiffToggle(), bestFileNode(), buildFileTree(), FileEntry, FileExplorer(), normalizeFilePath(), LAYER_PALETTE (+30 more)
 
 ### Community 95 - "skill_synthesizer.py"
-Cohesion: 0.11
-Nodes (13): G(), _arrayLikeToArray(), augment(), cacheInvertedBmp(), charCode(), clipDuplicates(), copyRegex(), _createForOfIteratorHelper() (+5 more)
+Cohesion: 0.10
+Nodes (14): G(), _arrayLikeToArray(), augment(), cacheAstral(), cacheInvertedBmp(), charCode(), clipDuplicates(), copyRegex() (+6 more)
 
 ### Community 96 - "synthesize_automation_skill"
-Cohesion: 0.06
-Nodes (30): CaptureFixture, FakeResponse, FakeStorageAdapter, isolated_env(), Any, MonkeyPatch, Path, TDVC QA Suite for the Distributed Control Plane & Remote Worker Agent architectu (+22 more)
+Cohesion: 0.14
+Nodes (12): FakeResponse, TDVC QA Suite for the Distributed Control Plane & Remote Worker Agent architectu, Worker WebSocket authentication, registration, heartbeats, and GET /api/machines, Dispatching autonomous/guided runs to a specific worker, 409 guards, logs, stop,, Bounded single-slot latest-frame buffer + stream_control viewer toggling., Minimal stand-in for requests.Response., POST /api/runs/{run_id}/artifacts authenticates worker and persists local + GCS., _register_worker_payload() (+4 more)
 
 ### Community 97 - "execute_skill_endpoint"
 Cohesion: 0.11
@@ -1014,7 +1027,7 @@ Nodes (11): ActionTimer, Any, Server-side logging module for the WebAI local Web
 
 ### Community 113 - "TestAuthEnforcement"
 Cohesion: 0.10
-Nodes (36): buildFileAnalysisPrompt(), buildProjectSummaryPrompt(), extractJson(), LLMFileAnalysis, LLMProjectSummary, parseFileAnalysisResponse(), parseProjectSummaryResponse(), VALID_COMPLEXITIES (+28 more)
+Nodes (37): buildFileAnalysisPrompt(), buildProjectSummaryPrompt(), extractJson(), LLMFileAnalysis, LLMProjectSummary, parseFileAnalysisResponse(), parseProjectSummaryResponse(), VALID_COMPLEXITIES (+29 more)
 
 ### Community 115 - ".get"
 Cohesion: 0.13
@@ -1033,20 +1046,20 @@ Cohesion: 0.13
 Nodes (8): ChatMessageAdmin, Meta, UserRegisterForm, ChatMessage, register(), UserCreationForm, User accounts — one row per registered user.      Stores the username, a bcryp, User
 
 ### Community 120 - "find"
-Cohesion: 0.18
-Nodes (17): addCombinator(), assert(), compile(), condense(), createPositionalPseudo(), elementMatcher(), find(), markFunction() (+9 more)
+Cohesion: 0.17
+Nodes (18): addCombinator(), assert(), compile(), condense(), createPositionalPseudo(), elementMatcher(), find(), markFunction() (+10 more)
 
 ### Community 121 - ".on"
 Cohesion: 0.22
 Nodes (3): AttachBody(), CloseOnSelect(), EventRelay()
 
 ### Community 122 - "Decision 16: Read-First System Prompting & Anti-Loop Directives"
-Cohesion: 0.15
-Nodes (9): builtinLanguageConfigs, LanguageRegistry, FilePatternConfig, FilePatternConfigSchema, FrameworkConfigSchema, LanguageConfigSchema, StrictLanguageConfigSchema, TreeSitterConfig (+1 more)
+Cohesion: 0.11
+Nodes (12): Supabase worker_machines sync is debounced to at most once every 20s per machine, TestSupabaseHeartbeatDebounce, Update worker telemetry and refresh last_heartbeat timestamp., Mark a worker offline on WebSocket disconnect.          Returns the active_run, Atomically transition a worker from 'online' -> 'busy' for run_id.          Re, Atomically transition a worker from 'busy' -> 'online' after run completion., Overwrite the single-slot JPEG frame buffer for run_id., Read the latest JPEG frame bytes for run_id without popping. (+4 more)
 
 ### Community 123 - "Decision 17: Action Deduplication Circuit Breaker & Proactive HITL Escalation"
-Cohesion: 0.06
-Nodes (29): AbstractEventLoop, Supabase worker_machines sync is debounced to at most once every 20s per machine, TestSupabaseHeartbeatDebounce, Any, Modular Worker Hub for Distributed Remote Worker Orchestration (Rule 9 Isolation, Verify worker credentials against WORKER_API_KEY (or WEBAI_DEFAULT_API_KEY fallb, Register or reconnect a worker and mark it online., Update worker telemetry and refresh last_heartbeat timestamp. (+21 more)
+Cohesion: 0.11
+Nodes (13): AbstractEventLoop, Any, Register or reconnect a worker and mark it online., Return the WorkerConnection for a given machine_id, if registered., Look up the worker currently or previously assigned to run_id., Send a JSON command payload to the specified worker., Increment active MJPEG viewer count for run_id.          Sends {"type": "strea, Decrement active MJPEG viewer count for run_id.          Sends {"type": "strea (+5 more)
 
 ### Community 124 - "Decision 18: Skill Synthesis (Auto-Saving Successful Agentic Workflows)"
 Cohesion: 0.50
@@ -1065,8 +1078,8 @@ Cohesion: 0.24
 Nodes (10): addPopupIndex(), dismissAddRelatedObjectPopup(), dismissChangeRelatedObjectPopup(), dismissDeleteRelatedObjectPopup(), dismissRelatedLookupPopup(), removePopupIndex(), showAdminPopup(), showRelatedObjectLookupPopup() (+2 more)
 
 ### Community 128 - "Animation"
-Cohesion: 0.14
-Nodes (26): main(), Purely autonomous, blank-slate AI browser navigation entry point.  This script, Main execution loop for purely autonomous AI navigation (supports non-interactiv, _load_recorded_steps(), main(), Execute an automation via the Guided Local AI Server.  This script represents, collect_and_persist_exports(), create_recorded_context() (+18 more)
+Cohesion: 0.15
+Nodes (25): main(), Purely autonomous, blank-slate AI browser navigation entry point.  This script, Main execution loop for purely autonomous AI navigation (supports non-interactiv, _load_recorded_steps(), main(), Execute an automation via the Guided Local AI Server.  This script represents, collect_and_persist_exports(), create_recorded_context() (+17 more)
 
 ### Community 129 - "Active Context — WebAI Platform"
 Cohesion: 0.15
@@ -1074,11 +1087,11 @@ Nodes (13): Active Context — WebAI Platform, Active Files (Most Recently Modif
 
 ### Community 130 - "websocket_client.py"
 Cohesion: 0.11
-Nodes (44): node(), classExpression(), declarationKey(), declarationName(), identifier(), literal(), unescaped(), unwrap() (+36 more)
+Nodes (42): classExpression(), declarationKey(), declarationName(), identifier(), literal(), unescaped(), unwrap(), COVERAGE_LANGUAGES (+34 more)
 
 ### Community 132 - "domManip"
-Cohesion: 0.09
-Nodes (14): RunRecord, Thread, Append a remote worker output line stamped with relative elapsed seconds., Finalize remote run status and timestamps., Finalize a remote run, persist captured logs, and finalize API execution asynchr, Look up a tracked run (local or remote) by its dashboard run ID., Terminate an active subprocess cleanly or mark a remote run for cancellation., Return snapshots of all tracked runs (active and finished). (+6 more)
+Cohesion: 0.04
+Nodes (48): RunRecord, Thread, AutonomousTaskRequest, LoginPayload, BaseModel, Credentials forwarded to the API server's /auth/login endpoint., Corporate LDAP / SSO credentials forwarded to Supabase Auth., Registration details forwarded to the API server's /auth/register endpoint. (+40 more)
 
 ### Community 133 - "re"
 Cohesion: 0.13
@@ -1089,8 +1102,8 @@ Cohesion: 0.14
 Nodes (13): TDVC Test Suite for Multi-Skill Library Architecture with Mandatory Safeguards:, Validates run_skill path resolution supports explicit sys.argv[1] or default fal, Validates dependency-free slugification of human-readable skill names into safe, Validates that save_skill creates skills/ directory, saves skills/{slug}.json, a, Validates that sanitize_skill_filename strips directory traversal characters., Validates that skills/*.json takes precedence and mirror synthesized_skill.json, Validates that SkillExecutePayload accepts and validates a filename string., test_run_skill_cli_resolution() (+5 more)
 
 ### Community 135 - "_extract_json_array"
-Cohesion: 0.13
-Nodes (24): _default_ai_host_port(), get_config_value(), _load_config_file(), Any, Configuration Manager for the Playwright Client.  This module handles parsing, Resolve TOKEN / AI_TOKEN dynamically from env or webai.config.json., Redact authentication key query parameters before logging a WebSocket URL., Build WebSocket URL from WEBAI_WS_URL, WEBSOCKET_HOST, or AI_SERVER_HOST/PORT. (+16 more)
+Cohesion: 0.18
+Nodes (16): Redact authentication key query parameters before logging a WebSocket URL., sanitize_ws_url(), close_ws(), get_ws(), _is_ws_closed(), listen(), Any, RuntimeError (+8 more)
 
 ### Community 136 - "actions.js"
 Cohesion: 0.38
@@ -1133,16 +1146,16 @@ Cohesion: 0.43
 Nodes (7): get_query_param(), get_request_path(), handle_client(), jdump(), main(), Any, websockets API differs:     - older: ws.path     - newer: ws.request.path
 
 ### Community 147 - "validate_steps_payload"
-Cohesion: 0.08
-Nodes (29): Unit Tests for Agentic Data Extraction (Decision 21 - TDVC) Tests extract_text, Verify save helpers automatically create non-existent parent directories., Verify TaskDone exception is caught cleanly and not counted as a failure., Verify that extract_text and extract_table are exposed in ALLOWED_ACTIONS and sy, Verify _save_txt_extraction persists text data correctly to disk., Verify _save_excel_extraction creates a valid excel file., Verify _normalize_history_step retains extract_text and extract_table action sem, Verify that in a batched plan [action1, action2], if action1 fails,     the sho (+21 more)
+Cohesion: 0.07
+Nodes (38): Exception, Unit Tests for Agentic Data Extraction (Decision 21 - TDVC) Tests extract_text, Verify save helpers automatically create non-existent parent directories., Verify TaskDone exception is caught cleanly and not counted as a failure., Verify that extract_text and extract_table are exposed in ALLOWED_ACTIONS and sy, Verify _save_txt_extraction persists text data correctly to disk., Verify _save_excel_extraction creates a valid excel file., Verify that in a batched plan [action1, action2], if action1 fails,     the sho (+30 more)
 
 ### Community 148 - "test_skill_synthesis_auto_save.py"
 Cohesion: 0.18
-Nodes (3): FrameworkRegistry, builtinFrameworkConfigs, FrameworkConfig
+Nodes (11): CaptureFixture, isolated_env(), MonkeyPatch, Path, Unit tests for standalone worker/webai_worker.py URL, export, and upload helpers, Rule 7 TDVC tests for non-interactive runner completion and extracted artifact p, Isolate CLIENT_DIR, process_manager, worker_hub, and rate limiters per test., Rule 7 TDVC tests for WebSocket keepalive, graceful close after task-complete, a (+3 more)
 
 ### Community 150 - "nodeName"
-Cohesion: 0.19
-Nodes (11): FileAnalysisMeta, FileMeta, KIND_TO_NODE_TYPE, NonCodeFileAnalysisMeta, NonCodeFileMeta, DockerfileParser, TerraformParser, EndpointInfo (+3 more)
+Cohesion: 0.14
+Nodes (12): FileAnalysisMeta, FileMeta, KIND_TO_NODE_TYPE, NonCodeFileAnalysisMeta, NonCodeFileMeta, DockerfileParser, GraphQLParser, TerraformParser (+4 more)
 
 ### Community 151 - "Server Restart Instructions"
 Cohesion: 0.29
@@ -1154,23 +1167,23 @@ Nodes (6): 1. Record New Automation, 2. Import to Database, 3. Run from Database
 
 ### Community 153 - "extracted_data_5ec6ed83.md"
 Cohesion: 0.33
-Nodes (5): Variable: extracted_value, Variable: extracted_value, Variable: extracted_value, Variable: extracted_value, Variable: extracted_value
+Nodes (5): B.Tech. Programmes (UG), Extracted Course / Data Report, List of UG/PG programmes offered at SASTRA, M.Tech. Programmes (PG), Other UG/PG Programmes
 
 ### Community 154 - "D"
 Cohesion: 0.50
 Nodes (4): Context, Decision 23: Custom Filepaths in Agentic Extraction & TaskDone Control-Flow Handling, Decision, Impact
 
 ### Community 158 - "_send_command_response"
-Cohesion: 0.27
-Nodes (19): buildPackageIndex(), buildResolutionContext(), buildSuffixIndex(), buildSwiftModuleIndex(), comparePaths(), compareScalaPackageMembers(), dirOf(), loadGoModules() (+11 more)
+Cohesion: 0.17
+Nodes (12): buildTourGenerationPrompt(), generateHeuristicTour(), parseTourGenerationResponse(), DS_TYPES, mergeDesignGraph(), manifest, project, ValidationResult (+4 more)
 
 ### Community 160 - "theme.js"
 Cohesion: 0.80
 Nodes (4): cycleTheme(), initTheme(), setTheme(), setupTheme()
 
 ### Community 162 - "config.py"
-Cohesion: 0.29
-Nodes (7): test_rich_snapshot_semantic_matching(), test_semantic_mismatch_raises_error(), Exception, Verifies that expected_context exists within the lowercase string values of the, Raised when pre-click Rich Element Snapshot fails semantic verification against, SemanticVerificationError, verify_semantic_context()
+Cohesion: 0.15
+Nodes (5): FakeStorageAdapter, Any, Rule 7 TDVC tests for run-9763245 export metadata reconciliation and null execut, In-memory GCS StorageAdapter stub for artifact persistence assertions., TestExportReconciliationAndRemoteNullExecutionUX
 
 ### Community 163 - "Quick start scripts for Windows"
 Cohesion: 0.50
@@ -1197,12 +1210,12 @@ Cohesion: 0.17
 Nodes (12): MonkeyPatch, Phase 4 TDVC Test Suite: Cloud Run Containerization, Stateless Entrypoints, Head, deploy_gcp_cloudrun.ps1 and .sh must configure Secret Manager and Cloud Run asia, Root .dockerignore must exclude venvs, caches, graphify-out, .env, wavs, and .gi, webai_api_server/Dockerfile must use python:3.11-slim, install requirements.txt,, webai_local_server/Dockerfile and start_cloud_services.py must launch AI WS (876, webai_playwright_python/Dockerfile must use Playwright Jammy image and scripts m, test_api_server_dockerfile_configuration() (+4 more)
 
 ### Community 299 - "skill_executor.py"
-Cohesion: 0.09
-Nodes (23): Headless E2E Test for SkillExecutor Playwright Execution. Verifies loading synth, test_e2e_skill_playback(), TDVC Test Harness for SemanticVerificationError HITL Interception in SkillExecut, test_semantic_verification_triggers_hitl_and_resumes(), TDVC Test Harness for New Tab Context Switching in SkillExecutor. Tests: 1. Sing, test_new_tab_context_switch(), test_single_tab_invariant(), TDVC Test Harness for Semantic Verification & Conditional Assertions (Decision 1 (+15 more)
+Cohesion: 0.07
+Nodes (32): Headless E2E Test for SkillExecutor Playwright Execution. Verifies loading synth, test_e2e_skill_playback(), TDVC Test Harness for SemanticVerificationError HITL Interception in SkillExecut, test_semantic_verification_triggers_hitl_and_resumes(), TDVC Test Harness for New Tab Context Switching in SkillExecutor. Tests: 1. Sing, test_new_tab_context_switch(), test_single_tab_invariant(), TDVC Test Harness for Semantic Verification & Conditional Assertions (Decision 1 (+24 more)
 
 ### Community 301 - ".transcribe_segments"
-Cohesion: 0.14
-Nodes (9): analysisWithEntry(), analyzeFileFull(), MALFORMED_STRUCTURE_ENTRIES, OPTIONAL_STRUCTURE_ARRAY_FIELDS, REQUIRED_STRUCTURE_ARRAY_FIELDS, VALID_BOUNDARY_ANALYSES, VALID_STRUCTURE_ENTRIES, validAnalysis() (+1 more)
+Cohesion: 0.17
+Nodes (7): analysisWithEntry(), MALFORMED_STRUCTURE_ENTRIES, OPTIONAL_STRUCTURE_ARRAY_FIELDS, REQUIRED_STRUCTURE_ARRAY_FIELDS, VALID_BOUNDARY_ANALYSES, VALID_STRUCTURE_ENTRIES, validAnalysis()
 
 ### Community 302 - "Any"
 Cohesion: 0.26
@@ -1229,8 +1242,8 @@ Cohesion: 0.08
 Nodes (42): Dashboard(), Props, buildFreshnessBanner(), changedFilesSentence(), dirtySummary(), FreshnessBannerContent, GraphEntry, graphLabel() (+34 more)
 
 ### Community 308 - "encryption.py"
-Cohesion: 0.22
-Nodes (7): CppExtractor, extractFuncDeclName(), extractParams(), extractReturnType(), isStatic(), unwrapDeclaratorName(), require
+Cohesion: 0.21
+Nodes (14): Verify that hitl_memory_store can be imported and executed from AI server contex, test_ai_server_imports_hitl_memory_store(), _extract_domain_and_pattern(), _lookup_from_local_file(), lookup_hitl_memory(), Any, Modular Client/Server HITL Learned Memory Store.  Provides persistent saving a, Saves a HITL learned memory record to the central API server (MSSQL)     and mi (+6 more)
 
 ### Community 309 - "Open Questions / Decisions Pending"
 Cohesion: 0.33
@@ -1249,12 +1262,12 @@ Cohesion: 0.50
 Nodes (4): Context, Decision, Decision: Refactoring `recorder.py` to Event Bus & Plugin Isolation, Impact
 
 ### Community 313 - "RuntimeError"
-Cohesion: 0.11
-Nodes (28): TDVC Assertion:     Assert that when Playwright throws a TimeoutError during com, Mock an AI server loop where an injected Playwright TimeoutError is simulated, test_client_handles_playwright_timeout(), test_server_dynamic_popup_retry_on_timeout(), test_action_listener_loop_mock(), main(), Execute an automation derived from a natural language task (Standard Mode).  T, test_execute_command_fallback_single_page() (+20 more)
+Cohesion: 0.13
+Nodes (23): test_action_listener_loop_mock(), main(), Execute an automation derived from a natural language task (Standard Mode).  T, test_execute_command_fallback_single_page(), test_execute_command_uses_active_page_from_context(), ai(), ai_sync(), ClientError (+15 more)
 
 ### Community 314 - "Decision 24: Simultaneous Voice + Multi-Action HITL Recording, MSSQL HITL Learned Memory Store & Voice+DOM Self-Healing"
-Cohesion: 0.08
-Nodes (27): byCategory, byLanguage, bytes, files, filteredByUserIgnore, lines, missingFiles, $ref (+19 more)
+Cohesion: 0.12
+Nodes (20): $ref, $ref, $ref, scanStage, $ref, $ref, $ref, $ref (+12 more)
 
 ### Community 315 - "Decision 26: Multi-Backend Database Layer (Supabase PgBouncer + Legacy MSSQL) & Dynamic `SystemSetting` Runtime Config"
 Cohesion: 0.50
@@ -1293,8 +1306,8 @@ Cohesion: 0.09
 Nodes (26): downloadBlob(), escapeXml(), ExportMenu(), FilterPanel(), ALL_COMPLEXITIES, ALL_EDGE_CATEGORIES, ALL_NODE_TYPES, Complexity (+18 more)
 
 ### Community 327 - "src/types.ts"
-Cohesion: 0.26
-Nodes (9): applyLLMLayers(), buildLayerDetectionPrompt(), detectLayers(), LAYER_PATTERNS, LLMLayerResponse, matchFileToLayer(), parseLayerDetectionResponse(), toLayerId() (+1 more)
+Cohesion: 0.29
+Nodes (8): applyLLMLayers(), buildLayerDetectionPrompt(), detectLayers(), LAYER_PATTERNS, LLMLayerResponse, matchFileToLayer(), parseLayerDetectionResponse(), toLayerId()
 
 ### Community 328 - "Contributing to Understand Anything"
 Cohesion: 0.05
@@ -1305,8 +1318,8 @@ Cohesion: 0.05
 Nodes (40): 1.1 Preset Definitions, 1.2 Glass Effects, 1.3 Scrollbar & Glow Colors, 1.4 Node-Type & Diff Colors, 1.5 Accent Swatches, 1.6 Border & Glass Derivation, 1. Theme Presets & Color System, 2.1 File Structure (+32 more)
 
 ### Community 330 - "findChild"
-Cohesion: 0.12
-Nodes (17): findChild(), collectClassBody(), constructorName(), DartExtractor, extractFunctionName(), extractParamName(), extractParams(), extractReturnType() (+9 more)
+Cohesion: 0.13
+Nodes (11): findChild(), DartExtractor, isExported(), uriText(), extractParams(), extractReturnType(), extractUseName(), lastSegment() (+3 more)
 
 ### Community 331 - "properties"
 Cohesion: 0.05
@@ -1314,7 +1327,7 @@ Nodes (40): $ref, oneOf, $ref, items, maxItems, type, oneOf, $ref (+32 more)
 
 ### Community 332 - "GraphNode"
 Cohesion: 0.12
-Nodes (13): cosineSimilarity(), cosineSimilarityWithQueryMag(), SemanticSearchEngine, SemanticSearchOptions, applyScreenThumbnails(), FUSE_OPTIONS, SearchEngine, SearchOptions (+5 more)
+Nodes (14): cosineSimilarity(), cosineSimilarityWithQueryMag(), SemanticSearchEngine, SemanticSearchOptions, node(), applyScreenThumbnails(), FUSE_OPTIONS, SearchEngine (+6 more)
 
 ### Community 333 - "onlyBuiltDependencies"
 Cohesion: 0.05
@@ -1333,8 +1346,8 @@ Cohesion: 0.10
 Nodes (8): End-to-end tests for batch-<i>-part-<k>.json input handling.      These tests, File-analyzer fuses multiple batches into one output (e.g.,     `batch-fused-8-, A batch file that parses but contributes 0 nodes + 0 edges is how a     silent, The merge script reads/writes under the resolved data dir: `.ua/` for     fresh, TestEmptyBatchGuard, TestMultiPart, TestUaDirResolution, TestUnrecognizedBatchFilename
 
 ### Community 337 - "prepare-incremental.mjs"
-Cohesion: 0.13
-Nodes (32): analyzeInventoryChanges(), atomicWriteJson(), buildCurrentFingerprints(), clearIncrementalScratch(), comparePaths(), contentOnlyFingerprint(), __dirname, GENERATED_ROOTS (+24 more)
+Cohesion: 0.14
+Nodes (29): analyzeInventoryChanges(), atomicWriteJson(), clearIncrementalScratch(), comparePaths(), __dirname, GENERATED_ROOTS, IMPORT_SCRIPT, inventoryFrom() (+21 more)
 
 ### Community 338 - "Token Reduction Design"
 Cohesion: 0.06
@@ -1350,7 +1363,7 @@ Nodes (13): collectClassParameterProperties(), extractAccessModifier(), extractD
 
 ### Community 341 - "schema.ts"
 Cohesion: 0.09
-Nodes (29): autoFixGraph(), buildErrors(), buildInvalidCollectionIssue(), COMPLEXITY_ALIASES, ContainerLabelSchema, DESIGN_EDGE_TYPE_ALIASES, DESIGN_NODE_TYPE_ALIASES, DIRECTION_ALIASES (+21 more)
+Nodes (28): autoFixGraph(), buildErrors(), buildInvalidCollectionIssue(), COMPLEXITY_ALIASES, ContainerLabelSchema, DESIGN_EDGE_TYPE_ALIASES, DESIGN_NODE_TYPE_ALIASES, DIRECTION_ALIASES (+20 more)
 
 ### Community 342 - "$defs"
 Cohesion: 0.10
@@ -1365,12 +1378,12 @@ Cohesion: 0.08
 Nodes (14): _load_module(), MergeEdgeDirectionTests, MergeIntegrationTests, NormalizeDirectionTests, Any, Verify the linker is wired into merge_and_normalize correctly., `direction` canonicalization mirrors the dashboard schema validator., End-to-end: merge_and_normalize persists a canonical `direction`. (+6 more)
 
 ### Community 345 - "figma/index.ts"
-Cohesion: 0.11
-Nodes (23): DesignAnalysis, DS_TYPES, mergeDesignGraph(), mkNode(), parseDocument(), extractTokens(), slug(), STYLE_KIND (+15 more)
+Cohesion: 0.14
+Nodes (17): DesignAnalysis, mkNode(), parseDocument(), extractTokens(), slug(), STYLE_KIND, FigmaApiSource, parseFileKey() (+9 more)
 
 ### Community 346 - "TreeSitterNode"
-Cohesion: 0.17
-Nodes (11): ATTR_METHODS, extractAttrProperties(), extractParams(), getStringContent(), IMPORT_METHODS, RubyExtractor, TreeSitterNode, extractImportSpecifiers() (+3 more)
+Cohesion: 0.13
+Nodes (13): ATTR_METHODS, extractAttrProperties(), extractParams(), getStringContent(), IMPORT_METHODS, RubyExtractor, require, require (+5 more)
 
 ### Community 347 - "finalize-incremental.mjs"
 Cohesion: 0.14
@@ -1465,8 +1478,8 @@ Cohesion: 0.08
 Nodes (25): max, mean, min, p50, p95, distribution, additionalProperties, properties (+17 more)
 
 ### Community 370 - "properties"
-Cohesion: 0.07
-Nodes (29): $ref, $ref, $ref, $ref, $ref, $ref, structureStage, $ref (+21 more)
+Cohesion: 0.06
+Nodes (32): degraded, failed, ok, $ref, $ref, $ref, $ref, $ref (+24 more)
 
 ### Community 371 - "Universal File Type Support — Implementation Plan"
 Cohesion: 0.08
@@ -1517,8 +1530,8 @@ Cohesion: 0.15
 Nodes (21): buildBaseline(), commit(), __dirname, finalizeScript, fingerprintScript, git(), importScript, mergeScript (+13 more)
 
 ### Community 383 - "persistence/index.ts"
-Cohesion: 0.14
-Nodes (26): buildTourGenerationPrompt(), generateHeuristicTour(), parseTourGenerationResponse(), FingerprintStore, DEFAULT_CONFIG, ensureDir(), loadConfig(), loadDomainGraph() (+18 more)
+Cohesion: 0.21
+Nodes (19): DEFAULT_CONFIG, ensureDir(), loadConfig(), loadDomainGraph(), loadFingerprints(), loadGraph(), loadMeta(), resolveUaDir() (+11 more)
 
 ### Community 384 - "dependencies"
 Cohesion: 0.10
@@ -1569,8 +1582,8 @@ Cohesion: 0.14
 Nodes (13): __dirname, expectValidReport(), makeGitSubject(), makeSubject(), onProgress(), REPORT_SCHEMA, reportSchema, rmSync() (+5 more)
 
 ### Community 397 - "compareFileSymbols"
-Cohesion: 0.20
-Nodes (8): compare(), graph(), parse(), classify(), installers, matrix, oldSource, shells
+Cohesion: 0.60
+Nodes (3): compare(), graph(), parse()
 
 ### Community 398 - "Architecture Analyzer"
 Cohesion: 0.10
@@ -1581,16 +1594,16 @@ Cohesion: 0.23
 Nodes (10): collectClassBody(), collectPrimaryConstructorProperties(), extractDeclarationName(), extractParams(), extractPropertyName(), extractReturnType(), extractVisibility(), isExported() (+2 more)
 
 ### Community 400 - "validate-incremental-symbols.mjs"
-Cohesion: 0.19
-Nodes (27): main(), ambiguousOwner(), atomicWriteJson(), classOwners(), compareFileSymbols(), compatibleEvidence(), getCore(), getIntermediateDir() (+19 more)
+Cohesion: 0.16
+Nodes (23): classify(), installers, matrix, oldSource, shells, ambiguousOwner(), classOwners(), compareFileSymbols() (+15 more)
 
 ### Community 401 - "dependencies"
 Cohesion: 0.11
 Nodes (19): d3-force, @dagrejs/dagre, hast-util-to-jsx-runtime, react-dom, dependencies, d3-force, @dagrejs/dagre, graphology (+11 more)
 
 ### Community 402 - "configuration"
-Cohesion: 0.15
-Nodes (13): concurrency, stages, maximum, minimum, type, additionalProperties, properties, required (+5 more)
+Cohesion: 0.12
+Nodes (19): batching, concurrency, imports, scan, stages, structure, maximum, minimum (+11 more)
 
 ### Community 403 - "properties"
 Cohesion: 0.06
@@ -1601,7 +1614,7 @@ Cohesion: 0.24
 Nodes (7): findChildren(), extractParams(), extractReturnType(), extractScopedPath(), isPublic(), RustExtractor, require
 
 ### Community 406 - "JavaExtractor"
-Cohesion: 0.18
+Cohesion: 0.20
 Nodes (7): extractParams(), extractReturnType(), extractScopedIdentifierPath(), hasModifier(), JavaExtractor, lastComponent(), require
 
 ### Community 407 - "compilerOptions"
@@ -1613,7 +1626,7 @@ Cohesion: 0.13
 Nodes (16): args, CONTENT_TYPES, detectLanguage(), DIST_DIR, graphDir, graphFilePathSet(), normalizeGraphPath(), projectRoot (+8 more)
 
 ### Community 409 - "understand-anything-plugin/src/index.ts"
-Cohesion: 0.13
+Cohesion: 0.12
 Nodes (18): buildChatContext(), ChatContext, formatContextForPrompt(), buildDiffContext(), DiffContext, formatDiffAnalysis(), buildExplainContext(), ExplainContext (+10 more)
 
 ### Community 410 - "compilerOptions"
@@ -1625,8 +1638,8 @@ Cohesion: 0.13
 Nodes (15): allScannedFilesBatched, callGraphFailures, duplicateBatchFiles, duplicateStructurePaths, failedBatches, filesSkipped, malformedStructureBatches, missingBatchFiles (+7 more)
 
 ### Community 412 - "warning"
-Cohesion: 0.10
-Nodes (24): batching, count, imports, messages, scan, stage, structure, truncated (+16 more)
+Cohesion: 0.12
+Nodes (18): count, messages, stage, truncated, minimum, type, count, warning (+10 more)
 
 ### Community 413 - "required"
 Cohesion: 0.29
@@ -1709,8 +1722,8 @@ Cohesion: 0.21
 Nodes (11): createIgnoreFilter(), DEFAULT_IGNORE_PATTERNS, IgnoreFilter, detectDirectories(), EXACT_DIR_NAMES, generateStarterIgnoreFile(), isCoveredByDefaults(), parseGitignorePatterns() (+3 more)
 
 ### Community 433 - "extract-structure.mjs"
-Cohesion: 0.15
-Nodes (18): __dirname, main(), pluginRoot, require, analyzeFileWithOutcomes(), buildResult(), hasValidOptionalField(), isFiniteInteger() (+10 more)
+Cohesion: 0.25
+Nodes (12): analyzeFileWithOutcomes(), hasValidOptionalField(), isFiniteInteger(), isLineRange(), isPlainObject(), isValidCallGraph(), isValidEntryArray(), isValidStructuralAnalysis() (+4 more)
 
 ### Community 434 - "merge-subdomain-graphs.py"
 Cohesion: 0.24
@@ -1741,8 +1754,8 @@ Cohesion: 0.13
 Nodes (14): 1. Nav Bar, 2. Hero (full viewport), 3. Dashboard Showcase, 4. Feature Cards (3 columns), 5. Install CTA, 6. Footer, Colors (matching dashboard), Effects (+6 more)
 
 ### Community 441 - "test_extract_structure_outcomes.test.mjs"
-Cohesion: 0.09
-Nodes (19): getStringValue(), hasChildOfType(), traverse(), NOTE: this helper expects a `function_signature` node. The Dart grammar, IMPORTANT: web-tree-sitter returns a NEW wrapper object each time `.child(i)`, builtinExtractors, extractParams(), extractReturnType() (+11 more)
+Cohesion: 0.10
+Nodes (25): getStringValue(), hasChildOfType(), traverse(), CppExtractor, extractFuncDeclName(), extractParams(), extractReturnType(), isStatic() (+17 more)
 
 ### Community 442 - "compilerOptions"
 Cohesion: 0.13
@@ -1980,6 +1993,10 @@ Nodes (5): __dirname, _runScriptOutputDirs, SCRIPT, setupNFiles(), setupTree()
 Cohesion: 0.25
 Nodes (7): Auto-Update Knowledge Graph (Internal — Hook-Triggered), Error handling, Phase 0 — Pre-flight and deterministic preparation, Phase 1 — Targeted file analysis, Phase 2 — Merge, Phase 3 — Conditional architecture and tour, Phase 4 — Atomic save and baseline patch
 
+### Community 503 - "graph-freshness.integration.test.ts"
+Cohesion: 0.21
+Nodes (5): extractParams(), extractReturnType(), PythonExtractor, unwrapDecorated(), require
+
 ### Community 504 - "/understand-figma"
 Cohesion: 0.25
 Nodes (7): Phase 0 — Pre-flight, Phase 1 — FETCH & PARSE (deterministic), Phase 2 — ANALYZE (LLM enrichment), Phase 3 — MERGE, Phase 4 — SAVE & LAUNCH, Prerequisites, /understand-figma
@@ -2193,8 +2210,8 @@ Cohesion: 0.33
 Nodes (5): Edge Patterns, HTML Language Prompt Snippet, Key Concepts, Notable File Patterns, Summary Style
 
 ### Community 559 - "json.md"
-Cohesion: 0.40
-Nodes (5): Edge Patterns, JSON Language Prompt Snippet, Key Concepts, Notable File Patterns, Summary Style
+Cohesion: 0.18
+Nodes (11): byCategory, byLanguage, bytes, files, filteredByUserIgnore, lines, missingFiles, scale (+3 more)
 
 ### Community 560 - "Markdown Language Prompt Snippet"
 Cohesion: 0.33
@@ -2249,8 +2266,8 @@ Cohesion: 0.33
 Nodes (5): 層級名稱, 技術術語, 摘要風格, 標籤約定, 繁體中文輸出指南 (Chinese Traditional)
 
 ### Community 573 - "context-builder.test.ts"
-Cohesion: 0.32
-Nodes (7): parse_llm_plan(), TDVC Test Suite for Phase 8: Autonomous Continuation & Spatial Graph Routing (Ru, Helper function matching the server's new multi-format plan parser., test_extract_coords_json(), test_multi_format_plan_parsing(), _extract_coords(), Extracts {x, y} coordinate dict from raw JSON or markdown text returned by LLM.
+Cohesion: 0.22
+Nodes (10): parse_llm_plan(), TDVC Test Suite for Phase 8: Autonomous Continuation & Spatial Graph Routing (Ru, Helper function matching the server's new multi-format plan parser., test_build_spatial_prompt(), test_extract_coords_json(), test_multi_format_plan_parsing(), _build_spatial_prompt(), _extract_coords() (+2 more)
 
 ### Community 574 - "TestAuthEnforcement"
 Cohesion: 0.50
@@ -2425,8 +2442,8 @@ Cohesion: 0.15
 Nodes (13): Test suite for verifying CDP and Playwright Actions fixes, Test that cdp.get_dom_snapshot works correctly, Test that playwright_actions.get_snapshot works correctly, Test that cdp.get_interactive_elements works correctly, Test that playwright_actions.get_dom_snapshot works correctly, test_cdp_get_dom_snapshot(), test_cdp_get_interactive_elements(), test_playwright_actions_get_dom_snapshot() (+5 more)
 
 ### Community 651 - "required"
-Cohesion: 0.33
-Nodes (6): kt(), m(), Tt(), Ut(), b(), D()
+Cohesion: 0.22
+Nodes (8): analyzeFileFull(), __dirname, main(), pluginRoot, require, buildResult(), analysis(), file()
 
 ### Community 652 - "domManip"
 Cohesion: 0.20
@@ -2441,12 +2458,20 @@ Cohesion: 0.30
 Nodes (11): _find_markdown_case_insensitive(), main(), merge(), normalize_edge_type(), normalize_entity_name(), normalize_node_type(), Path, Normalize entity names for deduplication. (+3 more)
 
 ### Community 655 - ".json"
-Cohesion: 0.33
-Nodes (4): __dirname, main(), pluginRoot, require
+Cohesion: 0.22
+Nodes (7): __dirname, main(), pluginRoot, require, buildCurrentFingerprints(), contentOnlyFingerprint(), require
 
 ### Community 656 - "LiveScreencast"
 Cohesion: 0.18
 Nodes (10): LiveScreencast, Any, Path, Live CDP Screencast streaming helper for Playwright runs.  Streams JPEG frames, Create and start a LiveScreencast controller (never raises on failure)., Manages an active CDP `Page.startScreencast` session for one page., Write latest screencast JPEG atomically and acknowledge CDP frame., Attach CDP session and start JPEG screencasting (best-effort). (+2 more)
+
+### Community 660 - "validateIncrementalSymbols"
+Cohesion: 0.51
+Nodes (9): main(), atomicWriteJson(), getCore(), getIntermediateDir(), git(), loadSymbolContext(), normalizePath(), readJson() (+1 more)
+
+### Community 661 - "config.py"
+Cohesion: 0.33
+Nodes (9): _default_ai_host_port(), get_config_value(), _load_config_file(), Any, Configuration Manager for the Playwright Client.  This module handles parsing, Resolve TOKEN / AI_TOKEN dynamically from env or webai.config.json., Build WebSocket URL from WEBAI_WS_URL, WEBSOCKET_HOST, or AI_SERVER_HOST/PORT., resolve_token() (+1 more)
 
 ### Community 662 - "nodeName"
 Cohesion: 0.29
@@ -2454,11 +2479,23 @@ Nodes (7): boxModelAdjustment(), createButtonPseudo(), createInputPseudo(), curC
 
 ### Community 663 - "status"
 Cohesion: 0.29
-Nodes (7): degraded, failed, ok, status, status, enum, $ref
+Nodes (7): MonkeyPatch, fetch_runtime_settings fetches /settings with a 15s TTL cache and falls back to, vision_plan_chat routes multimodal screenshot + prompt payloads to gemini, kimi_, test_fetch_runtime_settings_caches_and_falls_back_to_env(), test_vision_plan_chat_routes_all_four_providers(), clear_settings_cache(), Clear the cached runtime settings (primarily for testing or manual reload).
+
+### Community 664 - "test_dash_synthesize.py"
+Cohesion: 0.33
+Nodes (5): Tests for decoupled skill synthesis execution.  Validates that: 1. dash_synthesi, Verify that synthesize_automation_skill spawns dash_synthesize.py with the corre, Verify that CalledProcessError from subprocess.run is mapped to HTTPException(50, test_synthesize_endpoint_handles_called_process_error(), test_synthesize_endpoint_spawns_subprocess()
 
 ### Community 666 - "Previous Session (2026-09-09)"
 Cohesion: 0.40
 Nodes (5): Client & Server Multi-Locator Priority Unification (13 Strategies) ✅, Phase 12: JS Telemetry Injector (Shield 1: Smart Filtering & Shield 2: Mutation Verification) ✅, Phase 13: Dynamic Popup & Delayed DOM Re-hydration (Rule 7 TDVC) ✅, Phase 14: Audio Transcription VAD & Anti-Hallucination Upgrade (Rule 7 TDVC) ✅, Previous Session (2026-09-09)
+
+### Community 667 - "worker_hub.py"
+Cohesion: 0.33
+Nodes (4): Modular Worker Hub for Distributed Remote Worker Orchestration (Rule 9 Isolation, Verify worker credentials against WORKER_API_KEY (or WEBAI_DEFAULT_API_KEY fallb, Resolve the shared secret used to authenticate remote workers., resolve_expected_worker_key()
+
+### Community 668 - "test_dynamic_popup_handling.py"
+Cohesion: 0.40
+Nodes (4): TDVC Assertion:     Assert that when Playwright throws a TimeoutError during com, Mock an AI server loop where an injected Playwright TimeoutError is simulated, test_client_handles_playwright_timeout(), test_server_dynamic_popup_retry_on_timeout()
 
 ### Community 669 - "Decision 17: Action Deduplication Circuit Breaker & Proactive HITL Escalation"
 Cohesion: 0.50
@@ -2480,23 +2517,27 @@ Nodes (3): Context, Decision 36: Remote Worker Recording Policy & Missing-Video 
 Cohesion: 0.67
 Nodes (3): Exception, Exception or signal representing autonomous task completion., TaskComplete
 
+### Community 676 - "stream_run_mjpeg"
+Cohesion: 0.67
+Nodes (3): StreamingResponse, Stream live CDP screencast JPEG frames from local disk or remote worker buffer., stream_run_mjpeg()
+
 ## Knowledge Gaps
-- **2736 isolated node(s):** `Current Session (2026-12-23)`, `Previous Session (2026-12-21)`, `Previous Session (2026-12-20)`, `Previous Session (2026-12-09)`, `Previous Session (2026-12-08)` (+2731 more)
+- **2736 isolated node(s):** `Sheet: Sheet1`, `List of UG/PG programmes offered at SASTRA`, `B.Tech. Programmes (UG)`, `M.Tech. Programmes (PG)`, `Other UG/PG Programmes` (+2731 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **75 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **81 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `edge()` connect `finalize-incremental.mjs` to `generate-large-graph.mjs`, `understand-anything-plugin/src/index.ts`, `store.ts`?**
-  _High betweenness centrality (0.005) - this node is a cross-community bridge._
-- **Why does `TreeSitterNode` connect `TreeSitterNode` to `websocket_client.py`, `GoExtractor`, `FakeKeyboard`, `findChild`, `kotlin-extractor.ts`, `encryption.py`, `findChildren`, `JavaExtractor`, `StructuralAnalysis`, `scala-extractor.ts`, `test_extract_structure_outcomes.test.mjs`?**
-  _High betweenness centrality (0.005) - this node is a cross-community bridge._
-- **Why does `StructuralAnalysis` connect `StructuralAnalysis` to `ProtobufParser`, `websocket_client.py`, `graph-freshness.integration.test.ts`, `GoExtractor`, `GraphBuilder`, `FakeKeyboard`, `findChild`, `vite-staleness.test.ts`, `kotlin-extractor.ts`, `TestAuthEnforcement`, `encryption.py`, `findChildren`, `nodeName`, `JavaExtractor`, `scala-extractor.ts`, `test_extract_structure_outcomes.test.mjs`, `TreeSitterNode`, `TestAuthEnforcement`?**
-  _High betweenness centrality (0.005) - this node is a cross-community bridge._
+- **Why does `TreeSitterNode` connect `TreeSitterNode` to `websocket_client.py`, `graph-freshness.integration.test.ts`, `GoExtractor`, `FakeKeyboard`, `findChild`, `kotlin-extractor.ts`, `scala-extractor.ts`, `findChildren`, `JavaExtractor`, `StructuralAnalysis`, `test_extract_structure_outcomes.test.mjs`?**
+  _High betweenness centrality (0.006) - this node is a cross-community bridge._
+- **Why does `PlaybackProcessManager` connect `domManip` to `synthesize_automation_skill`, `HITLPlugin`, `config.py`, `Any`, `TestAiBridgeTunnel`, `validate_steps_payload`, `staleness.test.ts`, `MockLocator`, `test_skill_synthesis_auto_save.py`, `TestAuthEnforcement`, `Decision 16: Read-First System Prompting & Anti-Loop Directives`, `run_automation_endpoint`, `MonkeyPatch`?**
+  _High betweenness centrality (0.006) - this node is a cross-community bridge._
+- **Why does `StructuralAnalysis` connect `StructuralAnalysis` to `ProtobufParser`, `websocket_client.py`, `graph-freshness.integration.test.ts`, `GoExtractor`, `GraphBuilder`, `FakeKeyboard`, `findChild`, `vite-staleness.test.ts`, `kotlin-extractor.ts`, `TestAuthEnforcement`, `scala-extractor.ts`, `findChildren`, `nodeName`, `JavaExtractor`, `test_extract_structure_outcomes.test.mjs`, `TreeSitterNode`, `TestAuthEnforcement`?**
+  _High betweenness centrality (0.006) - this node is a cross-community bridge._
 - **Are the 40 inferred relationships involving `PlaybackProcessManager` (e.g. with `FakeResponse` and `TestAuthEnforcement`) actually correct?**
   _`PlaybackProcessManager` has 40 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `Current Session (2026-12-23)`, `Previous Session (2026-12-21)`, `Previous Session (2026-12-20)` to the rest of the system?**
+- **What connects `Sheet: Sheet1`, `List of UG/PG programmes offered at SASTRA`, `B.Tech. Programmes (UG)` to the rest of the system?**
   _2736 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Recent Work Completed` be split into smaller, more focused modules?**
   _Cohesion score 0.09523809523809523 - nodes in this community are weakly interconnected._
