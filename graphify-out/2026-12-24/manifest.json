@@ -985,13 +985,13 @@
     "semantic_hash": ""
   },
   "WEBAI_AUTOMATION/memory-bank/activeContext.md": {
-    "mtime": 1797614161.952652,
-    "ast_hash": "55dbfee01c58f969691052696b4a425e",
+    "mtime": 1798048228.4025137,
+    "ast_hash": "8ebfad6619de0336163bf26cdb28c409",
     "semantic_hash": ""
   },
   "WEBAI_AUTOMATION/memory-bank/decisionLog.md": {
-    "mtime": 1797614161.953652,
-    "ast_hash": "4f21637299903a65a91a30ec8df14626",
+    "mtime": 1797869058.0747058,
+    "ast_hash": "246efad20a5f546d8a8587e42918b9e5",
     "semantic_hash": ""
   },
   "WEBAI_AUTOMATION/memory-bank/how_to_run.md": {
@@ -1005,8 +1005,8 @@
     "semantic_hash": ""
   },
   "WEBAI_AUTOMATION/memory-bank/progress.md": {
-    "mtime": 1797614161.953652,
-    "ast_hash": "a65b6c01328267ec887a34ee2f7a11e3",
+    "mtime": 1798048228.6583407,
+    "ast_hash": "7d0f8355cf543d9d5553ea68fa6b80a7",
     "semantic_hash": ""
   },
   "WEBAI_AUTOMATION/memory-bank/projectbrief.md": {
@@ -1060,8 +1060,8 @@
     "semantic_hash": ""
   },
   "WEBAI_AUTOMATION/webai_playwright_python/generated_task.txt": {
-    "mtime": 1797771160.8106399,
-    "ast_hash": "c3837b176ba3221d5f4fa22ba4c79e48",
+    "mtime": 1797776188.3035407,
+    "ast_hash": "9ae569aa1bd668413ae3acb0a16c01c1",
     "semantic_hash": ""
   },
   "WEBAI_AUTOMATION/webai_playwright_python/requirements.txt": {
@@ -1315,8 +1315,8 @@
     "semantic_hash": ""
   },
   "WEBAI_AUTOMATION/webai_local_server/webai_dashboard/dashboard_server.py": {
-    "mtime": 1797769263.4787948,
-    "ast_hash": "353faf34f7132fc5181ae874a464d47c",
+    "mtime": 1798045011.8665154,
+    "ast_hash": "a8d14c9ac6aa96eb196891938e05169d",
     "semantic_hash": ""
   },
   "WEBAI_AUTOMATION/webai_local_server/webai_dashboard/process_manager.py": {
@@ -1325,8 +1325,8 @@
     "semantic_hash": ""
   },
   "WEBAI_AUTOMATION/webai_local_server/webai_dashboard/static/app.js": {
-    "mtime": 1797769263.6699636,
-    "ast_hash": "830321fb76f1081bcf82ed5f08f3b525",
+    "mtime": 1798048147.517573,
+    "ast_hash": "de0dca8f7de967c41302d098de5b1233",
     "semantic_hash": ""
   },
   "WEBAI_AUTOMATION/implementation_plan.md": {
@@ -1355,8 +1355,8 @@
     "semantic_hash": ""
   },
   "WEBAI_AUTOMATION/webai_local_server/webai_dashboard/static/index.html": {
-    "mtime": 1797614161.9586518,
-    "ast_hash": "ce18f6711df0fa2de921a4b2819ba429",
+    "mtime": 1798048147.2778585,
+    "ast_hash": "1a8f63685bdb6722061cb81714ad9482",
     "semantic_hash": ""
   },
   "WEBAI_AUTOMATION/scratch/ui_after_import.png": {
@@ -1470,8 +1470,8 @@
     "semantic_hash": ""
   },
   "WEBAI_AUTOMATION/test_output.txt": {
-    "mtime": 1797769178.830114,
-    "ast_hash": "535231301367d30904aecee0d4eed0e8",
+    "mtime": 1797773279.699576,
+    "ast_hash": "f6d2edaec02e174394a89ce29a335124",
     "semantic_hash": ""
   },
   "WEBAI_AUTOMATION/scratch/session_audio.wav": {
@@ -1660,8 +1660,8 @@
     "semantic_hash": ""
   },
   "WEBAI_AUTOMATION/webai_playwright_python/extracted_data.txt": {
-    "mtime": 1797771246.4261777,
-    "ast_hash": "a6c863a66549a14016945db1cecd88d3",
+    "mtime": 1797776296.1302333,
+    "ast_hash": "cbd469e85390cfa91e9d73b71ce8e9ae",
     "semantic_hash": ""
   },
   "WEBAI_AUTOMATION/webai_playwright_python/run_autonomous.py": {
@@ -3620,13 +3620,13 @@
     "semantic_hash": ""
   },
   "WEBAI_AUTOMATION/scripts/deploy_gcp_cloudrun.ps1": {
-    "mtime": 1797614161.954652,
-    "ast_hash": "ff66fe8691d6a0cca1fd44ec9c77c1c8",
+    "mtime": 1797868409.2260299,
+    "ast_hash": "31898aa9ac10bb9b4dd346c79ca1a512",
     "semantic_hash": ""
   },
   "WEBAI_AUTOMATION/scripts/deploy_gcp_cloudrun.sh": {
-    "mtime": 1797614161.954652,
-    "ast_hash": "1b3802f920d0704241bd949ff2e992ac",
+    "mtime": 1797868506.8267345,
+    "ast_hash": "2cb220258256ccaea1e81a1637d0cbd4",
     "semantic_hash": ""
   },
   "WEBAI_AUTOMATION/webai_api_server/test_phase1_config_and_postgres.py": {
@@ -3640,8 +3640,8 @@
     "semantic_hash": ""
   },
   "WEBAI_AUTOMATION/webai_local_server/tests/test_phase2_ldap_rbac_and_settings_ui.py": {
-    "mtime": 1797614142.9280527,
-    "ast_hash": "0797b231c1dfbb567201bae77b617e0d",
+    "mtime": 1798048114.558335,
+    "ast_hash": "b974bb22862d25f0596981205fb0a26c",
     "semantic_hash": ""
   },
   "WEBAI_AUTOMATION/webai_local_server/tests/test_phase3_gcs_storage_and_vision_router.py": {
@@ -4405,113 +4405,13 @@
     "semantic_hash": ""
   },
   "WEBAI_AUTOMATION/webai_local_server/tests/test_distributed_worker_orchestrator.py": {
-    "mtime": 1797769200.4725273,
-    "ast_hash": "1aca37a0b44ab1387661d0e94973767e",
+    "mtime": 1797773223.9352965,
+    "ast_hash": "e57df553d981509d5b4cf394285f35e6",
     "semantic_hash": ""
   },
   "WEBAI_AUTOMATION/webai_local_server/webai_dashboard/worker_hub.py": {
     "mtime": 1797614161.9596522,
     "ast_hash": "a4010bd87bb7980f4a42239755d07726",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_911341_logs.json": {
-    "mtime": 1797771247.1286774,
-    "ast_hash": "b3a8a2c3c0f9fc30b1b2b03e24e84783",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_911341_output.json": {
-    "mtime": 1797771246.4455023,
-    "ast_hash": "c1f3453c983e1500ecd6ced05e634909",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9607365_logs.json": {
-    "mtime": 1797614162.0106518,
-    "ast_hash": "7ca72005e81b8263f8c8e16e3a2df813",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9607365_output.json": {
-    "mtime": 1797614162.0106518,
-    "ast_hash": "488effa9491d5ae349656ccea468d6c6",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9607366_logs.json": {
-    "mtime": 1797614162.0811596,
-    "ast_hash": "7ab58c80746885eb149c1153ec1a456b",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9607366_output.json": {
-    "mtime": 1797614162.0811596,
-    "ast_hash": "c2a657d11280896734cd62798121eb11",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9607367_logs.json": {
-    "mtime": 1797757990.449664,
-    "ast_hash": "5ea84dac37c5ae5142694bff33278cc6",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9607367_output.json": {
-    "mtime": 1797757988.0476656,
-    "ast_hash": "eb4470f2648a38ce1dd763705f6897bc",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9763239_logs.json": {
-    "mtime": 1797760118.8834648,
-    "ast_hash": "4e0df123a2ba1001dc8448b7689446a8",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9763239_output.json": {
-    "mtime": 1797760117.413547,
-    "ast_hash": "1317418013b55d5bb8025abcb57aeefc",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9763240_logs.json": {
-    "mtime": 1797760685.4905689,
-    "ast_hash": "09dd5280a180efa901f906ea6ec77f76",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9763240_output.json": {
-    "mtime": 1797760683.8944995,
-    "ast_hash": "791fba80dda7d1f96f65a85beb15b3c8",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9763241_logs.json": {
-    "mtime": 1797762796.7005312,
-    "ast_hash": "807292bc33f2503234cb0b6008e6ff83",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9763241_output.json": {
-    "mtime": 1797762795.3344896,
-    "ast_hash": "06038678fbaea563f9af3dcb98ee8a18",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9763242_logs.json": {
-    "mtime": 1797763651.9231484,
-    "ast_hash": "e93943df54d51c902be31f2a610ee8a1",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9763242_output.json": {
-    "mtime": 1797763650.517098,
-    "ast_hash": "f73ebd11a311ca2e1ffe081e69ad90db",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9763244_logs.json": {
-    "mtime": 1797764852.8643615,
-    "ast_hash": "dff2397bce065b67bfcebcca37b7b902",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9763244_output.json": {
-    "mtime": 1797764852.2428951,
-    "ast_hash": "98669274e20ca3e16f770103c29198e9",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9763245_logs.json": {
-    "mtime": 1797765983.184731,
-    "ast_hash": "ce438488aaf0e3748d8942ffa6e15582",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9763245_output.json": {
-    "mtime": 1797765975.6795218,
-    "ast_hash": "a8d6070a17f0ba84815e684ae6b69268",
     "semantic_hash": ""
   },
   "WEBAI_AUTOMATION/webai_playwright_python/webai_playwright/job_recorder.py": {
@@ -4525,28 +4425,13 @@
     "semantic_hash": ""
   },
   "WEBAI_AUTOMATION/worker/webai_worker.py": {
-    "mtime": 1797614162.0841596,
-    "ast_hash": "be238609e101087352f1205092d038b7",
+    "mtime": 1797773320.3155296,
+    "ast_hash": "9808a4e00883728827fefdcfd93f0654",
     "semantic_hash": ""
   },
   "WEBAI_AUTOMATION/webai_playwright_python/extracted_output.txt": {
-    "mtime": 1797771246.427177,
-    "ast_hash": "b6410222714e959945642b74cb0306bd",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_911341_export.txt": {
-    "mtime": 1797771246.4261777,
-    "ast_hash": "a6c863a66549a14016945db1cecd88d3",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9763244_export.txt": {
-    "mtime": 1797764852.2298963,
-    "ast_hash": "1a2b6d551109da26a14bd9903a1a1691",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9763245_export.txt": {
-    "mtime": 1797765975.663877,
-    "ast_hash": "24fbc09f0c1be6a4e013f1cb8ce611a6",
+    "mtime": 1797776296.1302333,
+    "ast_hash": "bd67b451d8e5b1efcb078bf4eb91965f",
     "semantic_hash": ""
   },
   "WEBAI_AUTOMATION/webai_playwright_python/test_output.txt": {
@@ -4560,148 +4445,23 @@
     "semantic_hash": ""
   },
   "graphify-out/converted/extracted_output_021bfd8f.md": {
-    "mtime": 1797771738.2336009,
-    "ast_hash": "3042b081d27b1c58ce9644b8b07e8f7f",
+    "mtime": 1798127144.4049788,
+    "ast_hash": "2715a51250ee9dd423e0aaf6f2e5d22c",
     "semantic_hash": ""
   },
   "graphify-out/converted/extracted_output_c21c84e7.md": {
-    "mtime": 1797771738.2540078,
-    "ast_hash": "3f9e6318200ab59b64a00437998326c7",
+    "mtime": 1798127144.4629848,
+    "ast_hash": "9b0a6dbdb14c3b38e9b65160ea773a92",
     "semantic_hash": ""
   },
-  "graphify-out/converted/run_911341_export_231aeba2.md": {
-    "mtime": 1797771738.365999,
-    "ast_hash": "f9a937157d1a7146714018e63b47d0a8",
+  "WEBAI_AUTOMATION/scripts/deploy_gcp_cloudrun copy.ps1": {
+    "mtime": 1797614161.954652,
+    "ast_hash": "ff66fe8691d6a0cca1fd44ec9c77c1c8",
     "semantic_hash": ""
   },
-  "graphify-out/converted/run_911341_export_f90135cc.md": {
-    "mtime": 1797771738.347996,
-    "ast_hash": "b9b3e9dca57aa7e2b576c712c56ac74a",
-    "semantic_hash": ""
-  },
-  "graphify-out/converted/run_9763244_export_90e7bef6.md": {
-    "mtime": 1797771738.753947,
-    "ast_hash": "81500b050c2fc19460d90c7b6acf13df",
-    "semantic_hash": ""
-  },
-  "graphify-out/converted/run_9763244_export_b597a20c.md": {
-    "mtime": 1797771738.7351077,
-    "ast_hash": "082577bf051cef769fa62039d8cb28f9",
-    "semantic_hash": ""
-  },
-  "graphify-out/converted/run_9763245_export_06d59bf7.md": {
-    "mtime": 1797771738.7870057,
-    "ast_hash": "c6ec458c641bf68bd864a9b67ab9d020",
-    "semantic_hash": ""
-  },
-  "graphify-out/converted/run_9763245_export_bb1c0ecd.md": {
-    "mtime": 1797771738.806007,
-    "ast_hash": "3b59c0989ec02a6108339661fd89cd91",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_911341_live.jpg": {
-    "mtime": 1797771246.4495032,
-    "ast_hash": "c7ee1b13267234d5543ba8c8b73eca95",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9607366.png": {
-    "mtime": 1797614162.017654,
-    "ast_hash": "0b656412ba1c511bd9b7480905c5590b",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9607367.png": {
-    "mtime": 1797757988.7999682,
-    "ast_hash": "0984f826eb6a89d52e1a8c4fb8cd5b5d",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9607367_live.jpg": {
-    "mtime": 1797757988.0977154,
-    "ast_hash": "353dff87234d2e9bdfbb888a1cea84e5",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9763239.png": {
-    "mtime": 1797760118.120053,
-    "ast_hash": "b4b8a2de35e91bf7ce7cc9253bb309a9",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9763240.png": {
-    "mtime": 1797760684.5888221,
-    "ast_hash": "e6a2a21fe11712d0cf15827eaf595c86",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9763241.png": {
-    "mtime": 1797762796.0543633,
-    "ast_hash": "b81b523fc67f3b162693b67e7d02ee7a",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9763242.png": {
-    "mtime": 1797763651.2180736,
-    "ast_hash": "6afc45b4c6665429dd98d6b687309cfc",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/_tmp/page@0267b8333968bdd074bc0916326b4064.webm": {
-    "mtime": 1797765982.7930403,
-    "ast_hash": "2e8d7d5f799ba06d61023fd0a5071743",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/_tmp/page@1550895fe032a47515cb62dda5d55764.webm": {
-    "mtime": 1797764852.3774145,
-    "ast_hash": "947d18eadda755b5f34a9c102bfb6d63",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/_tmp/page@5bed504f35364186b2eb9b8e02954003.webm": {
-    "mtime": 1797765975.8575277,
-    "ast_hash": "0ddfb5d24edc96f4df2bb377d7cd84c3",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/_tmp/page@796cf87a22860863332da51e92c38f16.webm": {
-    "mtime": 1797764852.4259279,
-    "ast_hash": "dde651986b631cd2912c4f0fe4c1ef43",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/_tmp/page@853032f10ac4e1a412348dd19285fc80.webm": {
-    "mtime": 1797614162.0096526,
-    "ast_hash": "f1bcb797a09a4b63431b9984045ab027",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/_tmp/page@d3a0ba649f8a697b35868ffe64914cfa.webm": {
-    "mtime": 1797771246.6736195,
-    "ast_hash": "5e4e45d7360080a100b1659d102c7036",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/_tmp/page@f0029f9858518dc6075be2706062fbf6.webm": {
-    "mtime": 1797771246.6580174,
-    "ast_hash": "fb5ed18f7bb2c6dc315be61682a02d57",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9607366.webm": {
-    "mtime": 1797614162.0801597,
-    "ast_hash": "7d86b6a4b6159b5f9b039fb5874826e3",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9607367.webm": {
-    "mtime": 1797757988.9827273,
-    "ast_hash": "5c6309f141bf82c5aad342b59583c9fe",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9763239.webm": {
-    "mtime": 1797760118.5739553,
-    "ast_hash": "f8cbca1d20e999ecb9672369e3fb6b50",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9763240.webm": {
-    "mtime": 1797760684.9974356,
-    "ast_hash": "98a1d30128525dfe74bac4b0816eb78f",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9763241.webm": {
-    "mtime": 1797762796.1884253,
-    "ast_hash": "7b6f2772ccf4d3e3534bc6d3f1681b99",
-    "semantic_hash": ""
-  },
-  "WEBAI_AUTOMATION/webai_playwright_python/recordings/run_9763242.webm": {
-    "mtime": 1797763651.4296021,
-    "ast_hash": "7012e4b64e34fd42186be95e5c4cc8cd",
+  "WEBAI_AUTOMATION/scripts/deploy_gcp_cloudrun copy.sh": {
+    "mtime": 1797614161.954652,
+    "ast_hash": "1b3802f920d0704241bd949ff2e992ac",
     "semantic_hash": ""
   }
 }

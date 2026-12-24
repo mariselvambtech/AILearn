@@ -659,21 +659,14 @@
   "657": "validateIncrementalSymbols",
   "658": ".spawn",
   "659": "download_run_export",
-  "660": "TestAutonomousEndpoint",
-  "661": "synthesize_automation_skill",
   "662": "nodeName",
   "663": "status",
-  "664": "TestAuthEnforcement",
-  "665": "_hydrate_persisted_runs",
   "666": "Previous Session (2026-09-09)",
-  "667": "test_dynamic_popup_handling.py",
-  "668": "_SlidingWindowRateLimiter",
   "669": "Decision 17: Action Deduplication Circuit Breaker & Proactive HITL Escalation",
   "670": "Decision 24: Simultaneous Voice + Multi-Action HITL Recording, MSSQL HITL Learned Memory Store & Voice+DOM Self-Healing",
   "671": "deploy_gcp_cloudrun copy.sh",
   "672": "Decision 35: Export Metadata Reconciliation & Null `execution_id` Finalization UX",
   "673": "Decision 36: Remote Worker Recording Policy & Missing-Video Diagnostics",
   "674": "deploy_gcp_cloudrun copy.ps1",
-  "675": "TaskComplete",
-  "676": "BaseModel"
+  "675": "TaskComplete"
 }
