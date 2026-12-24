@@ -11,10 +11,20 @@
 param(
     [string]$ProjectId = "webai-browseruse",
     [string]$Region = "asia-south1",
-    [string]$BucketName = "webai-enterprise-artifacts-demo"
+    [string]$BucketName = "webai-enterprise-artifacts-demo",
+    [string]$ApiServiceAccount = "",
+    [string]$DashboardServiceAccount = "",
+    [string]$CorsOrigins = "http://localhost:8080,http://127.0.0.1:8080,https://webai-dashboard-brain-121130827270.asia-south1.run.app"
 )
 
 $ErrorActionPreference = "Stop"
+
+if ([string]::IsNullOrWhiteSpace($ApiServiceAccount)) {
+    $ApiServiceAccount = "webai-api-sa@$ProjectId.iam.gserviceaccount.com"
+}
+if ([string]::IsNullOrWhiteSpace($DashboardServiceAccount)) {
+    $DashboardServiceAccount = "webai-dashboard-sa@$ProjectId.iam.gserviceaccount.com"
+}
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $ApiEnvPath = Join-Path $RepoRoot "webai_api_server\.env"
@@ -51,7 +61,8 @@ function Upsert-GcpSecret {
     try {
         & gcloud secrets describe $SecretName --project $ProjectId 2>$null | Out-Null
         if ($LASTEXITCODE -eq 0) { $exists = $true }
-    } catch {
+    }
+    catch {
         $exists = $false
     }
 
@@ -62,6 +73,35 @@ function Upsert-GcpSecret {
     # Pipe secret via stdin so the value is never exposed in process args or console output
     $SecretValue | & gcloud secrets versions add $SecretName --data-file=- --project $ProjectId | Out-Null
     Write-Host "  [ok] Synced Secret Manager secret: $SecretName"
+}
+
+function Grant-SecretAccessor {
+    param(
+        [string]$SecretName,
+        [string]$ServiceAccount
+    )
+    & gcloud secrets describe $SecretName --project $ProjectId 2>$null | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "  [skip] Secret IAM binding skipped (secret missing): $SecretName"
+        return
+    }
+    & gcloud secrets add-iam-policy-binding $SecretName `
+        --member="serviceAccount:$ServiceAccount" `
+        --role="roles/secretmanager.secretAccessor" `
+        --project $ProjectId | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "Failed to bind secretAccessor on $SecretName for $ServiceAccount" }
+    Write-Host "  [ok] Bound secretAccessor on $SecretName -> $ServiceAccount"
+}
+
+function Resolve-LifecycleFile {
+    param([string]$FileName)
+    foreach ($dir in @($RepoRoot, (Get-Location).Path)) {
+        $candidate = Join-Path $dir $FileName
+        if (Test-Path $candidate -PathType Leaf) {
+            return $candidate
+        }
+    }
+    return $null
 }
 
 Write-Host "=== WebAI Cloud Run Deployment ($ProjectId / $Region) ==="
@@ -85,12 +125,44 @@ $secretMappings = [ordered]@{
     "SUPABASE_URL"          = $envValues["SUPABASE_URL"]
     "SUPABASE_ANON_KEY"     = $envValues["SUPABASE_ANON_KEY"]
     "WEBAI_DEFAULT_API_KEY" = $envValues["WEBAI_DEFAULT_API_KEY"]
+    "WORKER_API_KEY"        = $envValues["WORKER_API_KEY"]
     "GEMINI_API_KEY"        = $envValues["GEMINI_API_KEY"]
     "KIMI_API_KEY"          = $envValues["KIMI_API_KEY"]
 }
 
 foreach ($item in $secretMappings.GetEnumerator()) {
     Upsert-GcpSecret -SecretName $item.Key -SecretValue $item.Value
+}
+
+Write-Host "`n[1b/4] Applying least-privilege secret, bucket IAM & lifecycle bindings..."
+foreach ($apiSecret in @("WEBAI_DATABASE_URL", "WEBAI_ENCRYPTION_KEY")) {
+    Grant-SecretAccessor -SecretName $apiSecret -ServiceAccount $ApiServiceAccount
+}
+foreach ($dashSecret in @("SUPABASE_URL", "SUPABASE_ANON_KEY", "WEBAI_DEFAULT_API_KEY", "WORKER_API_KEY", "GEMINI_API_KEY", "KIMI_API_KEY")) {
+    Grant-SecretAccessor -SecretName $dashSecret -ServiceAccount $DashboardServiceAccount
+}
+
+& gcloud storage buckets add-iam-policy-binding "gs://$BucketName" `
+    --member="serviceAccount:$DashboardServiceAccount" `
+    --role="roles/storage.objectUser" `
+    --project $ProjectId | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "Failed to bind storage.objectUser on gs://$BucketName for $DashboardServiceAccount" }
+Write-Host "  [ok] Bound storage.objectUser on gs://$BucketName -> $DashboardServiceAccount"
+
+$lifecycleTargets = [ordered]@{
+    "lifecycle_artifacts.json"       = "webai-enterprise-artifacts-demo"
+    "lifecycle_build.json"           = "webai-browseruse_cloudbuild"
+    "lifecycle_cloudbuild_logs.json" = "121130827270-global-cloudbuild-logs"
+}
+foreach ($lc in $lifecycleTargets.GetEnumerator()) {
+    $lcPath = Resolve-LifecycleFile -FileName $lc.Key
+    if (-not $lcPath) {
+        Write-Host "  [skip] Lifecycle config not found: $($lc.Key)"
+        continue
+    }
+    & gcloud storage buckets update "gs://$($lc.Value)" --lifecycle-file="$lcPath" --project $ProjectId | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "Failed to apply lifecycle $($lc.Key) to gs://$($lc.Value)" }
+    Write-Host "  [ok] Applied $($lc.Key) -> gs://$($lc.Value)"
 }
 
 Write-Host "`n[2/4] Building & deploying webai-api-server..."
@@ -103,6 +175,7 @@ if ($LASTEXITCODE -ne 0) { throw "Cloud Build failed for webai-api-server" }
     --region $Region `
     --project $ProjectId `
     --platform managed `
+    --service-account $ApiServiceAccount `
     --allow-unauthenticated `
     --memory 1Gi `
     --cpu 1 `
@@ -116,30 +189,70 @@ if ($LASTEXITCODE -ne 0) { throw "Cloud Run deploy failed for webai-api-server" 
 $ApiUrl = (& gcloud run services describe webai-api-server --region $Region --project $ProjectId --format="value(status.url)").Trim()
 Write-Host "  [ok] webai-api-server URL: $ApiUrl"
 
-Write-Host "`n[3/4] Building webai-dashboard-brain from repository root..."
+Write-Host "`n[3/4] Staging and building webai-dashboard-brain..."
 $DashImage = "gcr.io/$ProjectId/webai-dashboard-brain:latest"
-$TmpCloudBuild = Join-Path $env:TEMP "webai-dashboard-cloudbuild.yaml"
-@"
-steps:
-- name: 'gcr.io/cloud-builders/docker'
-  args: ['build', '-t', '$DashImage', '-f', 'webai_local_server/Dockerfile', '.']
-images:
-- '$DashImage'
-"@ | Set-Content -Path $TmpCloudBuild -Encoding UTF8
+$stage = Join-Path $env:TEMP "webai_dash_build"
+if (Test-Path $stage) {
+    Remove-Item -Path $stage -Recurse -Force
+}
+New-Item -ItemType Directory -Path $stage -Force | Out-Null
+
+$ExcludeDirs = @("__pycache__", ".pytest_cache", "venv", ".venv", "recordings")
+$ExcludeFiles = @("*.pyc", "*.webm", "*.png")
 
 try {
-    & gcloud builds submit $RepoRoot --config $TmpCloudBuild --project $ProjectId
+    foreach ($subDir in @("webai_local_server", "webai_playwright_python")) {
+        $srcPath = Join-Path $RepoRoot $subDir
+        $dstPath = Join-Path $stage $subDir
+        New-Item -ItemType Directory -Path $dstPath -Force | Out-Null
+        & robocopy $srcPath $dstPath /E /XD $ExcludeDirs /XF $ExcludeFiles /NFL /NDL /NJH /NJS /NC /NS | Out-Null
+        if ($LASTEXITCODE -ge 8) {
+            throw "Robocopy staging failed for $subDir with exit code $LASTEXITCODE"
+        }
+    }
+    $global:LASTEXITCODE = 0
+
+    Copy-Item -Path (Join-Path $RepoRoot "webai_local_server\Dockerfile") -Destination (Join-Path $stage "Dockerfile") -Force
+
+    & gcloud builds submit $stage --tag $DashImage --project $ProjectId
     if ($LASTEXITCODE -ne 0) { throw "Cloud Build failed for webai-dashboard-brain" }
-} finally {
-    Remove-Item -Path $TmpCloudBuild -ErrorAction SilentlyContinue
+}
+finally {
+    if (Test-Path $stage) {
+        Remove-Item -Path $stage -Recurse -Force -ErrorAction SilentlyContinue
+    }
 }
 
 Write-Host "`n[4/4] Deploying webai-dashboard-brain..."
+$dashEnvList = @(
+    "WEBAI_API_URL=$ApiUrl",
+    "WEBAI_HEADLESS=true",
+    "STORAGE_BACKEND=gcs",
+    "GCS_BUCKET_NAME=$BucketName",
+    "WEBAI_ALLOW_LEGACY_ADMIN_FALLBACK=false"
+)
+if (-not [string]::IsNullOrWhiteSpace($CorsOrigins)) {
+    $dashEnvList += "CORS_ORIGINS=$CorsOrigins"
+}
+if (-not [string]::IsNullOrWhiteSpace($envValues["KIMI_BASE_URL"])) {
+    $dashEnvList += "KIMI_BASE_URL=$($envValues['KIMI_BASE_URL'])"
+}
+if (-not [string]::IsNullOrWhiteSpace($envValues["KIMI_MODEL"])) {
+    $dashEnvList += "KIMI_MODEL=$($envValues['KIMI_MODEL'])"
+}
+$DashEnvVars = "^@^" + ($dashEnvList -join "@")
+
+$DashSecrets = "SUPABASE_URL=SUPABASE_URL:latest,SUPABASE_ANON_KEY=SUPABASE_ANON_KEY:latest,WEBAI_DEFAULT_API_KEY=WEBAI_DEFAULT_API_KEY:latest,GEMINI_API_KEY=GEMINI_API_KEY:latest,KIMI_API_KEY=KIMI_API_KEY:latest"
+if (-not [string]::IsNullOrWhiteSpace($envValues["WORKER_API_KEY"])) {
+    $DashSecrets += ",WORKER_API_KEY=WORKER_API_KEY:latest"
+}
+
 & gcloud run deploy webai-dashboard-brain `
     --image $DashImage `
     --region $Region `
     --project $ProjectId `
     --platform managed `
+    --service-account $DashboardServiceAccount `
     --allow-unauthenticated `
     --memory 2Gi `
     --cpu 1 `
@@ -147,8 +260,8 @@ Write-Host "`n[4/4] Deploying webai-dashboard-brain..."
     --max-instances 3 `
     --timeout 3600 `
     --session-affinity `
-    --set-env-vars "WEBAI_API_URL=$ApiUrl,WEBAI_HEADLESS=true,STORAGE_BACKEND=gcs,GCS_BUCKET_NAME=$BucketName" `
-    --set-secrets "SUPABASE_URL=SUPABASE_URL:latest,SUPABASE_ANON_KEY=SUPABASE_ANON_KEY:latest,WEBAI_DEFAULT_API_KEY=WEBAI_DEFAULT_API_KEY:latest,GEMINI_API_KEY=GEMINI_API_KEY:latest,KIMI_API_KEY=KIMI_API_KEY:latest"
+    --set-env-vars $DashEnvVars `
+    --set-secrets $DashSecrets
 if ($LASTEXITCODE -ne 0) { throw "Cloud Run deploy failed for webai-dashboard-brain" }
 
 $DashUrl = (& gcloud run services describe webai-dashboard-brain --region $Region --project $ProjectId --format="value(status.url)").Trim()

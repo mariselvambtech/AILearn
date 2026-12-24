@@ -33,3 +33,11 @@ scratch
 
 .understand-anything
 .agents
+
+*.webm
+*.mp4
+*.pdf
+*.docx
+
+graphify-out
+memory-bank

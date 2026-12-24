@@ -459,6 +459,22 @@ erDiagram
 4. **MSSQL Memory Store & Local Fallback**: `webai_api_server` provides `HITLMemory` table and `/hitl-memory` endpoints, while `webai_playwright.hitl_memory_store` provides resilient API calls with local JSON fallback at `skills/hitl_memory.json`.
 5. **Self-Healing Execution**: Guided Server (`local_webai_server_guided.py`) and `SkillExecutor` (`skill_executor.py`) query learned memory before prompting the user, replaying learned steps to automatically recover from locator breakage and website layout changes.
 
+### Distributed Control Plane & Remote Worker Pattern (Decision 32)
+```mermaid
+flowchart LR
+    SPA["Dashboard SPA (#targetMachineSelect)"] -->|HTTP/MJPEG :443| CP["Control Plane (dashboard_server.py)"]
+    CP <-->|WorkerHub| WH["WorkerRegistry (worker_hub.py)"]
+    CP <-->|/ws/ai-bridge| BRAIN["AI Brain (127.0.0.1:8765/api)"]
+    CP -->|Artifacts Mirror| GCS["GCS Bucket (webai-enterprise-artifacts-demo)"]
+    W["Remote Worker (worker/webai_worker.py)"] -->|Outbound WSS /ws/worker| CP
+    W -->|AI Calls WSS /ws/ai-bridge| CP
+    W -->|POST /api/runs/{id}/artifacts| CP
+```
+1. **Outbound Worker Registration**: Remote Windows/Linux agents connect outbound to `/ws/worker` (authenticated via `WORKER_API_KEY` or `WEBAI_DEFAULT_API_KEY`), eliminating inbound firewall rules on client machines.
+2. **Atomic Reservation & Cost Guardrails**: `WorkerRegistry.reserve_worker_for_run()` enforces atomic `online -> busy` transitions (`409 Conflict` on busy/offline) and caps autonomous rounds at `max_steps=25`.
+3. **On-Demand CDP Frame Relay**: A bounded single-slot frame buffer (`Dict[int, bytes]`) overwrites stale frames, and `stream_control` enables worker frame uploads only while `/api/runs/{id}/stream.mjpg` has active viewers.
+4. **Zero-Credential Artifact Upload**: Remote workers post `.webm`, `.png`, `_output.json`, `_logs.json`, and exports to `/api/runs/{id}/artifacts`, where the Control Plane writes locally and mirrors to GCS.
+
 ## Related Documents
 - `techContext.md` — Technologies, ports, setup commands
 - `decisionLog.md` — Why these patterns were chosen

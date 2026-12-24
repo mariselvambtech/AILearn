@@ -9,20 +9,76 @@ analysis, and translating the returned AI commands into Playwright actions.
 from __future__ import annotations
 
 import asyncio
+import base64
 import json
+import os
 import uuid
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Union
+
+import websockets
 
 from .config import LOGS_ENABLED
 
 from playwright.async_api import Page, TimeoutError as PlaywrightTimeoutError
 
-from .config import PACKAGE_NAME, MAX_TASK_CHARS, TOKEN, WEBDRIVER_ELEMENT_KEY
+from .config import PACKAGE_NAME, MAX_TASK_CHARS, TOKEN, WEBDRIVER_ELEMENT_KEY, resolve_token
 from .websocket_client import send_message, listen, close_ws
+from .live_screencast import start_live_screencast
 from . import meta
 from . import cdp
 from . import playwright_actions as pw
+
+CLIENT_DIR = Path(__file__).resolve().parent.parent
+
+
+def _materialize_task_complete_artifacts(page: Page, completion: Dict[str, Any]) -> None:
+    """
+    Persist extracted data and base64-encoded export files from a ``task-complete``
+    payload onto ``page.__extracted_data__`` and ``CLIENT_DIR`` (plus
+    ``recordings/run_{WEBAI_RUN_ID}_export{ext}`` when ``WEBAI_RUN_ID`` is set).
+    """
+    if not isinstance(completion, dict):
+        return
+
+    extracted_data = completion.get("extracted_data")
+    if isinstance(extracted_data, dict) and extracted_data:
+        existing = getattr(page, "__extracted_data__", None)
+        if not isinstance(existing, dict):
+            page.__extracted_data__ = {}
+        page.__extracted_data__.update(extracted_data)
+
+    extracted_files = completion.get("extracted_files")
+    if not isinstance(extracted_files, list) or not extracted_files:
+        return
+
+    run_id = (os.getenv("WEBAI_RUN_ID") or "").strip()
+    base_dir = Path(CLIENT_DIR)
+    base_dir.mkdir(parents=True, exist_ok=True)
+    rec_dir = base_dir / "recordings"
+    mirrored_exts: set[str] = set()
+
+    for item in extracted_files:
+        if not isinstance(item, dict):
+            continue
+        raw_name = str(item.get("filename") or "").strip()
+        b64_data = item.get("content_b64")
+        safe_filename = Path(raw_name).name
+        if not safe_filename or safe_filename in (".", "..") or not isinstance(b64_data, str) or not b64_data:
+            continue
+        try:
+            raw_bytes = base64.b64decode(b64_data.encode("ascii"))
+            dest_path = base_dir / safe_filename
+            dest_path.write_bytes(raw_bytes)
+            if run_id:
+                ext = Path(safe_filename).suffix.lower() or ".bin"
+                if ext not in mirrored_exts:
+                    rec_dir.mkdir(parents=True, exist_ok=True)
+                    (rec_dir / f"run_{run_id}_export{ext}").write_bytes(raw_bytes)
+                    mirrored_exts.add(ext)
+        except (ValueError, OSError) as exc:
+            print(f"[client] ⚠️ Failed to materialize extracted file '{safe_filename}': {exc}")
 
 class ClientError(RuntimeError):
     pass
@@ -455,17 +511,18 @@ async def ai(task: Union[str, Sequence[str]], *, page: Page, options: Optional[D
       fail_immediately: when task is a list, fail as soon as any task fails
 
     Returns:
-      The full task-complete message from Zerostep (dict)
+      The full task-complete message from Zerostep (dict), after materializing any
+      propagated extracted_data and extracted_files locally.
     """
     if page is None:
         raise _make_error_message("Missing required 'page' argument.")
     if isinstance(task, (list, tuple)):
         return await _run_in_parallel(list(task), page=page, options=options, parallelism=parallelism, fail_immediately=fail_immediately)
 
-    if not TOKEN:
+    active_token = TOKEN or os.environ.get("TOKEN") or os.environ.get("AI_TOKEN")
+    if not active_token:
         raise _make_error_message(
-            "TOKEN must be defined via environment (TOKEN or AI_TOKEN) or a webai.config.json file. "
-            "Find your token or sign up at https://app.zerostep.com"
+            "TOKEN must be defined via environment (TOKEN or AI_TOKEN) or a webai.config.json file."
         )
     if len(task) > MAX_TASK_CHARS:
         raise _make_error_message(f"Provided task string is too long, max length is {MAX_TASK_CHARS} chars")
@@ -493,12 +550,32 @@ async def ai(task: Union[str, Sequence[str]], *, page: Page, options: Optional[D
             return False
         if msg_type == "task-complete":
             completion = message
+            _materialize_task_complete_artifacts(page, completion)
             if LOGS_ENABLED:
                 print(f"[client] task-complete success={message.get('success')} error={message.get('error')}")
             return True
         return False
 
-    await listen(task_id, handler)
+    screencast = None
+    run_id = (os.getenv("WEBAI_RUN_ID") or "").strip()
+    if run_id:
+        try:
+            screencast = await start_live_screencast(page, run_id=run_id)
+        except Exception:
+            screencast = None
+
+    try:
+        try:
+            await listen(task_id, handler)
+        except websockets.exceptions.ConnectionClosed:
+            if completion.get("type") == "task-complete":
+                if LOGS_ENABLED:
+                    print("[client] WebSocket closed after task-complete received; returning completion.")
+            else:
+                raise
+    finally:
+        if screencast is not None:
+            await screencast.stop()
     return completion
 
 async def _run_in_parallel(tasks: List[str], *, page: Page, options: Optional[Dict[str, Any]],

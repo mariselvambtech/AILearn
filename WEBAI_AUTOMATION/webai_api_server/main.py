@@ -535,6 +535,45 @@ async def list_schedules(
     return crud.get_user_schedules(db, current_user.id)
 
 
+@app.patch("/schedules/{schedule_id}", response_model=schemas.ScheduleResponse)
+async def update_schedule_endpoint(
+    schedule_id: int,
+    payload: schemas.ScheduleUpdate,
+    current_user: models.User = Depends(auth.get_current_user_by_api_key),
+    db: Session = Depends(get_db),
+):
+    """Enable/disable or update the cron expression of a scheduled run."""
+    try:
+        updated = crud.update_schedule(
+            db,
+            schedule_id=schedule_id,
+            user_id=current_user.id,
+            is_active=payload.is_active,
+            cron_expression=payload.cron_expression,
+        )
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid schedule update: {exc}",
+        )
+    if not updated:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Schedule not found")
+    return updated
+
+
+@app.delete("/schedules/{schedule_id}")
+async def delete_schedule_endpoint(
+    schedule_id: int,
+    current_user: models.User = Depends(auth.get_current_user_by_api_key),
+    db: Session = Depends(get_db),
+):
+    """Delete an owned cron schedule."""
+    deleted = crud.delete_schedule(db, schedule_id=schedule_id, user_id=current_user.id)
+    if not deleted:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Schedule not found")
+    return {"deleted": True, "id": schedule_id}
+
+
 # ===== LOGGING ENDPOINTS =====
 
 @app.post("/executions/{execution_id}/logs", response_model=log_schemas.LogEntryResponse, status_code=status.HTTP_201_CREATED)

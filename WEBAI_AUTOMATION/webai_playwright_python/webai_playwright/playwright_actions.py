@@ -472,7 +472,7 @@ async def select_smart(page: Page, target: Dict[str, Any], option_text: str) -> 
     - Native <select> (uses select_option)
     - Custom dropdowns (click dropdown -> click option text)
     """
-    dropdown = _target_locator(page, target).first
+    dropdown = (await _target_locator(page, target)).first
 
     # Try native select first
     try:
@@ -508,7 +508,7 @@ async def select_search_smart(page: Page, target: Dict[str, Any], query: str, op
     For searchable dropdowns (MUI/React etc.):
     click dropdown -> type query -> click option_text
     """
-    dropdown = _target_locator(page, target).first
+    dropdown = (await _target_locator(page, target)).first
     await dropdown.click(timeout=DEFAULT_ACTION_TIMEOUT_MS)
 
     if query:

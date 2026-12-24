@@ -34,11 +34,25 @@ def clear_settings_cache() -> None:
 
 def _env_fallback_settings() -> Dict[str, str]:
     """Build default runtime settings from environment variables when API server is offline."""
-    provider = (
+    explicit = (
         os.getenv("VISION_PROVIDER")
         or os.getenv("LLM_PROVIDER")
-        or "ollama"
+        or ""
     ).strip().lower()
+
+    if not explicit:
+        if os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY"):
+            provider = "gemini"
+        elif os.getenv("KIMI_API_KEY") or os.getenv("MOONSHOT_API_KEY"):
+            provider = "kimi_k3"
+        elif os.getenv("OPENAI_API_KEY"):
+            provider = "openai"
+        else:
+            provider = "ollama"
+    elif explicit == "kimi":
+        provider = "kimi_k3"
+    else:
+        provider = explicit
 
     default_models = {
         "kimi_k3": os.getenv("KIMI_MODEL", "kimi-k3"),
@@ -145,14 +159,19 @@ async def _gemini_vision_chat(
         payload["systemInstruction"] = {"parts": [{"text": system_prompt}]}
 
     timeout = float(os.getenv("GEMINI_TIMEOUT", "60.0"))
-    async with httpx.AsyncClient(timeout=timeout) as client:
-        resp = await client.post(
-            endpoint,
-            headers={"Content-Type": "application/json"},
-            json=payload,
-        )
-        resp.raise_for_status()
-        data = resp.json()
+    safe_endpoint = endpoint.split("?", 1)[0]
+    try:
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            resp = await client.post(
+                endpoint,
+                headers={"Content-Type": "application/json"},
+                json=payload,
+            )
+            resp.raise_for_status()
+            data = resp.json()
+    except Exception as exc:
+        logger.error("Gemini vision request to %s failed: %s", safe_endpoint, exc)
+        raise RuntimeError(f"Gemini vision request to {safe_endpoint} failed: {exc}") from exc
 
     candidates = data.get("candidates") or []
     if not candidates:
@@ -201,10 +220,14 @@ async def _openai_vision_chat(
         "temperature": temperature,
     }
     timeout = float(os.getenv("OPENAI_TIMEOUT", "60.0"))
-    async with httpx.AsyncClient(timeout=timeout) as client:
-        resp = await client.post(endpoint, headers=headers, json=payload)
-        resp.raise_for_status()
-        data = resp.json()
+    try:
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            resp = await client.post(endpoint, headers=headers, json=payload)
+            resp.raise_for_status()
+            data = resp.json()
+    except Exception as exc:
+        logger.error("OpenAI vision request to %s failed: %s", endpoint, exc)
+        raise RuntimeError(f"OpenAI vision request to {endpoint} failed: {exc}") from exc
 
     choices = data.get("choices") or []
     if not choices:
@@ -220,7 +243,9 @@ async def _ollama_vision_chat(
     temperature: float,
 ) -> str:
     """Call local Ollama /api/chat with optional base64 images array."""
-    raw_url = os.getenv("OLLAMA_URL") or os.getenv("WEBAI_OLLAMA_URL") or "http://localhost:11434/api/chat"
+    raw_url = (os.getenv("OLLAMA_URL") or os.getenv("WEBAI_OLLAMA_URL") or "http://127.0.0.1:11434/api/chat").strip()
+    if "://" not in raw_url or not raw_url.split("://", 1)[1].strip("/"):
+        raw_url = "http://127.0.0.1:11434/api/chat"
     endpoint = raw_url if raw_url.rstrip("/").endswith("/api/chat") else f"{raw_url.rstrip('/')}/api/chat"
     target_model = model or os.getenv("OLLAMA_MODEL", "hermes3")
 
@@ -241,14 +266,18 @@ async def _ollama_vision_chat(
         "options": {"temperature": temperature},
     }
     timeout = float(os.getenv("OLLAMA_TIMEOUT", "60.0"))
-    async with httpx.AsyncClient(timeout=timeout) as client:
-        resp = await client.post(
-            endpoint,
-            headers={"Content-Type": "application/json"},
-            json=payload,
-        )
-        resp.raise_for_status()
-        data = resp.json()
+    try:
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            resp = await client.post(
+                endpoint,
+                headers={"Content-Type": "application/json"},
+                json=payload,
+            )
+            resp.raise_for_status()
+            data = resp.json()
+    except Exception as exc:
+        logger.error("Ollama vision request to %s failed: %s", endpoint, exc)
+        raise RuntimeError(f"Ollama vision request to {endpoint} failed: {exc}") from exc
 
     return str((data.get("message") or {}).get("content") or "")
 
@@ -273,6 +302,8 @@ async def vision_plan_chat(
     """
     cfg = settings if settings is not None else fetch_runtime_settings()
     provider = (cfg.get("vision_provider") or os.getenv("LLM_PROVIDER", "ollama")).strip().lower()
+    if provider == "kimi":
+        provider = "kimi_k3"
     model = (cfg.get("vision_model") or "").strip()
     temperature = float(cfg.get("llm_temperature") or "0.2")
 
@@ -281,7 +312,16 @@ async def vision_plan_chat(
             from .kimi_client import kimi_chat
         except ImportError:
             from kimi_client import kimi_chat  # type: ignore
-        return await kimi_chat(system_prompt, user_prompt, screenshot_base64=screenshot_b64)
+        kimi_kwargs: Dict[str, Any] = {"screenshot_base64": screenshot_b64}
+        if model and model != "kimi-k3":
+            kimi_kwargs["model"] = model
+        if "llm_temperature" in cfg and cfg["llm_temperature"] not in (None, ""):
+            kimi_kwargs["temperature"] = temperature
+        return await kimi_chat(
+            system_prompt,
+            user_prompt,
+            **kimi_kwargs,
+        )
 
     if provider == "gemini":
         return await _gemini_vision_chat(system_prompt, user_prompt, screenshot_b64, model, temperature)

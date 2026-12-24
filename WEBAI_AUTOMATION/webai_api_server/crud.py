@@ -576,6 +576,47 @@ def get_user_schedules(db: Session, user_id: int) -> List[models.ScheduledRun]:
     ).all()
 
 
+def get_schedule(db: Session, schedule_id: int, user_id: int) -> Optional[models.ScheduledRun]:
+    """Fetch a single schedule owned by the user."""
+    return db.query(models.ScheduledRun).filter(
+        models.ScheduledRun.id == schedule_id,
+        models.ScheduledRun.user_id == user_id,
+    ).first()
+
+
+def update_schedule(
+    db: Session,
+    schedule_id: int,
+    user_id: int,
+    is_active: Optional[bool] = None,
+    cron_expression: Optional[str] = None,
+) -> Optional[models.ScheduledRun]:
+    """Toggle active status or update cron expression for an owned schedule."""
+    sched = get_schedule(db, schedule_id, user_id)
+    if not sched:
+        return None
+    if cron_expression is not None:
+        from croniter import croniter
+        base_time = datetime.utcnow()
+        sched.cron_expression = cron_expression
+        sched.next_run_at = croniter(cron_expression, base_time).get_next(datetime)
+    if is_active is not None:
+        sched.is_active = is_active
+    db.commit()
+    db.refresh(sched)
+    return sched
+
+
+def delete_schedule(db: Session, schedule_id: int, user_id: int) -> bool:
+    """Delete a schedule owned by the user; returns False if not found."""
+    sched = get_schedule(db, schedule_id, user_id)
+    if not sched:
+        return False
+    db.delete(sched)
+    db.commit()
+    return True
+
+
 def get_due_schedules(db: Session) -> List[models.ScheduledRun]:
     """
     Find all active schedules whose next run time has arrived.
@@ -750,6 +791,18 @@ DEFAULT_SYSTEM_SETTINGS = [
         "value": "webai-enterprise-artifacts-demo",
         "category": "storage",
         "description": "Google Cloud Storage bucket name for artifact uploads",
+    },
+    {
+        "key": "job_recording_mode",
+        "value": "failed_only",
+        "category": "recording",
+        "description": "Job recording policy (off, failed_only, all_jobs, screenshot_only)",
+    },
+    {
+        "key": "recording_retention_days",
+        "value": "7",
+        "category": "recording",
+        "description": "Number of days to retain job video and screenshot recordings",
     },
 ]
 

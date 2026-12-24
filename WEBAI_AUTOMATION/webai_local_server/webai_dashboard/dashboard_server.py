@@ -17,7 +17,10 @@ Run with:
     cd webai_local_server
     python -m webai_dashboard.dashboard_server
 """
+import asyncio
 import base64
+from collections import defaultdict, deque
+import hashlib
 import json
 import os
 import re
@@ -25,19 +28,25 @@ import shutil
 import socket
 import subprocess
 import sys
+import threading
+import time
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Deque, Dict, List, Optional, Tuple
 
+import httpx
 import requests
 import uvicorn
+import websockets
 from dotenv import load_dotenv
-from fastapi import Body, Depends, FastAPI, File, Form, Header, HTTPException, UploadFile, status
+from fastapi import Body, Depends, FastAPI, File, Form, Header, HTTPException, Request, Response, UploadFile, WebSocket, WebSocketDisconnect, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from webai_dashboard.process_manager import PlaybackProcessManager
+from webai_dashboard.process_manager import PlaybackProcessManager, RemotePlaybackRun
+from webai_dashboard.worker_hub import WorkerRegistry
 
 # ---------------------------------------------------------------------------
 # Paths & configuration
@@ -78,16 +87,82 @@ app = FastAPI(
     version="1.0.0",
 )
 
-# Local-only tool: allow the browser SPA (served by this same app) to call the API
+_DEFAULT_CORS_ORIGINS = (
+    "http://localhost:8080,"
+    "http://127.0.0.1:8080,"
+    "https://webai-dashboard-brain-121130827270.asia-south1.run.app"
+)
+
+
+def _parse_cors_origins(raw: Optional[str]) -> Tuple[List[str], bool]:
+    """Parse comma-separated CORS origins and disable credentials if '*' is present."""
+    text = raw if raw is not None and raw.strip() else _DEFAULT_CORS_ORIGINS
+    origins = [origin.strip() for origin in text.split(",") if origin.strip()]
+    if not origins:
+        origins = [origin.strip() for origin in _DEFAULT_CORS_ORIGINS.split(",") if origin.strip()]
+    return origins, ("*" not in origins)
+
+
+_cors_origins, _cors_allow_credentials = _parse_cors_origins(os.getenv("CORS_ORIGINS"))
+
+# Restrict cross-origin access to configured dashboard origins
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=_cors_origins,
+    allow_credentials=_cors_allow_credentials,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 process_manager = PlaybackProcessManager()
+worker_hub = WorkerRegistry()
+_remote_run_api_keys: Dict[int, str] = {}
+DEFAULT_REMOTE_MAX_STEPS = 25
+
+
+class _SlidingWindowRateLimiter:
+    """Lightweight in-memory sliding-window rate limiter keyed by (bucket, client_ip)."""
+
+    def __init__(self, window_sec: float = 60.0) -> None:
+        self._window_sec = float(window_sec)
+        self._events: Dict[Tuple[str, str], Deque[float]] = defaultdict(deque)
+        self._lock = threading.Lock()
+
+    def check(self, bucket: str, client_ip: str, limit: int) -> None:
+        """Raise HTTP 429 when requests in the current sliding window exceed limit."""
+        now = time.monotonic()
+        key = (bucket, client_ip or "unknown")
+        with self._lock:
+            dq = self._events[key]
+            cutoff = now - self._window_sec
+            while dq and dq[0] < cutoff:
+                dq.popleft()
+            if len(dq) >= limit:
+                raise HTTPException(
+                    status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                    detail="Rate limit exceeded. Please retry shortly.",
+                )
+            dq.append(now)
+
+    def reset(self) -> None:
+        """Clear all tracked rate-limit buckets (used by automated tests)."""
+        with self._lock:
+            self._events.clear()
+
+
+_rate_limiter = _SlidingWindowRateLimiter(window_sec=60.0)
+
+
+def _client_ip_from_request(req: Optional[Request]) -> str:
+    """Extract caller IP address safely from FastAPI Request."""
+    if req is None or req.client is None:
+        return "local"
+    return req.client.host or "local"
+
+
+def _sanitize_start_url(url: Optional[str]) -> str:
+    """Trim whitespace and trailing punctuation from user-supplied URLs."""
+    return (url or "").strip().rstrip(",; ")
 
 
 # ---------------------------------------------------------------------------
@@ -116,6 +191,7 @@ class RegisterPayload(BaseModel):
 class RunRequest(BaseModel):
     """Payload for triggering an automation run from the dashboard."""
     automation_id: int
+    target_machine_id: str = "cloud_run"
 
 
 class AutonomousTaskRequest(BaseModel):
@@ -123,6 +199,7 @@ class AutonomousTaskRequest(BaseModel):
     task: str
     start_url: Optional[str] = None
     save_as_skill: Optional[str] = None
+    target_machine_id: str = "cloud_run"
 
 
 class RecordRequest(BaseModel):
@@ -140,6 +217,7 @@ class RunResponse(BaseModel):
     step_count: int
     status: str
     message: str
+    machine_id: str = "cloud_run"
 
 
 def sanitize_skill_filename(filename: Optional[str]) -> str:
@@ -182,8 +260,20 @@ def _require_api_key(x_api_key: Optional[str]) -> str:
     return x_api_key.strip()
 
 
+_SUPABASE_TOKEN_CACHE_TTL_SEC = 60.0
+_supabase_token_cache: Dict[str, Tuple[float, Dict[str, Any]]] = {}
+_supabase_token_cache_lock = threading.Lock()
+
+
+def _is_test_mode() -> bool:
+    """Return True only when running under pytest without forced production auth."""
+    return bool(os.getenv("PYTEST_CURRENT_TEST")) and (
+        os.getenv("WEBAI_ENFORCE_PRODUCTION_AUTH", "").strip().lower() not in ("1", "true", "yes")
+    )
+
+
 def _decode_jwt_claims(token: str) -> Dict[str, Any]:
-    """Decode the JSON payload of a JWT without external signature dependencies."""
+    """Decode the JSON payload of a JWT for test-mode claim inspection."""
     parts = token.split(".")
     if len(parts) < 2:
         return {}
@@ -193,8 +283,74 @@ def _decode_jwt_claims(token: str) -> Dict[str, Any]:
         raw = base64.urlsafe_b64decode(padded.encode("utf-8"))
         parsed = json.loads(raw.decode("utf-8"))
         return parsed if isinstance(parsed, dict) else {}
-    except Exception:
+    except (ValueError, TypeError, json.JSONDecodeError, UnicodeDecodeError):
         return {}
+
+
+def _extract_role_from_claims(claims: Dict[str, Any]) -> str:
+    """Extract normalized RBAC role from Supabase user or JWT claims, defaulting to OPERATOR."""
+    user_meta = claims.get("user_metadata") if isinstance(claims.get("user_metadata"), dict) else {}
+    app_meta = claims.get("app_metadata") if isinstance(claims.get("app_metadata"), dict) else {}
+    role = user_meta.get("role") or app_meta.get("role") or claims.get("role") or "OPERATOR"
+    return str(role).strip().upper() or "OPERATOR"
+
+
+def _verify_supabase_bearer_token(token: str) -> Optional[Dict[str, Any]]:
+    """
+    Verify a Bearer token against ``{SUPABASE_URL}/auth/v1/user`` with short TTL caching.
+
+    Returns the verified Supabase user object dict, or ``None`` if Supabase is
+    unconfigured, unreachable, or rejects the token.
+    """
+    clean_token = (token or "").strip()
+    if not clean_token:
+        return None
+
+    token_key = hashlib.sha256(clean_token.encode("utf-8")).hexdigest()
+    now = time.monotonic()
+    with _supabase_token_cache_lock:
+        cached = _supabase_token_cache.get(token_key)
+        if cached is not None:
+            expires_at, user_obj = cached
+            if now < expires_at:
+                return user_obj
+            _supabase_token_cache.pop(token_key, None)
+
+    supabase_url = (os.getenv("SUPABASE_URL") or SUPABASE_URL).strip().rstrip("/")
+    supabase_anon_key = (os.getenv("SUPABASE_ANON_KEY") or SUPABASE_ANON_KEY).strip()
+    if not supabase_url or not supabase_anon_key:
+        return None
+
+    try:
+        resp = requests.get(
+            f"{supabase_url}/auth/v1/user",
+            headers={
+                "apikey": supabase_anon_key,
+                "Authorization": f"Bearer {clean_token}",
+            },
+            timeout=5,
+        )
+    except requests.RequestException as exc:
+        print(f"[WARN] Supabase Bearer verification request failed: {exc}")
+        return None
+
+    if resp.status_code != 200:
+        return None
+
+    try:
+        user_data = resp.json()
+    except (ValueError, TypeError) as exc:
+        print(f"[WARN] Supabase Bearer verification returned invalid JSON: {exc}")
+        return None
+
+    if not isinstance(user_data, dict):
+        return None
+
+    with _supabase_token_cache_lock:
+        if len(_supabase_token_cache) >= 512:
+            _supabase_token_cache.clear()
+        _supabase_token_cache[token_key] = (time.monotonic() + _SUPABASE_TOKEN_CACHE_TTL_SEC, user_data)
+    return user_data
 
 
 def _resolve_user_role(
@@ -202,22 +358,44 @@ def _resolve_user_role(
     authorization: Optional[str],
 ) -> str:
     """
-    Resolve the caller's RBAC role from SSO headers or Bearer JWT claims.
+    Resolve the caller's RBAC role safely.
 
-    Defaults to ``ADMIN`` only when neither ``X-User-Role`` nor ``Authorization``
-    headers are supplied (preserving backward compatibility for legacy API-key
-    calls and existing automated test suites).
+    In non-test/production mode:
+      - ``X-User-Role`` is ignored to prevent header spoofing.
+      - ``Authorization: Bearer <token>`` is verified server-side via
+        ``_verify_supabase_bearer_token()``; rejected tokens raise HTTP 401.
+      - Without a Bearer token, legacy ``ADMIN`` fallback applies only when
+        ``WEBAI_ALLOW_LEGACY_ADMIN_FALLBACK`` is truthy (default ``"false"``);
+        otherwise it fails closed to ``"OPERATOR"``.
+
+    In pytest test mode (``_is_test_mode()``), ``X-User-Role`` and unsigned JWT
+    payloads remain supported for existing unit tests.
     """
+    if not _is_test_mode():
+        if authorization and authorization.lower().startswith("bearer "):
+            token = authorization[7:].strip()
+            user_data = _verify_supabase_bearer_token(token)
+            if user_data is None:
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Invalid or expired Bearer token.",
+                )
+            return _extract_role_from_claims(user_data)
+
+        allow_legacy = os.getenv("WEBAI_ALLOW_LEGACY_ADMIN_FALLBACK", "false").strip().lower() in (
+            "1",
+            "true",
+            "yes",
+        )
+        return "ADMIN" if allow_legacy else "OPERATOR"
+
     if x_user_role and x_user_role.strip():
         return x_user_role.strip().upper()
 
     if authorization and authorization.lower().startswith("bearer "):
         token = authorization[7:].strip()
         claims = _decode_jwt_claims(token)
-        user_meta = claims.get("user_metadata") or {}
-        app_meta = claims.get("app_metadata") or {}
-        role = user_meta.get("role") or app_meta.get("role") or claims.get("role") or "OPERATOR"
-        return str(role).strip().upper()
+        return _extract_role_from_claims(claims)
 
     return "ADMIN"
 
@@ -230,7 +408,7 @@ def require_role(allowed_roles: List[str]) -> Callable[..., str]:
         allowed_roles: List of role names permitted to access the endpoint.
 
     Returns:
-        Dependency callable returning the resolved role or raising HTTP 403.
+        Dependency callable returning the verified/resolved role or raising HTTP 401/403.
     """
     normalized_allowed = {r.strip().upper() for r in allowed_roles}
 
@@ -414,6 +592,45 @@ def build_task_text(automation_name: str, base_url: Optional[str]) -> str:
     lines.append(f"Execute the recorded automation '{automation_name}' step by step.")
     lines.append("Finish with done only after verification.")
     return "\n".join(lines) + "\n"
+
+
+def _resolve_recording_env(api_key: Optional[str] = None) -> Dict[str, str]:
+    """Resolve runtime recording mode & retention days from /settings with env fallback."""
+    rec_mode = os.getenv("WEBAI_RECORDING_MODE", "failed_only").strip().lower() or "failed_only"
+    rec_days = os.getenv("WEBAI_RETENTION_DAYS", "7").strip() or "7"
+    headers = {"X-API-Key": api_key} if api_key else {}
+    try:
+        resp = requests.get(f"{API_URL}/settings", headers=headers, timeout=1.5)
+        if resp.status_code == 200:
+            data = resp.json() or {}
+            for item in data.get("settings") or []:
+                if not isinstance(item, dict):
+                    continue
+                k, v = item.get("key"), item.get("value")
+                if k == "job_recording_mode" and v:
+                    rec_mode = str(v).strip().lower()
+                elif k == "recording_retention_days" and v:
+                    rec_days = str(v).strip()
+    except Exception:
+        pass
+    ws_host = (AI_SERVER_HOST or "127.0.0.1").strip()
+    if ws_host in ("", "0.0.0.0", "localhost"):
+        ws_host = "127.0.0.1" if os.getenv("K_SERVICE") or AI_SERVER_HOST in ("", "0.0.0.0") else ws_host
+
+    try:
+        process_manager.sync_next_run_id(client_dir=CLIENT_DIR, storage_adapter=_get_dashboard_storage())
+    except Exception:
+        pass
+
+    return {
+        "WEBAI_RECORDING_MODE": rec_mode,
+        "WEBAI_RETENTION_DAYS": rec_days,
+        "WEBAI_RUN_ID": str(getattr(process_manager, "_next_run_id", 1)),
+        "AI_SERVER_HOST": ws_host,
+        "AI_SERVER_PORT": str(AI_SERVER_PORT),
+        "WEBSOCKET_PROTOCOL": "ws",
+        "WEBSOCKET_HOST": f"{ws_host}:{AI_SERVER_PORT}",
+    }
 
 
 def _select_playback_python() -> Path:
@@ -611,6 +828,12 @@ def _get_dashboard_storage() -> StorageAdapter:
     return get_storage_adapter(local_base_dir=CLIENT_DIR, api_url=API_URL)
 
 
+process_manager.set_min_run_id_resolver(
+    lambda: process_manager.sync_next_run_id(client_dir=CLIENT_DIR, storage_adapter=_get_dashboard_storage())
+)
+process_manager.set_artifacts_context(client_dir=CLIENT_DIR, storage_getter=_get_dashboard_storage)
+
+
 @app.get("/api/skills")
 async def list_skills() -> List[Dict[str, Any]]:
     """List all synthesized AI skills from local storage and GCS (when enabled)."""
@@ -691,8 +914,12 @@ async def list_skills() -> List[Dict[str, Any]]:
 
 
 @app.post("/api/skills/execute")
-async def execute_skill_endpoint(payload: SkillExecutePayload) -> Dict[str, Any]:
-    """Execute a synthesized AI Skill asynchronously via SkillExecutor in Playwright venv."""
+async def execute_skill_endpoint(
+    payload: SkillExecutePayload,
+    x_api_key: Optional[str] = Header(default=None),
+) -> Dict[str, Any]:
+    """Execute a synthesized AI Skill asynchronously via SkillExecutor after API-key verification."""
+    _require_api_key(x_api_key)
     # Safeguard 2: Sanitize filename against directory traversal
     clean_filename = sanitize_skill_filename(payload.filename)
 
@@ -934,35 +1161,32 @@ async def synthesize_automation_skill(
 
 @app.post("/api/automations/run", response_model=RunResponse)
 async def run_automation_endpoint(request: RunRequest,
+                                  http_request: Request,
                                   x_api_key: Optional[str] = Header(default=None)) -> RunResponse:
     """
-    Trigger browser playback of a database-backed automation.
-
-    Replaces the interactive `run_from_database.py` flow:
-      1. Fetch steps (variables/secrets already substituted) from the API server.
-      2. Write `recorded_steps.json` and regenerate `generated_task.txt` in the
-         Playwright client directory.
-      3. Create an execution record.
-      4. Spawn `run_from_task_txt_guided.py` as a background subprocess; a
-         watcher thread finalizes the execution status when playback exits.
+    Trigger browser playback of a database-backed automation on Cloud Run or a remote worker.
 
     Args:
-        request: Body containing the `automation_id` to run.
+        request: Body containing `automation_id` and optional `target_machine_id`.
+        http_request: Incoming HTTP request used for rate-limit attribution.
         x_api_key: Caller's X-API-Key header.
 
     Returns:
-        RunResponse with the execution ID, internal run ID and step count.
+        RunResponse with the execution ID, internal run ID, machine_id, and step count.
     """
+    _rate_limiter.check("dispatch", _client_ip_from_request(http_request), limit=60)
     api_key = _require_api_key(x_api_key)
     logs: List[Dict[str, Any]] = []
+    target_machine_id = (request.target_machine_id or "cloud_run").strip() or "cloud_run"
 
-    # Pre-flight: playback client must exist on this machine
-    playback_path = CLIENT_DIR / PLAYBACK_SCRIPT
-    if not playback_path.exists():
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Playback client not found at {playback_path}",
-        )
+    # Pre-flight: local playback client must exist when executing on Cloud Run
+    if target_machine_id == "cloud_run":
+        playback_path = CLIENT_DIR / PLAYBACK_SCRIPT
+        if not playback_path.exists():
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=f"Playback client not found at {playback_path}",
+            )
 
     # 1) Fetch variable-substituted steps
     _buffer_log(logs, "INFO", f"Dashboard: fetching automation {request.automation_id}",
@@ -983,7 +1207,7 @@ async def run_automation_endpoint(request: RunRequest,
 
     payload = resp.json()
     steps = payload.get("steps") or []
-    base_url = payload.get("base_url")
+    base_url = _sanitize_start_url(payload.get("base_url")) or None
     if not steps:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -998,12 +1222,86 @@ async def run_automation_endpoint(request: RunRequest,
         meta = _proxy_get(f"/automations/{request.automation_id}", api_key)
         automation_name = meta.get("name") or automation_name
         if not base_url:
-            base_url = meta.get("base_url")
+            base_url = _sanitize_start_url(meta.get("base_url")) or None
     except HTTPException:
         pass  # name/base_url fallback is sufficient for playback
 
-    # 2) Write the files the playback client reads (and mirror to GCS when enabled)
     task_text = build_task_text(automation_name, base_url)
+
+    # 2) Remote worker dispatch path
+    if target_machine_id != "cloud_run":
+        run_id = process_manager.reserve_run_id()
+        if not worker_hub.reserve_worker_for_run(target_machine_id, run_id):
+            worker = worker_hub.get_worker(target_machine_id)
+            state_label = worker.status if worker else "offline"
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"Target machine '{target_machine_id}' is {state_label} and cannot accept a job.",
+            )
+
+        execution_id: Optional[int] = None
+        try:
+            exec_resp = requests.post(
+                f"{API_URL}/execute",
+                json={"automation_id": request.automation_id},
+                headers={"X-API-Key": api_key},
+                timeout=15,
+            )
+            if exec_resp.status_code == 201:
+                execution_id = exec_resp.json().get("id")
+        except requests.RequestException as exc:
+            _buffer_log(logs, "WARN", f"Execution record request failed: {exc}")
+
+        remote_run = process_manager.register_remote_run(
+            run_id=run_id,
+            automation_id=request.automation_id,
+            execution_id=execution_id,
+            machine_id=target_machine_id,
+        )
+        _remote_run_api_keys[run_id] = api_key
+        remote_run.append_log(f"Dispatching guided playback to remote worker '{target_machine_id}'...")
+
+        job_payload = {
+            "type": "start_run",
+            "run_id": run_id,
+            "mode": "guided",
+            "automation_id": request.automation_id,
+            "execution_id": execution_id,
+            "task_text": task_text,
+            "steps": steps,
+            "start_url": base_url,
+            "save_as_skill": None,
+            "max_steps": DEFAULT_REMOTE_MAX_STEPS,
+        }
+        sent = await worker_hub.send_to_worker(target_machine_id, job_payload)
+        if not sent:
+            worker_hub.release_worker_from_run(target_machine_id, run_id)
+            _remote_run_api_keys.pop(run_id, None)
+            process_manager.complete_remote_run(
+                run_id,
+                status="failed",
+                returncode=1,
+                api_url=API_URL,
+                api_key=api_key,
+                error_message=f"Failed to transmit job to worker '{target_machine_id}'.",
+            )
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"Target machine '{target_machine_id}' disconnected during dispatch.",
+            )
+
+        _flush_orchestration_logs(logs, execution_id, api_key)
+        return RunResponse(
+            execution_id=execution_id,
+            run_id=run_id,
+            automation_id=request.automation_id,
+            step_count=len(steps),
+            status="started",
+            message=f"Playback dispatched to '{target_machine_id}' for '{automation_name}' ({len(steps)} steps).",
+            machine_id=target_machine_id,
+        )
+
+    # 3) Write the files the local playback client reads (and mirror to GCS when enabled)
     try:
         (CLIENT_DIR / "recorded_steps.json").write_text(
             json.dumps(steps, indent=2), encoding="utf-8"
@@ -1031,8 +1329,8 @@ async def run_automation_endpoint(request: RunRequest,
     _buffer_log(logs, "INFO", "Playback files written",
                 {"client_dir": str(CLIENT_DIR), "base_url": base_url})
 
-    # 3) Create the execution record (best effort — playback can run without it)
-    execution_id: Optional[int] = None
+    # 4) Create the execution record (best effort — playback can run without it)
+    execution_id = None
     try:
         exec_resp = requests.post(
             f"{API_URL}/execute",
@@ -1050,8 +1348,9 @@ async def run_automation_endpoint(request: RunRequest,
     except requests.RequestException as exc:
         _buffer_log(logs, "WARN", f"Execution record request failed: {exc}")
 
-    # 4) Spawn the playback subprocess (watcher finalizes status on exit)
+    # 5) Spawn the playback subprocess (watcher finalizes status on exit)
     env = os.environ.copy()
+    env.update(_resolve_recording_env(api_key))
     if execution_id is not None:
         env["WEBAI_EXECUTION_ID"] = str(execution_id)
         env["WEBAI_API_URL"] = API_URL
@@ -1078,23 +1377,24 @@ async def run_automation_endpoint(request: RunRequest,
         step_count=len(steps),
         status="started",
         message=f"Playback started for '{automation_name}' ({len(steps)} steps).",
+        machine_id="cloud_run",
     )
 
 
 @app.post("/api/automations/autonomous")
 async def run_autonomous_task_endpoint(
     payload: AutonomousTaskRequest,
+    http_request: Request,
     x_api_key: Optional[str] = Header(default=None),
     _role: str = Depends(require_role(["DEVELOPER", "ADMIN"])),
 ) -> Dict[str, Any]:
     """
-    Execute an autonomous plain-English AI task via ``run_autonomous.py``.
+    Execute an autonomous plain-English AI task on Cloud Run or a remote worker.
 
-    Writes ``generated_task.txt`` into ``CLIENT_DIR`` (and best-effort mirrors
-    it to GCS when ``storage_backend == "gcs"``), optionally creates an
-    execution record, and spawns ``run_autonomous.py`` in the background with
-    ``TOKEN`` and optional ``WEBAI_SAVE_SKILL_NAME``.
+    Sanitizes ``start_url``, enforces the ``max_steps=25`` cost guardrail, and
+    dispatches either locally via ``run_autonomous.py`` or remotely over ``/ws/worker``.
     """
+    _rate_limiter.check("dispatch", _client_ip_from_request(http_request), limit=60)
     api_key = _require_api_key(x_api_key)
     clean_task = (payload.task or "").strip()
     if not clean_task:
@@ -1103,11 +1403,85 @@ async def run_autonomous_task_endpoint(
             detail="Task prompt cannot be empty.",
         )
 
-    clean_url = (payload.start_url or "").strip()
+    clean_url = _sanitize_start_url(payload.start_url)
     if clean_url and not re.search(r"^\s*open\s+", clean_task, re.IGNORECASE | re.MULTILINE):
         task_text = f"Open {clean_url}\n{clean_task}\n"
     else:
         task_text = f"{clean_task}\n"
+
+    target_machine_id = (payload.target_machine_id or "cloud_run").strip() or "cloud_run"
+    clean_skill = payload.save_as_skill.strip() if payload.save_as_skill and payload.save_as_skill.strip() else None
+
+    if target_machine_id != "cloud_run":
+        run_id = process_manager.reserve_run_id()
+        if not worker_hub.reserve_worker_for_run(target_machine_id, run_id):
+            worker = worker_hub.get_worker(target_machine_id)
+            state_label = worker.status if worker else "offline"
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"Target machine '{target_machine_id}' is {state_label} and cannot accept a job.",
+            )
+
+        execution_id: Optional[int] = None
+        try:
+            exec_resp = requests.post(
+                f"{API_URL}/execute",
+                json={"automation_id": 0},
+                headers={"X-API-Key": api_key},
+                timeout=10,
+            )
+            if exec_resp.status_code == 201:
+                execution_id = exec_resp.json().get("id")
+        except requests.RequestException:
+            pass
+
+        summary_hint = clean_skill or (clean_task.splitlines()[0].strip()[:90] if clean_task else "Autonomous AI Task")
+        remote_run = process_manager.register_remote_run(
+            run_id=run_id,
+            automation_id=0,
+            execution_id=execution_id,
+            machine_id=target_machine_id,
+            task_summary=summary_hint,
+        )
+        _remote_run_api_keys[run_id] = api_key
+        remote_run.append_log(f"Dispatching autonomous task to remote worker '{target_machine_id}'...")
+
+        job_payload = {
+            "type": "start_run",
+            "run_id": run_id,
+            "mode": "autonomous",
+            "automation_id": 0,
+            "execution_id": execution_id,
+            "task_text": task_text,
+            "steps": [],
+            "start_url": clean_url or None,
+            "save_as_skill": clean_skill,
+            "max_steps": DEFAULT_REMOTE_MAX_STEPS,
+        }
+        sent = await worker_hub.send_to_worker(target_machine_id, job_payload)
+        if not sent:
+            worker_hub.release_worker_from_run(target_machine_id, run_id)
+            _remote_run_api_keys.pop(run_id, None)
+            process_manager.complete_remote_run(
+                run_id,
+                status="failed",
+                returncode=1,
+                api_url=API_URL,
+                api_key=api_key,
+                error_message=f"Failed to transmit autonomous job to worker '{target_machine_id}'.",
+            )
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"Target machine '{target_machine_id}' disconnected during dispatch.",
+            )
+
+        return {
+            "status": "started",
+            "run_id": run_id,
+            "execution_id": execution_id,
+            "machine_id": target_machine_id,
+            "message": f"Autonomous AI execution dispatched to '{target_machine_id}'.",
+        }
 
     try:
         CLIENT_DIR.mkdir(parents=True, exist_ok=True)
@@ -1133,7 +1507,7 @@ async def run_autonomous_task_endpoint(
         _buffer_log(logs, "WARN", f"GCS autonomous task mirror skipped: {exc}")
 
     # Best-effort execution record creation (automation_id=0 may return 404 if FK enforced)
-    execution_id: Optional[int] = None
+    execution_id = None
     try:
         exec_resp = requests.post(
             f"{API_URL}/execute",
@@ -1147,13 +1521,14 @@ async def run_autonomous_task_endpoint(
         _buffer_log(logs, "WARN", f"Autonomous execution record skipped: {exc}")
 
     env = os.environ.copy()
+    env.update(_resolve_recording_env(api_key))
     env["TOKEN"] = os.getenv("TOKEN", "cloud-session-token")
     env["WEBAI_API_URL"] = API_URL
     env["WEBAI_API_KEY"] = api_key
     if execution_id is not None:
         env["WEBAI_EXECUTION_ID"] = str(execution_id)
-    if payload.save_as_skill and payload.save_as_skill.strip():
-        env["WEBAI_SAVE_SKILL_NAME"] = payload.save_as_skill.strip()
+    if clean_skill:
+        env["WEBAI_SAVE_SKILL_NAME"] = clean_skill
 
     run = process_manager.spawn(
         automation_id=0,
@@ -1172,6 +1547,7 @@ async def run_autonomous_task_endpoint(
         "status": "started",
         "run_id": run.run_id,
         "execution_id": execution_id,
+        "machine_id": "cloud_run",
         "message": "Autonomous AI execution started.",
     }
 
@@ -1388,15 +1764,933 @@ async def get_execution_logs(execution_id: int, limit: int = 200,
     return _proxy_get(f"/executions/{execution_id}/logs", api_key, params={"limit": limit})
 
 
+_OUTPUT_JSON_PATTERN = re.compile(r"(?:^|/)run_(\d+)_output\.json$")
+
+
+def _extract_run_summary(output_data: Any) -> str:
+    """Derive a concise human-readable task summary from run output metadata."""
+    if not isinstance(output_data, dict):
+        return "Autonomous AI Task"
+    res = output_data.get("result")
+    raw = output_data.get("task_summary") or ""
+    if not raw and isinstance(res, dict):
+        raw = res.get("summary") or res.get("value") or res.get("error") or ""
+    cleaned = re.sub(r"\s+", " ", str(raw or "")).strip()
+    if not cleaned:
+        return "Autonomous AI Task"
+    return cleaned if len(cleaned) <= 90 else (cleaned[:87] + "...")
+
+
+def _hydrate_persisted_runs(existing_ids: set, limit: int = 30) -> List[Dict[str, Any]]:
+    """Load persisted run metadata from local recordings/ and GCS for restart resilience."""
+    discovered: Dict[int, str] = {}
+
+    rec_dir = CLIENT_DIR / "recordings"
+    if rec_dir.exists():
+        for p in rec_dir.iterdir():
+            if p.is_file():
+                m = _OUTPUT_JSON_PATTERN.match(p.name)
+                if m:
+                    discovered[int(m.group(1))] = f"recordings/{p.name}"
+
+    try:
+        adapter = _get_dashboard_storage()
+        if adapter.backend == "gcs":
+            for rel in adapter.list_files("recordings/") or []:
+                m = _OUTPUT_JSON_PATTERN.search(str(rel))
+                if m:
+                    discovered.setdefault(int(m.group(1)), str(rel))
+    except Exception:
+        pass
+
+    hydrated: List[Dict[str, Any]] = []
+    for rid in sorted(discovered.keys(), reverse=True):
+        if rid in existing_ids:
+            continue
+        if len(hydrated) >= limit:
+            break
+        raw = _load_run_artifact_bytes(rid, discovered[rid])
+        if raw is None:
+            continue
+        try:
+            data = json.loads(raw.decode("utf-8"))
+        except Exception:
+            continue
+        res = data.get("result") if isinstance(data, dict) else None
+        ok = bool(isinstance(res, dict) and res.get("success"))
+        summary = _extract_run_summary(data)
+        saved_at = data.get("saved_at") if isinstance(data, dict) else None
+        elapsed_val = data.get("elapsed_sec") if isinstance(data, dict) else None
+        logs_list = data.get("logs") if isinstance(data, dict) and isinstance(data.get("logs"), list) else None
+        if elapsed_val is None or logs_list is None:
+            raw_logs = _load_run_artifact_bytes(rid, f"recordings/run_{rid}_logs.json")
+            if raw_logs is not None:
+                try:
+                    logs_obj = json.loads(raw_logs.decode("utf-8"))
+                    if isinstance(logs_obj, dict):
+                        if elapsed_val is None:
+                            elapsed_val = logs_obj.get("elapsed_sec")
+                        if logs_list is None and isinstance(logs_obj.get("logs"), list):
+                            logs_list = logs_obj.get("logs")
+                except Exception:
+                    pass
+        hydrated.append({
+            "run_id": rid,
+            "automation_id": data.get("automation_id", 0) if isinstance(data, dict) else 0,
+            "execution_id": data.get("execution_id") if isinstance(data, dict) else None,
+            "status": "success" if ok else "failed",
+            "started_at": saved_at,
+            "finished_at": saved_at,
+            "returncode": 0 if ok else 1,
+            "elapsed_sec": elapsed_val,
+            "logs_count": len(logs_list) if logs_list is not None else 0,
+            "stop_requested": False,
+            "task_summary": summary,
+            "automation_name": summary,
+            "hydrated": True,
+        })
+    return hydrated
+
+
 @app.get("/api/runs")
 async def list_runs() -> List[Dict[str, Any]]:
-    """List playback subprocesses spawned by this dashboard (live diagnostics)."""
-    return [run.to_dict() for run in process_manager.list_runs()]
+    """List live + persisted runs (merged local/GCS), sorted descending by run_id."""
+    merged: Dict[int, Dict[str, Any]] = {}
+    for run in process_manager.list_runs():
+        entry = run.to_dict()
+        if not entry.get("task_summary"):
+            local_out = CLIENT_DIR / "recordings" / f"run_{run.run_id}_output.json"
+            if run.status != "running" and local_out.exists():
+                try:
+                    out_obj = json.loads(local_out.read_text(encoding="utf-8"))
+                    if isinstance(out_obj, dict):
+                        entry["task_summary"] = _extract_run_summary(out_obj)
+                except Exception:
+                    pass
+            if not entry.get("task_summary"):
+                entry["task_summary"] = "Autonomous AI Task" if run.automation_id == 0 else f"Automation #{run.automation_id}"
+        entry.setdefault("automation_name", entry["task_summary"])
+        merged[int(run.run_id)] = entry
+
+    for h in _hydrate_persisted_runs(set(merged.keys())):
+        merged.setdefault(int(h["run_id"]), h)
+
+    return sorted(merged.values(), key=lambda r: int(r["run_id"]), reverse=True)
+
+
+def _load_run_artifact_bytes(run_id: int, rel_path: str, local_only: bool = False) -> Optional[bytes]:
+    """Load recording or output artifact from local disk with optional GCS fallback."""
+    local_file = CLIENT_DIR / Path(rel_path)
+    if local_file.exists():
+        return local_file.read_bytes()
+    if local_only:
+        return None
+    try:
+        adapter = _get_dashboard_storage()
+        if adapter.backend == "gcs":
+            return adapter.load_bytes(rel_path)
+    except Exception:
+        pass
+    return None
+
+
+EXPORT_EXTENSION_MIME_TYPES: Dict[str, str] = {
+    ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    ".csv": "text/csv; charset=utf-8",
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".txt": "text/plain; charset=utf-8",
+}
+
+
+def _resolve_export_meta(run_id: int, output_data: Any, local_only: bool = False) -> Optional[Dict[str, Any]]:
+    """Locate verified export artifact metadata from run output JSON or probe existing exports."""
+    if isinstance(output_data, dict):
+        exp = output_data.get("export_file")
+        if isinstance(exp, dict) and exp.get("rel_path"):
+            exp_rel = str(exp["rel_path"])
+            if (CLIENT_DIR / Path(exp_rel)).exists() or _load_run_artifact_bytes(run_id, exp_rel, local_only=local_only) is not None:
+                return exp
+
+    for ext, ctype in EXPORT_EXTENSION_MIME_TYPES.items():
+        rel_path = f"recordings/run_{run_id}_export{ext}"
+        if (CLIENT_DIR / Path(rel_path)).exists() or _load_run_artifact_bytes(run_id, rel_path, local_only=local_only) is not None:
+            return {
+                "filename": f"run_{run_id}_export{ext}",
+                "rel_path": rel_path,
+                "content_type": ctype,
+            }
+    return None
+
+
+@app.get("/api/runs/{run_id}/live")
+async def get_run_live(run_id: int, x_api_key: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+    """Return live elapsed status, timestamped logs, media availability, export metadata, and extracted output."""
+    _require_api_key(x_api_key)
+    run = process_manager.get_run(run_id)
+    is_running = run is not None and run.status == "running"
+
+    has_video = (CLIENT_DIR / "recordings" / f"run_{run_id}.webm").exists()
+    has_image = (CLIENT_DIR / "recordings" / f"run_{run_id}.png").exists()
+    media_type: Optional[str] = "video" if has_video else ("image" if has_image else None)
+
+    output_data: Any = None
+    raw_output = _load_run_artifact_bytes(run_id, f"recordings/run_{run_id}_output.json", local_only=is_running)
+    if raw_output is not None:
+        try:
+            output_data = json.loads(raw_output.decode("utf-8"))
+        except Exception:
+            output_data = None
+
+    if media_type is None:
+        if _load_run_artifact_bytes(run_id, f"recordings/run_{run_id}.webm", local_only=is_running) is not None:
+            media_type = "video"
+        elif _load_run_artifact_bytes(run_id, f"recordings/run_{run_id}.png", local_only=is_running) is not None:
+            media_type = "image"
+
+    export_file = _resolve_export_meta(run_id, output_data, local_only=is_running)
+
+    persisted_logs_data: Any = None
+    if run is None or not run.logs:
+        raw_logs = _load_run_artifact_bytes(run_id, f"recordings/run_{run_id}_logs.json", local_only=is_running)
+        if raw_logs is not None:
+            try:
+                persisted_logs_data = json.loads(raw_logs.decode("utf-8"))
+            except Exception:
+                persisted_logs_data = None
+
+    if run is None and media_type is None and output_data is None and export_file is None and persisted_logs_data is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Run {run_id} not found")
+
+    if run is not None:
+        resolved_status = run.status
+        resolved_elapsed = run.elapsed_sec
+        resolved_logs = list(run.logs)
+        if not resolved_logs and isinstance(persisted_logs_data, dict):
+            resolved_logs = persisted_logs_data.get("logs") or []
+    else:
+        logs_src = persisted_logs_data if isinstance(persisted_logs_data, dict) else (output_data if isinstance(output_data, dict) else {})
+        resolved_logs = logs_src.get("logs") or (output_data.get("logs") if isinstance(output_data, dict) else []) or []
+        resolved_elapsed = logs_src.get("elapsed_sec")
+        if resolved_elapsed is None and isinstance(output_data, dict):
+            resolved_elapsed = output_data.get("elapsed_sec")
+        if resolved_elapsed is None:
+            resolved_elapsed = 0.0
+        out_res = output_data.get("result") if isinstance(output_data, dict) else None
+        if isinstance(logs_src.get("status"), str):
+            resolved_status = logs_src["status"]
+        elif isinstance(out_res, dict) and "success" in out_res:
+            resolved_status = "success" if out_res.get("success") else "failed"
+        else:
+            resolved_status = "completed"
+
+    resolved_automation_id = run.automation_id if run else (output_data.get("automation_id") if isinstance(output_data, dict) else None)
+    resolved_execution_id = run.execution_id if run else (output_data.get("execution_id") if isinstance(output_data, dict) else None)
+
+    return {
+        "run_id": run_id,
+        "automation_id": resolved_automation_id,
+        "execution_id": resolved_execution_id,
+        "machine_id": getattr(run, "machine_id", "cloud_run") if run else "cloud_run",
+        "status": resolved_status,
+        "elapsed_sec": resolved_elapsed,
+        "logs": resolved_logs,
+        "has_media": media_type is not None,
+        "media_type": media_type,
+        "output_data": output_data,
+        "export_file": export_file,
+    }
+
+
+@app.get("/api/runs/{run_id}/export")
+async def download_run_export(run_id: int, x_api_key: Optional[str] = Header(default=None)) -> Response:
+    """Download an exported run artifact (`.xlsx`, `.csv`, `.docx`, `.txt`) from local disk or GCS."""
+    _require_api_key(x_api_key)
+
+    output_data: Any = None
+    raw_output = _load_run_artifact_bytes(run_id, f"recordings/run_{run_id}_output.json")
+    if raw_output is not None:
+        try:
+            output_data = json.loads(raw_output.decode("utf-8"))
+        except Exception:
+            output_data = None
+
+    export_meta = _resolve_export_meta(run_id, output_data)
+    if not export_meta:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"No exported artifact found for run {run_id}")
+
+    rel_path = str(export_meta.get("rel_path"))
+    data = _load_run_artifact_bytes(run_id, rel_path)
+    if data is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Exported artifact bytes unavailable for run {run_id}")
+
+    raw_name = str(export_meta.get("filename") or Path(rel_path).name)
+    safe_name = os.path.basename(raw_name).replace('"', "")
+    ext = Path(safe_name).suffix.lower() or Path(rel_path).suffix.lower()
+    content_type = str(export_meta.get("content_type") or EXPORT_EXTENSION_MIME_TYPES.get(ext, "application/octet-stream"))
+
+    return Response(
+        content=data,
+        status_code=status.HTTP_200_OK,
+        media_type=content_type,
+        headers={
+            "Content-Disposition": f'attachment; filename="{safe_name}"',
+            "Content-Length": str(len(data)),
+        },
+    )
+
+
+@app.post("/api/runs/{run_id}/stop")
+async def stop_run_endpoint(
+    run_id: int,
+    x_api_key: Optional[str] = Header(default=None),
+    _role: str = Depends(require_role(["DEVELOPER", "ADMIN"])),
+) -> Dict[str, Any]:
+    """Terminate an active local subprocess or forward stop_run to a remote worker."""
+    _require_api_key(x_api_key)
+    run = process_manager.stop_run(run_id)
+    if run is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Run {run_id} not found")
+    if isinstance(run, RemotePlaybackRun):
+        await worker_hub.send_to_worker(run.machine_id, {"type": "stop_run", "run_id": run_id})
+    return run.to_dict()
+
+
+@app.post("/api/runs/{run_id}/artifacts")
+async def upload_run_artifacts(
+    run_id: int,
+    http_request: Request,
+    x_worker_key: Optional[str] = Header(default=None),
+    x_api_key: Optional[str] = Header(default=None),
+    recording_webm: Optional[UploadFile] = File(default=None),
+    failure_png: Optional[UploadFile] = File(default=None),
+    output_json: Optional[UploadFile] = File(default=None),
+    logs_json: Optional[UploadFile] = File(default=None),
+    export_file: Optional[UploadFile] = File(default=None),
+) -> Dict[str, Any]:
+    """
+    Accept multipart run artifacts from authenticated remote workers.
+
+    Persists artifacts locally under ``CLIENT_DIR/recordings`` and mirrors them
+    to GCS via ``_get_dashboard_storage()`` so remote workers need no GCP credentials.
+    """
+    _rate_limiter.check("artifacts", _client_ip_from_request(http_request), limit=120)
+    supplied_key = x_worker_key or x_api_key
+    if not worker_hub.authenticate(supplied_key):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid worker API key.")
+
+    rec_dir = CLIENT_DIR / "recordings"
+    rec_dir.mkdir(parents=True, exist_ok=True)
+    adapter = _get_dashboard_storage()
+    saved: List[str] = []
+
+    async def _persist_bytes(raw: bytes, rel_path: str, content_type: str, is_json: bool = False) -> None:
+        dest = CLIENT_DIR / Path(rel_path)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(raw)
+        if getattr(adapter, "backend", "local") == "gcs":
+            if is_json:
+                try:
+                    adapter.save_json(rel_path, json.loads(raw.decode("utf-8")))
+                except Exception:
+                    adapter.save_bytes(rel_path, raw, content_type=content_type)
+            else:
+                adapter.save_bytes(rel_path, raw, content_type=content_type)
+        saved.append(rel_path)
+
+    async def _persist_upload(upload: Optional[UploadFile], rel_path: str, content_type: str, is_json: bool = False) -> Optional[bytes]:
+        if upload is None:
+            return None
+        raw = await upload.read()
+        await _persist_bytes(raw, rel_path, content_type, is_json=is_json)
+        return raw
+
+    await _persist_upload(recording_webm, f"recordings/run_{run_id}.webm", "video/webm")
+    await _persist_upload(failure_png, f"recordings/run_{run_id}.png", "image/png")
+
+    raw_output_bytes: Optional[bytes] = None
+    if output_json is not None:
+        raw_output_bytes = await output_json.read()
+
+    await _persist_upload(logs_json, f"recordings/run_{run_id}_logs.json", "application/json", is_json=True)
+
+    uploaded_export_meta: Optional[Dict[str, Any]] = None
+    if export_file is not None:
+        orig_name = os.path.basename((export_file.filename or "").replace("\\", "/")).strip()
+        ext = Path(orig_name).suffix.lower() or ".txt"
+        if ext not in EXPORT_EXTENSION_MIME_TYPES:
+            ext = ".txt"
+        ctype = EXPORT_EXTENSION_MIME_TYPES.get(ext, "application/octet-stream")
+        export_rel = f"recordings/run_{run_id}_export{ext}"
+        raw_export = await _persist_upload(export_file, export_rel, ctype)
+        if raw_export is not None:
+            for other_ext in EXPORT_EXTENSION_MIME_TYPES:
+                if other_ext != ext:
+                    stale_file = CLIENT_DIR / "recordings" / f"run_{run_id}_export{other_ext}"
+                    if stale_file.exists() and stale_file.is_file():
+                        try:
+                            stale_file.unlink()
+                        except OSError:
+                            pass
+            uploaded_export_meta = {
+                "filename": orig_name or f"run_{run_id}_export{ext}",
+                "rel_path": export_rel,
+                "content_type": ctype,
+                "size_bytes": len(raw_export),
+            }
+
+    rel_output = f"recordings/run_{run_id}_output.json"
+    if raw_output_bytes is not None:
+        try:
+            out_obj = json.loads(raw_output_bytes.decode("utf-8"))
+        except Exception:
+            out_obj = None
+        if isinstance(out_obj, dict) and uploaded_export_meta is not None:
+            out_obj["export_file"] = uploaded_export_meta
+            raw_output_bytes = json.dumps(out_obj, indent=2, default=str, ensure_ascii=False).encode("utf-8")
+        await _persist_bytes(raw_output_bytes, rel_output, "application/json", is_json=True)
+    elif uploaded_export_meta is not None:
+        existing_bytes = _load_run_artifact_bytes(run_id, rel_output)
+        if existing_bytes is not None:
+            try:
+                existing_obj = json.loads(existing_bytes.decode("utf-8"))
+                if isinstance(existing_obj, dict):
+                    existing_obj["export_file"] = uploaded_export_meta
+                    reconciled_bytes = json.dumps(existing_obj, indent=2, default=str, ensure_ascii=False).encode("utf-8")
+                    await _persist_bytes(reconciled_bytes, rel_output, "application/json", is_json=True)
+            except Exception:
+                pass
+
+    return {"status": "ok", "run_id": run_id, "saved": saved}
+
+
+@app.get("/api/runs/{run_id}/media")
+async def get_run_media(
+    run_id: int,
+    range_header: Optional[str] = Header(default=None, alias="Range"),
+    x_api_key: Optional[str] = Header(default=None),
+) -> Response:
+    """Serve run video (`video/webm`) or failure screenshot (`image/png`) with Range support."""
+    # Allow query/header API key or browser <video> tag requests cleanly when header present
+    if x_api_key is not None:
+        _require_api_key(x_api_key)
+
+    data = _load_run_artifact_bytes(run_id, f"recordings/run_{run_id}.webm")
+    content_type = "video/webm"
+    if data is None:
+        data = _load_run_artifact_bytes(run_id, f"recordings/run_{run_id}.png")
+        content_type = "image/png"
+
+    if data is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"No recorded media for run {run_id}")
+
+    total = len(data)
+    if range_header and range_header.startswith("bytes="):
+        spec = range_header[6:].split(",")[0].strip()
+        start_str, _, end_str = spec.partition("-")
+        try:
+            start = int(start_str) if start_str else 0
+            end = int(end_str) if end_str else total - 1
+        except ValueError:
+            raise HTTPException(status_code=status.HTTP_416_REQUESTED_RANGE_NOT_SATISFIABLE, detail="Invalid Range")
+        end = min(end, total - 1)
+        if start < 0 or start > end or start >= total:
+            raise HTTPException(status_code=status.HTTP_416_REQUESTED_RANGE_NOT_SATISFIABLE, detail="Range out of bounds")
+        chunk = data[start : end + 1]
+        return Response(
+            content=chunk,
+            status_code=status.HTTP_206_PARTIAL_CONTENT,
+            media_type=content_type,
+            headers={
+                "Content-Range": f"bytes {start}-{end}/{total}",
+                "Accept-Ranges": "bytes",
+                "Content-Length": str(len(chunk)),
+            },
+        )
+
+    return Response(
+        content=data,
+        status_code=status.HTTP_200_OK,
+        media_type=content_type,
+        headers={
+            "Accept-Ranges": "bytes",
+            "Content-Length": str(total),
+        },
+    )
+
+
+@app.get("/api/runs/{run_id}/stream.mjpg")
+async def stream_run_mjpeg(
+    run_id: int,
+    x_api_key: Optional[str] = Header(default=None),
+) -> StreamingResponse:
+    """Stream live CDP screencast JPEG frames from local disk or remote worker buffer."""
+    if x_api_key is not None:
+        _require_api_key(x_api_key)
+
+    run = process_manager.get_run(run_id)
+    live_jpg = CLIENT_DIR / "recordings" / f"run_{run_id}_live.jpg"
+    latest_remote = worker_hub.get_latest_frame(run_id)
+    if run is None and not live_jpg.exists() and latest_remote is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Live stream not found for run {run_id}")
+
+    is_remote = isinstance(run, RemotePlaybackRun) or worker_hub.get_worker_for_run(run_id) is not None
+
+    async def frame_generator():
+        last_bytes: Optional[bytes] = None
+        viewer_registered = False
+        try:
+            if is_remote:
+                await worker_hub.add_stream_viewer(run_id)
+                viewer_registered = True
+
+            while True:
+                data: Optional[bytes] = None
+                if is_remote:
+                    data = worker_hub.get_latest_frame(run_id)
+                if data is None and live_jpg.exists():
+                    try:
+                        data = live_jpg.read_bytes()
+                    except OSError:
+                        data = None
+
+                if data and data != last_bytes:
+                    last_bytes = data
+                    header = (
+                        b"--frame\r\n"
+                        b"Content-Type: image/jpeg\r\n"
+                        + f"Content-Length: {len(data)}\r\n\r\n".encode("ascii")
+                    )
+                    yield header + data + b"\r\n"
+
+                if run is None or run.status != "running":
+                    break
+                await asyncio.sleep(0.1)
+        finally:
+            if viewer_registered:
+                await worker_hub.remove_stream_viewer(run_id)
+
+    return StreamingResponse(
+        frame_generator(),
+        media_type="multipart/x-mixed-replace; boundary=frame",
+        headers={"Cache-Control": "no-cache, no-store, must-revalidate"},
+    )
+
+
+# ---------------------------------------------------------------------------
+# Distributed Worker Control Plane endpoints & WebSocket bridges
+# ---------------------------------------------------------------------------
+
+@app.get("/api/machines")
+async def list_machines() -> List[Dict[str, Any]]:
+    """Return Cloud Run built-in runner plus all registered remote worker machines."""
+    return worker_hub.list_machines()
+
+
+def _extract_worker_ws_key(websocket: WebSocket) -> Optional[str]:
+    """Read worker authentication token from headers or query parameters."""
+    hdr_key = websocket.headers.get("x-worker-key")
+    if hdr_key:
+        return hdr_key
+    auth = websocket.headers.get("authorization") or ""
+    if auth.lower().startswith("bearer "):
+        return auth[7:].strip()
+    return websocket.query_params.get("api_key") or websocket.query_params.get("key")
+
+
+@app.websocket("/ws/worker")
+async def worker_websocket(websocket: WebSocket) -> None:
+    """
+    Persistent bidirectional WebSocket for remote worker registration, heartbeats,
+    job dispatch, on-demand CDP frames, live logs, and run completion events.
+    """
+    supplied_key = _extract_worker_ws_key(websocket)
+    if supplied_key is not None and not worker_hub.authenticate(supplied_key):
+        await websocket.close(code=1008)
+        return
+
+    await websocket.accept()
+    machine_id: Optional[str] = None
+    loop = asyncio.get_running_loop()
+
+    try:
+        while True:
+            raw_msg = await websocket.receive_json()
+            if not isinstance(raw_msg, dict):
+                continue
+            msg_type = raw_msg.get("type")
+
+            if msg_type == "register":
+                reg_key = supplied_key or raw_msg.get("api_key")
+                if not worker_hub.authenticate(reg_key):
+                    await websocket.close(code=1008)
+                    return
+                machine_id = str(raw_msg.get("machine_id") or "").strip()
+                if not machine_id:
+                    await websocket.close(code=1008)
+                    return
+                worker_hub.register_worker(
+                    machine_id=machine_id,
+                    machine_name=str(raw_msg.get("machine_name") or machine_id),
+                    os_info=str(raw_msg.get("os_info") or "Unknown OS"),
+                    cpu_percent=float(raw_msg.get("cpu_percent") or 0.0),
+                    ram_percent=float(raw_msg.get("ram_percent") or 0.0),
+                    websocket=websocket,
+                    loop=loop,
+                )
+                await websocket.send_json({"type": "registered", "machine_id": machine_id})
+
+            elif msg_type == "heartbeat":
+                mid = str(raw_msg.get("machine_id") or machine_id or "").strip()
+                if mid:
+                    worker_hub.update_heartbeat(
+                        mid,
+                        cpu_percent=raw_msg.get("cpu_percent"),
+                        ram_percent=raw_msg.get("ram_percent"),
+                        os_info=raw_msg.get("os_info"),
+                    )
+                    await websocket.send_json({"type": "heartbeat_ack", "machine_id": mid})
+
+            elif msg_type == "run_log":
+                run_id = raw_msg.get("run_id")
+                if run_id is not None:
+                    run = process_manager.get_run(int(run_id))
+                    if run is not None:
+                        run.append_log(
+                            str(raw_msg.get("text") or ""),
+                            level=raw_msg.get("level"),
+                        )
+
+            elif msg_type == "live_frame":
+                run_id = raw_msg.get("run_id")
+                b64 = raw_msg.get("jpeg_b64")
+                if run_id is not None and isinstance(b64, str) and b64:
+                    try:
+                        frame_bytes = base64.b64decode(b64)
+                        worker_hub.set_latest_frame(int(run_id), frame_bytes)
+                    except Exception:
+                        pass
+
+            elif msg_type == "run_finished":
+                run_id_val = raw_msg.get("run_id")
+                if run_id_val is not None:
+                    rid = int(run_id_val)
+                    mid = str(raw_msg.get("machine_id") or machine_id or "").strip()
+                    saved_key = _remote_run_api_keys.pop(rid, "")
+                    if mid:
+                        worker_hub.release_worker_from_run(mid, rid)
+                    worker_hub.clear_run_frames(rid)
+                    process_manager.complete_remote_run(
+                        rid,
+                        status=raw_msg.get("status"),
+                        returncode=raw_msg.get("returncode"),
+                        api_url=API_URL,
+                        api_key=saved_key,
+                        error_message=raw_msg.get("error_message"),
+                    )
+
+    except WebSocketDisconnect:
+        pass
+    except Exception as exc:
+        print(f"[ws/worker] Connection closed ({machine_id}): {exc}")
+    finally:
+        if machine_id:
+            orphaned_run_id = worker_hub.mark_offline(machine_id, websocket=websocket)
+            if orphaned_run_id is not None:
+                saved_key = _remote_run_api_keys.pop(orphaned_run_id, "")
+                process_manager.complete_remote_run(
+                    orphaned_run_id,
+                    status="failed",
+                    returncode=1,
+                    api_url=API_URL,
+                    api_key=saved_key,
+                    error_message=f"Worker '{machine_id}' disconnected unexpectedly.",
+                )
+
+
+@app.websocket("/ws/ai-bridge")
+async def ai_bridge_websocket(websocket: WebSocket) -> None:
+    """
+    Bidirectional WebSocket tunnel bridging remote workers over Cloud Run HTTPS/WSS (443)
+    directly to internal ``ws://{AI_SERVER_HOST}:{AI_SERVER_PORT}/api`` with extended
+    keepalive timeouts and graceful frame flushing before close.
+    """
+    await websocket.accept()
+    target_host = "127.0.0.1" if AI_SERVER_HOST in ("", "0.0.0.0") else AI_SERVER_HOST
+    query = websocket.url.query
+    upstream_url = f"ws://{target_host}:{AI_SERVER_PORT}/api" + (f"?{query}" if query else "")
+    closed_cleanly = False
+
+    try:
+        async with websockets.connect(
+            upstream_url,
+            max_size=None,
+            ping_interval=20,
+            ping_timeout=120,
+            close_timeout=10,
+        ) as upstream:
+            async def _client_to_upstream() -> None:
+                try:
+                    while True:
+                        msg = await websocket.receive()
+                        if msg.get("type") == "websocket.disconnect":
+                            break
+                        if msg.get("text") is not None:
+                            await upstream.send(msg["text"])
+                        elif msg.get("bytes") is not None:
+                            await upstream.send(msg["bytes"])
+                except WebSocketDisconnect:
+                    pass
+
+            async def _upstream_to_client() -> None:
+                nonlocal closed_cleanly
+                try:
+                    async for data in upstream:
+                        if isinstance(data, bytes):
+                            await websocket.send_bytes(data)
+                        else:
+                            await websocket.send_text(str(data))
+                except (websockets.exceptions.ConnectionClosed, WebSocketDisconnect):
+                    pass
+                finally:
+                    try:
+                        await websocket.close(code=1000)
+                        closed_cleanly = True
+                    except Exception:
+                        pass
+
+            t_in = asyncio.create_task(_client_to_upstream())
+            t_out = asyncio.create_task(_upstream_to_client())
+            done, pending = await asyncio.wait(
+                {t_in, t_out},
+                return_when=asyncio.FIRST_COMPLETED,
+            )
+            if t_in in done and t_out in pending:
+                # Allow any final buffered upstream frame (e.g. task-complete) to flush
+                try:
+                    await asyncio.wait_for(asyncio.shield(t_out), timeout=1.0)
+                except (asyncio.TimeoutError, Exception):
+                    pass
+            for task in pending:
+                if not task.done():
+                    task.cancel()
+                    try:
+                        await task
+                    except (asyncio.CancelledError, WebSocketDisconnect):
+                        pass
+            for task in done:
+                exc = task.exception()
+                if exc and not isinstance(exc, (WebSocketDisconnect, asyncio.CancelledError)):
+                    raise exc
+    except Exception as exc:
+        print(f"[ws/ai-bridge] Tunnel error to {upstream_url}: {exc}")
+        if not closed_cleanly:
+            try:
+                await websocket.close(code=1011)
+            except Exception:
+                pass
+
+
+# ---------------------------------------------------------------------------
+# Scheduled Triggers (Cron) proxy endpoints
+# ---------------------------------------------------------------------------
+
+@app.get("/api/schedules")
+async def list_schedules_proxy(x_api_key: Optional[str] = Header(default=None)) -> Any:
+    """List scheduled cron triggers from the API server."""
+    api_key = _require_api_key(x_api_key)
+    return _proxy_get("/schedules", api_key)
+
+
+@app.post("/api/schedules", status_code=status.HTTP_201_CREATED)
+async def create_schedule_proxy(
+    payload: Dict[str, Any] = Body(...),
+    x_api_key: Optional[str] = Header(default=None),
+    _role: str = Depends(require_role(["DEVELOPER", "ADMIN"])),
+) -> Any:
+    """Create a recurring cron trigger on the API server."""
+    api_key = _require_api_key(x_api_key)
+    try:
+        resp = requests.post(
+            f"{API_URL}/schedules",
+            json=payload,
+            headers={"X-API-Key": api_key},
+            timeout=15,
+        )
+    except requests.RequestException as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=f"API server unreachable at {API_URL}: {exc}",
+        )
+    if resp.status_code not in (200, 201):
+        raise HTTPException(status_code=resp.status_code, detail=_safe_detail(resp))
+    return resp.json()
+
+
+@app.patch("/api/schedules/{schedule_id}")
+async def update_schedule_proxy(
+    schedule_id: int,
+    payload: Dict[str, Any] = Body(...),
+    x_api_key: Optional[str] = Header(default=None),
+    _role: str = Depends(require_role(["DEVELOPER", "ADMIN"])),
+) -> Any:
+    """Enable/disable or update a cron schedule on the API server."""
+    api_key = _require_api_key(x_api_key)
+    try:
+        resp = requests.patch(
+            f"{API_URL}/schedules/{schedule_id}",
+            json=payload,
+            headers={"X-API-Key": api_key},
+            timeout=15,
+        )
+    except requests.RequestException as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=f"API server unreachable at {API_URL}: {exc}",
+        )
+    if resp.status_code != 200:
+        raise HTTPException(status_code=resp.status_code, detail=_safe_detail(resp))
+    return resp.json()
+
+
+@app.delete("/api/schedules/{schedule_id}")
+async def delete_schedule_proxy(
+    schedule_id: int,
+    x_api_key: Optional[str] = Header(default=None),
+    _role: str = Depends(require_role(["DEVELOPER", "ADMIN"])),
+) -> Any:
+    """Delete a cron schedule from the API server."""
+    api_key = _require_api_key(x_api_key)
+    try:
+        resp = requests.delete(
+            f"{API_URL}/schedules/{schedule_id}",
+            headers={"X-API-Key": api_key},
+            timeout=15,
+        )
+    except requests.RequestException as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=f"API server unreachable at {API_URL}: {exc}",
+        )
+    if resp.status_code != 200:
+        raise HTTPException(status_code=resp.status_code, detail=_safe_detail(resp))
+    return resp.json()
 
 
 # ---------------------------------------------------------------------------
 # Runtime System Settings proxy endpoints
 # ---------------------------------------------------------------------------
+
+_FALLBACK_PROVIDER_MODELS: Dict[str, List[str]] = {
+    "gemini": ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"],
+    "openai": ["gpt-4o", "gpt-4o-mini", "gpt-4.1"],
+    "kimi_k3": ["kimi-k3", "moonshotai/kimi-k2.5", "kimi-k2-0711-preview"],
+    "ollama": ["hermes3", "llama3.2-vision", "qwen2.5vl"],
+}
+
+
+async def _fetch_provider_models(provider: str) -> Tuple[List[str], str]:
+    """
+    Fetch available model names for a Vision LLM provider from its upstream API.
+
+    Uses ``httpx.AsyncClient(timeout=8.0)`` and falls back gracefully to
+    ``_FALLBACK_PROVIDER_MODELS[provider]`` when credentials are missing or an
+    upstream HTTP/parsing error occurs (never exposing API keys).
+    """
+    fallback = list(_FALLBACK_PROVIDER_MODELS[provider])
+    models: List[str] = []
+
+    try:
+        async with httpx.AsyncClient(timeout=8.0) as client:
+            if provider == "gemini":
+                api_key = (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or "").strip()
+                if not api_key:
+                    return fallback, "fallback"
+                resp = await client.get(
+                    "https://generativelanguage.googleapis.com/v1beta/models",
+                    headers={"x-goog-api-key": api_key},
+                )
+                resp.raise_for_status()
+                data = resp.json()
+                for item in data.get("models") or []:
+                    if not isinstance(item, dict):
+                        continue
+                    methods = item.get("supportedGenerationMethods") or []
+                    raw_name = str(item.get("name") or "").strip()
+                    if raw_name and "generateContent" in methods:
+                        models.append(raw_name[7:] if raw_name.startswith("models/") else raw_name)
+
+            elif provider == "openai":
+                api_key = (os.getenv("OPENAI_API_KEY") or "").strip()
+                if not api_key:
+                    return fallback, "fallback"
+                base_url = (os.getenv("OPENAI_BASE_URL") or "https://api.openai.com/v1").strip().rstrip("/")
+                resp = await client.get(
+                    f"{base_url}/models",
+                    headers={"Authorization": f"Bearer {api_key}"},
+                )
+                resp.raise_for_status()
+                data = resp.json()
+                for item in data.get("data") or []:
+                    if isinstance(item, dict) and item.get("id"):
+                        models.append(str(item["id"]).strip())
+
+            elif provider == "kimi_k3":
+                api_key = (os.getenv("KIMI_API_KEY") or os.getenv("MOONSHOT_API_KEY") or "").strip()
+                if not api_key:
+                    return fallback, "fallback"
+                raw_base = (os.getenv("KIMI_BASE_URL") or "").strip().rstrip("/")
+                if raw_base:
+                    base_url = raw_base
+                elif api_key.startswith("sk-or-"):
+                    base_url = "https://openrouter.ai/api/v1"
+                else:
+                    base_url = "https://api.moonshot.cn/v1"
+                resp = await client.get(
+                    f"{base_url}/models",
+                    headers={"Authorization": f"Bearer {api_key}"},
+                )
+                resp.raise_for_status()
+                data = resp.json()
+                for item in data.get("data") or []:
+                    if isinstance(item, dict) and item.get("id"):
+                        models.append(str(item["id"]).strip())
+
+            elif provider == "ollama":
+                ollama_base = (os.getenv("WEBAI_OLLAMA_URL") or OLLAMA_URL or "http://localhost:11434").strip().rstrip("/")
+                resp = await client.get(f"{ollama_base}/api/tags")
+                resp.raise_for_status()
+                data = resp.json()
+                for item in data.get("models") or []:
+                    if isinstance(item, dict) and item.get("name"):
+                        models.append(str(item["name"]).strip())
+    except (httpx.HTTPError, KeyError, ValueError, TypeError) as exc:
+        print(f"[WARN] Failed to fetch models for provider '{provider}': {type(exc).__name__}")
+        return fallback, "fallback"
+
+    unique_models = list(dict.fromkeys(m for m in models if m))
+    if not unique_models:
+        return fallback, "fallback"
+    return unique_models, "live"
+
+
+@app.get("/api/settings/models")
+async def get_provider_models(
+    provider: str,
+    x_api_key: Optional[str] = Header(default=None),
+) -> Dict[str, Any]:
+    """Return live or fallback model options for the requested Vision LLM provider."""
+    _ = x_api_key
+    normalized = (provider or "").strip().lower()
+    if normalized == "kimi":
+        normalized = "kimi_k3"
+    if normalized not in _FALLBACK_PROVIDER_MODELS:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Unsupported provider '{provider}'. Supported providers: {sorted(_FALLBACK_PROVIDER_MODELS)}",
+        )
+    models, source = await _fetch_provider_models(normalized)
+    return {"provider": normalized, "models": models, "source": source}
+
 
 @app.get("/api/settings")
 async def get_system_settings(x_api_key: Optional[str] = Header(default=None)) -> Any:

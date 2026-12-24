@@ -142,6 +142,11 @@ class ScheduleCreate(BaseModel):
     is_active: bool = True
 
 
+class ScheduleUpdate(BaseModel):
+    is_active: Optional[bool] = None
+    cron_expression: Optional[str] = None
+
+
 class ScheduleResponse(BaseModel):
     id: int
     automation_id: int

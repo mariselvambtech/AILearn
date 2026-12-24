@@ -1,10 +1,52 @@
 === Extracted Data Log ===
-Started: 2026-09-19 17:03:50
+Started: 2026-12-20 13:47:22
 
 ────────────────────────────────────────────────────────────
-Variable: extracted_value
-Value: ₹965
+Variable: extracted_text
+Value: Overview
 Type: text
-URL: https://www.flipkart.com/arrow-formals-regular-fit-men-beige-trousers/p/itmadcc725e12bcc?pid=TROGXQDGRMJTX8HX&lid=LSTTROGXQDGRMJTX8HXHOWGLQ&marketplace=FLIPKART&store=clo%2Fvua&srno=b_1_2&otracker=browse&fm=neo%2Fmerchandising&iid=96b67384-0bed-43ee-8722-3282624ee0c5.TROGXQDGRMJTX8HX.SEARCH&ppt=browse&ppn=browse&ssid=5p0q6gav8w0000001789817558563&ov_redirect=true
-Time: 2026-09-19 17:03:50
+URL: 
+Time: 2026-12-20 13:47:22
+
+────────────────────────────────────────────────────────────
+Variable: extracted_text
+Value: Overview
+Type: text
+URL: 
+Time: 2026-12-20 14:03:27
+
+────────────────────────────────────────────────────────────
+Variable: extracted_text
+Value: Started in the year 1995, the department is offering B.E – ECE, M.E – Communication Systems, M.E – Embedded System Technologies, M.E – VLSI Design, M.S. By Research and PhD. The UG course is accreditated twice in 2007 for THREE Years and in 2013 for FIVE Years by NBA. Well experienced and dynamic faculty imparts knowledge and skills to inculcate the professional responsibilities to play leadership role along their diverse career paths and develop capability to utilize innovative and creative engineering skills in industry, research centers, National Laboratories and entrepreneurship. The Department is striving to become a center of excellence…
+Type: text
+URL: 
+Time: 2026-12-20 14:13:37
+
+────────────────────────────────────────────────────────────
+Variable: extracted_text
+Value: Started in the year 1995, the department is offering B.E – ECE, M.E – Communication Systems, M.E – Embedded System Technologies, M.E – VLSI Design, M.S. By Research and PhD. The UG course is accreditated twice in 2007 for THREE Years and in 2013 for FIVE Years by NBA. Well experienced and dynamic faculty imparts knowledge and skills to inculcate the professional responsibilities to play leadership role along their diverse career paths and develop capability to utilize innovative and creative engineering skills in industry, research centers, National Laboratories and entrepreneurship. The Department is striving to become a center of excellence…
+Type: text
+URL: 
+Time: 2026-12-20 14:13:44
+
+────────────────────────────────────────────────────────────
+Variable: extracted_text
+Value: Started in the year 1995, the department is offering B.E – ECE, M.E – Communication Systems, M.E – Embedded System Technologies, M.E – VLSI Design, M.S. By Research and PhD. The UG course is accreditated twice in 2007 for THREE Years and in 2013 for FIVE Years by NBA. Well experienced and dynamic faculty imparts knowledge and skills to inculcate the professional responsibilities to play leadership role along their diverse career paths and develop capability to utilize innovative and creative engineering skills in industry, research centers, National Laboratories and entrepreneurship. The Department is striving to become a center of excellence…
+Type: text
+URL: 
+Time: 2026-12-20 14:14:03
+
+────────────────────────────────────────────────────────────
+Variable: extracted_text
+Value: Started in the year 1995, the department is offering B.E – ECE, M.E – Communication Systems, M.E – Embedded System Technologies, M.E – VLSI Design, M.S. By Research and PhD. The UG course is accreditated twice in 2007 for THREE Years and in 2013 for FIVE Years by NBA. Well experienced and dynamic faculty imparts knowledge and skills to inculcate the professional responsibilities to play leadership role along their diverse career paths and develop capability to utilize innovative and creative engineering skills in industry, research centers, National Laboratories and entrepreneurship. The Department is striving to become a center of excellence…
+Type: text
+URL: 
+Time: 2026-12-20 14:14:12
+
+────────────────────────────────────────────────────────────
+Variable: extracted_text
+Value: Overview
+Type: text
+URL: 
+Time: 2026-12-20 14:18:16
 

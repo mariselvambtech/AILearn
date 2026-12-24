@@ -32,3 +32,10 @@ graphify-out/
 
 
 .understand-anything/
+
+**/recordings/run_*_output.json
+**/recordings/run_*_logs.json
+**/recordings/run_*_live.jpg
+**/recordings/run_*.webm
+**/recordings/run_*.png
+**/recordings/_tmp/

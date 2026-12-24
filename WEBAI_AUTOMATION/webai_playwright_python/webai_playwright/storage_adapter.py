@@ -7,10 +7,11 @@ steps, and extracted data artifacts.
 """
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
-from typing import Any, List, Optional
+from typing import Any, List, Optional, Tuple
 
 try:
     import httpx
@@ -144,6 +145,64 @@ class StorageAdapter:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(content)
         return str(target)
+
+    def load_bytes(self, relative_path: str) -> bytes:
+        """
+        Load raw bytes from the configured backend.
+
+        Args:
+            relative_path: Relative object key / file path.
+
+        Returns:
+            File bytes from local disk or GCS.
+        """
+        rel = self._normalize_rel(relative_path)
+        if self.backend == "gcs":
+            blob = self._get_bucket().blob(rel)
+            return blob.download_as_bytes()
+
+        target = self._local_path(rel)
+        return target.read_bytes()
+
+    def list_objects_with_mtime(self, prefix: str = "") -> List[Tuple[str, datetime]]:
+        """
+        List relative object keys paired with their UTC modification timestamps.
+
+        Args:
+            prefix: Relative path prefix (e.g. ``"recordings/"``).
+
+        Returns:
+            List of ``(relative_path, updated_utc)`` tuples.
+        """
+        clean_prefix = str(prefix or "").replace("\\", "/").lstrip("/")
+        if self.backend == "gcs":
+            if self._gcs_client is None:
+                self._gcs_client = _default_gcs_client()
+            blobs = self._gcs_client.list_blobs(self.bucket_name, prefix=clean_prefix)
+            results: List[Tuple[str, datetime]] = []
+            for blob in blobs:
+                name = getattr(blob, "name", None)
+                if not name:
+                    continue
+                ts = getattr(blob, "updated", None) or getattr(blob, "time_created", None)
+                if ts is None:
+                    ts = datetime.now(timezone.utc)
+                elif ts.tzinfo is None:
+                    ts = ts.replace(tzinfo=timezone.utc)
+                results.append((name, ts))
+            return results
+
+        if not self.local_base_dir.exists():
+            return []
+
+        results = []
+        for path in self.local_base_dir.rglob("*"):
+            if path.is_file():
+                rel = path.relative_to(self.local_base_dir).as_posix()
+                if rel.startswith(clean_prefix):
+                    ts = datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc)
+                    results.append((rel, ts))
+        return sorted(results, key=lambda item: item[0])
 
     def list_files(self, prefix: str = "") -> List[str]:
         """
