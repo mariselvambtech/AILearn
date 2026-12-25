@@ -791,6 +791,35 @@ class PageTelemetryCollector:
             "timeline": _build_timeline_events(http_list, console_list),
         }
 
+    def recent_snapshot(self, limit: int = 25) -> Dict[str, Any]:
+        """
+        Return a read-only, non-mutating slice of the most recent HTTP and console/pageerror
+        telemetry entries along with current buffer counts.
+
+        Returns an empty dict if ``limit`` is not a positive integer.
+        """
+        if isinstance(limit, (bool, float)):
+            return {}
+        try:
+            resolved_limit = int(limit)
+        except (TypeError, ValueError):
+            return {}
+        if resolved_limit <= 0:
+            return {}
+
+        http_all = list(self.http_errors)
+        console_all = list(self.console_errors)
+        return {
+            "http_errors": [dict(item) for item in http_all[-resolved_limit:]],
+            "console_errors": [dict(item) for item in console_all[-resolved_limit:]],
+            "counts": {
+                "http_error_count": len(http_all),
+                "console_error_count": len(console_all),
+                "dropped_http_errors": self.dropped_http_errors,
+                "dropped_console_errors": self.dropped_console_errors,
+            },
+        }
+
 
 def attach_page_telemetry(
     page: Any,
@@ -874,3 +903,30 @@ def build_failure_telemetry(
     if not isinstance(collector, PageTelemetryCollector):
         return None
     return collector.to_payload()
+
+
+def get_recent_telemetry(page: Any, limit: int = 25) -> Dict[str, Any]:
+    """
+    Read-only mid-run inspection helper returning recent ``http_errors``,
+    ``console_errors``, and ``counts`` from ``page`` without mutating or
+    clearing the attached ``PageTelemetryCollector`` buffers.
+
+    Returns ``{}`` gracefully when ``page`` is ``None``, lacks an attached
+    ``PageTelemetryCollector``, or ``limit`` is invalid (non-integer or ``<= 0``).
+    """
+    if page is None or isinstance(limit, (bool, float)):
+        return {}
+    try:
+        resolved_limit = int(limit)
+    except (TypeError, ValueError):
+        return {}
+    if resolved_limit <= 0:
+        return {}
+
+    try:
+        collector = getattr(page, "_webai_telemetry", None)
+        if not isinstance(collector, PageTelemetryCollector):
+            return {}
+        return collector.recent_snapshot(limit=resolved_limit)
+    except (AttributeError, TypeError, ValueError, RuntimeError):
+        return {}

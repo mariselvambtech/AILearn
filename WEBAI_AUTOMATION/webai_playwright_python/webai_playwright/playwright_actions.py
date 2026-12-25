@@ -43,6 +43,14 @@ ScrollType = str
 
 DEFAULT_NAV_TIMEOUT_MS = 30000
 DEFAULT_ACTION_TIMEOUT_MS = 15000
+MAX_TIMEOUT_MS = 300000
+MIN_VIEWPORT_WIDTH = 100
+MAX_VIEWPORT_WIDTH = 7680
+MIN_VIEWPORT_HEIGHT = 100
+MAX_VIEWPORT_HEIGHT = 4320
+VALID_WAIT_UNTIL = {"load", "domcontentloaded", "networkidle", "commit"}
+_ACTIVE_PAGE_ATTR = "_webai_active_page"
+_KNOWN_PAGES_ATTR = "_webai_known_pages"
 
 
 async def _post_action_wait(page: Page, settle_ms: int = 250) -> None:
@@ -994,3 +1002,366 @@ async def get_snapshot(page: Page) -> Dict[str, Any]:
     if layout_metrics is not None:
         res["layoutMetrics"] = layout_metrics
     return res
+
+
+# =============================================================================
+# Explicit Multi-Tab, History & Viewport Resize Controls
+# =============================================================================
+
+
+def _is_page_closed(page: Any) -> bool:
+    """Return True if a Playwright Page explicitly reports itself closed."""
+    is_closed_fn = getattr(page, "is_closed", None)
+    if callable(is_closed_fn):
+        try:
+            return is_closed_fn() is True
+        except (AttributeError, RuntimeError, TypeError):
+            return False
+    return False
+
+
+def _live_context_pages(page: Page) -> List[Page]:
+    """Return all non-closed pages from ``page.context.pages`` in creation order."""
+    ctx = getattr(page, "context", None)
+    raw_pages = getattr(ctx, "pages", None) if ctx is not None else None
+    if ctx is not None and isinstance(raw_pages, (list, tuple)):
+        return [p for p in raw_pages if not _is_page_closed(p)]
+    return []
+
+
+def _set_active_page(
+    context: Any,
+    target_page: Page,
+    live_pages: Optional[Sequence[Page]] = None,
+) -> None:
+    """Persist explicit active tab tracking on the browser context."""
+    if context is None:
+        return
+    setattr(context, _ACTIVE_PAGE_ATTR, target_page)
+    if live_pages is not None:
+        snapshot = list(live_pages)
+    else:
+        raw_pages = getattr(context, "pages", None)
+        snapshot = [p for p in raw_pages if not _is_page_closed(p)] if isinstance(raw_pages, (list, tuple)) else []
+    setattr(context, _KNOWN_PAGES_ATTR, snapshot)
+
+
+def get_active_page(page: Page) -> Page:
+    """Resolve the active Playwright Page, honoring explicit tab selection.
+
+    Falls back to ``page.context.pages[-1]`` when no tab was explicitly selected
+    or when an external popup/``target="_blank"`` tab opens after selection.
+    """
+    ctx = getattr(page, "context", None)
+    live_pages = _live_context_pages(page)
+    if ctx is None or not live_pages:
+        return page
+
+    tracked = getattr(ctx, _ACTIVE_PAGE_ATTR, None)
+    known = getattr(ctx, _KNOWN_PAGES_ATTR, None)
+
+    if tracked is not None and any(p is tracked for p in live_pages) and not _is_page_closed(tracked):
+        if isinstance(known, list):
+            new_tab_opened = any(all(p is not k for k in known) for p in live_pages)
+            if new_tab_opened:
+                latest = live_pages[-1]
+                _set_active_page(ctx, latest, live_pages)
+                return latest
+        return tracked
+
+    return live_pages[-1]
+
+
+def _validate_timeout_ms(timeout_ms: int, default_ms: int = DEFAULT_NAV_TIMEOUT_MS) -> int:
+    """Validate an explicit millisecond timeout within ``1..MAX_TIMEOUT_MS``."""
+    if timeout_ms is None:
+        return default_ms
+    if isinstance(timeout_ms, bool) or not isinstance(timeout_ms, int):
+        raise ValueError(f"timeout_ms must be an integer, got {type(timeout_ms).__name__}.")
+    if timeout_ms < 1 or timeout_ms > MAX_TIMEOUT_MS:
+        raise ValueError(f"timeout_ms must be between 1 and {MAX_TIMEOUT_MS}, got {timeout_ms}.")
+    return timeout_ms
+
+
+def _validate_wait_until(wait_until: str) -> str:
+    """Validate Playwright navigation ``wait_until`` lifecycle state."""
+    clean = (wait_until or "").strip().lower()
+    if clean not in VALID_WAIT_UNTIL:
+        raise ValueError(
+            f"Invalid wait_until: {wait_until!r}. Expected one of {sorted(VALID_WAIT_UNTIL)}."
+        )
+    return clean
+
+
+def _validate_tab_index(index: int, count: int) -> int:
+    """Validate a 0-based tab index against the current tab count."""
+    if isinstance(index, bool) or not isinstance(index, int):
+        raise ValueError(f"Tab index must be an integer, got {type(index).__name__}.")
+    if index < 0 or index >= count:
+        raise ValueError(f"Tab index {index} out of bounds (0..{count - 1}).")
+    return index
+
+
+def _normalize_tab_url(url: str) -> str:
+    """Validate and normalize a URL supplied to ``tab_new``."""
+    if not isinstance(url, str):
+        raise ValueError(f"url must be a string, got {type(url).__name__}.")
+    cleaned = url.strip()
+    if not cleaned or "\x00" in cleaned or cleaned.lower() in {"url", "http://", "https://"}:
+        raise ValueError(f"Invalid tab URL: {url!r}.")
+    if not (
+        cleaned.startswith("http://")
+        or cleaned.startswith("https://")
+        or cleaned.startswith("about:")
+        or cleaned.startswith("data:")
+        or cleaned.startswith("file://")
+    ):
+        cleaned = "https://" + cleaned
+    return cleaned
+
+
+async def _safe_page_title(page: Page) -> str:
+    """Fetch ``await page.title()`` safely, returning ``''`` on timeout or unsupported errors."""
+    title_fn = getattr(page, "title", None)
+    if not callable(title_fn):
+        return ""
+    try:
+        title_val = await title_fn()
+        return str(title_val or "")
+    except (
+        PlaywrightTimeoutError,
+        PlaywrightError,
+        asyncio.TimeoutError,
+        TimeoutError,
+        AttributeError,
+        RuntimeError,
+        TypeError,
+    ):
+        return ""
+
+
+async def _bring_to_front_best_effort(page: Page) -> None:
+    """Focus a Playwright Page when supported without failing headless/mock contexts."""
+    bring_fn = getattr(page, "bring_to_front", None)
+    if not callable(bring_fn):
+        return
+    try:
+        await bring_fn()
+    except (PlaywrightError, PlaywrightTimeoutError, AttributeError, RuntimeError, TypeError):
+        pass
+
+
+async def tab_list(page: Page) -> Dict[str, Any]:
+    """List open browser tabs with 0-based indices, URLs, titles, and active state."""
+    live_pages = _live_context_pages(page)
+    if not live_pages:
+        live_pages = [page]
+    active = get_active_page(page)
+
+    tabs: List[Dict[str, Any]] = []
+    active_index = 0
+    for idx, tab in enumerate(live_pages):
+        is_active = tab is active
+        if is_active:
+            active_index = idx
+        tabs.append(
+            {
+                "index": idx,
+                "url": str(getattr(tab, "url", "") or ""),
+                "title": await _safe_page_title(tab),
+                "active": is_active,
+            }
+        )
+
+    return {
+        "active_index": active_index,
+        "count": len(tabs),
+        "tabs": tabs,
+    }
+
+
+async def tab_new(
+    page: Page,
+    url: Optional[str] = None,
+    timeout_ms: int = DEFAULT_NAV_TIMEOUT_MS,
+) -> Dict[str, Any]:
+    """Open a new browser tab, optionally navigate to ``url``, and mark it active."""
+    validated_timeout = _validate_timeout_ms(timeout_ms, DEFAULT_NAV_TIMEOUT_MS)
+    normalized_url = _normalize_tab_url(url) if url is not None else None
+
+    ctx = getattr(page, "context", None)
+    if ctx is None or not callable(getattr(ctx, "new_page", None)):
+        raise RuntimeError("Browser context is unavailable for opening a new tab.")
+
+    new_page = await ctx.new_page()
+    live_pages = _live_context_pages(new_page) or [new_page]
+    _set_active_page(ctx, new_page, live_pages)
+    await _bring_to_front_best_effort(new_page)
+
+    if normalized_url is not None:
+        await new_page.goto(normalized_url, wait_until="domcontentloaded", timeout=validated_timeout)
+        await _post_action_wait(new_page, settle_ms=150)
+
+    live_pages = _live_context_pages(new_page) or [new_page]
+    idx = next((i for i, p in enumerate(live_pages) if p is new_page), len(live_pages) - 1)
+    return {
+        "success": True,
+        "index": idx,
+        "count": len(live_pages),
+        "url": str(getattr(new_page, "url", "") or ""),
+        "title": await _safe_page_title(new_page),
+    }
+
+
+async def tab_select(page: Page, index: int) -> Dict[str, Any]:
+    """Select an open browser tab by 0-based index and persist it as the active tab."""
+    ctx = getattr(page, "context", None)
+    raw_pages = getattr(ctx, "pages", None) if ctx is not None else None
+    if ctx is not None and isinstance(raw_pages, (list, tuple)):
+        pages_list = list(raw_pages)
+    else:
+        pages_list = [page]
+
+    idx = _validate_tab_index(index, len(pages_list))
+    target = pages_list[idx]
+    if _is_page_closed(target):
+        raise RuntimeError(f"Tab at index {idx} is already closed.")
+
+    live_pages = [p for p in pages_list if not _is_page_closed(p)]
+    _set_active_page(ctx, target, live_pages)
+    await _bring_to_front_best_effort(target)
+
+    return {
+        "success": True,
+        "index": idx,
+        "count": len(live_pages),
+        "url": str(getattr(target, "url", "") or ""),
+        "title": await _safe_page_title(target),
+    }
+
+
+async def tab_close(page: Page, index: Optional[int] = None) -> Dict[str, Any]:
+    """Close a browser tab by index (or the active tab when ``index`` is None).
+
+    Refuses to close the last remaining tab to avoid destroying the browser context.
+    """
+    ctx = getattr(page, "context", None)
+    live_pages = _live_context_pages(page)
+    if not live_pages:
+        raise RuntimeError("No open tabs available to close.")
+
+    prev_active = get_active_page(page)
+    if index is None:
+        target_index = next(
+            (i for i, p in enumerate(live_pages) if p is prev_active),
+            len(live_pages) - 1,
+        )
+    else:
+        target_index = _validate_tab_index(index, len(live_pages))
+
+    if len(live_pages) <= 1:
+        raise ValueError("Cannot close the last remaining browser tab.")
+
+    target = live_pages[target_index]
+    closed_url = str(getattr(target, "url", "") or "")
+    await target.close()
+
+    remaining = [p for p in _live_context_pages(page) if p is not target]
+    if not remaining:
+        raise RuntimeError("No remaining tabs after close.")
+
+    if prev_active is not target and any(p is prev_active for p in remaining):
+        new_active = prev_active
+    else:
+        fallback_idx = min(target_index, len(remaining) - 1)
+        new_active = remaining[fallback_idx]
+
+    _set_active_page(ctx, new_active, remaining)
+    await _bring_to_front_best_effort(new_active)
+    active_idx = next((i for i, p in enumerate(remaining) if p is new_active), 0)
+
+    return {
+        "success": True,
+        "closed_index": target_index,
+        "closed_url": closed_url,
+        "active_index": active_idx,
+        "count": len(remaining),
+        "url": str(getattr(new_active, "url", "") or ""),
+    }
+
+
+async def go_back(
+    page: Page,
+    timeout_ms: int = DEFAULT_NAV_TIMEOUT_MS,
+    wait_until: str = "domcontentloaded",
+) -> Dict[str, Any]:
+    """Navigate back one entry in browser history with bounded timeout and state validation."""
+    validated_timeout = _validate_timeout_ms(timeout_ms, DEFAULT_NAV_TIMEOUT_MS)
+    validated_wait = _validate_wait_until(wait_until)
+    resp = await page.go_back(timeout=validated_timeout, wait_until=validated_wait)
+    if resp is not None:
+        await _post_action_wait(page, settle_ms=150)
+    return {
+        "success": True,
+        "navigated": resp is not None,
+        "url": str(getattr(page, "url", "") or ""),
+    }
+
+
+async def go_forward(
+    page: Page,
+    timeout_ms: int = DEFAULT_NAV_TIMEOUT_MS,
+    wait_until: str = "domcontentloaded",
+) -> Dict[str, Any]:
+    """Navigate forward one entry in browser history with bounded timeout and state validation."""
+    validated_timeout = _validate_timeout_ms(timeout_ms, DEFAULT_NAV_TIMEOUT_MS)
+    validated_wait = _validate_wait_until(wait_until)
+    resp = await page.go_forward(timeout=validated_timeout, wait_until=validated_wait)
+    if resp is not None:
+        await _post_action_wait(page, settle_ms=150)
+    return {
+        "success": True,
+        "navigated": resp is not None,
+        "url": str(getattr(page, "url", "") or ""),
+    }
+
+
+async def reload(
+    page: Page,
+    timeout_ms: int = DEFAULT_NAV_TIMEOUT_MS,
+    wait_until: str = "domcontentloaded",
+) -> Dict[str, Any]:
+    """Reload the current page with bounded timeout and wait_until validation."""
+    validated_timeout = _validate_timeout_ms(timeout_ms, DEFAULT_NAV_TIMEOUT_MS)
+    validated_wait = _validate_wait_until(wait_until)
+    resp = await page.reload(timeout=validated_timeout, wait_until=validated_wait)
+    await _post_action_wait(page, settle_ms=150)
+    return {
+        "success": True,
+        "reloaded": True,
+        "status": getattr(resp, "status", None),
+        "url": str(getattr(page, "url", "") or ""),
+    }
+
+
+async def resize(page: Page, width: int, height: int) -> Dict[str, Any]:
+    """Resize the Playwright page viewport within strict width/height bounds."""
+    if isinstance(width, bool) or not isinstance(width, int):
+        raise ValueError(f"width must be an integer, got {type(width).__name__}.")
+    if isinstance(height, bool) or not isinstance(height, int):
+        raise ValueError(f"height must be an integer, got {type(height).__name__}.")
+    if width < MIN_VIEWPORT_WIDTH or width > MAX_VIEWPORT_WIDTH:
+        raise ValueError(
+            f"width must be between {MIN_VIEWPORT_WIDTH} and {MAX_VIEWPORT_WIDTH}, got {width}."
+        )
+    if height < MIN_VIEWPORT_HEIGHT or height > MAX_VIEWPORT_HEIGHT:
+        raise ValueError(
+            f"height must be between {MIN_VIEWPORT_HEIGHT} and {MAX_VIEWPORT_HEIGHT}, got {height}."
+        )
+
+    await page.set_viewport_size({"width": width, "height": height})
+    return {
+        "success": True,
+        "width": width,
+        "height": height,
+    }

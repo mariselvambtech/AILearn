@@ -149,16 +149,16 @@ async def _execute_command(page: Page, command: Dict[str, Any]) -> Any:
 async def _dispatch_command(page: Page, command: Dict[str, Any]) -> Any:
     """Internal dispatcher for AI commands against the active Playwright page.
 
-    Dynamically targets the most recently opened tab/page in the browser context
-    (page.context.pages[-1]) to support multi-tab scenarios (e.g. target='_blank' links).
+    Resolves the active tab via ``pw.get_active_page(page)`` so explicit tab
+    selection (``tab_select`` / ``tab_new`` / ``tab_close``) is respected while
+    preserving ``page.context.pages[-1]`` auto-switching for external popups.
     Supports ``getAriaSnapshot`` via Playwright ``locator('body').aria_snapshot(timeout=...)``
-    with graceful degradation to ``None`` on timeout or unsupported errors.
+    with graceful degradation to ``None`` on timeout or unsupported errors,
+    read-only ``getRecentTelemetry`` / ``get_recent_telemetry`` inspection via
+    ``job_recorder.get_recent_telemetry``, and on-demand PDF/screenshot capture
+    (``savePagePdf`` / ``takePageScreenshot``) via ``export_media``.
     """
-    # Dynamically target the most recently opened tab
-    if hasattr(page, "context") and page.context and page.context.pages:
-        active_page = page.context.pages[-1]
-    else:
-        active_page = page
+    active_page = pw.get_active_page(page)
 
     name = command.get("name")
     args = command.get("arguments") or {}
@@ -563,6 +563,100 @@ async def _dispatch_command(page: Page, command: Dict[str, Any]) -> Any:
             target=target,
             file_paths=file_paths,
             timeout_ms=timeout_ms,
+        )
+
+    # ================================================
+    # Multi-Tab, History & Viewport Controls
+    # ================================================
+    if name in ("tab_list", "tabList"):
+        return await pw.tab_list(active_page)
+
+    if name in ("tab_new", "tabNew"):
+        raw_timeout = args.get("timeoutMs", args.get("timeout_ms", pw.DEFAULT_NAV_TIMEOUT_MS))
+        if isinstance(raw_timeout, bool) or not isinstance(raw_timeout, int):
+            raise ValueError(f"timeoutMs must be an integer, got {type(raw_timeout).__name__}.")
+        return await pw.tab_new(
+            active_page,
+            url=args.get("url"),
+            timeout_ms=raw_timeout,
+        )
+
+    if name in ("tab_select", "tabSelect"):
+        raw_index = args.get("index", args.get("tabIndex", args.get("tab_index")))
+        if isinstance(raw_index, bool) or not isinstance(raw_index, int):
+            raise ValueError("tab_select requires an integer 'index'.")
+        return await pw.tab_select(active_page, index=raw_index)
+
+    if name in ("tab_close", "tabClose"):
+        raw_index = args.get("index", args.get("tabIndex", args.get("tab_index")))
+        if raw_index is not None and (isinstance(raw_index, bool) or not isinstance(raw_index, int)):
+            raise ValueError("tab_close 'index' must be an integer when provided.")
+        return await pw.tab_close(active_page, index=raw_index)
+
+    if name in ("go_back", "goBack"):
+        raw_timeout = args.get("timeoutMs", args.get("timeout_ms", pw.DEFAULT_NAV_TIMEOUT_MS))
+        if isinstance(raw_timeout, bool) or not isinstance(raw_timeout, int):
+            raise ValueError(f"timeoutMs must be an integer, got {type(raw_timeout).__name__}.")
+        wait_until = str(args.get("waitUntil", args.get("wait_until", "domcontentloaded")) or "domcontentloaded")
+        return await pw.go_back(active_page, timeout_ms=raw_timeout, wait_until=wait_until)
+
+    if name in ("go_forward", "goForward"):
+        raw_timeout = args.get("timeoutMs", args.get("timeout_ms", pw.DEFAULT_NAV_TIMEOUT_MS))
+        if isinstance(raw_timeout, bool) or not isinstance(raw_timeout, int):
+            raise ValueError(f"timeoutMs must be an integer, got {type(raw_timeout).__name__}.")
+        wait_until = str(args.get("waitUntil", args.get("wait_until", "domcontentloaded")) or "domcontentloaded")
+        return await pw.go_forward(active_page, timeout_ms=raw_timeout, wait_until=wait_until)
+
+    if name in ("reload", "reloadPage"):
+        raw_timeout = args.get("timeoutMs", args.get("timeout_ms", pw.DEFAULT_NAV_TIMEOUT_MS))
+        if isinstance(raw_timeout, bool) or not isinstance(raw_timeout, int):
+            raise ValueError(f"timeoutMs must be an integer, got {type(raw_timeout).__name__}.")
+        wait_until = str(args.get("waitUntil", args.get("wait_until", "domcontentloaded")) or "domcontentloaded")
+        return await pw.reload(active_page, timeout_ms=raw_timeout, wait_until=wait_until)
+
+    if name in ("resize", "setViewportSize", "set_viewport_size"):
+        raw_width = args.get("width")
+        raw_height = args.get("height")
+        if isinstance(raw_width, bool) or not isinstance(raw_width, int):
+            raise ValueError("resize requires an integer 'width'.")
+        if isinstance(raw_height, bool) or not isinstance(raw_height, int):
+            raise ValueError("resize requires an integer 'height'.")
+        return await pw.resize(active_page, width=raw_width, height=raw_height)
+
+    if name in ("getRecentTelemetry", "get_recent_telemetry"):
+        from .job_recorder import get_recent_telemetry
+
+        raw_limit = args.get("limit", 25) if isinstance(args, dict) else 25
+        return get_recent_telemetry(active_page, limit=raw_limit)
+
+    if name in ("savePagePdf", "save_page_pdf"):
+        from .export_media import save_page_pdf
+
+        args_dict = args if isinstance(args, dict) else {}
+        output_path = args_dict.get("outputPath", args_dict.get("output_path", args_dict.get("path", "")))
+        pdf_format = str(args_dict.get("format", "A4") or "A4")
+        print_background = bool(args_dict.get("printBackground", args_dict.get("print_background", True)))
+        allowed_roots = args_dict.get("allowedRoots", args_dict.get("allowed_roots"))
+        return await save_page_pdf(
+            active_page,
+            output_path=output_path,
+            format=pdf_format,
+            print_background=print_background,
+            allowed_roots=allowed_roots,
+        )
+
+    if name in ("takePageScreenshot", "take_page_screenshot"):
+        from .export_media import take_page_screenshot
+
+        args_dict = args if isinstance(args, dict) else {}
+        output_path = args_dict.get("outputPath", args_dict.get("output_path", args_dict.get("path")))
+        full_page = bool(args_dict.get("fullPage", args_dict.get("full_page", True)))
+        allowed_roots = args_dict.get("allowedRoots", args_dict.get("allowed_roots"))
+        return await take_page_screenshot(
+            active_page,
+            output_path=output_path,
+            full_page=full_page,
+            allowed_roots=allowed_roots,
         )
 
     # ================================================

@@ -101,6 +101,7 @@ def _auto_export_summary(task_text: str, summary_text: str, log_prefix: str = ""
 
 import asyncio
 import base64
+import copy
 import hashlib
 import http
 import json
@@ -111,7 +112,7 @@ import sys
 import urllib.parse
 import urllib.request
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, FrozenSet, List, Optional, Tuple
 from datetime import datetime
 import time
 
@@ -488,6 +489,8 @@ def _make_action_sig(act: Dict[str, Any]) -> str:
         "label": target.get("label"),
         "role": target.get("role"),
         "name": target.get("name"),
+        "nth": target.get("nth"),
+        "ref": act.get("ref") if not target else None,
         "placeholder": target.get("placeholder"),
         "x": act.get("x"),
         "y": act.get("y"),
@@ -815,6 +818,238 @@ def _compact_context(url: str, title: str, elements: List[Dict[str, Any]]) -> st
 
 ARIA_SNAPSHOT_DEFAULT_MAX_CHARS: int = 12000
 
+ARIA_INTERACTIVE_ROLES: FrozenSet[str] = frozenset({
+    "button",
+    "link",
+    "textbox",
+    "searchbox",
+    "combobox",
+    "listbox",
+    "option",
+    "checkbox",
+    "radio",
+    "switch",
+    "slider",
+    "spinbutton",
+    "tab",
+    "menuitem",
+    "menuitemcheckbox",
+    "menuitemradio",
+    "treeitem",
+})
+
+_ARIA_YAML_LINE_RE = re.compile(r"^(\s*-\s+)([A-Za-z][A-Za-z0-9_-]*)(.*)$")
+_ARIA_QUOTED_NAME_RE = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"(.*)$')
+_ARIA_EXISTING_REF_RE = re.compile(r"\[ref=e\d+\]")
+
+
+def _unescape_aria_name(raw_name: str) -> str:
+    """Unescape backslash-escaped quotes and backslashes inside an ARIA quoted name."""
+    return raw_name.replace('\\"', '"').replace("\\\\", "\\")
+
+
+def _extract_aria_line_name(rest: str) -> str:
+    """Extract accessible name from the remainder of an ARIA snapshot YAML line."""
+    trimmed = rest.rstrip()
+    if trimmed.endswith(":"):
+        trimmed = trimmed[:-1].rstrip()
+    if not trimmed:
+        return ""
+    quoted_match = _ARIA_QUOTED_NAME_RE.match(trimmed)
+    if quoted_match:
+        return _unescape_aria_name(quoted_match.group(1))
+    # Strip trailing bracketed attributes like [checked] or [disabled]
+    before_attrs = re.sub(r"\s+\[[^\]]*\]", "", trimmed).strip()
+    if before_attrs.startswith(":"):
+        return ""
+    return before_attrs
+
+
+def _apply_duplicate_ref_disambiguation(
+    ref_map: Dict[str, Dict[str, Any]],
+    dup_groups: Dict[Tuple[str, ...], List[str]],
+) -> None:
+    """Annotate duplicate targets with deterministic 0-based ``nth`` and ``occurrences``."""
+    for ref_ids in dup_groups.values():
+        total = len(ref_ids)
+        if total > 1:
+            for nth_idx, ref_id in enumerate(ref_ids):
+                ref_map[ref_id]["nth"] = nth_idx
+                ref_map[ref_id]["occurrences"] = total
+
+
+def annotate_aria_snapshot_refs(
+    aria_snapshot: Any,
+) -> Tuple[Any, Dict[str, Dict[str, Any]]]:
+    """
+    Parse a Playwright/JS ARIA snapshot (YAML string or JSON dict/list) and inject
+    deterministic sequential ``[ref=eN]`` markers onto interactive elements.
+
+    Also builds a per-round ``ref_map`` mapping each ``eN`` to a structured
+    ``by='role'`` (with ``role``, ``name``, ``exact``) or ``by='label'`` target,
+    disambiguating duplicate role+name occurrences via ``nth`` and ``occurrences``.
+
+    Args:
+        aria_snapshot: Raw ARIA snapshot string, dict, or list.
+
+    Returns:
+        Tuple of ``(annotated_snapshot, ref_map)``. Returns ``(aria_snapshot, {})``
+        for empty or unsupported payloads without raising.
+    """
+    ref_map: Dict[str, Dict[str, Any]] = {}
+    dup_groups: Dict[Tuple[str, ...], List[str]] = {}
+    counter = 0
+
+    if isinstance(aria_snapshot, str):
+        out_lines: List[str] = []
+        for line in aria_snapshot.splitlines():
+            match = _ARIA_YAML_LINE_RE.match(line)
+            if not match:
+                out_lines.append(line)
+                continue
+            role = match.group(2).strip().lower()
+            rest = match.group(3)
+            if role not in ARIA_INTERACTIVE_ROLES or _ARIA_EXISTING_REF_RE.search(rest):
+                out_lines.append(line)
+                continue
+
+            counter += 1
+            ref_id = f"e{counter}"
+            name = _extract_aria_line_name(rest)
+            ref_map[ref_id] = {
+                "by": "role",
+                "role": role,
+                "name": name,
+                "exact": 0 < len(name) < 100,
+            }
+            dup_key = ("role", role, name)
+            dup_groups.setdefault(dup_key, []).append(ref_id)
+
+            if line.rstrip().endswith(":"):
+                stripped_line = line.rstrip()
+                out_lines.append(f"{stripped_line[:-1]} [ref={ref_id}]:")
+            else:
+                out_lines.append(f"{line} [ref={ref_id}]")
+
+        _apply_duplicate_ref_disambiguation(ref_map, dup_groups)
+        return "\n".join(out_lines), ref_map
+
+    if isinstance(aria_snapshot, (dict, list)):
+        cloned = copy.deepcopy(aria_snapshot)
+
+        def _walk_json(node: Any) -> None:
+            nonlocal counter
+            if isinstance(node, list):
+                for item in node:
+                    _walk_json(item)
+                return
+            if not isinstance(node, dict):
+                return
+
+            role = str(node.get("role") or "").strip().lower()
+            if role in ARIA_INTERACTIVE_ROLES and not node.get("ref"):
+                counter += 1
+                ref_id = f"e{counter}"
+                node["ref"] = ref_id
+                name_val = node.get("name")
+                label_val = node.get("label")
+                if (
+                    label_val is not None
+                    and str(label_val) != ""
+                    and (name_val is None or str(name_val) == "")
+                ):
+                    label_str = str(label_val)
+                    ref_map[ref_id] = {
+                        "by": "label",
+                        "label": label_str,
+                        "exact": 0 < len(label_str) < 100,
+                    }
+                    dup_key: Tuple[str, ...] = ("label", label_str)
+                else:
+                    name_str = "" if name_val is None else str(name_val)
+                    ref_map[ref_id] = {
+                        "by": "role",
+                        "role": role,
+                        "name": name_str,
+                        "exact": 0 < len(name_str) < 100,
+                    }
+                    dup_key = ("role", role, name_str)
+                dup_groups.setdefault(dup_key, []).append(ref_id)
+
+            children = node.get("children")
+            if isinstance(children, (list, dict)):
+                _walk_json(children)
+            for key, val in node.items():
+                if key != "children" and isinstance(val, (list, dict)):
+                    _walk_json(val)
+
+        _walk_json(cloned)
+        _apply_duplicate_ref_disambiguation(ref_map, dup_groups)
+        return cloned, ref_map
+
+    return aria_snapshot, ref_map
+
+
+def resolve_action_ref(
+    act: Dict[str, Any],
+    ref_map: Optional[Dict[str, Dict[str, Any]]],
+) -> Dict[str, Any]:
+    """
+    Resolve an element ``ref`` (e.g. ``"e1"``) in an action dictionary against the
+    current round's ``ref_map`` before action normalization and dispatch.
+
+    Supports top-level ``{"action": "click", "ref": "e1"}`` as well as
+    ``{"target": {"ref": "e1"}}`` or ``{"target": {"by": "ref", "ref": "e1"}}``.
+    When a ref is stale or missing, preserves any explicit fallback target/selector/element
+    or records ``_stale_ref`` on the action without raising.
+
+    Args:
+        act: Planner action dictionary.
+        ref_map: Current round's ``ref -> target`` dictionary.
+
+    Returns:
+        Updated action dictionary.
+    """
+    if not isinstance(act, dict):
+        return act
+
+    existing_target = act.get("target")
+    raw_ref: Any = act.get("ref")
+    if not raw_ref and isinstance(existing_target, dict):
+        raw_ref = existing_target.get("ref")
+        if not raw_ref and (existing_target.get("by") or "").strip().lower() == "ref":
+            raw_ref = existing_target.get("value") or existing_target.get("id")
+
+    if not raw_ref or not isinstance(raw_ref, str):
+        return act
+
+    ref_key = raw_ref.strip()
+    if not ref_key:
+        return act
+
+    act.pop("_stale_ref", None)
+
+    if isinstance(ref_map, dict) and ref_key in ref_map:
+        resolved = dict(ref_map[ref_key])
+        resolved.pop("occurrences", None)
+        if isinstance(existing_target, dict) and "exact" in existing_target:
+            resolved["exact"] = bool(existing_target["exact"])
+        act["target"] = resolved
+        act["_resolved_from_ref"] = ref_key
+        return act
+
+    has_fallback_target = (
+        isinstance(existing_target, dict)
+        and bool((existing_target.get("by") or "").strip())
+        and (existing_target.get("by") or "").strip().lower() != "ref"
+    )
+    has_fallback_alt = bool(act.get("selector") or act.get("element"))
+    if has_fallback_target or has_fallback_alt:
+        return act
+
+    act["_stale_ref"] = ref_key
+    return act
+
 _TRUTHY_FLAGS = {"1", "true", "yes", "on"}
 _FALSY_FLAGS = {"0", "false", "no", "off"}
 
@@ -940,9 +1175,11 @@ def _format_aria_snapshot_context(
     url: str,
     title: str,
     max_chars: int = ARIA_SNAPSHOT_DEFAULT_MAX_CHARS,
+    ref_map_out: Optional[Dict[str, Dict[str, Any]]] = None,
 ) -> str:
     """
-    Normalize and bound an ARIA snapshot payload for freeform LLM prompt injection.
+    Normalize, inject deterministic element refs, and bound an ARIA snapshot payload
+    for freeform LLM prompt injection.
 
     Supports YAML/text snapshots (e.g. Playwright ``locator.aria_snapshot()``) as well
     as JSON-serializable ``dict``/``list`` trees. Returns ``""`` on missing, empty, or
@@ -953,21 +1190,32 @@ def _format_aria_snapshot_context(
         url: Current page URL.
         title: Current page title.
         max_chars: Maximum character budget for the snapshot body.
+        ref_map_out: Optional dictionary populated with surviving ``ref -> target`` mappings.
 
     Returns:
         Formatted context string, or ``""`` when ``aria_snapshot`` is empty/invalid.
     """
+    if ref_map_out is not None:
+        ref_map_out.clear()
+
     if aria_snapshot is None:
         return ""
 
+    is_json_tree = isinstance(aria_snapshot, (dict, list))
     raw_text = ""
+    parsed_refs: Dict[str, Dict[str, Any]] = {}
+
     if isinstance(aria_snapshot, str):
-        raw_text = aria_snapshot.strip()
-    elif isinstance(aria_snapshot, (dict, list)):
+        if not aria_snapshot.strip():
+            return ""
+        annotated_str, parsed_refs = annotate_aria_snapshot_refs(aria_snapshot)
+        raw_text = str(annotated_str).strip()
+    elif is_json_tree:
         if not aria_snapshot:
             return ""
         try:
-            raw_text = json.dumps(aria_snapshot, ensure_ascii=False, indent=2).strip()
+            annotated_tree, parsed_refs = annotate_aria_snapshot_refs(aria_snapshot)
+            raw_text = json.dumps(annotated_tree, ensure_ascii=False, indent=2).strip()
         except (TypeError, ValueError) as exc:
             print(f"⚠️ [aria_snapshot] Failed to serialize snapshot payload: {exc}")
             return ""
@@ -978,12 +1226,23 @@ def _format_aria_snapshot_context(
     if not raw_text:
         return ""
 
+    was_truncated = False
     if max_chars > 0 and len(raw_text) > max_chars:
+        was_truncated = True
         suffix = "\n... [truncated]"
         if max_chars > len(suffix):
             raw_text = raw_text[: max_chars - len(suffix)] + suffix
         else:
             raw_text = raw_text[:max_chars]
+
+    if ref_map_out is not None and parsed_refs:
+        if was_truncated:
+            for ref_id, target_meta in parsed_refs.items():
+                marker = f'"ref": "{ref_id}"' if is_json_tree else f"[ref={ref_id}]"
+                if marker in raw_text:
+                    ref_map_out[ref_id] = target_meta
+        else:
+            ref_map_out.update(parsed_refs)
 
     return (
         f"URL: {url}\n"
@@ -999,9 +1258,10 @@ def build_aria_freeform_context(
     elements: List[Dict[str, Any]],
     aria_snapshot: Any,
     max_chars: int = ARIA_SNAPSHOT_DEFAULT_MAX_CHARS,
+    ref_map_out: Optional[Dict[str, Dict[str, Any]]] = None,
 ) -> str:
     """
-    Build freeform planning context using a bounded ARIA snapshot when valid,
+    Build freeform planning context using a bounded, ref-annotated ARIA snapshot when valid,
     falling back gracefully to ``_compact_context`` when missing or malformed.
 
     Args:
@@ -1010,6 +1270,7 @@ def build_aria_freeform_context(
         elements: Interactive DOM element metadata list for fallback.
         aria_snapshot: Optional ARIA snapshot string/dict/list.
         max_chars: Maximum character budget for the ARIA snapshot body.
+        ref_map_out: Optional dictionary populated with surviving ``ref -> target`` mappings.
 
     Returns:
         Context string ready for freeform LLM planning.
@@ -1019,9 +1280,12 @@ def build_aria_freeform_context(
         url=url,
         title=title,
         max_chars=max_chars,
+        ref_map_out=ref_map_out,
     )
     if formatted:
         return formatted
+    if ref_map_out is not None:
+        ref_map_out.clear()
     return _compact_context(url, title, elements)
 
 
@@ -1501,9 +1765,9 @@ def cache_put_plan(url: str, task_text: str, plan: List[Dict[str, Any]]) -> None
 # -----------------------------
 ARIA_SNAPSHOT_SYSTEM_GUIDANCE: str = (
     "\n\nARIA SNAPSHOT MODE:\n"
-    "- The page context provides an ARIA SNAPSHOT accessibility tree.\n"
-    "- Prefer targeting elements using by='role' (with exact accessible role and name from the tree) or by='label'.\n"
-    "- Do NOT invent roles, names, or selectors that do not appear in the ARIA SNAPSHOT."
+    "- The page context provides an ARIA SNAPSHOT accessibility tree with deterministic element refs like [ref=e1], [ref=e2].\n"
+    "- Prefer targeting interactive elements by their ref (e.g. {\"action\": \"click\", \"ref\": \"e1\"} or {\"action\": \"type\", \"ref\": \"e1\", \"text\": \"...\"}), or fallback to by='role' (with exact accessible role and name from the tree) or by='label'.\n"
+    "- Do NOT invent refs, roles, names, or selectors that do not appear in the ARIA SNAPSHOT."
 )
 
 
@@ -1642,6 +1906,7 @@ async def handle_client(ws: Any):
     session_action_history: List[Dict[str, Any]] = []
     session_extracted_files: List[str] = []
     session_extracted_data: Dict[str, Any] = {}
+    current_aria_ref_map: Dict[str, Dict[str, Any]] = {}
 
     path = get_request_path(ws)
     client_key = get_query_param(path, "key")
@@ -1707,8 +1972,9 @@ async def handle_client(ws: Any):
 
     def normalize_action(act: Dict[str, Any]) -> Dict[str, Any]:
         """
-        Make LLM output tolerant to common field-name variations.
+        Make LLM output tolerant to common field-name variations and resolve ARIA element refs.
         Converts:
+        ref -> structured target from current_aria_ref_map
         goto: target -> url
         scroll_page: direction -> target
         press_key: key variants
@@ -1718,6 +1984,7 @@ async def handle_client(ws: Any):
         if not isinstance(act, dict):
             return act
 
+        act = resolve_action_ref(act, current_aria_ref_map)
         kind = (act.get("action") or "").strip().lower()
 
         # Legacy/alternate schema support:
@@ -1793,6 +2060,12 @@ async def handle_client(ws: Any):
         timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
         print(f"\n{log_prefix} [{timestamp}] ▶ ACTION: {kind.upper()}")
 
+        stale_ref = act.get("_stale_ref")
+        if stale_ref:
+            raise RuntimeError(
+                f"Stale or unknown element ref '{stale_ref}' not found in current ARIA snapshot"
+            )
+
         if kind == "goto":
             url = (act.get("url") or "").strip()
             if not url:
@@ -1867,6 +2140,11 @@ async def handle_client(ws: Any):
             if by == "text":
                 text = target.get("text", "")
                 await send_command("hoverByText", {"text": text, "exact": bool(target.get("exact", False))})
+            elif by in ("role", "label"):
+                hover_text = target.get("name") or target.get("label") or target.get("text") or ""
+                if not hover_text:
+                    raise RuntimeError(f"Unsupported hover target (empty name/label): {target}")
+                await send_command("hoverByText", {"text": hover_text, "exact": bool(target.get("exact", False))})
             elif "x" in act and "y" in act:
                 await send_command("hoverLocation", {"x": int(act["x"]), "y": int(act["y"])})
             did_any_action = True
@@ -1878,12 +2156,15 @@ async def handle_client(ws: Any):
             return
 
         if kind == "wait_role":
-            await send_command("waitForRole", {
+            wait_payload: Dict[str, Any] = {
                 "role": act.get("role", ""),
                 "name": act.get("name", ""),
                 "exact": bool(act.get("exact", False)),
                 "timeoutMs": int(act.get("timeout_ms", action_timeout_ms)),
-            })
+            }
+            if act.get("nth") is not None:
+                wait_payload["nth"] = int(act["nth"])
+            await send_command("waitForRole", wait_payload)
             return
 
         if kind == "click":
@@ -1902,7 +2183,14 @@ async def handle_client(ws: Any):
                 role = target.get("role", "")
                 name = target.get("name", "")
                 print(f"{log_prefix} 🖱️ Clicking {role} with name: '{name}'")
-                await send_command("clickByRole", {"role": role, "name": name, "exact": bool(target.get("exact", False))})
+                click_payload: Dict[str, Any] = {
+                    "role": role,
+                    "name": name,
+                    "exact": bool(target.get("exact", False)),
+                }
+                if target.get("nth") is not None:
+                    click_payload["nth"] = int(target["nth"])
+                await send_command("clickByRole", click_payload)
                 print(f"{log_prefix} ✅ Click successful")
                 did_any_action = True
                 session_action_history.append(_normalize_history_step(act))
@@ -1995,7 +2283,15 @@ async def handle_client(ws: Any):
                 role = target.get("role", "") or "textbox"
                 name = target.get("name", "")
                 print(f"{log_prefix} ⌨️  Typing into {role} '{name}': '{text}'")
-                await send_command("typeByRole", {"role": role, "name": name, "text": text, "exact": bool(target.get("exact", False))})
+                type_payload: Dict[str, Any] = {
+                    "role": role,
+                    "name": name,
+                    "text": text,
+                    "exact": bool(target.get("exact", False)),
+                }
+                if target.get("nth") is not None:
+                    type_payload["nth"] = int(target["nth"])
+                await send_command("typeByRole", type_payload)
                 print(f"{log_prefix} ✅ Type successful")
                 did_any_action = True
                 session_action_history.append(_normalize_history_step(act))
@@ -2031,12 +2327,15 @@ async def handle_client(ws: Any):
                 return
             # fallback: role
             if by == "role":
-                await send_command("waitForRole", {
+                verify_payload: Dict[str, Any] = {
                     "role": target.get("role", "") or "textbox",
                     "name": target.get("name", ""),
                     "exact": bool(target.get("exact", False)),
                     "timeoutMs": timeout_ms,
-                })
+                }
+                if target.get("nth") is not None:
+                    verify_payload["nth"] = int(target["nth"])
+                await send_command("waitForRole", verify_payload)
                 return
             raise RuntimeError(f"Unsupported verify_element target: {target}")
 
@@ -2841,6 +3140,7 @@ async def handle_client(ws: Any):
 
         force_fresh_snapshot = False
         for round_idx in range(max_rounds):
+            current_aria_ref_map.clear()
             if force_fresh_snapshot:
                 print(f"{log_prefix} 🔄 [force_fresh_snapshot] Bypassing cached DOM; forcing fresh getDOMSnapshot...")
                 try:
@@ -2901,6 +3201,7 @@ async def handle_client(ws: Any):
                     elements,
                     raw_aria_snapshot,
                     max_chars=aria_max_chars,
+                    ref_map_out=current_aria_ref_map,
                 )
             else:
                 context = _compact_context(url, title, elements)
