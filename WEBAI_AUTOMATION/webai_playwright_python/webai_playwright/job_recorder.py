@@ -553,6 +553,7 @@ async def finalize_job_recording(
 
 MAX_TELEMETRY_HTTP_ERRORS: int = 50
 MAX_TELEMETRY_CONSOLE_ERRORS: int = 50
+MAX_TELEMETRY_NETWORK_REQUESTS: int = 100
 MAX_TELEMETRY_TIMELINE_EVENTS: int = 100
 MAX_TELEMETRY_URL_CHARS: int = 300
 MAX_TELEMETRY_MSG_CHARS: int = 500
@@ -657,7 +658,7 @@ def _build_timeline_events(
 
 @dataclass
 class PageTelemetryCollector:
-    """Bounded per-page collector for Playwright HTTP 4xx/5xx, console error, and pageerror events."""
+    """Bounded per-page collector for Playwright network requests, HTTP 4xx/5xx, console error, and pageerror events."""
 
     run_start_ts: float = field(default_factory=time.time)
     http_errors: deque[Dict[str, Any]] = field(
@@ -666,8 +667,12 @@ class PageTelemetryCollector:
     console_errors: deque[Dict[str, Any]] = field(
         default_factory=lambda: deque(maxlen=MAX_TELEMETRY_CONSOLE_ERRORS)
     )
+    network_requests: deque[Dict[str, Any]] = field(
+        default_factory=lambda: deque(maxlen=MAX_TELEMETRY_NETWORK_REQUESTS)
+    )
     dropped_http_errors: int = 0
     dropped_console_errors: int = 0
+    dropped_network_requests: int = 0
     _listeners: Dict[str, Any] = field(default_factory=dict, repr=False)
 
     def _offset_and_ts(self) -> tuple[float, str]:
@@ -676,13 +681,24 @@ class PageTelemetryCollector:
         ts = datetime.fromtimestamp(now, tz=timezone.utc).isoformat()
         return offset, ts
 
+    @staticmethod
+    def _parse_positive_int(limit: Any) -> Optional[int]:
+        """Validate a strictly positive integer parameter, rejecting bool/float/invalid values."""
+        if isinstance(limit, (bool, float)):
+            return None
+        try:
+            resolved = int(limit)
+        except (TypeError, ValueError):
+            return None
+        return resolved if resolved > 0 else None
+
     def record_response(self, response: Any) -> None:
-        """Capture HTTP 4xx/5xx responses with PII-safe URL and status truncation."""
+        """Capture bounded network request metadata (all statuses) and HTTP 4xx/5xx errors."""
         try:
             status = getattr(response, "status", None)
             if callable(status):
                 status = status()
-            if not isinstance(status, int) or status < 400:
+            if isinstance(status, bool) or not isinstance(status, int):
                 return
 
             req = getattr(response, "request", None)
@@ -696,11 +712,30 @@ class PageTelemetryCollector:
             raw_url = getattr(response, "url", "")
             if callable(raw_url):
                 raw_url = raw_url()
+
+            offset, ts = self._offset_and_ts()
+            clean_method = str(method or "").upper()[:16]
+            clean_resource_type = str(resource_type or "")[:32]
+            clean_url = _sanitize_telemetry_url(raw_url)
+
+            if self.network_requests.maxlen is not None and len(self.network_requests) >= self.network_requests.maxlen:
+                self.dropped_network_requests += 1
+            self.network_requests.append({
+                "timestamp": ts,
+                "offset_sec": offset,
+                "status": status,
+                "method": clean_method,
+                "resource_type": clean_resource_type,
+                "url": clean_url,
+            })
+
+            if status < 400:
+                return
+
             raw_status_text = getattr(response, "status_text", "")
             if callable(raw_status_text):
                 raw_status_text = raw_status_text()
 
-            offset, ts = self._offset_and_ts()
             if self.http_errors.maxlen is not None and len(self.http_errors) >= self.http_errors.maxlen:
                 self.dropped_http_errors += 1
             self.http_errors.append({
@@ -708,9 +743,9 @@ class PageTelemetryCollector:
                 "offset_sec": offset,
                 "status": status,
                 "status_text": _sanitize_telemetry_message(raw_status_text, max_len=120),
-                "method": str(method or "").upper()[:16],
-                "resource_type": str(resource_type or "")[:32],
-                "url": _sanitize_telemetry_url(raw_url),
+                "method": clean_method,
+                "resource_type": clean_resource_type,
+                "url": clean_url,
             })
         except (AttributeError, TypeError, ValueError, RuntimeError) as exc:
             print(f"[job_recorder] WARN: response telemetry capture failed: {exc}")
@@ -798,13 +833,8 @@ class PageTelemetryCollector:
 
         Returns an empty dict if ``limit`` is not a positive integer.
         """
-        if isinstance(limit, (bool, float)):
-            return {}
-        try:
-            resolved_limit = int(limit)
-        except (TypeError, ValueError):
-            return {}
-        if resolved_limit <= 0:
+        resolved_limit = self._parse_positive_int(limit)
+        if resolved_limit is None:
             return {}
 
         http_all = list(self.http_errors)
@@ -817,6 +847,55 @@ class PageTelemetryCollector:
                 "console_error_count": len(console_all),
                 "dropped_http_errors": self.dropped_http_errors,
                 "dropped_console_errors": self.dropped_console_errors,
+            },
+        }
+
+    def recent_network_requests(
+        self,
+        limit: int = 50,
+        status_min: Optional[int] = None,
+        url_contains: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """
+        Return a read-only, non-mutating slice of sanitized HTTP response metadata
+        (including 2xx/3xx), optionally filtered by ``status_min`` and ``url_contains``.
+        """
+        resolved_limit = self._parse_positive_int(limit)
+        if resolved_limit is None:
+            return {}
+
+        resolved_status_min: Optional[int] = None
+        if status_min is not None:
+            if isinstance(status_min, (bool, float)):
+                return {}
+            try:
+                resolved_status_min = int(status_min)
+            except (TypeError, ValueError):
+                return {}
+
+        needle = ""
+        if url_contains is not None:
+            if not isinstance(url_contains, str):
+                return {}
+            needle = url_contains.strip().lower()
+
+        all_entries = list(self.network_requests)
+        matched: List[Dict[str, Any]] = []
+        for entry in all_entries:
+            if resolved_status_min is not None and entry.get("status", 0) < resolved_status_min:
+                continue
+            if needle and needle not in str(entry.get("url") or "").lower():
+                continue
+            matched.append(entry)
+
+        sliced = matched[-resolved_limit:]
+        return {
+            "network_requests": [dict(item) for item in sliced],
+            "counts": {
+                "total_count": len(all_entries),
+                "matched_count": len(matched),
+                "returned_count": len(sliced),
+                "dropped_network_requests": self.dropped_network_requests,
             },
         }
 
@@ -928,5 +1007,33 @@ def get_recent_telemetry(page: Any, limit: int = 25) -> Dict[str, Any]:
         if not isinstance(collector, PageTelemetryCollector):
             return {}
         return collector.recent_snapshot(limit=resolved_limit)
+    except (AttributeError, TypeError, ValueError, RuntimeError):
+        return {}
+
+
+def get_network_requests(
+    page: Any,
+    limit: int = 50,
+    status_min: Optional[int] = None,
+    url_contains: Optional[str] = None,
+) -> Dict[str, Any]:
+    """
+    Read-only mid-run inspection helper returning bounded, sanitized network
+    request metadata (2xx/3xx/4xx/5xx) from ``page`` without mutating buffers.
+
+    Returns ``{}`` gracefully when ``page`` is ``None``, lacks an attached
+    ``PageTelemetryCollector``, or filter/limit arguments are invalid.
+    """
+    if page is None:
+        return {}
+    try:
+        collector = getattr(page, "_webai_telemetry", None)
+        if not isinstance(collector, PageTelemetryCollector):
+            return {}
+        return collector.recent_network_requests(
+            limit=limit,
+            status_min=status_min,
+            url_contains=url_contains,
+        )
     except (AttributeError, TypeError, ValueError, RuntimeError):
         return {}

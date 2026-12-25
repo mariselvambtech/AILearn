@@ -146,6 +146,13 @@ async def _execute_command(page: Page, command: Dict[str, Any]) -> Any:
         return {"success": False, "error": f"Timeout: {str(te)}"}
 
 
+def _optional_nth_kwargs(args: Dict[str, Any]) -> Dict[str, Any]:
+    """Return ``{'nth': ...}`` only when an explicit non-None ``nth`` argument is supplied."""
+    if args.get("nth") is not None:
+        return {"nth": args.get("nth")}
+    return {}
+
+
 async def _dispatch_command(page: Page, command: Dict[str, Any]) -> Any:
     """Internal dispatcher for AI commands against the active Playwright page.
 
@@ -154,8 +161,10 @@ async def _dispatch_command(page: Page, command: Dict[str, Any]) -> Any:
     preserving ``page.context.pages[-1]`` auto-switching for external popups.
     Supports ``getAriaSnapshot`` via Playwright ``locator('body').aria_snapshot(timeout=...)``
     with graceful degradation to ``None`` on timeout or unsupported errors,
-    read-only ``getRecentTelemetry`` / ``get_recent_telemetry`` inspection via
-    ``job_recorder.get_recent_telemetry``, and on-demand PDF/screenshot capture
+    optional ``nth`` disambiguation on ``clickByRole`` / ``typeByRole`` / ``waitForRole``,
+    read-only ``getRecentTelemetry`` / ``get_recent_telemetry`` and
+    ``getNetworkRequests`` / ``get_network_requests`` inspection via
+    ``job_recorder``, and on-demand PDF/screenshot capture
     (``savePagePdf`` / ``takePageScreenshot``) via ``export_media``.
     """
     active_page = pw.get_active_page(page)
@@ -267,6 +276,7 @@ async def _dispatch_command(page: Page, command: Dict[str, Any]) -> Any:
             args.get("role", ""),
             args.get("name", "") or "",
             bool(args.get("exact", False)),
+            **_optional_nth_kwargs(args),
         )
 
     if name == "clickByText":
@@ -306,6 +316,7 @@ async def _dispatch_command(page: Page, command: Dict[str, Any]) -> Any:
             args.get("name", "") or "",
             args.get("text", "") or "",
             bool(args.get("exact", False)),
+            **_optional_nth_kwargs(args),
         )
 
     if name == "waitForText":
@@ -322,6 +333,7 @@ async def _dispatch_command(page: Page, command: Dict[str, Any]) -> Any:
             args.get("name", "") or "",
             bool(args.get("exact", False)),
             int(args.get("timeoutMs", 10000)),
+            **_optional_nth_kwargs(args),
         )
 
     if name == "pressKey":
@@ -628,6 +640,17 @@ async def _dispatch_command(page: Page, command: Dict[str, Any]) -> Any:
 
         raw_limit = args.get("limit", 25) if isinstance(args, dict) else 25
         return get_recent_telemetry(active_page, limit=raw_limit)
+
+    if name in ("getNetworkRequests", "get_network_requests"):
+        from .job_recorder import get_network_requests
+
+        args_dict = args if isinstance(args, dict) else {}
+        return get_network_requests(
+            active_page,
+            limit=args_dict.get("limit", 50),
+            status_min=args_dict.get("statusMin", args_dict.get("status_min")),
+            url_contains=args_dict.get("urlContains", args_dict.get("url_contains")),
+        )
 
     if name in ("savePagePdf", "save_page_pdf"):
         from .export_media import save_page_pdf

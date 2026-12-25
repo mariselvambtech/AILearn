@@ -283,3 +283,139 @@ async def test_ai_dispatch_get_recent_telemetry() -> None:
         {"name": "getRecentTelemetry", "arguments": {"limit": 5}},
     )
     assert res_unattached == {}
+
+
+def test_network_requests_captures_2xx_3xx_without_polluting_http_errors_and_is_bounded(
+    tmp_path: Path,
+) -> None:
+    """network_requests captures all HTTP statuses bounded at 100 without changing http_errors or output schema."""
+    from webai_playwright.job_recorder import (
+        MAX_TELEMETRY_NETWORK_REQUESTS,
+        attach_page_telemetry,
+        build_failure_telemetry,
+        get_network_requests,
+        get_recent_telemetry,
+        save_job_output,
+    )
+
+    assert MAX_TELEMETRY_NETWORK_REQUESTS == 100
+
+    page = FakeTelemetryPage()
+    collector = attach_page_telemetry(page, run_start_ts=1000.0)
+    assert collector is not None
+
+    page.emit("response", FakeResponse(200, "https://app.example.com/api/users?token=secret123", method="GET", resource_type="xhr"))
+    page.emit("response", FakeResponse(304, "https://app.example.com/static/app.js", method="GET", resource_type="script"))
+    page.emit("response", FakeResponse(404, "https://app.example.com/api/missing?key=abc", status_text="Not Found", method="POST", resource_type="fetch"))
+
+    # 2xx/3xx must NOT pollute http_errors or failure telemetry counts
+    assert len(collector.http_errors) == 1
+    assert len(collector.network_requests) == 3
+    assert get_recent_telemetry(page)["counts"]["http_error_count"] == 1
+
+    # Query params must be stripped from sanitized URL
+    urls = [item["url"] for item in collector.network_requests]
+    assert urls == [
+        "https://app.example.com/api/users",
+        "https://app.example.com/static/app.js",
+        "https://app.example.com/api/missing",
+    ]
+    assert set(collector.network_requests[0].keys()) == {
+        "timestamp",
+        "offset_sec",
+        "status",
+        "method",
+        "resource_type",
+        "url",
+    }
+
+    # Passing run output schema must remain unchanged (no telemetry/network_requests on success)
+    out_pass = save_job_output(
+        client_dir=tmp_path,
+        run_id=88003,
+        result={"success": True},
+        page=page,
+        success=True,
+    )
+    pass_json = json.loads(out_pass.read_text(encoding="utf-8"))
+    assert "telemetry" not in pass_json
+    assert "network_requests" not in pass_json
+
+    # Failure payload schema must keep exact existing http_errors count (only >= 400)
+    fail_payload = build_failure_telemetry(page, success=False)
+    assert fail_payload is not None
+    assert len(fail_payload["telemetry"]["http_errors"]) == 1
+    assert "network_requests" not in fail_payload["telemetry"]
+
+    # Emit 105 more responses -> bounded at 100 with dropped counter incremented
+    for idx in range(105):
+        page.emit("response", FakeResponse(200, f"https://app.example.com/api/bulk/{idx}"))
+
+    assert len(collector.network_requests) == 100
+    assert collector.dropped_network_requests == 8
+
+    # Non-mutating check
+    snap = get_network_requests(page, limit=5)
+    assert len(snap["network_requests"]) == 5
+    snap["network_requests"][0]["status"] = 999
+    snap["network_requests"].clear()
+    assert len(collector.network_requests) == 100
+    assert collector.network_requests[-5]["status"] == 200
+
+
+@pytest.mark.asyncio
+async def test_get_network_requests_filtering_and_ai_dispatch() -> None:
+    """get_network_requests filters by status_min/url_contains and wires through ai._dispatch_command."""
+    from webai_playwright.job_recorder import attach_page_telemetry, get_network_requests
+
+    ai_mod = importlib.import_module("webai_playwright.ai")
+
+    page = FakeTelemetryPage("https://app.example.com/")
+    attach_page_telemetry(page, run_start_ts=1000.0)
+    page.emit("response", FakeResponse(200, "https://app.example.com/api/users", method="GET"))
+    page.emit("response", FakeResponse(201, "https://app.example.com/api/orders", method="POST"))
+    page.emit("response", FakeResponse(302, "https://app.example.com/login", method="GET"))
+    page.emit("response", FakeResponse(404, "https://app.example.com/api/missing", method="GET"))
+    page.emit("response", FakeResponse(503, "https://app.example.com/api/users/health", method="GET"))
+
+    by_status = get_network_requests(page, limit=10, status_min=400)
+    assert [r["status"] for r in by_status["network_requests"]] == [404, 503]
+    assert by_status["counts"]["matched_count"] == 2
+    assert by_status["counts"]["total_count"] == 5
+
+    by_url = get_network_requests(page, limit=10, url_contains="/api/users")
+    assert [r["url"] for r in by_url["network_requests"]] == [
+        "https://app.example.com/api/users",
+        "https://app.example.com/api/users/health",
+    ]
+
+    both = get_network_requests(page, limit=1, status_min=300, url_contains="/api/")
+    assert len(both["network_requests"]) == 1
+    assert both["network_requests"][0]["status"] == 503
+    assert both["counts"]["matched_count"] == 2
+    assert both["counts"]["returned_count"] == 1
+
+    # Invalid limits / invalid status_min / unattached pages degrade to {}
+    assert get_network_requests(None) == {}
+    assert get_network_requests(FakeTelemetryPage()) == {}
+    assert get_network_requests(page, limit=0) == {}
+    assert get_network_requests(page, limit=True) == {}  # type: ignore[arg-type]
+    assert get_network_requests(page, limit=10, status_min=True) == {}  # type: ignore[arg-type]
+
+    res_camel = await ai_mod._dispatch_command(
+        page,
+        {
+            "name": "getNetworkRequests",
+            "arguments": {"limit": 2, "statusMin": 400, "urlContains": "/api/"},
+        },
+    )
+    assert [r["status"] for r in res_camel["network_requests"]] == [404, 503]
+
+    res_snake = await ai_mod._dispatch_command(
+        page,
+        {
+            "name": "get_network_requests",
+            "arguments": {"limit": 5, "url_contains": "/login"},
+        },
+    )
+    assert [r["status"] for r in res_snake["network_requests"]] == [302]

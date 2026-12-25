@@ -332,7 +332,32 @@ async def get_interactive_elements(page: Page) -> List[Dict[str, Any]]:
     return await cdp.get_interactive_elements(page)
 
 
-async def click_by_role(page: Page, role: str, name: str, exact: bool = False) -> bool:
+def _validate_nth_index(nth: Optional[int]) -> Optional[int]:
+    """Validate an optional 0-based ``nth`` match index (rejecting bool, float, or negative values)."""
+    if nth is None:
+        return None
+    if isinstance(nth, bool) or not isinstance(nth, int) or nth < 0:
+        raise ValueError(f"nth must be a non-negative integer, got {nth!r}.")
+    return nth
+
+
+def _select_role_locator(loc: Locator, nth: Optional[int]) -> Locator:
+    """Return ``loc.nth(nth)`` when ``nth`` is specified, or ``loc.first`` otherwise."""
+    validated = _validate_nth_index(nth)
+    if validated is not None:
+        return loc.nth(validated)
+    return loc.first
+
+
+async def click_by_role(
+    page: Page,
+    role: str,
+    name: str,
+    exact: bool = False,
+    nth: Optional[int] = None,
+) -> bool:
+    """Click an element matching ARIA ``role`` and accessible ``name``, optionally targeting match ``nth``."""
+    _validate_nth_index(nth)
     clean_role = (role or "").strip().lower()
     if clean_role == "element" or not clean_role:
         print(f"[playwright_actions] Invalid ARIA role '{role}'. Falling back directly to click_by_text(name='{name}').")
@@ -340,8 +365,9 @@ async def click_by_role(page: Page, role: str, name: str, exact: bool = False) -
 
     try:
         loc = page.get_by_role(role, name=name, exact=exact)
+        target_loc = _select_role_locator(loc, nth)
         try:
-            await loc.first.click(timeout=DEFAULT_ACTION_TIMEOUT_MS)
+            await target_loc.click(timeout=DEFAULT_ACTION_TIMEOUT_MS)
         except Exception as e:
             err_msg = str(e).lower()
             if any(term in err_msg for term in ["intercepts pointer events", "is receiving the click", "overlay", "covered"]):
@@ -351,7 +377,7 @@ async def click_by_role(page: Page, role: str, name: str, exact: bool = False) -
                     await asyncio.sleep(0.3)
                 except Exception:
                     pass
-                await loc.first.click(timeout=DEFAULT_ACTION_TIMEOUT_MS, force=True)
+                await target_loc.click(timeout=DEFAULT_ACTION_TIMEOUT_MS, force=True)
             else:
                 raise
         await _post_action_wait(page)
@@ -421,10 +447,19 @@ async def type_by_placeholder(page: Page, placeholder: str, text: str, exact: bo
     return True
 
 
-async def type_by_role(page: Page, role: str, name: str, text: str, exact: bool = False) -> bool:
+async def type_by_role(
+    page: Page,
+    role: str,
+    name: str,
+    text: str,
+    exact: bool = False,
+    nth: Optional[int] = None,
+) -> bool:
+    """Click and fill an element matching ARIA ``role`` and accessible ``name``, optionally at index ``nth``."""
     loc = page.get_by_role(role, name=name, exact=exact)
-    await loc.first.click(timeout=DEFAULT_ACTION_TIMEOUT_MS)
-    await loc.first.fill(text)
+    target_loc = _select_role_locator(loc, nth)
+    await target_loc.click(timeout=DEFAULT_ACTION_TIMEOUT_MS)
+    await target_loc.fill(text)
     await _post_action_wait(page)
     return True
 
@@ -481,8 +516,17 @@ async def wait_for_text(page: Page, text: str, timeout_ms: int = 10000) -> bool:
     return True
 
 
-async def wait_for_role(page: Page, role: str, name: str, exact: bool = False, timeout_ms: int = 10000) -> bool:
-    await page.get_by_role(role, name=name, exact=exact).first.wait_for(timeout=timeout_ms)
+async def wait_for_role(
+    page: Page,
+    role: str,
+    name: str,
+    exact: bool = False,
+    timeout_ms: int = 10000,
+    nth: Optional[int] = None,
+) -> bool:
+    """Wait until an element matching ARIA ``role`` and accessible ``name`` (optionally ``nth``) is visible."""
+    target_loc = _select_role_locator(page.get_by_role(role, name=name, exact=exact), nth)
+    await target_loc.wait_for(timeout=timeout_ms)
     return True
 
 
