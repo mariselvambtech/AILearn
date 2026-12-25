@@ -17,6 +17,8 @@ import logging
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
 
+from .site_config import resolve_site_config
+
 if sys.platform == "win32":
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -369,6 +371,45 @@ class SkillExecutor:
 
         return resolved_steps
 
+    async def _switch_to_newest_tab(
+        self,
+        page: Page,
+        previous_count: int,
+        *,
+        after_hitl: bool = False,
+    ) -> Page:
+        """
+        Switch active execution page if a new tab opened and apply per-site wait rules.
+
+        Resolves ``wait_until`` and optional best-effort ``networkidle`` settlement from
+        ``resolve_site_config(page.url)`` without allowing slow pages to crash the run.
+        """
+        if not (hasattr(page, "context") and page.context and hasattr(page.context, "pages")):
+            return page
+        ctx_label = " after HITL" if after_hitl else ""
+        try:
+            if len(page.context.pages) > previous_count:
+                page = page.context.pages[-1]
+                await page.bring_to_front()
+                site_cfg = resolve_site_config(getattr(page, "url", "") or "")
+                wait_until = str(site_cfg.get("wait_until") or "domcontentloaded")
+                await page.wait_for_load_state(wait_until)
+                if site_cfg.get("post_tab_switch_wait", True):
+                    try:
+                        await page.wait_for_load_state(
+                            "networkidle",
+                            timeout=int(site_cfg.get("networkidle_timeout_ms", 5000)),
+                        )
+                    except Exception:
+                        pass
+                logger.info("New tab detected%s. Switched active page context.", ctx_label)
+                safe_print(f" [SkillExecutor] New tab detected{ctx_label}. Switched active page context to '{page.url}'.")
+        except Exception as tab_err:
+            logger.warning("Error handling new tab context switch%s: %s", ctx_label, tab_err)
+            if not after_hitl:
+                safe_print(f"  [WARN] [SkillExecutor] Error handling new tab context switch: {tab_err}")
+        return page
+
     async def execute_skill(
         self,
         page: Page,
@@ -544,32 +585,13 @@ class SkillExecutor:
                 await self._handle_stuck_recovery(page, step, idx, reason=f"Semantic verification failed: {e}")
 
                 # Check if a new tab was opened during manual intervention
-                if hasattr(page, "context") and page.context and hasattr(page.context, "pages"):
-                    try:
-                        if len(page.context.pages) > current_page_count:
-                            page = page.context.pages[-1]
-                            await page.bring_to_front()
-                            await page.wait_for_load_state("domcontentloaded")
-                            logger.info("New tab detected after HITL intervention. Switched active page context.")
-                            safe_print(f" [SkillExecutor] New tab detected after HITL. Switched active page context to '{page.url}'.")
-                    except Exception as tab_err:
-                        logger.warning(f"Error handling new tab context switch after HITL: {tab_err}")
+                page = await self._switch_to_newest_tab(page, current_page_count, after_hitl=True)
 
                 executed_count += 1
                 continue
 
             # Context Switching Logic for New Tabs
-            if hasattr(page, "context") and page.context and hasattr(page.context, "pages"):
-                try:
-                    if len(page.context.pages) > current_page_count:
-                        page = page.context.pages[-1]
-                        await page.bring_to_front()
-                        await page.wait_for_load_state("domcontentloaded")
-                        logger.info("New tab detected. Switched active page context.")
-                        safe_print(f" [SkillExecutor] New tab detected. Switched active page context to '{page.url}'.")
-                except Exception as tab_err:
-                    logger.warning(f"Error handling new tab context switch: {tab_err}")
-                    safe_print(f"  [WARN] [SkillExecutor] Error handling new tab context switch: {tab_err}")
+            page = await self._switch_to_newest_tab(page, current_page_count, after_hitl=False)
 
             executed_count += 1
 
