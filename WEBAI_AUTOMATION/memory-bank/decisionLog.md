@@ -1035,6 +1035,23 @@ To bring Playwright MCP-style reliability and diagnostics into autonomous/schedu
 
 ---
 
+## Decision 40: Playwright MCP Parity 2.0 (Deterministic ARIA Refs, Multi-Tab/History/Resize, Mid-Run Telemetry & Isolated PDF/Screenshot Export)
+
+**Date:** 2026-12-25
+**Status:** Implemented ✅
+
+### Context
+To complete Playwright MCP parity for freeform planning and runtime browser control without introducing file collisions or disturbing `fallback_helpers.py`, `guided_mode`, or the 13-tier `LOCATOR_PRIORITY`, four isolated capabilities were implemented under sequential locking on `ai.py`.
+
+### Decision
+1. **Deterministic ARIA Element Refs (`local_webai_server_guided.py`):** Added `annotate_aria_snapshot_refs` and `resolve_action_ref` mapping `[ref=eN]` per round before `max_chars` truncation, with clean stale-ref `RuntimeError` recovery (`force_fresh_snapshot`) and zero edits to `fallback_helpers.py`, `guided_mode`, or `LOCATOR_PRIORITY`. Client-side `.nth()` consumption was intentionally deferred to keep track isolation clean.
+2. **Tracked Active Tab, History & Resize Controls (`playwright_actions.py`, `ai.py`):** Tracked `_webai_active_page` and `_webai_known_pages` on `page.context` in `get_active_page` (checking `is_closed_fn() is True` so mock pages stay live while externally opened `target="_blank"` popups still auto-focus `pages[-1]`), adding `tab_list`/`tab_new`/`tab_select`/`tab_close`, `go_back`/`go_forward`/`reload`, and `resize`. Kept `fallback_helpers._get_active_page` untouched in this pass.
+3. **Read-Only Mid-Run Telemetry (`job_recorder.py`, `ai.py`):** Added `PageTelemetryCollector.recent_snapshot` and `get_recent_telemetry(page, limit=25)` returning sliced shallow copies so failure buffers and passing-run `run_*_output.json` omission stay intact.
+4. **Isolated Media Export Module (`export_media.py`, `ai.py`, Rule 9):** Isolated `save_page_pdf` and `take_page_screenshot` with strict root containment (`allowed_roots` / `WEBAI_EXPORT_ROOT` / `<CLIENT_DIR>/recordings`), `10 MiB` base64 cap, and lazy dispatch inside `ai._dispatch_command`.
+5. **Client `nth` Disambiguation & Separate 2xx–5xx Network Log (`playwright_actions.py`, `job_recorder.py`, `ai.py`):** Added opt-in `nth: Optional[int] = None` on `click_by_role`/`type_by_role`/`wait_for_role` (strictly forwarding non-`None` `nth` via `_optional_nth_kwargs` so legacy mocks remain compatible) and a separate bounded `network_requests` deque (`maxlen=100`) queryable via `get_network_requests` / `getNetworkRequests` without altering failure-only `http_errors` or `run_*_output.json`.
+
+---
+
 ## Future Decisions Pending
 
 ### Decision 25: Jira Integration Approach (Pending)
