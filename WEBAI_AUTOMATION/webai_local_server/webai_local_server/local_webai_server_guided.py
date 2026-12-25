@@ -1025,6 +1025,27 @@ def build_aria_freeform_context(
     return _compact_context(url, title, elements)
 
 
+def _unwrap_aria_command_result(res: Any) -> Any:
+    """
+    Normalize a raw ``getAriaSnapshot`` or ``executeScript`` command response into
+    a candidate ARIA snapshot payload, or ``None`` when empty or errored.
+
+    Args:
+        res: Deserialized JSON response returned by ``send_command(...)``.
+
+    Returns:
+        Normalized ARIA snapshot string/dict/list, or ``None`` on error/empty output.
+    """
+    if isinstance(res, dict):
+        if res.get("error") or res.get("success") is False:
+            return None
+        if "result" in res or "value" in res:
+            res = res.get("result") if res.get("result") is not None else res.get("value")
+    if isinstance(res, str):
+        return res if res.strip() else None
+    return res
+
+
 def _extract_json_array(text: str) -> List[Dict[str, Any]]:
     """Strict parser: expects a JSON array; extracts first [...] if extra text exists."""
     text = (text or "").strip()
@@ -2857,13 +2878,19 @@ async def handle_client(ws: Any):
                         raw_aria_snapshot = snap_obj.get("ariaSnapshot")
                     used_start_aria_snapshot = True
 
+                if raw_aria_snapshot is None or (isinstance(raw_aria_snapshot, str) and not raw_aria_snapshot.strip()):
+                    raw_aria_snapshot = None
+                    try:
+                        native_aria_res = await send_command("getAriaSnapshot", {"timeoutMs": 5000})
+                        raw_aria_snapshot = _unwrap_aria_command_result(native_aria_res)
+                    except Exception as aria_rpc_err:
+                        print(f"{log_prefix} ⚠️ [aria_snapshot] Native getAriaSnapshot warning, falling back to executeScript: {aria_rpc_err}")
+                        raw_aria_snapshot = None
+
                 if raw_aria_snapshot is None:
                     try:
                         aria_res = await send_command("executeScript", {"script": _JS_ARIA_SNAPSHOT_SCRIPT})
-                        if isinstance(aria_res, dict):
-                            raw_aria_snapshot = aria_res.get("result") or aria_res.get("value")
-                        else:
-                            raw_aria_snapshot = aria_res
+                        raw_aria_snapshot = _unwrap_aria_command_result(aria_res)
                     except Exception as aria_err:
                         print(f"{log_prefix} ⚠️ [aria_snapshot] Live capture warning, falling back to interactive elements: {aria_err}")
                         raw_aria_snapshot = None
