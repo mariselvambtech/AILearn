@@ -1052,6 +1052,36 @@ To complete Playwright MCP parity for freeform planning and runtime browser cont
 
 ---
 
+## Decision 41: Multi-User-Safe External MCP Gateway Wrapper (`webai_mcp_server.py`)
+
+**Date:** 2026-12-25
+**Status:** Implemented ✅
+
+### Context
+External MCP clients (Claude Desktop, Cursor, Cline, Roo Code) should not invoke Playwright helpers directly inside a long-lived MCP server process with shared `page`, `ref_map`, or default output files (`extracted_data.txt`), which would race across concurrent users.
+
+### Decision
+1. **Isolated Thin Gateway (`webai_mcp_server.py`, Rule 9):** Created `WebAIMCPGateway` and `HttpOrchestratorRunner` completely decoupled from `ai.py`, `playwright_actions.py`, `job_recorder.py`, and `local_webai_server_guided.py`.
+2. **Per-Task Isolation & Semaphore Cap:** Assigned a fresh `task_<hex>` ID and isolated `TaskRecord` per call, bounded dispatch via `asyncio.Semaphore(WEBAI_MCP_MAX_CONCURRENCY)` (default `5`), and strictly validated `task`, `url`, `task_id`/`session_id`, and scoped artifact paths.
+3. **Optional `mcp` SDK Compatibility (Rule 5):** Because `mcp` is not yet in `requirements.txt` or `.venv`, `create_mcp_server()` dynamically binds official `FastMCP` (`stdio` / `streamable-http` / `sse`) when `mcp` is installed and falls back cleanly to `FallbackMCPGatewayServer` so core gateway logic and TDVC suites run without unapproved `pip install` changes.
+
+---
+
+## Decision 42: Per-Site Timeout/Wait Profiles, HITL Checkpointed Downloads & Skill Action Dedup
+
+**Date:** 2026-12-25
+**Status:** Implemented ✅
+
+### Context
+Sites vary widely in initial page-load latency, post-tab-switch AJAX settle behavior, and file download durations, while autonomous exploratory loops can leave consecutive duplicate clicks/types or redundant `open(url)` restarts in `action_history` prior to skill synthesis.
+
+### Decision
+1. **Isolated Config & Checkpointed Download Module (`site_config.py`, Rule 9):** Resolved settings cleanly in 6 layers (`DEFAULT_SITE_CONFIG` -> `default` -> parent domain -> exact host -> `action_type=="download"` -> step override) without raising on corrupt profiles/URLs, and added `wait_for_download_with_hitl` using `asyncio.wait` slices so HITL `continue`/`stop` prompts never prematurely cancel downloads and only return `suggested_timeout_ms` for explicit human approval.
+2. **Post-Tab-Switch Settlement (`skill_executor.py`):** Extracted `_switch_to_newest_tab` to apply `wait_until` and best-effort `networkidle` (`networkidle_timeout_ms`) cleanly across both HITL and normal tab-switch paths.
+3. **Skill Synthesis Deduplication (`run_autonomous.py`):** Added `clean_action_history` (collapsing redundant visited-URL `open`/`goto`/`navigate` steps and duplicate `(action, name, value, locators)` clicks/types per navigation epoch while preserving distinct actions and `extract_*` steps) before writing `recorded_steps.json` and `parameterized_steps`.
+
+---
+
 ## Future Decisions Pending
 
 ### Decision 25: Jira Integration Approach (Pending)

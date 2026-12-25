@@ -45,6 +45,75 @@ def slugify(name: str) -> str:
     return re.sub(r"[-\s]+", "_", s) or "skill"
 
 
+def _normalize_action_signature(step: Dict[str, Any]) -> str:
+    """Build a deterministic signature over ``(action, name, value, locators)`` for deduplication."""
+    action = str(step.get("action") or step.get("type") or "").strip().lower()
+    name = str(step.get("name") or "").strip()
+    value = step.get("value")
+    locators = step.get("locators")
+    return json.dumps(
+        {
+            "action": action,
+            "name": name,
+            "value": value,
+            "locators": locators,
+        },
+        sort_keys=True,
+        ensure_ascii=False,
+        default=str,
+    )
+
+
+def clean_action_history(action_history: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """
+    Deduplicate noisy autonomous action histories before skill persistence.
+
+    - Removes redundant ``open`` / ``goto`` / ``navigate`` steps that re-open an exact
+      URL already visited earlier in ``action_history``.
+    - Collapses duplicate ``click`` / ``type`` actions carrying identical normalized
+      ``(action, name, value, locators)`` signatures within the same navigation segment
+      (or consecutively when no real navigation occurred in between).
+    - Preserves distinct clicks/types, ``extract_text`` / ``extract_table``, and multi-tab steps.
+    """
+    cleaned: List[Dict[str, Any]] = []
+    seen_urls: set[str] = set()
+    seen_in_nav_epoch: set[str] = set()
+    last_click_or_type_sig: Optional[str] = None
+
+    for raw_step in action_history or []:
+        if not isinstance(raw_step, dict):
+            continue
+        step = dict(raw_step)
+        act = str(step.get("action") or step.get("type") or "").strip().lower()
+
+        if act in ("open", "goto", "navigate"):
+            raw_url = str(step.get("url") or step.get("value") or step.get("target") or "").strip()
+            norm_url = raw_url.rstrip("/") if raw_url.startswith(("http://", "https://")) and raw_url.count("/") <= 3 else raw_url
+            if norm_url and norm_url in seen_urls:
+                # Skip redundant re-open without resetting nav epoch
+                continue
+            if norm_url:
+                seen_urls.add(norm_url)
+            seen_in_nav_epoch.clear()
+            last_click_or_type_sig = None
+            cleaned.append(step)
+            continue
+
+        if act in ("click", "type"):
+            sig = _normalize_action_signature(step)
+            if sig == last_click_or_type_sig or sig in seen_in_nav_epoch:
+                continue
+            seen_in_nav_epoch.add(sig)
+            last_click_or_type_sig = sig
+            cleaned.append(step)
+            continue
+
+        last_click_or_type_sig = None
+        cleaned.append(step)
+
+    return cleaned
+
+
 def save_synthesized_skill(
     skill_name: str,
     trigger_desc: str,
@@ -52,9 +121,9 @@ def save_synthesized_skill(
     base_skills_dir: Optional[Union[str, Path]] = None,
 ) -> Dict[str, Path]:
     """
-    Saves the executed action history as a synthesized skill and updates the skill registry.
+    Saves the cleaned executed action history as a synthesized skill and updates the skill registry.
 
-    Creates:
+    Applies ``clean_action_history`` before persisting:
       1. {base_skills_dir}/{slug}/recorded_steps.json
       2. {base_skills_dir}/{slug}.json
       3. {base_skills_dir}/skills_registry.json (updated/appended)
@@ -66,16 +135,17 @@ def save_synthesized_skill(
 
     base_dir.mkdir(parents=True, exist_ok=True)
     slug = slugify(skill_name)
+    cleaned_history = clean_action_history(action_history)
 
     # 1. Directory and recorded_steps.json
     slug_dir = base_dir / slug
     slug_dir.mkdir(parents=True, exist_ok=True)
     recorded_steps_file = slug_dir / "recorded_steps.json"
-    recorded_steps_file.write_text(json.dumps(action_history, indent=2, ensure_ascii=False), encoding="utf-8")
+    recorded_steps_file.write_text(json.dumps(cleaned_history, indent=2, ensure_ascii=False), encoding="utf-8")
 
     # 2. Build parameterized steps and skill schema
     parameterized_steps = []
-    for step in action_history:
+    for step in cleaned_history:
         st_copy = dict(step)
         parameterized_steps.append(st_copy)
 
