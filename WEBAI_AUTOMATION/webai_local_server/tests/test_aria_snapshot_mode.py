@@ -345,3 +345,240 @@ async def test_handle_client_aria_live_executescript_and_malformed_fallback(
     assert len(captured_fb) == 1
     assert "VISIBLE INTERACTIVE ELEMENTS (partial):" in captured_fb[0]
     assert "ARIA SNAPSHOT (accessibility tree):" not in captured_fb[0]
+
+
+@pytest.mark.asyncio
+async def test_ai_dispatch_get_aria_snapshot_returns_yaml_and_degrades_gracefully() -> None:
+    """Option B: ai._dispatch_command('getAriaSnapshot') returns native YAML and degrades gracefully on errors."""
+    from playwright.async_api import TimeoutError as PlaywrightTimeoutError
+    from webai_playwright.ai import _dispatch_command
+
+    recorded_timeouts: List[Optional[int]] = []
+
+    class _FakeLocator:
+        def __init__(self, result: Any = None, exc: Optional[BaseException] = None) -> None:
+            self._result = result
+            self._exc = exc
+
+        async def aria_snapshot(self, timeout: Optional[int] = None) -> str:
+            recorded_timeouts.append(timeout)
+            if self._exc is not None:
+                raise self._exc
+            return self._result
+
+    class _FakePage:
+        def __init__(self, locator_obj: Any) -> None:
+            self._locator_obj = locator_obj
+            self.context = None
+            self.selectors: List[str] = []
+
+        def locator(self, selector: str) -> Any:
+            self.selectors.append(selector)
+            return self._locator_obj
+
+    # 1) Returns YAML string with explicit timeoutMs and default 5000ms
+    yaml_out = '- main:\n  - button "Submit Order"'
+    page_ok = _FakePage(_FakeLocator(result=yaml_out))
+    res_default = await _dispatch_command(page_ok, {"name": "getAriaSnapshot", "arguments": {}})
+    assert res_default == yaml_out
+    assert page_ok.selectors == ["body"]
+    assert recorded_timeouts[-1] == 5000
+
+    res_custom = await _dispatch_command(
+        page_ok, {"name": "getAriaSnapshot", "arguments": {"timeoutMs": 3200}}
+    )
+    assert res_custom == yaml_out
+    assert recorded_timeouts[-1] == 3200
+
+    # 2) Degrades gracefully on PlaywrightTimeoutError, AttributeError, and NotImplementedError
+    for exc in (
+        PlaywrightTimeoutError("timed out"),
+        AttributeError("aria_snapshot missing"),
+        NotImplementedError("unsupported"),
+    ):
+        degraded = await _dispatch_command(
+            _FakePage(_FakeLocator(exc=exc)),
+            {"name": "getAriaSnapshot", "arguments": {"timeoutMs": 5000}},
+        )
+        assert degraded is None
+
+
+@pytest.mark.asyncio
+async def test_handle_client_option_b_prefers_native_get_aria_snapshot(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Option B: handle_client requests getAriaSnapshot(timeoutMs=5000) before _JS_ARIA_SNAPSHOT_SCRIPT."""
+    monkeypatch.delenv("WEBAI_ARIA_SNAPSHOT_MODE", raising=False)
+    elements = [
+        {"container": "main", "tag": "button", "role": "button", "text": "Go", "ariaLabel": "Go"}
+    ]
+    captured_prompts: List[str] = []
+
+    async def _mock_llm(
+        system: str,
+        user: str,
+        screenshot_base64: Optional[str] = None,
+        settings: Optional[Dict[str, str]] = None,
+    ) -> str:
+        captured_prompts.append(user)
+        return json.dumps([{"action": "done", "summary": "Native aria ok"}])
+
+    ws = _MockWebSocket(
+        {
+            "type": "task-start",
+            "taskId": "t-opt-b-native",
+            "task": "Click Go",
+            "snapshot": {"screenshot": None},
+            "options": {"aria_snapshot_mode": True},
+        },
+        {
+            "getCurrentUrl": "https://example.com/native",
+            "getTitle": "Native ARIA",
+            "getInteractiveElements": elements,
+            "getAriaSnapshot": '- main:\n  - button "Native Playwright ARIA"',
+            "executeScript": lambda a: (
+                '- main:\n  - button "JS Fallback Should Not Run"'
+                if a.get("script") == srv._JS_ARIA_SNAPSHOT_SCRIPT
+                else "Visible DOM text"
+            ),
+        },
+    )
+    with patch.object(srv, "fetch_runtime_settings", return_value={"max_llm_rounds": "2", "max_actions_per_round": "2", "hitl_threshold": "2"}), \
+         patch.object(srv, "llm_plan_chat", side_effect=_mock_llm):
+        await handle_client(ws)
+
+    aria_cmds = [m for m in ws.sent_messages if m.get("name") == "getAriaSnapshot"]
+    aria_exec_cmds = [
+        m
+        for m in ws.sent_messages
+        if m.get("name") == "executeScript"
+        and (m.get("arguments") or {}).get("script") == srv._JS_ARIA_SNAPSHOT_SCRIPT
+    ]
+    assert len(aria_cmds) == 1
+    assert aria_cmds[0]["arguments"] == {"timeoutMs": 5000}
+    assert aria_exec_cmds == []
+    assert len(captured_prompts) == 1
+    assert "ARIA SNAPSHOT (accessibility tree):" in captured_prompts[0]
+    assert 'button "Native Playwright ARIA"' in captured_prompts[0]
+    assert "JS Fallback Should Not Run" not in captured_prompts[0]
+
+
+@pytest.mark.asyncio
+async def test_handle_client_option_b_fallback_cascade_and_guided_untouched(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Option B falls back getAriaSnapshot -> _JS_ARIA_SNAPSHOT_SCRIPT -> _compact_context, leaving guided/LOCATOR_PRIORITY untouched."""
+    monkeypatch.delenv("WEBAI_ARIA_SNAPSHOT_MODE", raising=False)
+    elements = [
+        {"container": "main", "tag": "button", "role": "button", "text": "Continue", "ariaLabel": "Continue"}
+    ]
+
+    # Case 1: getAriaSnapshot returns error payload -> falls back to _JS_ARIA_SNAPSHOT_SCRIPT
+    captured_js: List[str] = []
+
+    async def _mock_llm_js(
+        system: str,
+        user: str,
+        screenshot_base64: Optional[str] = None,
+        settings: Optional[Dict[str, str]] = None,
+    ) -> str:
+        captured_js.append(user)
+        return json.dumps([{"action": "done", "summary": "JS fallback ok"}])
+
+    ws_js = _MockWebSocket(
+        {
+            "type": "task-start",
+            "taskId": "t-opt-b-js-fb",
+            "task": "Click Continue",
+            "snapshot": {"screenshot": None},
+            "options": {"aria_snapshot_mode": True},
+        },
+        {
+            "getCurrentUrl": "https://example.com/step1",
+            "getTitle": "Step 1",
+            "getInteractiveElements": elements,
+            "getAriaSnapshot": {"success": False, "error": "Timeout: exceeded 5000ms"},
+            "executeScript": '- main:\n  - button "JS Tree Fallback"',
+        },
+    )
+    with patch.object(srv, "fetch_runtime_settings", return_value={"max_llm_rounds": "2", "max_actions_per_round": "2", "hitl_threshold": "2"}), \
+         patch.object(srv, "llm_plan_chat", side_effect=_mock_llm_js):
+        await handle_client(ws_js)
+
+    cmd_names_js = [m.get("name") for m in ws_js.sent_messages if m.get("type") == "command-request"]
+    assert cmd_names_js.index("getAriaSnapshot") < cmd_names_js.index("executeScript")
+    assert 'button "JS Tree Fallback"' in captured_js[0]
+
+    # Case 2: getAriaSnapshot empty AND executeScript errors -> falls back to _compact_context
+    captured_compact: List[str] = []
+
+    async def _mock_llm_compact(
+        system: str,
+        user: str,
+        screenshot_base64: Optional[str] = None,
+        settings: Optional[Dict[str, str]] = None,
+    ) -> str:
+        captured_compact.append(user)
+        return json.dumps([{"action": "done", "summary": "Compact fallback ok"}])
+
+    ws_compact = _MockWebSocket(
+        {
+            "type": "task-start",
+            "taskId": "t-opt-b-compact-fb",
+            "task": "Click Continue",
+            "snapshot": {"screenshot": None},
+            "options": {"aria_snapshot_mode": True},
+        },
+        {
+            "getCurrentUrl": "https://example.com/step2",
+            "getTitle": "Step 2",
+            "getInteractiveElements": elements,
+            "getAriaSnapshot": "   ",
+            "executeScript": {"error": "CSP blocked"},
+        },
+    )
+    with patch.object(srv, "fetch_runtime_settings", return_value={"max_llm_rounds": "2", "max_actions_per_round": "2", "hitl_threshold": "2"}), \
+         patch.object(srv, "llm_plan_chat", side_effect=_mock_llm_compact):
+        await handle_client(ws_compact)
+
+    assert "VISIBLE INTERACTIVE ELEMENTS (partial):" in captured_compact[0]
+    assert "ARIA SNAPSHOT (accessibility tree):" not in captured_compact[0]
+
+    # Case 3: Guided mode still ignores getAriaSnapshot & preserves 13-tier LOCATOR_PRIORITY
+    llm_guided = AsyncMock()
+    ws_guided = _MockWebSocket(
+        {
+            "type": "task-start",
+            "taskId": "t-opt-b-guided",
+            "task": "Click Continue",
+            "snapshot": {"screenshot": None},
+            "options": {
+                "aria_snapshot_mode": True,
+                "recorded_steps": [
+                    {
+                        "action": "click",
+                        "name": "Continue",
+                        "locators": [
+                            {"type": "xpath", "value": "//button"},
+                            {"type": "id", "value": "continue-btn"},
+                        ],
+                    }
+                ],
+            },
+        },
+        {
+            "getCurrentUrl": "https://example.com/step2",
+            "getTitle": "Step 2",
+            "getInteractiveElements": elements,
+            "clickWithFallback": True,
+        },
+    )
+    with patch.object(srv, "fetch_runtime_settings", return_value={"max_llm_rounds": "2", "max_actions_per_round": "2", "hitl_threshold": "2"}), \
+         patch.object(srv, "llm_plan_chat", llm_guided):
+        await handle_client(ws_guided)
+
+    llm_guided.assert_not_awaited()
+    assert [m for m in ws_guided.sent_messages if m.get("name") == "getAriaSnapshot"] == []
+    click_cmds = [m for m in ws_guided.sent_messages if m.get("name") == "clickWithFallback"]
+    assert len(click_cmds) == 1
+    assert [loc["type"] for loc in click_cmds[0]["arguments"]["locators"]] == ["id", "xpath"]

@@ -21,7 +21,7 @@ import websockets
 
 from .config import LOGS_ENABLED
 
-from playwright.async_api import Page, TimeoutError as PlaywrightTimeoutError
+from playwright.async_api import Error as PlaywrightError, Page, TimeoutError as PlaywrightTimeoutError
 
 from .config import PACKAGE_NAME, MAX_TASK_CHARS, TOKEN, WEBDRIVER_ELEMENT_KEY, resolve_token
 from .websocket_client import send_message, listen, close_ws
@@ -151,6 +151,8 @@ async def _dispatch_command(page: Page, command: Dict[str, Any]) -> Any:
 
     Dynamically targets the most recently opened tab/page in the browser context
     (page.context.pages[-1]) to support multi-tab scenarios (e.g. target='_blank' links).
+    Supports ``getAriaSnapshot`` via Playwright ``locator('body').aria_snapshot(timeout=...)``
+    with graceful degradation to ``None`` on timeout or unsupported errors.
     """
     # Dynamically target the most recently opened tab
     if hasattr(page, "context") and page.context and page.context.pages:
@@ -166,6 +168,29 @@ async def _dispatch_command(page: Page, command: Dict[str, Any]) -> Any:
     # CDP (ported from src/index.ts switch)
     if name == "getDOMSnapshot":
         return await cdp.get_dom_snapshot(active_page)
+    if name == "getAriaSnapshot":
+        raw_timeout = args.get("timeoutMs", args.get("timeout_ms", 5000))
+        try:
+            timeout_ms = max(1, int(raw_timeout))
+        except (TypeError, ValueError):
+            timeout_ms = 5000
+        try:
+            snap = await active_page.locator("body").aria_snapshot(timeout=timeout_ms)
+            return snap if isinstance(snap, str) and snap.strip() else None
+        except (
+            PlaywrightTimeoutError,
+            PlaywrightError,
+            asyncio.TimeoutError,
+            TimeoutError,
+            AttributeError,
+            NotImplementedError,
+            TypeError,
+            ValueError,
+            RuntimeError,
+        ) as aria_err:
+            if LOGS_ENABLED:
+                print(f"[client] ⚠️ getAriaSnapshot degraded gracefully: {aria_err}")
+            return None
     if name == "executeScript":
         return await cdp.execute_script(active_page, args.get("script", ""), args.get("args", []))
     if name == "getCurrentUrl":
