@@ -2265,7 +2265,8 @@ function renderUpgradeScorecard(run) {
 }
 
 function setUpgradeButtonsDisabled(disabled) {
-    const isDisabled = Boolean(disabled) || Boolean(state.isSecurityScanning);
+    const freezeUpgrade = Boolean(disabled);
+    const isDisabled = freezeUpgrade || Boolean(state.isSecurityScanning);
     const testBtn = $("testUpgradeBtn");
     if (testBtn) {
         testBtn.disabled = isDisabled;
@@ -2275,6 +2276,31 @@ function setUpgradeButtonsDisabled(disabled) {
         tbody.querySelectorAll(".test-fix-upgrade-btn").forEach((btn) => {
             btn.disabled = isDisabled;
         });
+    }
+    $("upgradeScorecardSection")?.classList.toggle("is-readonly", freezeUpgrade);
+    if (freezeUpgrade) {
+        [$("approveUpgradeBtn"), $("discussUpgradeBtn"), $("rejectUpgradeBtn")].forEach((b) => {
+            if (b) b.disabled = true;
+        });
+        const overallBadge = $("upgradeOverallStatusBadge");
+        if (overallBadge) {
+            overallBadge.textContent = "TESTING…";
+            overallBadge.className = "status-pill running";
+        }
+    } else {
+        const overallBadge = $("upgradeOverallStatusBadge");
+        if (overallBadge && overallBadge.textContent === "TESTING…") {
+            const run = state.currentUpgradeRun;
+            if (run) {
+                const st = String(run.status || (run.all_gates_green ? "passed" : "blocked")).toLowerCase();
+                overallBadge.textContent = st.toUpperCase();
+                overallBadge.className = `status-pill ${st}`;
+            } else {
+                overallBadge.textContent = "PENDING";
+                overallBadge.className = "status-pill";
+            }
+        }
+        updateUpgradeActionButtons();
     }
 }
 
@@ -2318,6 +2344,7 @@ async function runUpgradeSandbox(target, targetVersion, tier, dryRun = false) {
     } finally {
         state.isUpgradeRunning = false;
         setUpgradeButtonsDisabled(false);
+        updateUpgradeActionButtons();
         if (btn) {
             btn.textContent = "🧪 Test Upgrade";
         }
