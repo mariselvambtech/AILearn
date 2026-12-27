@@ -1869,6 +1869,13 @@ function renderSecurityFindings(scanData) {
             if ($("upgradeTierSelect")) $("upgradeTierSelect").value = tier;
             if ($("upgradeTargetInput")) $("upgradeTargetInput").value = target;
             if ($("upgradeTargetVersionInput")) $("upgradeTargetVersionInput").value = version;
+            ["upgradePythonSelect", "upgradeNodeSelect", "upgradePlaywrightSelect", "upgradePackageSelect"].forEach((selId) => {
+                const sel = $(selId);
+                if (sel) {
+                    sel.value = "";
+                    sel.selectedIndex = 0;
+                }
+            });
             $("upgradeScorecardSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
             runUpgradeSandbox(target, version, tier, Boolean($("upgradeDryRunCheckbox")?.checked));
         });
@@ -2090,9 +2097,11 @@ function populateUpgradeSelectors(scanData) {
             tier: item.tier === "system" ? "dashboard" : (item.tier || "dashboard"),
         });
         sel.innerHTML = `
-          <option value="">Select ${escapeHtml(item.name)}…</option>
+          <option value="" selected>Select ${escapeHtml(item.name)}…</option>
           <option value="${escapeHtml(valObj)}">${escapeHtml(label)}</option>
         `;
+        sel.value = "";
+        sel.selectedIndex = 0;
     });
 
     const pkgSel = $("upgradePackageSelect");
@@ -2110,12 +2119,24 @@ function populateUpgradeSelectors(scanData) {
             });
             return `<option value="${escapeHtml(valObj)}">${escapeHtml(label)}</option>`;
         });
-        pkgSel.innerHTML = `<option value="">Select a library…</option>${options.join("")}`;
+        pkgSel.innerHTML = `<option value="" selected>Select a library…</option>${options.join("")}`;
+        pkgSel.value = "";
+        pkgSel.selectedIndex = 0;
+        if (pkgSel.value) {
+            handleUpgradeDropdownSelection(pkgSel);
+        }
     }
 }
 
 function handleUpgradeDropdownSelection(selectEl) {
     if (!selectEl || !selectEl.value) return;
+    ["upgradePythonSelect", "upgradeNodeSelect", "upgradePlaywrightSelect", "upgradePackageSelect"].forEach((selId) => {
+        const other = $(selId);
+        if (other && other !== selectEl) {
+            other.value = "";
+            other.selectedIndex = 0;
+        }
+    });
     try {
         const parsed = JSON.parse(selectEl.value);
         if (parsed.tier && $("upgradeTierSelect")) {
