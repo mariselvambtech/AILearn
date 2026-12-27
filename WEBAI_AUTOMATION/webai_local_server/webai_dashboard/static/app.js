@@ -103,6 +103,7 @@ const state = {
     findingsSource: "ALL",
     findingsTier: "ALL",
     isUpgradeRunning: false,
+    isSecurityScanning: false,
 };
 
 // ===== DOM helpers =====
@@ -1817,20 +1818,22 @@ function renderSecurityFindings(scanData) {
         const supMeta = (f.suppression && typeof f.suppression === "object") ? f.suppression : null;
 
         const actionButtons = [];
+        const scanBusy = Boolean(state.isSecurityScanning);
+        const fixDisabledAttr = (scanBusy || state.isUpgradeRunning) ? " disabled" : "";
+        const actionDisabledAttr = scanBusy ? " disabled" : "";
         if (!isSuppressed && fixVer) {
-            const disabledAttr = state.isUpgradeRunning ? " disabled" : "";
             actionButtons.push(
-                `<button type="button" class="btn btn-accent btn-sm test-fix-upgrade-btn" data-fix-target="${escapeHtml(pkgName)}" data-fix-version="${escapeHtml(fixVer)}" data-fix-tier="${escapeHtml(fixTier)}"${disabledAttr}>🧪 Test Fix Upgrade</button>`
+                `<button type="button" class="btn btn-accent btn-sm test-fix-upgrade-btn" data-fix-target="${escapeHtml(pkgName)}" data-fix-version="${escapeHtml(fixVer)}" data-fix-tier="${escapeHtml(fixTier)}"${fixDisabledAttr}>🧪 Test Fix Upgrade</button>`
             );
         }
         if (!isSuppressed && allowDismiss) {
             actionButtons.push(
-                `<button type="button" class="btn btn-ghost btn-sm dismiss-alert-btn" data-finding-index="${idx}">Dismiss</button>`
+                `<button type="button" class="btn btn-ghost btn-sm dismiss-alert-btn" data-finding-index="${idx}"${actionDisabledAttr}>Dismiss</button>`
             );
         }
         if (isSuppressed && allowDismiss && supMeta && supMeta.id) {
             actionButtons.push(
-                `<button type="button" class="btn btn-ghost btn-sm restore-suppression-btn" data-suppression-id="${escapeHtml(String(supMeta.id))}">Restore</button>`
+                `<button type="button" class="btn btn-ghost btn-sm restore-suppression-btn" data-suppression-id="${escapeHtml(String(supMeta.id))}"${actionDisabledAttr}>Restore</button>`
             );
         }
 
@@ -1999,11 +2002,39 @@ async function restoreSuppression(suppressionId) {
     }
 }
 
+function setSecurityScanUiBusy(busy) {
+    const isBusy = Boolean(busy);
+    if ($("scanVulnerabilitiesBtn")) {
+        $("scanVulnerabilitiesBtn").disabled = isBusy;
+    }
+    if ($("checkUpgradesBtn")) {
+        $("checkUpgradesBtn").disabled = isBusy;
+    }
+    if ($("testUpgradeBtn")) {
+        $("testUpgradeBtn").disabled = isBusy || Boolean(state.isUpgradeRunning);
+    }
+    const tbody = $("securityFindingsBody");
+    if (tbody) {
+        tbody.querySelectorAll(".test-fix-upgrade-btn").forEach((btn) => {
+            btn.disabled = isBusy || Boolean(state.isUpgradeRunning);
+        });
+        tbody.querySelectorAll(".dismiss-alert-btn, .restore-suppression-btn").forEach((btn) => {
+            btn.disabled = isBusy;
+        });
+    }
+    $("securityFindingsTable")?.classList.toggle("is-readonly", isBusy);
+    $("upgradeSelectorPanel")?.classList.toggle("is-readonly", isBusy);
+}
+
 async function runSecurityScan({ resetPage = true } = {}) {
     if (!state.apiKey && !state.accessToken) return showModal("authModal");
+    if (state.isSecurityScanning) {
+        return;
+    }
+    state.isSecurityScanning = true;
+    setSecurityScanUiBusy(true);
     const btn = $("scanVulnerabilitiesBtn");
     if (btn) {
-        btn.disabled = true;
         btn.textContent = "Scanning…";
     }
     try {
@@ -2017,8 +2048,9 @@ async function runSecurityScan({ resetPage = true } = {}) {
     } catch (err) {
         toast(`Security scan failed: ${err.message}`, "error", 6000);
     } finally {
+        state.isSecurityScanning = false;
+        setSecurityScanUiBusy(false);
         if (btn) {
-            btn.disabled = false;
             btn.textContent = "🔍 Scan Vulnerabilities";
         }
     }
@@ -2233,7 +2265,7 @@ function renderUpgradeScorecard(run) {
 }
 
 function setUpgradeButtonsDisabled(disabled) {
-    const isDisabled = Boolean(disabled);
+    const isDisabled = Boolean(disabled) || Boolean(state.isSecurityScanning);
     const testBtn = $("testUpgradeBtn");
     if (testBtn) {
         testBtn.disabled = isDisabled;
