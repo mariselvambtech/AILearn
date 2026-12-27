@@ -346,17 +346,40 @@ def test_subprocess_runners_commands_corrupt_json_and_timeout(
     called_cmd = mock_run.call_args.args[0]
     assert called_cmd == ["python3", "-m", "pip_audit", "--format=json", "-r", str(req_file)]
 
-    # 2. Corrupt JSON stdout from bandit
+    # 2. Corrupt JSON stdout from bandit (also verify -ll, -q, and os.walk dir pruning)
     monkeypatch.setattr(security_scanner.shutil, "which", lambda tool: f"/bin/{tool}")
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "app.py").write_text("print('ok')\n", encoding="utf-8")
+    for pruned_rel in (
+        ".venv/lib/site.py",
+        "webai_api_server/venv/lib/site.py",
+        "webai_local_server/.venv/lib/site.py",
+        "webai_playwright_python/.venv/lib/site.py",
+        ".git/hooks/pre.py",
+        "node_modules/pkg/index.py",
+        "src/__pycache__/app.cpython-312.py",
+    ):
+        pruned_file = tmp_path / pruned_rel
+        pruned_file.parent.mkdir(parents=True, exist_ok=True)
+        pruned_file.write_text("print('ignored')\n", encoding="utf-8")
+
+    bandit_mock_run = MagicMock(
+        return_value=SimpleNamespace(returncode=0, stdout="NOT JSON {{{", stderr="")
+    )
     monkeypatch.setattr(
         security_scanner.subprocess,
         "run",
-        MagicMock(return_value=SimpleNamespace(returncode=0, stdout="NOT JSON {{{", stderr="")),
+        bandit_mock_run,
     )
     bandit_findings, bandit_meta = security_scanner.run_bandit(tmp_path)
     assert bandit_findings == []
     assert bandit_meta["status"] == "error"
+    assert bandit_meta["files_scanned"] == 1
     assert "invalid JSON" in str(bandit_meta["error"])
+    bandit_cmd = bandit_mock_run.call_args.args[0]
+    assert bandit_cmd[:5] == ["/bin/bandit", "-f", "json", "-ll", "-q"]
+    assert bandit_cmd[5:] == [str(Path("src") / "app.py")]
+    assert bandit_mock_run.call_args.kwargs.get("cwd") == str(tmp_path)
 
     # 3. Subprocess timeout from trivy
     def _raise_timeout(*args: Any, **kwargs: Any) -> Any:

@@ -96,6 +96,13 @@ const state = {
     securityScan: null,
     upgradeScan: null,
     currentUpgradeRun: null,
+    findingsPage: 1,
+    findingsPageSize: 10,
+    findingsSearch: "",
+    findingsSeverity: "ALL",
+    findingsSource: "ALL",
+    findingsTier: "ALL",
+    isUpgradeRunning: false,
 };
 
 // ===== DOM helpers =====
@@ -1667,6 +1674,23 @@ const CVE_DISMISSAL_REASONS = [
 
 const COMMENT_REQUIRED_REASONS = new Set(["mitigated", "tolerable_risk"]);
 
+const TIER_REQUIREMENTS_MAP = {
+    api_server: "webai_api_server/requirements.txt",
+    dashboard: "webai_local_server/webai_dashboard/requirements.txt",
+    playwright_client: "webai_playwright_python/requirements.txt",
+    worker: "worker/requirements.txt",
+};
+
+function resolveFindingFile(finding) {
+    if (!finding || typeof finding !== "object") return "";
+    const source = String(finding.source || "").trim().toLowerCase();
+    if (source === "pip-audit") {
+        const tier = String(finding.tier || "").trim();
+        return TIER_REQUIREMENTS_MAP[tier] || "requirements.txt";
+    }
+    return String(finding.target || "").replace(/\\/g, "/").replace(/^\.\//, "");
+}
+
 function renderSecurityFindings(scanData) {
     renderToolBadges(scanData.tool_status);
     renderTrivyFreshnessBadge(scanData.trivy_db, scanData.db_updated_at);
@@ -1714,24 +1738,78 @@ function renderSecurityFindings(scanData) {
     const tbody = $("securityFindingsBody");
     if (!tbody) return;
     const showDismissed = Boolean($("showDismissedToggle")?.checked);
-    const visibleFindings = showDismissed
-        ? allFindings
-        : allFindings.filter((f) => !(f && f.suppressed));
+    const searchQuery = String(state.findingsSearch || "").trim().toLowerCase();
+    const severityFilter = String(state.findingsSeverity || "ALL").trim().toUpperCase();
+    const sourceFilter = String(state.findingsSource || "ALL").trim().toLowerCase();
+    const tierFilter = String(state.findingsTier || "ALL").trim().toLowerCase();
 
-    if (!visibleFindings.length) {
-        const emptyMsg = suppressedCount > 0 && !showDismissed
-            ? `No active vulnerabilities or SAST issues (${suppressedCount} dismissed — enable “Show Dismissed” to view).`
-            : "No vulnerabilities or SAST issues detected.";
-        tbody.innerHTML = `<tr><td colspan="9" class="empty-state">${escapeHtml(emptyMsg)}</td></tr>`;
+    const visibleFindings = (showDismissed
+        ? allFindings
+        : allFindings.filter((f) => !(f && f.suppressed))
+    ).filter((f) => {
+        if (!f) return false;
+        if (severityFilter !== "ALL" && String(f.severity || "UNKNOWN").trim().toUpperCase() !== severityFilter) {
+            return false;
+        }
+        if (sourceFilter !== "all" && String(f.source || "").trim().toLowerCase() !== sourceFilter) {
+            return false;
+        }
+        if (tierFilter !== "all" && String(f.tier || "").trim().toLowerCase() !== tierFilter) {
+            return false;
+        }
+        if (searchQuery) {
+            const fileToEdit = resolveFindingFile(f);
+            const haystack = `${f.issue_id || ""} ${f.target || ""} ${fileToEdit} ${f.summary || ""}`.toLowerCase();
+            if (!haystack.includes(searchQuery)) return false;
+        }
+        return true;
+    });
+
+    const total = visibleFindings.length;
+    const pageSize = Math.max(1, Number(state.findingsPageSize) || 10);
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    state.findingsPage = Math.min(Math.max(1, Number(state.findingsPage) || 1), totalPages);
+
+    const startIdx = (state.findingsPage - 1) * pageSize;
+    const endIdx = Math.min(startIdx + pageSize, total);
+    const pageFindings = visibleFindings.slice(startIdx, endIdx);
+
+    if ($("findingsPaginationSummary")) {
+        $("findingsPaginationSummary").textContent = total === 0
+            ? "Showing 0 of 0"
+            : `Showing ${startIdx + 1}–${endIdx} of ${total}`;
+    }
+    if ($("findingsPageIndicator")) {
+        $("findingsPageIndicator").textContent = `Page ${state.findingsPage} of ${totalPages}`;
+    }
+    if ($("findingsPrevBtn")) {
+        $("findingsPrevBtn").disabled = total === 0 || state.findingsPage <= 1;
+    }
+    if ($("findingsNextBtn")) {
+        $("findingsNextBtn").disabled = total === 0 || state.findingsPage >= totalPages;
+    }
+    if ($("findingsPageSizeSelect")) {
+        $("findingsPageSizeSelect").value = String(pageSize);
+    }
+
+    if (!total) {
+        const hasFilters = Boolean(searchQuery || severityFilter !== "ALL" || sourceFilter !== "all" || tierFilter !== "all");
+        const emptyMsg = hasFilters
+            ? "No findings match the current search or filters."
+            : (suppressedCount > 0 && !showDismissed
+                ? `No active vulnerabilities or SAST issues (${suppressedCount} dismissed — enable “Show Dismissed” to view).`
+                : "No vulnerabilities or SAST issues detected.");
+        tbody.innerHTML = `<tr><td colspan="10" class="empty-state">${escapeHtml(emptyMsg)}</td></tr>`;
         return;
     }
 
     const validTiers = new Set(["api_server", "dashboard", "playwright_client", "worker"]);
     const allowDismiss = isAdminRole();
 
-    tbody.innerHTML = visibleFindings.map((f, idx) => {
+    tbody.innerHTML = pageFindings.map((f, idx) => {
         const sev = String(f.severity || "UNKNOWN").toUpperCase();
         const rawTarget = String(f.target || "");
+        const fileToEdit = resolveFindingFile(f);
         const pkgName = rawTarget.includes("==") ? rawTarget.split("==")[0].trim() : rawTarget;
         const fixVer = f.fix_available ? String(f.fix_available).trim() : "";
         const fixTier = validTiers.has(String(f.tier || "")) ? String(f.tier) : "dashboard";
@@ -1740,8 +1818,9 @@ function renderSecurityFindings(scanData) {
 
         const actionButtons = [];
         if (!isSuppressed && fixVer) {
+            const disabledAttr = state.isUpgradeRunning ? " disabled" : "";
             actionButtons.push(
-                `<button type="button" class="btn btn-accent btn-sm test-fix-upgrade-btn" data-fix-target="${escapeHtml(pkgName)}" data-fix-version="${escapeHtml(fixVer)}" data-fix-tier="${escapeHtml(fixTier)}">🧪 Test Fix Upgrade</button>`
+                `<button type="button" class="btn btn-accent btn-sm test-fix-upgrade-btn" data-fix-target="${escapeHtml(pkgName)}" data-fix-version="${escapeHtml(fixVer)}" data-fix-tier="${escapeHtml(fixTier)}"${disabledAttr}>🧪 Test Fix Upgrade</button>`
             );
         }
         if (!isSuppressed && allowDismiss) {
@@ -1769,6 +1848,7 @@ function renderSecurityFindings(scanData) {
             <td>${escapeHtml(f.source || "")}</td>
             <td>${escapeHtml(f.tier || "")}</td>
             <td><code>${escapeHtml(rawTarget)}</code></td>
+            <td class="file-to-edit-cell"><code>${escapeHtml(fileToEdit)}</code></td>
             <td><code>${escapeHtml(f.issue_id || "")}</code></td>
             <td>${fixVer ? `<code>${escapeHtml(fixVer)}</code>` : `<span class="muted">None</span>`}</td>
             <td>${escapeHtml(f.action_type || "")}</td>
@@ -1794,7 +1874,7 @@ function renderSecurityFindings(scanData) {
     tbody.querySelectorAll(".dismiss-alert-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
             const idx = Number(btn.dataset.findingIndex);
-            const finding = visibleFindings[idx];
+            const finding = pageFindings[idx];
             if (finding) openDismissModal(finding);
         });
     });
@@ -1889,7 +1969,7 @@ async function submitDismissAlert(event) {
         hideModal("dismissAlertModal");
         state.pendingDismissFinding = null;
         toast(`Dismissed ${finding.issue_id} (${reason}).`, "success");
-        await runSecurityScan();
+        await runSecurityScan({ resetPage: false });
     } catch (err) {
         if (errEl) {
             errEl.textContent = `Dismiss failed: ${err.message}`;
@@ -1913,13 +1993,13 @@ async function restoreSuppression(suppressionId) {
             method: "DELETE",
         });
         toast("Alert restored.", "success");
-        await runSecurityScan();
+        await runSecurityScan({ resetPage: false });
     } catch (err) {
         toast(`Restore failed: ${err.message}`, "error", 6000);
     }
 }
 
-async function runSecurityScan() {
+async function runSecurityScan({ resetPage = true } = {}) {
     if (!state.apiKey && !state.accessToken) return showModal("authModal");
     const btn = $("scanVulnerabilitiesBtn");
     if (btn) {
@@ -1929,6 +2009,9 @@ async function runSecurityScan() {
     try {
         const data = await api("/api/security/scan", { method: "POST", json: {} });
         state.securityScan = data;
+        if (resetPage) {
+            state.findingsPage = 1;
+        }
         renderSecurityFindings(data);
         toast(`Security scan finished (${Number(data.total_findings ?? (data.findings || []).length)} findings).`, "success");
     } catch (err) {
@@ -2149,15 +2232,34 @@ function renderUpgradeScorecard(run) {
     updateUpgradeActionButtons();
 }
 
+function setUpgradeButtonsDisabled(disabled) {
+    const isDisabled = Boolean(disabled);
+    const testBtn = $("testUpgradeBtn");
+    if (testBtn) {
+        testBtn.disabled = isDisabled;
+    }
+    const tbody = $("securityFindingsBody");
+    if (tbody) {
+        tbody.querySelectorAll(".test-fix-upgrade-btn").forEach((btn) => {
+            btn.disabled = isDisabled;
+        });
+    }
+}
+
 async function runUpgradeSandbox(target, targetVersion, tier, dryRun = false) {
     if (!state.apiKey && !state.accessToken) return showModal("authModal");
+    if (state.isUpgradeRunning) {
+        toast("An upgrade sandbox run is already in progress. Please wait for it to finish.", "info");
+        return;
+    }
     if (!target || !targetVersion) {
         toast("Target and target version are required.", "error");
         return;
     }
+    state.isUpgradeRunning = true;
+    setUpgradeButtonsDisabled(true);
     const btn = $("testUpgradeBtn");
     if (btn) {
-        btn.disabled = true;
         btn.textContent = "Testing 5 Gates…";
     }
     try {
@@ -2182,8 +2284,9 @@ async function runUpgradeSandbox(target, targetVersion, tier, dryRun = false) {
     } catch (err) {
         toast(`Upgrade sandbox failed: ${err.message}`, "error", 6000);
     } finally {
+        state.isUpgradeRunning = false;
+        setUpgradeButtonsDisabled(false);
         if (btn) {
-            btn.disabled = false;
             btn.textContent = "🧪 Test Upgrade";
         }
     }
@@ -2357,9 +2460,57 @@ function bindEvents() {
     $("confirmDeleteBtn").addEventListener("click", confirmDelete);
     document.querySelectorAll(".dashboard-nav-tab").forEach((btn) =>
         btn.addEventListener("click", () => switchWorkspaceTab(btn.dataset.workspaceTab)));
-    $("scanVulnerabilitiesBtn")?.addEventListener("click", runSecurityScan);
+    $("scanVulnerabilitiesBtn")?.addEventListener("click", () => runSecurityScan({ resetPage: true }));
     $("checkUpgradesBtn")?.addEventListener("click", checkAvailableUpgrades);
     $("showDismissedToggle")?.addEventListener("change", () => {
+        state.findingsPage = 1;
+        if (state.securityScan) renderSecurityFindings(state.securityScan);
+    });
+    $("findingsSearchInput")?.addEventListener("input", (e) => {
+        state.findingsSearch = String(e.target.value || "");
+        state.findingsPage = 1;
+        if (state.securityScan) renderSecurityFindings(state.securityScan);
+    });
+    $("findingsSeverityFilter")?.addEventListener("change", (e) => {
+        state.findingsSeverity = String(e.target.value || "ALL");
+        state.findingsPage = 1;
+        if (state.securityScan) renderSecurityFindings(state.securityScan);
+    });
+    $("findingsSourceFilter")?.addEventListener("change", (e) => {
+        state.findingsSource = String(e.target.value || "ALL");
+        state.findingsPage = 1;
+        if (state.securityScan) renderSecurityFindings(state.securityScan);
+    });
+    $("findingsTierFilter")?.addEventListener("change", (e) => {
+        state.findingsTier = String(e.target.value || "ALL");
+        state.findingsPage = 1;
+        if (state.securityScan) renderSecurityFindings(state.securityScan);
+    });
+    $("findingsClearFiltersBtn")?.addEventListener("click", () => {
+        state.findingsSearch = "";
+        state.findingsSeverity = "ALL";
+        state.findingsSource = "ALL";
+        state.findingsTier = "ALL";
+        state.findingsPage = 1;
+        if ($("findingsSearchInput")) $("findingsSearchInput").value = "";
+        if ($("findingsSeverityFilter")) $("findingsSeverityFilter").value = "ALL";
+        if ($("findingsSourceFilter")) $("findingsSourceFilter").value = "ALL";
+        if ($("findingsTierFilter")) $("findingsTierFilter").value = "ALL";
+        if (state.securityScan) renderSecurityFindings(state.securityScan);
+    });
+    $("findingsPageSizeSelect")?.addEventListener("change", (e) => {
+        state.findingsPageSize = Math.max(1, Number(e.target.value) || 10);
+        state.findingsPage = 1;
+        if (state.securityScan) renderSecurityFindings(state.securityScan);
+    });
+    $("findingsPrevBtn")?.addEventListener("click", () => {
+        if (state.findingsPage > 1) {
+            state.findingsPage -= 1;
+            if (state.securityScan) renderSecurityFindings(state.securityScan);
+        }
+    });
+    $("findingsNextBtn")?.addEventListener("click", () => {
+        state.findingsPage += 1;
         if (state.securityScan) renderSecurityFindings(state.securityScan);
     });
     $("dismissReasonSelect")?.addEventListener("change", updateDismissCommentRequirement);

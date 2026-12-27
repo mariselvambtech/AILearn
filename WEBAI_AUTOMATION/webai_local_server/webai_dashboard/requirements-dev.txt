@@ -1,0 +1,6 @@
+-r requirements.txt
+bandit==1.8.6
+pip-audit
+pre-commit
+
+

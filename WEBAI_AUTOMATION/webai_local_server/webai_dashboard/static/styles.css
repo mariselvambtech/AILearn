@@ -261,7 +261,8 @@ body {
 
 /* ===== Layout ===== */
 .container {
-    max-width: 1200px;
+    max-width: 1680px;
+    width: 96%;
     margin: 0 auto;
     padding: 1.5rem;
     display: flex;
@@ -1399,6 +1400,102 @@ form select:focus {
     flex-wrap: wrap;
     gap: 0.35rem;
     align-items: center;
+}
+
+.findings-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.85rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.82rem;
+}
+
+.findings-pagination-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+}
+
+.findings-page-size-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+.findings-page-size-label select {
+    width: auto;
+    margin: 0;
+    padding: 0.25rem 0.5rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 0.82rem;
+}
+
+.findings-page-indicator {
+    color: var(--text);
+    font-weight: 600;
+    min-width: 82px;
+    text-align: center;
+}
+
+.findings-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    margin-bottom: 0.75rem;
+    padding: 0.6rem 0.75rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.findings-filter-bar input[type="search"] {
+    flex: 1 1 220px;
+    min-width: 180px;
+    margin: 0;
+    padding: 0.38rem 0.65rem;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 0.84rem;
+}
+
+.findings-filter-bar select {
+    width: auto;
+    margin: 0;
+    padding: 0.38rem 0.6rem;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 0.82rem;
+}
+
+#securityFindingsTable th {
+    white-space: nowrap;
+}
+
+.file-to-edit-cell {
+    min-width: 240px;
+    max-width: 380px;
+}
+
+.file-to-edit-cell code {
+    font-size: 0.78rem;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    color: var(--text);
 }
 
 @media (max-width: 960px) {

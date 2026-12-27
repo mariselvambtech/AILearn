@@ -49,6 +49,13 @@ SEVERITY_ALIASES: Dict[str, str] = {
 ACTION_TYPES: Tuple[str, ...] = ("upgrade_package", "patch_code", "rotate_secret")
 DEFAULT_TIMEOUT_SEC: int = 120
 TRIVY_DB_FRESHNESS_HOURS: int = 24
+BANDIT_PRUNE_DIRS: Tuple[str, ...] = (
+    ".venv",
+    "venv",
+    ".git",
+    "node_modules",
+    "__pycache__",
+)
 DEFAULT_SUPPRESSIONS_PATH: Path = Path(__file__).resolve().parent / "security_suppressions.json"
 
 BANDIT_DISMISSAL_REASONS: Dict[str, str] = {
@@ -528,6 +535,7 @@ def _execute_json_subprocess(
     cmd: List[str],
     timeout: int,
     extra_meta: Optional[Dict[str, Any]] = None,
+    cwd: Optional[Path] = None,
 ) -> Tuple[Optional[Any], Dict[str, Any]]:
     """Run a CLI scanner subprocess and parse its JSON stdout safely."""
     meta: Dict[str, Any] = {
@@ -543,6 +551,7 @@ def _execute_json_subprocess(
     try:
         completed = subprocess.run(
             cmd,
+            cwd=str(cwd) if cwd is not None else None,
             capture_output=True,
             text=True,
             check=False,
@@ -633,11 +642,42 @@ def run_pip_audit(
     return findings, meta
 
 
+def _collect_python_files(
+    target_dir: Path,
+    prune_dirs: Tuple[str, ...] = BANDIT_PRUNE_DIRS,
+) -> List[str]:
+    """
+    Collect `.py` file paths under `target_dir` while pruning excluded directories.
+
+    Uses `os.walk` with in-place `dirs[:] = [...]` filtering so large virtual
+    environments and `.git` / `node_modules` trees are never traversed.
+    """
+    target = Path(target_dir)
+    if target.is_file():
+        return [str(target)] if target.suffix == ".py" else []
+
+    prune_set = set(prune_dirs)
+    collected: List[str] = []
+    for root, dirs, files in os.walk(target):
+        dirs[:] = sorted(d for d in dirs if d not in prune_set)
+        for fname in sorted(files):
+            if fname.endswith(".py"):
+                rel_path = Path(root, fname).relative_to(target)
+                collected.append(str(rel_path))
+    return collected
+
+
 def run_bandit(
     target_dir: Path,
     timeout: int = DEFAULT_TIMEOUT_SEC,
 ) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
-    """Execute `bandit -f json -r <target_dir>` and normalize findings."""
+    """
+    Execute `bandit -f json -ll -q` on pruned Python files under `target_dir`.
+
+    Pre-collects `.py` paths with `os.walk` pruning `.venv`, `venv`, `.git`,
+    `node_modules`, and `__pycache__` in place so Bandit avoids slow virtual
+    environment directory walks on Windows.
+    """
     target = Path(target_dir)
     if not target.exists():
         return [], {
@@ -656,12 +696,20 @@ def run_bandit(
             "error": "bandit executable not found",
         }
 
-    cmd = [bandit_bin, "-f", "json", "-r", str(target)]
+    py_files = _collect_python_files(target)
+    if py_files:
+        cmd = [bandit_bin, "-f", "json", "-ll", "-q", *py_files]
+        run_cwd: Optional[Path] = target
+    else:
+        cmd = [bandit_bin, "-f", "json", "-ll", "-q", "-r", str(target)]
+        run_cwd = None
+
     parsed, meta = _execute_json_subprocess(
         "bandit",
         cmd,
         timeout=timeout,
-        extra_meta={"target_dir": str(target)},
+        cwd=run_cwd,
+        extra_meta={"target_dir": str(target), "files_scanned": len(py_files)},
     )
     if parsed is None:
         return [], meta
