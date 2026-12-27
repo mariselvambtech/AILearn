@@ -45,6 +45,7 @@ from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from webai_dashboard import security_scanner, upgrade_checker
 from webai_dashboard.process_manager import PlaybackProcessManager, RemotePlaybackRun
 from webai_dashboard.worker_hub import WorkerRegistry
 
@@ -2731,6 +2732,242 @@ async def update_system_settings(
     if resp.status_code != 200:
         raise HTTPException(status_code=resp.status_code, detail=_safe_detail(resp))
     return resp.json()
+
+
+# ---------------------------------------------------------------------------
+# Upgrades & Security Control Plane
+# ---------------------------------------------------------------------------
+
+
+class SecurityScanRequest(BaseModel):
+    """Payload for triggering a unified security scan across selected tiers."""
+
+    tiers: Optional[List[str]] = None
+
+
+class SecuritySuppressionCreateRequest(BaseModel):
+    """Payload for creating or updating a GitHub-style security alert dismissal."""
+
+    source: str
+    issue_id: str
+    target: str
+    tier: str = "codebase"
+    reason: str
+    comment: Optional[str] = ""
+
+
+class UpgradeRunRequest(BaseModel):
+    """Payload for executing the 5-gate ephemeral sandbox upgrade check."""
+
+    target: str
+    target_version: str
+    tier: str = "dashboard"
+    dry_run: bool = False
+
+
+class UpgradeApproveRequest(BaseModel):
+    """Payload for approving a 5/5 green upgrade run on a review branch."""
+
+    run_id: str
+    branch_name: Optional[str] = None
+
+
+class UpgradeRejectRequest(BaseModel):
+    """Payload for rejecting a candidate upgrade run."""
+
+    run_id: str
+    reason: Optional[str] = None
+
+
+@app.post("/api/security/scan")
+async def run_security_scan_endpoint(
+    payload: Optional[SecurityScanRequest] = Body(default=None),
+    x_api_key: Optional[str] = Header(default=None),
+    _role: str = Depends(require_role(["DEVELOPER", "ADMIN"])),
+) -> Dict[str, Any]:
+    """Run unified security scan (`pip-audit`, `bandit`, `trivy`) in a worker thread."""
+    _require_api_key(x_api_key)
+    tiers = payload.tiers if payload is not None else None
+    return await asyncio.to_thread(security_scanner.run_security_scan, tiers=tiers)
+
+
+@app.get("/api/security/suppressions")
+async def list_security_suppressions_endpoint(
+    x_api_key: Optional[str] = Header(default=None),
+    _role: str = Depends(require_role(["DEVELOPER", "ADMIN"])),
+) -> Dict[str, Any]:
+    """List persisted GitHub-style security alert suppressions."""
+    _require_api_key(x_api_key)
+    suppressions = await asyncio.to_thread(security_scanner.load_suppressions)
+    return {
+        "suppressions": suppressions,
+        "count": len(suppressions),
+        "reasons_by_source": security_scanner.DISMISSAL_REASONS_BY_SOURCE,
+        "comment_required_reasons": list(security_scanner.COMMENT_REQUIRED_REASONS),
+    }
+
+
+@app.post("/api/security/suppressions")
+async def create_security_suppression_endpoint(
+    payload: SecuritySuppressionCreateRequest,
+    x_api_key: Optional[str] = Header(default=None),
+    role: str = Depends(require_role(["ADMIN"])),
+) -> Dict[str, Any]:
+    """Dismiss a security alert using GitHub-style reason validation (ADMIN only)."""
+    _require_api_key(x_api_key)
+    try:
+        entry = await asyncio.to_thread(
+            security_scanner.save_suppression,
+            source=payload.source,
+            issue_id=payload.issue_id,
+            target=payload.target,
+            tier=payload.tier,
+            reason=payload.reason,
+            comment=payload.comment or "",
+            dismissed_by=role,
+        )
+    except security_scanner.SuppressionValidationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=str(exc),
+        ) from exc
+    return {"suppression": entry}
+
+
+@app.delete("/api/security/suppressions/{suppression_id}")
+async def delete_security_suppression_endpoint(
+    suppression_id: str,
+    x_api_key: Optional[str] = Header(default=None),
+    _role: str = Depends(require_role(["ADMIN"])),
+) -> Dict[str, Any]:
+    """Restore a dismissed security alert by removing its suppression (ADMIN only)."""
+    _require_api_key(x_api_key)
+    try:
+        removed = await asyncio.to_thread(
+            security_scanner.remove_suppression,
+            suppression_id=suppression_id,
+        )
+    except security_scanner.SuppressionNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc),
+        ) from exc
+    return {"restored": True, "suppression": removed}
+
+
+@app.get("/api/upgrades/scan")
+async def scan_available_upgrades_endpoint(
+    check_pypi: bool = True,
+    x_api_key: Optional[str] = Header(default=None),
+    _role: str = Depends(require_role(["DEVELOPER", "ADMIN"])),
+) -> Dict[str, Any]:
+    """Scan current vs. available runtime and package versions across all tiers."""
+    _require_api_key(x_api_key)
+    return await asyncio.to_thread(
+        upgrade_checker.scan_available_upgrades,
+        check_pypi=check_pypi,
+    )
+
+
+@app.post("/api/upgrades/run")
+async def run_upgrade_sandbox_endpoint(
+    payload: UpgradeRunRequest,
+    x_api_key: Optional[str] = Header(default=None),
+    _role: str = Depends(require_role(["DEVELOPER", "ADMIN"])),
+) -> Dict[str, Any]:
+    """Execute the isolated 5-gate upgrade sandbox for a target package/runtime."""
+    _require_api_key(x_api_key)
+    target = (payload.target or "").strip()
+    target_version = (payload.target_version or "").strip()
+    tier = (payload.tier or "dashboard").strip() or "dashboard"
+    if not target or not target_version:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Both 'target' and 'target_version' must be non-empty strings.",
+        )
+    try:
+        return await asyncio.to_thread(
+            upgrade_checker.run_upgrade_sandbox,
+            target=target,
+            target_version=target_version,
+            tier=tier,
+            dry_run=payload.dry_run,
+        )
+    except upgrade_checker.UpgradeCheckerError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        ) from exc
+
+
+@app.post("/api/upgrades/approve")
+async def approve_upgrade_endpoint(
+    payload: UpgradeApproveRequest,
+    x_api_key: Optional[str] = Header(default=None),
+    _role: str = Depends(require_role(["ADMIN"])),
+) -> Dict[str, Any]:
+    """Approve a 5/5 green upgrade run and prepare its changes on a branch (ADMIN only)."""
+    _require_api_key(x_api_key)
+    run_id = (payload.run_id or "").strip()
+    if not run_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="'run_id' must be a non-empty string.",
+        )
+    branch_name = payload.branch_name.strip() if payload.branch_name else None
+    try:
+        return await asyncio.to_thread(
+            upgrade_checker.approve_upgrade,
+            run_id=run_id,
+            branch_name=branch_name,
+        )
+    except upgrade_checker.UpgradeNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc),
+        ) from exc
+    except upgrade_checker.UpgradeGateBlockedError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(exc),
+        ) from exc
+    except upgrade_checker.UpgradeCheckerError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        ) from exc
+
+
+@app.post("/api/upgrades/reject")
+async def reject_upgrade_endpoint(
+    payload: UpgradeRejectRequest,
+    x_api_key: Optional[str] = Header(default=None),
+    _role: str = Depends(require_role(["DEVELOPER", "ADMIN"])),
+) -> Dict[str, Any]:
+    """Mark a sandbox upgrade run as rejected and lock it against approval."""
+    _require_api_key(x_api_key)
+    run_id = (payload.run_id or "").strip()
+    if not run_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="'run_id' must be a non-empty string.",
+        )
+    try:
+        return await asyncio.to_thread(
+            upgrade_checker.reject_upgrade,
+            run_id=run_id,
+            reason=payload.reason,
+        )
+    except upgrade_checker.UpgradeNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc),
+        ) from exc
+    except upgrade_checker.UpgradeCheckerError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        ) from exc
 
 
 # ---------------------------------------------------------------------------

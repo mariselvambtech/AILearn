@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebAI Golden Baseline E2E Site</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --muted: #59636e;
+      --accent: #0969da;
+      --success-bg: #dafbe1;
+      --success-border: #1a7f37;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+    }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 20px;
+    }
+    h1, h2 { margin-top: 0; }
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    label, .field-label {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    input, select, button {
+      font: inherit;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    button, .golden-css-action {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      cursor: pointer;
+    }
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-top: 12px;
+    }
+    .status-banner {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f0f4f8;
+    }
+    .status-banner.active {
+      border-color: var(--success-border);
+      background: var(--success-bg);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    th {
+      background: #f0f3f6;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>WebAI Golden Baseline E2E Site</h1>
+      <p>Deterministic local fixture covering all 13 locator strategies, tab switching, table extraction, and downloads.</p>
+      <div id="tab-feedback" data-testid="tab-feedback" class="status-banner hidden" role="status" aria-live="polite"></div>
+    </header>
+
+    <section aria-labelledby="form-heading" data-section="golden-form">
+      <h2 id="form-heading">Golden Automation Form</h2>
+      <form id="golden-form" data-testid="golden-form">
+        <div class="field-grid">
+          <div class="field">
+            <label for="operator-input">Operator Name</label>
+            <input
+              id="operator-input"
+              name="operator"
+              type="text"
+              placeholder="Enter operator handle"
+              data-testid="operator-input"
+              value=""
+            />
+          </div>
+
+          <div class="field">
+            <label for="environment-select">Target Environment</label>
+            <select id="environment-select" name="environment" data-testid="environment-select">
+              <option value="staging">Staging</option>
+              <option value="production">Production</option>
+              <option value="sandbox">Sandbox</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Execution Notes</span>
+            <input
+              id="notes-input"
+              name="notes"
+              type="text"
+              placeholder="Optional run notes"
+              aria-label="Golden Execution Notes"
+              title="Hover hint for execution notes"
+              data-testid="notes-input"
+            />
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button
+            type="submit"
+            id="submit-golden-btn"
+            class="golden-css-action"
+            data-testid="submit-golden-btn"
+            data-xpath-marker="golden-xpath-target"
+          >Submit Golden Form</button>
+
+          <div
+            role="switch"
+            aria-checked="false"
+            aria-label="Deterministic Mode Switch"
+            tabindex="0"
+            id="mode-switch"
+            data-testid="mode-switch"
+            style="padding: 8px 12px; border: 1px solid #d0d7de; border-radius: 6px; cursor: pointer;"
+          >Deterministic Mode: Off</div>
+
+          <img
+            src="data:image/gif;base64,R0lGODlhAQABAIABAAAAAP///yH5BAEAAAEALAAAAAABAAEAAAICTAEAOw=="
+            alt="Golden Verification Badge"
+            width="24"
+            height="24"
+          />
+        </div>
+
+        <div
+          id="form-status"
+          data-testid="form-status"
+          class="status-banner"
+          role="status"
+          aria-live="polite"
+        >Form status: ready</div>
+      </form>
+    </section>
+
+    <section aria-labelledby="nav-heading">
+      <h2 id="nav-heading">Navigation &amp; Downloads</h2>
+      <div class="actions-row">
+        <a
+          href="index.html?tab=opened"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-testid="open-new-tab-link"
+        >Open Golden Tab</a>
+
+        <a
+          href="sample_download.txt"
+          download="sample_download.txt"
+          data-testid="download-sample"
+        >Download Sample</a>
+      </div>
+    </section>
+
+    <section aria-labelledby="table-heading">
+      <h2 id="table-heading">Baseline Inventory Table</h2>
+      <table id="golden-table" data-testid="golden-table">
+        <thead>
+          <tr>
+            <th scope="col">ID</th>
+            <th scope="col">Item</th>
+            <th scope="col">Status</th>
+            <th scope="col">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>G-101</td>
+            <td>Locator Matrix</td>
+            <td>Verified</td>
+            <td>13</td>
+          </tr>
+          <tr>
+            <td>G-102</td>
+            <td>Tab Switch Flow</td>
+            <td>Verified</td>
+            <td>2</td>
+          </tr>
+          <tr>
+            <td>G-103</td>
+            <td>Download Artifact</td>
+            <td>Ready</td>
+            <td>1</td>
+          </tr>
+          <tr>
+            <td>G-104</td>
+            <td>ARIA Snapshot</td>
+            <td>Locked</td>
+            <td>256</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const tabFeedback = document.getElementById("tab-feedback");
+      if (params.get("tab") === "opened" && tabFeedback) {
+        tabFeedback.textContent = "Tab opened cleanly: ?tab=opened active";
+        tabFeedback.classList.remove("hidden");
+        tabFeedback.classList.add("active");
+      }
+
+      const modeSwitch = document.getElementById("mode-switch");
+      if (modeSwitch) {
+        const toggleSwitch = function () {
+          const isChecked = modeSwitch.getAttribute("aria-checked") === "true";
+          const next = !isChecked;
+          modeSwitch.setAttribute("aria-checked", next ? "true" : "false");
+          modeSwitch.textContent = next ? "Deterministic Mode: On" : "Deterministic Mode: Off";
+        };
+        modeSwitch.addEventListener("click", toggleSwitch);
+        modeSwitch.addEventListener("keydown", function (event) {
+          if (event.key === " " || event.key === "Enter") {
+            event.preventDefault();
+            toggleSwitch();
+          }
+        });
+      }
+
+      const form = document.getElementById("golden-form");
+      const statusBanner = document.getElementById("form-status");
+      if (form && statusBanner) {
+        form.addEventListener("submit", function (event) {
+          event.preventDefault();
+          const operator = (document.getElementById("operator-input").value || "").trim() || "anonymous";
+          const environment = document.getElementById("environment-select").value || "staging";
+          const notes = (document.getElementById("notes-input").value || "").trim() || "none";
+          statusBanner.textContent = "Form submitted: " + operator + " | " + environment + " | " + notes;
+          statusBanner.classList.add("active");
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

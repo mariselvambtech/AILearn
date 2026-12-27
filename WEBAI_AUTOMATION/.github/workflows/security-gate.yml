@@ -1,0 +1,60 @@
+# GitHub Branch Protection Rule Setup:
+#   1. Go to repository Settings -> Branches.
+#   2. Click "Add branch protection rule" (or edit the existing rule) for branch name pattern `main`.
+#   3. Enable "Require a pull request before merging".
+#   4. Enable "Require status checks to pass before merging".
+#   5. Search for and select the required status check: `security-gate`.
+#   6. Save changes so merges to `main` are blocked if secrets, SAST findings, or CVEs are detected.
+
+name: Security Gate
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  security-gate:
+    name: security-gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install security scanners (bandit and pip-audit)
+        run: |
+          python -m pip install --upgrade pip
+          pip install bandit pip-audit
+
+      - name: Run Bandit SAST scan (medium/high severity, with shared suppressions)
+        run: python scripts/check_bandit_with_suppressions.py --recursive
+
+      - name: Run pip-audit on webai_api_server
+        run: pip-audit -r webai_api_server/requirements.txt
+
+      - name: Run pip-audit on webai_dashboard
+        run: pip-audit -r webai_local_server/webai_dashboard/requirements.txt
+
+      - name: Run pip-audit on webai_playwright_python
+        run: pip-audit -r webai_playwright_python/requirements.txt
+
+      - name: Run pip-audit on worker
+        run: pip-audit -r worker/requirements.txt

@@ -1,0 +1,21 @@
+# Pre-commit security hooks for WEBAI_AUTOMATION.
+# Install locally:
+#   pip install pre-commit
+#   pre-commit install
+# Run manually across all files:
+#   pre-commit run --all-files
+
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: local
+    hooks:
+      - id: bandit-suppressions
+        name: bandit (with shared suppressions)
+        entry: python WEBAI_AUTOMATION/scripts/check_bandit_with_suppressions.py
+        language: python
+        additional_dependencies: ["bandit==1.8.6"]
+        types: [python]
