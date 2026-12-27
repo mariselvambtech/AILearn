@@ -92,6 +92,10 @@ const state = {
     timelineTimer: null,       // 1.5s live modal polling timer
     activeTimelineRunId: null, // active run_id in #videoTimelineModal
     curatedModels: cloneDefaultCuratedModels(), // per-provider curated {id, label} vision models
+    activeWorkspaceTab: "automationsWorkspaceTab",
+    securityScan: null,
+    upgradeScan: null,
+    currentUpgradeRun: null,
 };
 
 // ===== DOM helpers =====
@@ -326,6 +330,18 @@ function applyRbacUI() {
         $("settingsRbacNotice").textContent = allowDelete
             ? "ADMIN role active — changes save live to the runtime configuration store."
             : `Read-only view (${getEffectiveRole()} role) — ADMIN role is required to modify runtime settings.`;
+    }
+    if ($("tabUpgradesSecurity")) {
+        $("tabUpgradesSecurity").classList.toggle("hidden", !allowDevelop);
+    }
+    if (!allowDevelop && state.activeWorkspaceTab === "upgradesSecurityTab") {
+        switchWorkspaceTab("automationsWorkspaceTab");
+    }
+    if (typeof updateUpgradeActionButtons === "function") {
+        updateUpgradeActionButtons();
+    }
+    if (state.securityScan && typeof renderSecurityFindings === "function") {
+        renderSecurityFindings(state.securityScan);
     }
 }
 
@@ -1581,6 +1597,716 @@ async function saveSystemSettings() {
     }
 }
 
+// ===== Upgrades & Security Control Plane =====
+function switchWorkspaceTab(tabId) {
+    const requested = tabId === "upgradesSecurityTab" ? "upgradesSecurityTab" : "automationsWorkspaceTab";
+    if (requested === "upgradesSecurityTab" && !canDevelopRole()) {
+        toast("DEVELOPER or ADMIN role is required to access Upgrades & Security.", "error");
+        return;
+    }
+    state.activeWorkspaceTab = requested;
+    document.querySelectorAll(".dashboard-nav-tab").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.workspaceTab === requested);
+    });
+    $("automationsWorkspaceTab")?.classList.toggle("hidden", requested !== "automationsWorkspaceTab");
+    $("upgradesSecurityTab")?.classList.toggle("hidden", requested !== "upgradesSecurityTab");
+}
+
+function renderToolBadges(toolStatus) {
+    const container = $("securityToolBadges");
+    if (!container) return;
+    if (!toolStatus || typeof toolStatus !== "object") {
+        container.innerHTML = `<span class="badge"><i class="dot"></i>No tool telemetry available</span>`;
+        return;
+    }
+    const entries = Object.entries(toolStatus);
+    if (!entries.length) {
+        container.innerHTML = `<span class="badge"><i class="dot"></i>No tools checked</span>`;
+        return;
+    }
+    container.innerHTML = entries.map(([name, info]) => {
+        const available = Boolean(info && info.available);
+        const cls = available ? "available" : "missing";
+        const label = available ? "available" : "missing";
+        const title = info && info.path ? String(info.path) : label;
+        return `<span class="badge ${cls}" title="${escapeHtml(title)}"><i class="dot"></i>${escapeHtml(name)}: ${escapeHtml(label)}</span>`;
+    }).join("");
+}
+
+function renderTrivyFreshnessBadge(trivyDb, dbUpdatedAt) {
+    const badge = $("trivyFreshnessBadge");
+    if (!badge) return;
+    const statusText = (trivyDb && trivyDb.status) ? String(trivyDb.status) : "unavailable";
+    const updated = dbUpdatedAt || (trivyDb && trivyDb.db_updated_at) || null;
+    badge.classList.remove("fresh", "available", "unavailable", "online", "offline");
+    if (statusText === "fresh") {
+        badge.classList.add("fresh");
+    } else if (statusText === "available") {
+        badge.classList.add("available");
+    } else {
+        badge.classList.add("unavailable");
+    }
+    const tsLabel = updated ? ` (${new Date(updated).toLocaleString()})` : "";
+    badge.innerHTML = `<i class="dot"></i>Trivy DB: ${escapeHtml(statusText)}${escapeHtml(tsLabel)}`;
+}
+
+const BANDIT_DISMISSAL_REASONS = [
+    { value: "false_positive", label: "False positive" },
+    { value: "used_in_tests", label: "Used in tests" },
+    { value: "wont_fix", label: "Won't fix" },
+    { value: "mitigated", label: "Mitigated (comment required)" },
+];
+
+const CVE_DISMISSAL_REASONS = [
+    { value: "fix_started", label: "A fix has already been started" },
+    { value: "inaccurate", label: "This alert is inaccurate or incorrect" },
+    { value: "not_used", label: "Vulnerable code is not actually used" },
+    { value: "no_bandwidth", label: "No bandwidth to fix this" },
+    { value: "tolerable_risk", label: "Risk is tolerable to this project (comment required)" },
+];
+
+const COMMENT_REQUIRED_REASONS = new Set(["mitigated", "tolerable_risk"]);
+
+function renderSecurityFindings(scanData) {
+    renderToolBadges(scanData.tool_status);
+    renderTrivyFreshnessBadge(scanData.trivy_db, scanData.db_updated_at);
+
+    const summaryEl = $("securitySummaryBadges");
+    const summary = scanData.summary || {};
+    if (summaryEl) {
+        const levels = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN"];
+        summaryEl.innerHTML = levels.map((lvl) => {
+            const count = Number(summary[lvl] || 0);
+            return `<span class="sev-pill ${lvl}">${lvl}: ${count}</span>`;
+        }).join("");
+    }
+
+    const warningsEl = $("securityWarnings");
+    const warnings = Array.isArray(scanData.warnings) ? scanData.warnings : [];
+    if (warningsEl) {
+        if (warnings.length) {
+            warningsEl.classList.remove("hidden");
+            warningsEl.innerHTML = warnings.map((w) => `<div>⚠ ${escapeHtml(w)}</div>`).join("");
+        } else {
+            warningsEl.classList.add("hidden");
+            warningsEl.innerHTML = "";
+        }
+    }
+
+    const allFindings = Array.isArray(scanData.findings) ? scanData.findings : [];
+    const suppressedCount = Number(
+        scanData.suppressed_count ?? allFindings.filter((f) => Boolean(f && f.suppressed)).length
+    );
+    const activeCount = Number(
+        scanData.total_findings ?? allFindings.filter((f) => !(f && f.suppressed)).length
+    );
+
+    if ($("suppressedCountBadge")) {
+        $("suppressedCountBadge").textContent = String(suppressedCount);
+    }
+
+    const metaEl = $("securityFindingsMeta");
+    if (metaEl) {
+        const scannedAt = scanData.scanned_at ? new Date(scanData.scanned_at).toLocaleString() : "just now";
+        metaEl.textContent = `${activeCount} active / ${suppressedCount} dismissed — scanned ${scannedAt}`;
+    }
+
+    const tbody = $("securityFindingsBody");
+    if (!tbody) return;
+    const showDismissed = Boolean($("showDismissedToggle")?.checked);
+    const visibleFindings = showDismissed
+        ? allFindings
+        : allFindings.filter((f) => !(f && f.suppressed));
+
+    if (!visibleFindings.length) {
+        const emptyMsg = suppressedCount > 0 && !showDismissed
+            ? `No active vulnerabilities or SAST issues (${suppressedCount} dismissed — enable “Show Dismissed” to view).`
+            : "No vulnerabilities or SAST issues detected.";
+        tbody.innerHTML = `<tr><td colspan="9" class="empty-state">${escapeHtml(emptyMsg)}</td></tr>`;
+        return;
+    }
+
+    const validTiers = new Set(["api_server", "dashboard", "playwright_client", "worker"]);
+    const allowDismiss = isAdminRole();
+
+    tbody.innerHTML = visibleFindings.map((f, idx) => {
+        const sev = String(f.severity || "UNKNOWN").toUpperCase();
+        const rawTarget = String(f.target || "");
+        const pkgName = rawTarget.includes("==") ? rawTarget.split("==")[0].trim() : rawTarget;
+        const fixVer = f.fix_available ? String(f.fix_available).trim() : "";
+        const fixTier = validTiers.has(String(f.tier || "")) ? String(f.tier) : "dashboard";
+        const isSuppressed = Boolean(f.suppressed);
+        const supMeta = (f.suppression && typeof f.suppression === "object") ? f.suppression : null;
+
+        const actionButtons = [];
+        if (!isSuppressed && fixVer) {
+            actionButtons.push(
+                `<button type="button" class="btn btn-accent btn-sm test-fix-upgrade-btn" data-fix-target="${escapeHtml(pkgName)}" data-fix-version="${escapeHtml(fixVer)}" data-fix-tier="${escapeHtml(fixTier)}">🧪 Test Fix Upgrade</button>`
+            );
+        }
+        if (!isSuppressed && allowDismiss) {
+            actionButtons.push(
+                `<button type="button" class="btn btn-ghost btn-sm dismiss-alert-btn" data-finding-index="${idx}">Dismiss</button>`
+            );
+        }
+        if (isSuppressed && allowDismiss && supMeta && supMeta.id) {
+            actionButtons.push(
+                `<button type="button" class="btn btn-ghost btn-sm restore-suppression-btn" data-suppression-id="${escapeHtml(String(supMeta.id))}">Restore</button>`
+            );
+        }
+
+        const actionCell = actionButtons.length
+            ? `<div class="finding-actions-cell">${actionButtons.join("")}</div>`
+            : `<span class="muted">${isSuppressed ? "Dismissed" : "—"}</span>`;
+
+        const supBadge = isSuppressed && supMeta
+            ? `<div><span class="suppression-badge" title="${escapeHtml(String(supMeta.comment || ""))}">Dismissed: ${escapeHtml(String(supMeta.reason || ""))}</span></div>`
+            : "";
+
+        return `
+          <tr class="${isSuppressed ? "finding-row-suppressed" : ""}">
+            <td><span class="sev-pill ${escapeHtml(sev)}">${escapeHtml(sev)}</span></td>
+            <td>${escapeHtml(f.source || "")}</td>
+            <td>${escapeHtml(f.tier || "")}</td>
+            <td><code>${escapeHtml(rawTarget)}</code></td>
+            <td><code>${escapeHtml(f.issue_id || "")}</code></td>
+            <td>${fixVer ? `<code>${escapeHtml(fixVer)}</code>` : `<span class="muted">None</span>`}</td>
+            <td>${escapeHtml(f.action_type || "")}</td>
+            <td>${escapeHtml(f.summary || "")}${supBadge}</td>
+            <td>${actionCell}</td>
+          </tr>
+        `;
+    }).join("");
+
+    tbody.querySelectorAll(".test-fix-upgrade-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const target = btn.dataset.fixTarget || "";
+            const version = btn.dataset.fixVersion || "";
+            const tier = btn.dataset.fixTier || "dashboard";
+            if ($("upgradeTierSelect")) $("upgradeTierSelect").value = tier;
+            if ($("upgradeTargetInput")) $("upgradeTargetInput").value = target;
+            if ($("upgradeTargetVersionInput")) $("upgradeTargetVersionInput").value = version;
+            $("upgradeScorecardSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            runUpgradeSandbox(target, version, tier, Boolean($("upgradeDryRunCheckbox")?.checked));
+        });
+    });
+
+    tbody.querySelectorAll(".dismiss-alert-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.findingIndex);
+            const finding = visibleFindings[idx];
+            if (finding) openDismissModal(finding);
+        });
+    });
+
+    tbody.querySelectorAll(".restore-suppression-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const supId = btn.dataset.suppressionId || "";
+            if (supId) restoreSuppression(supId);
+        });
+    });
+}
+
+function updateDismissCommentRequirement() {
+    const reason = String($("dismissReasonSelect")?.value || "").trim();
+    const required = COMMENT_REQUIRED_REASONS.has(reason);
+    const hint = $("dismissCommentHint");
+    const input = $("dismissCommentInput");
+    if (hint) {
+        hint.textContent = required ? "(required)" : "(optional)";
+        hint.style.color = required ? "var(--warning)" : "";
+    }
+    if (input) {
+        input.required = required;
+    }
+}
+
+function openDismissModal(finding) {
+    if (!isAdminRole()) {
+        toast("ADMIN role is required to dismiss alerts.", "error");
+        return;
+    }
+    state.pendingDismissFinding = finding;
+    const source = String(finding.source || "").toLowerCase();
+    const reasons = (source === "bandit" || source === "gitleaks")
+        ? BANDIT_DISMISSAL_REASONS
+        : CVE_DISMISSAL_REASONS;
+
+    if ($("dismissAlertContext")) {
+        $("dismissAlertContext").innerHTML = `
+          <div><strong>Source:</strong> <code>${escapeHtml(source)}</code> &nbsp; <strong>Issue:</strong> <code>${escapeHtml(finding.issue_id || "")}</code></div>
+          <div style="margin-top:0.25rem;"><strong>Target:</strong> <code>${escapeHtml(finding.target || "")}</code></div>
+        `;
+    }
+    const sel = $("dismissReasonSelect");
+    if (sel) {
+        sel.innerHTML = reasons.map((r) => `<option value="${escapeHtml(r.value)}">${escapeHtml(r.label)}</option>`).join("");
+    }
+    if ($("dismissCommentInput")) $("dismissCommentInput").value = "";
+    if ($("dismissAlertError")) {
+        $("dismissAlertError").textContent = "";
+        $("dismissAlertError").classList.add("hidden");
+    }
+    updateDismissCommentRequirement();
+    showModal("dismissAlertModal");
+}
+
+async function submitDismissAlert(event) {
+    event.preventDefault();
+    const finding = state.pendingDismissFinding;
+    if (!finding) return;
+
+    const reason = String($("dismissReasonSelect")?.value || "").trim();
+    const comment = String($("dismissCommentInput")?.value || "").trim();
+    const errEl = $("dismissAlertError");
+    if (errEl) errEl.classList.add("hidden");
+
+    if (COMMENT_REQUIRED_REASONS.has(reason) && !comment) {
+        if (errEl) {
+            errEl.textContent = `A comment is required when dismissing with '${reason}'.`;
+            errEl.classList.remove("hidden");
+        }
+        return;
+    }
+
+    const btn = $("confirmDismissAlertBtn");
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Dismissing…";
+    }
+    try {
+        await api("/api/security/suppressions", {
+            method: "POST",
+            json: {
+                source: String(finding.source || "").toLowerCase(),
+                issue_id: String(finding.issue_id || ""),
+                target: String(finding.target || ""),
+                tier: String(finding.tier || "codebase"),
+                reason,
+                comment,
+            },
+        });
+        hideModal("dismissAlertModal");
+        state.pendingDismissFinding = null;
+        toast(`Dismissed ${finding.issue_id} (${reason}).`, "success");
+        await runSecurityScan();
+    } catch (err) {
+        if (errEl) {
+            errEl.textContent = `Dismiss failed: ${err.message}`;
+            errEl.classList.remove("hidden");
+        }
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = "Confirm Dismiss";
+        }
+    }
+}
+
+async function restoreSuppression(suppressionId) {
+    if (!isAdminRole()) {
+        toast("ADMIN role is required to restore alerts.", "error");
+        return;
+    }
+    try {
+        await api(`/api/security/suppressions/${encodeURIComponent(suppressionId)}`, {
+            method: "DELETE",
+        });
+        toast("Alert restored.", "success");
+        await runSecurityScan();
+    } catch (err) {
+        toast(`Restore failed: ${err.message}`, "error", 6000);
+    }
+}
+
+async function runSecurityScan() {
+    if (!state.apiKey && !state.accessToken) return showModal("authModal");
+    const btn = $("scanVulnerabilitiesBtn");
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Scanning…";
+    }
+    try {
+        const data = await api("/api/security/scan", { method: "POST", json: {} });
+        state.securityScan = data;
+        renderSecurityFindings(data);
+        toast(`Security scan finished (${Number(data.total_findings ?? (data.findings || []).length)} findings).`, "success");
+    } catch (err) {
+        toast(`Security scan failed: ${err.message}`, "error", 6000);
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = "🔍 Scan Vulnerabilities";
+        }
+    }
+}
+
+function populateUpgradeSelectors(scanData) {
+    if (scanData.tool_status) {
+        renderToolBadges(scanData.tool_status);
+    }
+    const metaEl = $("upgradeScanMeta");
+    if (metaEl) {
+        const scannedAt = scanData.scanned_at ? new Date(scanData.scanned_at).toLocaleString() : "just now";
+        const pkgCount = Array.isArray(scanData.packages) ? scanData.packages.length : 0;
+        metaEl.textContent = `Loaded ${pkgCount} package(s) across tiers — ${scannedAt}`;
+    }
+
+    const runtimes = Array.isArray(scanData.runtimes) ? scanData.runtimes : [];
+    const runtimeSelects = [
+        { id: "upgradePythonSelect", name: "python" },
+        { id: "upgradeNodeSelect", name: "node" },
+        { id: "upgradePlaywrightSelect", name: "playwright" },
+    ];
+    runtimeSelects.forEach(({ id, name }) => {
+        const sel = $(id);
+        if (!sel) return;
+        const item = runtimes.find((r) => String(r.name || "").toLowerCase() === name);
+        if (!item) {
+            sel.innerHTML = `<option value="">Not detected</option>`;
+            return;
+        }
+        const cur = item.current_version || "missing";
+        const latest = item.latest_version || "";
+        const label = latest ? `${item.name} ${cur} → ${latest}` : `${item.name} ${cur}`;
+        const valObj = JSON.stringify({
+            target: item.name,
+            version: latest || cur,
+            tier: item.tier === "system" ? "dashboard" : (item.tier || "dashboard"),
+        });
+        sel.innerHTML = `
+          <option value="">Select ${escapeHtml(item.name)}…</option>
+          <option value="${escapeHtml(valObj)}">${escapeHtml(label)}</option>
+        `;
+    });
+
+    const pkgSel = $("upgradePackageSelect");
+    const packages = Array.isArray(scanData.packages) ? scanData.packages : [];
+    if (pkgSel) {
+        const options = packages.map((p) => {
+            const cur = p.current_version || "?";
+            const latest = p.latest_version || "";
+            const badge = p.update_available ? " [UPDATE]" : "";
+            const label = `[${p.tier}] ${p.name} (${cur}${latest ? ` → ${latest}` : ""})${badge}`;
+            const valObj = JSON.stringify({
+                target: p.name,
+                version: latest || cur,
+                tier: p.tier || "dashboard",
+            });
+            return `<option value="${escapeHtml(valObj)}">${escapeHtml(label)}</option>`;
+        });
+        pkgSel.innerHTML = `<option value="">Select a library…</option>${options.join("")}`;
+    }
+}
+
+function handleUpgradeDropdownSelection(selectEl) {
+    if (!selectEl || !selectEl.value) return;
+    try {
+        const parsed = JSON.parse(selectEl.value);
+        if (parsed.tier && $("upgradeTierSelect")) {
+            const validTiers = new Set(["api_server", "dashboard", "playwright_client", "worker"]);
+            $("upgradeTierSelect").value = validTiers.has(parsed.tier) ? parsed.tier : "dashboard";
+        }
+        if (parsed.target && $("upgradeTargetInput")) {
+            $("upgradeTargetInput").value = parsed.target;
+        }
+        if (parsed.version && $("upgradeTargetVersionInput")) {
+            $("upgradeTargetVersionInput").value = parsed.version;
+        }
+    } catch {
+        // Ignore malformed option payload
+    }
+}
+
+async function checkAvailableUpgrades() {
+    if (!state.apiKey && !state.accessToken) return showModal("authModal");
+    const btn = $("checkUpgradesBtn");
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Checking…";
+    }
+    try {
+        const data = await api("/api/upgrades/scan?check_pypi=true");
+        state.upgradeScan = data;
+        populateUpgradeSelectors(data);
+        toast("Checked runtime and package upgrades.", "success");
+    } catch (err) {
+        toast(`Upgrade scan failed: ${err.message}`, "error", 6000);
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = "⬆ Check Upgrades";
+        }
+    }
+}
+
+function updateUpgradeActionButtons() {
+    const run = state.currentUpgradeRun;
+    const approveBtn = $("approveUpgradeBtn");
+    const discussBtn = $("discussUpgradeBtn");
+    const rejectBtn = $("rejectUpgradeBtn");
+
+    const finalized = Boolean(run && (run.status === "approved" || run.status === "rejected"));
+    if (approveBtn) {
+        const canApprove = Boolean(run && run.all_gates_green === true && isAdminRole() && !finalized);
+        approveBtn.disabled = !canApprove;
+        approveBtn.title = !isAdminRole()
+            ? "ADMIN role is required to approve upgrades"
+            : (run && run.all_gates_green ? "Approve and prepare upgrade branch" : "Requires all 5 gates green");
+    }
+    if (discussBtn) {
+        discussBtn.disabled = !(run && run.triage_payload);
+    }
+    if (rejectBtn) {
+        rejectBtn.disabled = !(run && run.run_id && !finalized);
+    }
+}
+
+function renderImpactMap(impactMap) {
+    const body = $("upgradeImpactMapBody");
+    if (!body) return;
+    if (!impactMap || typeof impactMap !== "object") {
+        body.innerHTML = `<span class="muted">No impact map returned.</span>`;
+        return;
+    }
+    const files = Array.isArray(impactMap.affected_files) ? impactMap.affected_files : [];
+    const tests = Array.isArray(impactMap.affected_tests) ? impactMap.affected_tests : [];
+    const nodes = Array.isArray(impactMap.graph_nodes) ? impactMap.graph_nodes : [];
+
+    const formatEntries = (arr, emptyText) => {
+        if (!arr.length) return `<span class="muted">${escapeHtml(emptyText)}</span>`;
+        return `<div class="impact-chip-list">${arr.map((item) => {
+            if (typeof item === "string") {
+                return `<span class="impact-chip">${escapeHtml(item)}</span>`;
+            }
+            const label = item.path || item.name || item.id || JSON.stringify(item);
+            const lines = Array.isArray(item.lines) && item.lines.length ? ` (L${item.lines.join(",")})` : "";
+            return `<span class="impact-chip">${escapeHtml(String(label) + lines)}</span>`;
+        }).join("")}</div>`;
+    };
+
+    body.innerHTML = `
+      <div><strong>Affected Files (${files.length}):</strong> ${formatEntries(files, "None detected")}</div>
+      <div><strong>Affected Tests (${tests.length}):</strong> ${formatEntries(tests, "None detected")}</div>
+      <div><strong>Graphify Nodes (${nodes.length}):</strong> ${formatEntries(nodes, "None linked")}</div>
+    `;
+}
+
+function renderUpgradeScorecard(run) {
+    const subtitle = $("upgradeScorecardSubtitle");
+    const overallBadge = $("upgradeOverallStatusBadge");
+    if (subtitle) {
+        subtitle.textContent = `Run ${run.run_id}: ${run.target} (${run.current_version || "?"} → ${run.target_version}) in tier '${run.tier}'`;
+    }
+    if (overallBadge) {
+        const st = String(run.status || (run.all_gates_green ? "passed" : "blocked")).toLowerCase();
+        overallBadge.textContent = st.toUpperCase();
+        overallBadge.className = `status-pill ${escapeHtml(st)}`;
+    }
+
+    const gates = run.gates || {};
+    const gateDefs = [
+        { key: "gate1_static_import", defaultDesc: "uv install, compileall, node --check, import smoke" },
+        { key: "gate2_security_scan", defaultDesc: "Unified CVE diff check" },
+        { key: "gate3_pytest_diff", defaultDesc: "Regression test suite diff" },
+        { key: "gate4_golden_e2e", defaultDesc: "ARIA snapshot hash verification" },
+        { key: "gate5_ai_triage", defaultDesc: "Structured remediation bundle" },
+    ];
+
+    gateDefs.forEach(({ key, defaultDesc }) => {
+        const card = $(`gateCard_${key}`);
+        if (!card) return;
+        const gate = gates[key] || {};
+        const st = String(gate.status || (gate.passed ? "passed" : "failed")).toLowerCase();
+        card.classList.remove("gate-passed", "gate-failed", "gate-skipped", "gate-ready");
+        card.classList.add(`gate-${st}`);
+        const pill = card.querySelector(".status-pill");
+        if (pill) {
+            pill.textContent = st;
+            pill.className = `status-pill ${st}`;
+        }
+        const detailEl = card.querySelector(".gate-detail");
+        if (detailEl) {
+            const errs = Array.isArray(gate.errors) ? gate.errors : [];
+            if (errs.length) {
+                detailEl.textContent = errs.join("; ");
+            } else if (key === "gate5_ai_triage" && gate.needed) {
+                detailEl.textContent = "Triage bundle ready — click Discuss / Propose Fix.";
+            } else if (key === "gate5_ai_triage" && st === "skipped") {
+                detailEl.textContent = "Skipped (Gates 1–4 green).";
+            } else {
+                detailEl.textContent = defaultDesc;
+            }
+        }
+    });
+
+    renderImpactMap(run.impact_map);
+    const resultEl = $("upgradeActionResult");
+    if (resultEl) {
+        resultEl.classList.add("hidden");
+        resultEl.innerHTML = "";
+    }
+    updateUpgradeActionButtons();
+}
+
+async function runUpgradeSandbox(target, targetVersion, tier, dryRun = false) {
+    if (!state.apiKey && !state.accessToken) return showModal("authModal");
+    if (!target || !targetVersion) {
+        toast("Target and target version are required.", "error");
+        return;
+    }
+    const btn = $("testUpgradeBtn");
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Testing 5 Gates…";
+    }
+    try {
+        const res = await api("/api/upgrades/run", {
+            method: "POST",
+            json: {
+                target: target.trim(),
+                target_version: targetVersion.trim(),
+                tier: (tier || "dashboard").trim(),
+                dry_run: Boolean(dryRun),
+            },
+        });
+        state.currentUpgradeRun = res;
+        renderUpgradeScorecard(res);
+        toast(
+            res.all_gates_green
+                ? `All 5 gates passed for ${res.target}==${res.target_version}!`
+                : `Upgrade sandbox blocked for ${res.target}==${res.target_version}. Check failed gates or AI Triage.`,
+            res.all_gates_green ? "success" : "info",
+            6000
+        );
+    } catch (err) {
+        toast(`Upgrade sandbox failed: ${err.message}`, "error", 6000);
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = "🧪 Test Upgrade";
+        }
+    }
+}
+
+async function approveCurrentUpgrade() {
+    const run = state.currentUpgradeRun;
+    if (!run || !run.run_id) return;
+    if (!isAdminRole()) {
+        toast("ADMIN role is required to approve upgrades.", "error");
+        return;
+    }
+    const btn = $("approveUpgradeBtn");
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Applying…";
+    }
+    try {
+        const res = await api("/api/upgrades/approve", {
+            method: "POST",
+            json: { run_id: run.run_id },
+        });
+        state.currentUpgradeRun = { ...run, status: "approved" };
+        const overallBadge = $("upgradeOverallStatusBadge");
+        if (overallBadge) {
+            overallBadge.textContent = "APPROVED";
+            overallBadge.className = "status-pill approved";
+        }
+        const resultEl = $("upgradeActionResult");
+        if (resultEl) {
+            resultEl.classList.remove("hidden");
+            const filesList = Array.isArray(res.updated_files) ? res.updated_files.join(", ") : "";
+            resultEl.innerHTML = `<strong>✅ Approved on branch <code>${escapeHtml(res.branch_name || "")}</code></strong><div>${escapeHtml(res.message || "")}</div>${filesList ? `<div class="muted">Updated files: <code>${escapeHtml(filesList)}</code></div>` : ""}`;
+        }
+        toast(res.message || "Upgrade approved on branch.", "success", 6000);
+    } catch (err) {
+        toast(`Approve failed: ${err.message}`, "error", 6000);
+    } finally {
+        if (btn) btn.textContent = "✅ Approve & Apply on Branch";
+        updateUpgradeActionButtons();
+    }
+}
+
+async function rejectCurrentUpgrade() {
+    const run = state.currentUpgradeRun;
+    if (!run || !run.run_id) return;
+    const btn = $("rejectUpgradeBtn");
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Rejecting…";
+    }
+    try {
+        const res = await api("/api/upgrades/reject", {
+            method: "POST",
+            json: { run_id: run.run_id, reason: "Rejected from dashboard" },
+        });
+        state.currentUpgradeRun = { ...run, status: "rejected", can_approve: false };
+        const overallBadge = $("upgradeOverallStatusBadge");
+        if (overallBadge) {
+            overallBadge.textContent = "REJECTED";
+            overallBadge.className = "status-pill rejected";
+        }
+        const resultEl = $("upgradeActionResult");
+        if (resultEl) {
+            resultEl.classList.remove("hidden");
+            resultEl.innerHTML = `<strong>✖ Upgrade run <code>${escapeHtml(res.run_id || run.run_id)}</code> rejected.</strong>`;
+        }
+        toast(`Upgrade run ${run.run_id} rejected.`, "info", 4500);
+    } catch (err) {
+        toast(`Reject failed: ${err.message}`, "error", 6000);
+    } finally {
+        if (btn) btn.textContent = "✖ Reject";
+        updateUpgradeActionButtons();
+    }
+}
+
+function openTriageModal() {
+    const run = state.currentUpgradeRun;
+    const payload = run && run.triage_payload;
+    if (!payload) {
+        toast("No AI triage bundle available for this run.", "info");
+        return;
+    }
+    if ($("aiTriageMeta")) {
+        $("aiTriageMeta").textContent = `${payload.target || ""} (${payload.current_version || "?"} → ${payload.target_version || ""}) | Tier: ${payload.tier || ""} | Failing gates: ${(payload.failing_gates || []).join(", ")}`;
+    }
+    if ($("aiTriagePromptText")) {
+        $("aiTriagePromptText").textContent = payload.suggested_prompt || "";
+    }
+    if ($("aiTriageDetailsText")) {
+        $("aiTriageDetailsText").textContent = JSON.stringify({
+            tracebacks: payload.tracebacks || {},
+            diffs: payload.diffs || {},
+        }, null, 2);
+    }
+    const snippetsEl = $("aiTriageSnippets");
+    if (snippetsEl) {
+        const snippets = Array.isArray(payload.affected_snippets) ? payload.affected_snippets : [];
+        snippetsEl.innerHTML = snippets.length
+            ? snippets.map((s) => `
+                <div style="margin-top:0.5rem;">
+                  <div class="muted" style="font-size:0.78rem;margin-bottom:0.2rem;"><code>${escapeHtml(s.path || "")}</code></div>
+                  <pre class="output-pre triage-pre">${escapeHtml(s.snippet || "")}</pre>
+                </div>
+              `).join("")
+            : `<div class="muted" style="font-size:0.82rem;">No AST snippets captured.</div>`;
+    }
+    showModal("aiTriageModal");
+}
+
+async function copyTriagePrompt() {
+    const text = $("aiTriagePromptText")?.textContent || "";
+    if (!text) return;
+    try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+        }
+        toast("Copied AI triage prompt to clipboard.", "success", 3000);
+    } catch {
+        toast("Clipboard unavailable; select and copy the prompt manually.", "info", 3500);
+    }
+}
+
 function bindEvents() {
     $("loginBtn").addEventListener("click", () => showModal("authModal"));
     $("logoutBtn").addEventListener("click", () => { clearSession(); location.reload(); });
@@ -1629,6 +2355,31 @@ function bindEvents() {
     $("refreshSchedulesBtn")?.addEventListener("click", loadSchedules);
     $("confirmRunBtn").addEventListener("click", confirmRun);
     $("confirmDeleteBtn").addEventListener("click", confirmDelete);
+    document.querySelectorAll(".dashboard-nav-tab").forEach((btn) =>
+        btn.addEventListener("click", () => switchWorkspaceTab(btn.dataset.workspaceTab)));
+    $("scanVulnerabilitiesBtn")?.addEventListener("click", runSecurityScan);
+    $("checkUpgradesBtn")?.addEventListener("click", checkAvailableUpgrades);
+    $("showDismissedToggle")?.addEventListener("change", () => {
+        if (state.securityScan) renderSecurityFindings(state.securityScan);
+    });
+    $("dismissReasonSelect")?.addEventListener("change", updateDismissCommentRequirement);
+    $("dismissAlertForm")?.addEventListener("submit", submitDismissAlert);
+    [$("upgradePythonSelect"), $("upgradeNodeSelect"), $("upgradePlaywrightSelect"), $("upgradePackageSelect")].forEach((sel) => {
+        sel?.addEventListener("change", () => handleUpgradeDropdownSelection(sel));
+    });
+    $("upgradeRunForm")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        runUpgradeSandbox(
+            $("upgradeTargetInput")?.value || "",
+            $("upgradeTargetVersionInput")?.value || "",
+            $("upgradeTierSelect")?.value || "dashboard",
+            Boolean($("upgradeDryRunCheckbox")?.checked)
+        );
+    });
+    $("approveUpgradeBtn")?.addEventListener("click", approveCurrentUpgrade);
+    $("discussUpgradeBtn")?.addEventListener("click", openTriageModal);
+    $("rejectUpgradeBtn")?.addEventListener("click", rejectCurrentUpgrade);
+    $("copyTriagePromptBtn")?.addEventListener("click", copyTriagePrompt);
     document.querySelectorAll("[data-close]").forEach((btn) =>
         btn.addEventListener("click", () => {
             if (btn.dataset.close === "videoTimelineModal") {

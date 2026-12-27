@@ -1082,6 +1082,24 @@ Sites vary widely in initial page-load latency, post-tab-switch AJAX settle beha
 
 ---
 
+## Decision 43: Upgrades & Security Control Plane in Dashboard (`webai_dashboard`) with 5-Gate Sandbox & Golden E2E Baseline
+
+**Date:** 2026-12-27
+**Status:** Implemented ✅
+
+### Context
+Dependency upgrades and security auditing across WebAI's multiple runtime tiers (`webai_api_server`, `webai_local_server/webai_dashboard`, `webai_playwright_python`, `worker`) needed centralized visibility, pre-commit/CI gating, vulnerability scanning, and blast-radius verification before applying upgrades — without modifying core browser execution or 13-tier `LOCATOR_PRIORITY` logic.
+
+### Decision
+1. **Commit & CI Security Gate (`.pre-commit-config.yaml`, `.github/workflows/security-gate.yml`):** Enforce `gitleaks` and `bandit` (`-ll -q`) locally via pre-commit and run blocking `security-gate` CI checks (`gitleaks`, `bandit -ll -r`, `pip-audit` across all tier `requirements.txt` files) without `continue-on-error: true` or `|| true`.
+2. **Isolated Security Scanner Plugin (`security_scanner.py`, Rule 9):** Discover `pip-audit`, `bandit`, `trivy`, and `gitleaks` via `shutil.which(...)` with graceful degradation, read Trivy cache `metadata.json` (`DownloadedAt`), and normalize findings into `{source, severity, target, issue_id, fix_available, summary, action_type, tier}` sorted deterministically by severity.
+3. **Self-Contained Golden E2E Site (`webai_playwright_python/tests/golden_site/`, `test_golden_baseline.py`):** Provide a local offline HTML/TXT fixture covering all 13 `LOCATOR_PRIORITY` strategies, `target="_blank"` tab switching, table extraction, file download, and deterministic `aria_snapshot` SHA-256 hashing (`baseline.json` schema).
+4. **5-Gate Upgrade Sandbox (`upgrade_checker.py`):** Scan Python/Node.js/Playwright/tier packages, build an `ast` + optional `graphify-out/graph.json` impact map, and evaluate upgrades inside an ephemeral `git worktree` + disposable `uv` venv across 5 gates (Gate 1 Static/Import, Gate 2 Security CVE Gate, Gate 3 Pytest Diff, Gate 4 Golden E2E, conditional Gate 5 AI Triage). Lock `approve_upgrade()` behind `all_gates_green` (`UpgradeGateBlockedError` -> HTTP `409 Conflict`) and prepare changes on a branch without running `git commit`.
+5. **Dashboard API & SPA Integration (`dashboard_server.py`, `static/{index.html,app.js,styles.css}`):** Expose `_require_api_key` + `require_role` protected routes (`/api/security/scan`, `/api/upgrades/scan`, `/api/upgrades/run`, `/api/upgrades/approve` [ADMIN only], `/api/upgrades/reject`) and an `"Upgrades & Security"` tab keeping all 6 core execution/locator files untouched.
+6. **GitHub-Style Security Alert Dismissals & Shared Suppressions (`security_suppressions.json`, `scripts/check_bandit_with_suppressions.py`):** Persist dismissals in `security_suppressions.json` (pre-seeded with the 6 verified Bandit B104/B310 false positives) keyed by `(source, issue_id, target)` with GitHub reason sets (`false_positive`, `used_in_tests`, `wont_fix`, `mitigated` for SAST; `fix_started`, `inaccurate`, `not_used`, `no_bandwidth`, `tolerable_risk` for CVEs, requiring non-empty comments for `mitigated`/`tolerable_risk`), exposed via `GET/POST/DELETE /api/security/suppressions`, UI Dismiss/Restore controls + `Show Dismissed` toggle, and synced with `.pre-commit-config.yaml` and `.github/workflows/security-gate.yml` via `scripts/check_bandit_with_suppressions.py`.
+
+---
+
 ## Future Decisions Pending
 
 ### Decision 25: Jira Integration Approach (Pending)

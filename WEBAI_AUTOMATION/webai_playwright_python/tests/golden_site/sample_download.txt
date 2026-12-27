@@ -1,0 +1,4 @@
+WEBAI_AUTOMATION GOLDEN BASELINE DOWNLOAD
+artifact: sample_download.txt
+version: 1.0
+status: deterministic

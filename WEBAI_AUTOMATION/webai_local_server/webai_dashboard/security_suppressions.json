@@ -1,0 +1,68 @@
+[
+  {
+    "id": "sup-bandit-b104-dashboard-618",
+    "source": "bandit",
+    "issue_id": "B104",
+    "target": "webai_local_server/webai_dashboard/dashboard_server.py:618",
+    "tier": "dashboard",
+    "reason": "false_positive",
+    "comment": "String check against '0.0.0.0' to normalize host to 127.0.0.1, not binding all interfaces.",
+    "dismissed_by": "ADMIN",
+    "dismissed_at": "2026-12-27T04:35:00+00:00"
+  },
+  {
+    "id": "sup-bandit-b104-dashboard-619",
+    "source": "bandit",
+    "issue_id": "B104",
+    "target": "webai_local_server/webai_dashboard/dashboard_server.py:619",
+    "tier": "dashboard",
+    "reason": "false_positive",
+    "comment": "String check against '0.0.0.0' to normalize host to 127.0.0.1, not binding all interfaces.",
+    "dismissed_by": "ADMIN",
+    "dismissed_at": "2026-12-27T04:35:00+00:00"
+  },
+  {
+    "id": "sup-bandit-b104-dashboard-2419",
+    "source": "bandit",
+    "issue_id": "B104",
+    "target": "webai_local_server/webai_dashboard/dashboard_server.py:2419",
+    "tier": "dashboard",
+    "reason": "false_positive",
+    "comment": "String check against '0.0.0.0' to resolve AI_SERVER_HOST to 127.0.0.1, not binding all interfaces.",
+    "dismissed_by": "ADMIN",
+    "dismissed_at": "2026-12-27T04:35:00+00:00"
+  },
+  {
+    "id": "sup-bandit-b310-upgrade-199",
+    "source": "bandit",
+    "issue_id": "B310",
+    "target": "webai_local_server/webai_dashboard/upgrade_checker.py:199",
+    "tier": "dashboard",
+    "reason": "false_positive",
+    "comment": "Hardcoded HTTPS PyPI JSON API URL (https://pypi.org/pypi/.../json); no arbitrary scheme input.",
+    "dismissed_by": "ADMIN",
+    "dismissed_at": "2026-12-27T04:35:00+00:00"
+  },
+  {
+    "id": "sup-bandit-b310-golden-225",
+    "source": "bandit",
+    "issue_id": "B310",
+    "target": "webai_playwright_python/tests/test_golden_baseline.py:225",
+    "tier": "playwright_client",
+    "reason": "used_in_tests",
+    "comment": "Local ephemeral 127.0.0.1 HTTP test fixture verification in test_golden_baseline.py.",
+    "dismissed_by": "ADMIN",
+    "dismissed_at": "2026-12-27T04:35:00+00:00"
+  },
+  {
+    "id": "sup-bandit-b310-golden-230",
+    "source": "bandit",
+    "issue_id": "B310",
+    "target": "webai_playwright_python/tests/test_golden_baseline.py:230",
+    "tier": "playwright_client",
+    "reason": "used_in_tests",
+    "comment": "Local ephemeral 127.0.0.1 HTTP test fixture verification in test_golden_baseline.py.",
+    "dismissed_by": "ADMIN",
+    "dismissed_at": "2026-12-27T04:35:00+00:00"
+  }
+]

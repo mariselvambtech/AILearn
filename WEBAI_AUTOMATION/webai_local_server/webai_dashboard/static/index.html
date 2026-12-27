@@ -42,6 +42,12 @@
     </header>
 
     <main class="container">
+        <nav class="dashboard-nav-tabs" id="dashboardNavTabs" aria-label="Dashboard Workspaces">
+            <button type="button" class="dashboard-nav-tab active" id="tabAutomations" data-workspace-tab="automationsWorkspaceTab">⚡ Automations</button>
+            <button type="button" class="dashboard-nav-tab" id="tabUpgradesSecurity" data-workspace-tab="upgradesSecurityTab">🛡️ Upgrades &amp; Security</button>
+        </nav>
+
+        <div id="automationsWorkspaceTab" class="workspace-tab-pane">
         <!-- ===== Automations ===== -->
         <section class="panel">
             <div class="panel-toolbar">
@@ -131,6 +137,186 @@
                 </table>
             </div>
         </section>
+        </div>
+
+        <!-- ===== Upgrades & Security Control Plane ===== -->
+        <div id="upgradesSecurityTab" class="workspace-tab-pane hidden">
+            <section class="panel">
+                <div class="panel-toolbar">
+                    <div>
+                        <h2>🛡️ Upgrades &amp; Security Control Plane</h2>
+                        <p class="muted" style="font-size:0.84rem;margin-top:0.2rem;">Run unified vulnerability audits and test upgrades through the 5-Gate Go/No-Go sandbox.</p>
+                    </div>
+                    <div class="toolbar-actions">
+                        <button type="button" class="btn btn-primary" id="scanVulnerabilitiesBtn">🔍 Scan Vulnerabilities</button>
+                        <button type="button" class="btn btn-accent" id="checkUpgradesBtn">⬆ Check Upgrades</button>
+                    </div>
+                </div>
+
+                <div class="security-status-bar">
+                    <div class="tool-badges" id="securityToolBadges">
+                        <span class="badge"><i class="dot"></i>Run a scan to inspect local security tools</span>
+                    </div>
+                    <span class="badge" id="trivyFreshnessBadge" title="Local Trivy vulnerability database freshness">
+                        <i class="dot"></i>Trivy DB: Not scanned
+                    </span>
+                </div>
+
+                <div class="security-summary-row" id="securitySummaryBadges"></div>
+                <div class="security-warnings hidden" id="securityWarnings"></div>
+            </section>
+
+            <!-- Unified Security Findings Table -->
+            <section class="panel">
+                <div class="panel-toolbar">
+                    <h2>Unified Security Findings</h2>
+                    <div class="toolbar-actions">
+                        <label class="checkbox-inline dismiss-toggle-label" title="Toggle dismissed alerts">
+                            <input type="checkbox" id="showDismissedToggle" />
+                            <span>Show Dismissed (<span id="suppressedCountBadge">0</span>)</span>
+                        </label>
+                        <span class="muted" id="securityFindingsMeta" style="font-size:0.82rem;">No scan executed yet.</span>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table class="table" id="securityFindingsTable">
+                        <thead>
+                            <tr>
+                                <th>Severity</th>
+                                <th>Source</th>
+                                <th>Tier</th>
+                                <th>Target</th>
+                                <th>Issue ID</th>
+                                <th>Fix Available</th>
+                                <th>Action Type</th>
+                                <th>Summary</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="securityFindingsBody">
+                            <tr>
+                                <td colspan="9" class="empty-state">Click “Scan Vulnerabilities” to audit dependencies, Python SAST, and filesystem CVEs.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Upgrade Target Selector -->
+            <section class="panel" id="upgradeSelectorPanel">
+                <div class="panel-toolbar">
+                    <h2>Upgrade Target Selector</h2>
+                    <span class="muted" id="upgradeScanMeta" style="font-size:0.82rem;">Click “Check Upgrades” to load runtime and package versions.</span>
+                </div>
+                <div class="upgrade-selector-grid">
+                    <label>Python Runtime
+                        <select id="upgradePythonSelect" aria-label="Python Runtime">
+                            <option value="">Not scanned</option>
+                        </select>
+                    </label>
+                    <label>Node.js Runtime
+                        <select id="upgradeNodeSelect" aria-label="Node.js Runtime">
+                            <option value="">Not scanned</option>
+                        </select>
+                    </label>
+                    <label>Playwright
+                        <select id="upgradePlaywrightSelect" aria-label="Playwright Runtime">
+                            <option value="">Not scanned</option>
+                        </select>
+                    </label>
+                    <label>Python Libraries (All Tiers)
+                        <select id="upgradePackageSelect" aria-label="Python Libraries">
+                            <option value="">Select a library…</option>
+                        </select>
+                    </label>
+                </div>
+
+                <form id="upgradeRunForm" class="upgrade-run-form">
+                    <label>Dependency Tier
+                        <select id="upgradeTierSelect">
+                            <option value="dashboard">dashboard</option>
+                            <option value="api_server">api_server</option>
+                            <option value="playwright_client">playwright_client</option>
+                            <option value="worker">worker</option>
+                        </select>
+                    </label>
+                    <label>Target Package / Runtime
+                        <input type="text" id="upgradeTargetInput" placeholder="e.g. fastapi" required />
+                    </label>
+                    <label>Target Version
+                        <input type="text" id="upgradeTargetVersionInput" placeholder="e.g. 0.115.0" required />
+                    </label>
+                    <div class="upgrade-run-actions">
+                        <label class="checkbox-inline" title="Simulate sandbox gates without installing packages">
+                            <input type="checkbox" id="upgradeDryRunCheckbox" />
+                            <span>Dry run</span>
+                        </label>
+                        <button type="submit" class="btn btn-primary" id="testUpgradeBtn">🧪 Test Upgrade</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- 5-Gate Go/No-Go Scorecard -->
+            <section class="panel" id="upgradeScorecardSection">
+                <div class="panel-toolbar">
+                    <div>
+                        <h2>5-Gate Go/No-Go Scorecard</h2>
+                        <p class="muted" id="upgradeScorecardSubtitle" style="font-size:0.82rem;">Select a target and click “Test Upgrade” to run the isolated 5-gate sandbox.</p>
+                    </div>
+                    <span class="status-pill" id="upgradeOverallStatusBadge">PENDING</span>
+                </div>
+
+                <div class="gates-grid" id="upgradeGatesGrid">
+                    <div class="gate-card" id="gateCard_gate1_static_import">
+                        <div class="gate-card-header">
+                            <span class="gate-title">Gate 1: Static &amp; Import</span>
+                            <span class="status-pill pending">pending</span>
+                        </div>
+                        <p class="gate-detail muted">uv install, compileall, node --check, import smoke</p>
+                    </div>
+                    <div class="gate-card" id="gateCard_gate2_security_scan">
+                        <div class="gate-card-header">
+                            <span class="gate-title">Gate 2: Security Scan</span>
+                            <span class="status-pill pending">pending</span>
+                        </div>
+                        <p class="gate-detail muted">Unified CVE diff check</p>
+                    </div>
+                    <div class="gate-card" id="gateCard_gate3_pytest_diff">
+                        <div class="gate-card-header">
+                            <span class="gate-title">Gate 3: Pytest Diff</span>
+                            <span class="status-pill pending">pending</span>
+                        </div>
+                        <p class="gate-detail muted">Regression test suite diff</p>
+                    </div>
+                    <div class="gate-card" id="gateCard_gate4_golden_e2e">
+                        <div class="gate-card-header">
+                            <span class="gate-title">Gate 4: Golden E2E</span>
+                            <span class="status-pill pending">pending</span>
+                        </div>
+                        <p class="gate-detail muted">ARIA snapshot hash verification</p>
+                    </div>
+                    <div class="gate-card" id="gateCard_gate5_ai_triage">
+                        <div class="gate-card-header">
+                            <span class="gate-title">Gate 5: AI Triage</span>
+                            <span class="status-pill pending">pending</span>
+                        </div>
+                        <p class="gate-detail muted">Structured remediation bundle</p>
+                    </div>
+                </div>
+
+                <div class="impact-map-card" id="upgradeImpactMap">
+                    <div class="impact-map-header">🗺️ Impact Map</div>
+                    <div class="impact-map-body muted" id="upgradeImpactMapBody">Run a sandbox check to inspect affected files, tests, and graph nodes.</div>
+                </div>
+
+                <div class="scorecard-actions">
+                    <button type="button" class="btn btn-success" id="approveUpgradeBtn" disabled>✅ Approve &amp; Apply on Branch</button>
+                    <button type="button" class="btn btn-accent" id="discussUpgradeBtn" disabled>💬 Discuss / Propose Fix</button>
+                    <button type="button" class="btn btn-danger" id="rejectUpgradeBtn" disabled>✖ Reject</button>
+                </div>
+                <div class="upgrade-action-result hidden" id="upgradeActionResult"></div>
+            </section>
+        </div>
     </main>
 
     <!-- ===== Auth Modal ===== -->
@@ -441,6 +627,63 @@
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== AI Triage Discuss / Propose Fix Modal ===== -->
+    <div class="modal-backdrop hidden" id="aiTriageModal">
+        <div class="modal modal-lg">
+            <div class="modal-header">
+                <h3>💬 AI Triage — Discuss / Propose Fix</h3>
+                <button class="modal-close" data-close="aiTriageModal">×</button>
+            </div>
+            <div class="modal-body">
+                <p class="muted" id="aiTriageMeta" style="margin-bottom:0.75rem;"></p>
+                <div class="triage-section">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+                        <strong>Structured AI Triage Prompt</strong>
+                        <button type="button" class="btn btn-primary btn-sm" id="copyTriagePromptBtn">📋 Copy Prompt</button>
+                    </div>
+                    <pre class="output-pre triage-pre" id="aiTriagePromptText"></pre>
+                </div>
+                <div class="triage-section" style="margin-top:0.85rem;">
+                    <strong>Tracebacks &amp; Diffs</strong>
+                    <pre class="output-pre triage-pre" id="aiTriageDetailsText"></pre>
+                </div>
+                <div class="triage-section" style="margin-top:0.85rem;">
+                    <strong>Affected AST Snippets</strong>
+                    <div id="aiTriageSnippets"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" data-close="aiTriageModal">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Dismiss Security Alert Modal ===== -->
+    <div class="modal-backdrop hidden" id="dismissAlertModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>🚫 Dismiss Security Alert</h3>
+                <button type="button" class="modal-close" data-close="dismissAlertModal">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="dismiss-context-box" id="dismissAlertContext"></div>
+                <form id="dismissAlertForm">
+                    <label>Dismissal Reason
+                        <select id="dismissReasonSelect" required></select>
+                    </label>
+                    <label>Justification Comment <span class="muted" id="dismissCommentHint">(optional)</span>
+                        <textarea id="dismissCommentInput" rows="3" placeholder="Explain why this alert is suppressed or mitigated..."></textarea>
+                    </label>
+                    <p class="form-error hidden" id="dismissAlertError"></p>
+                    <div class="modal-footer" style="padding:0;margin-top:0.85rem;">
+                        <button type="button" class="btn btn-ghost" data-close="dismissAlertModal">Cancel</button>
+                        <button type="submit" class="btn btn-danger" id="confirmDismissAlertBtn">Confirm Dismiss</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
