@@ -555,3 +555,129 @@ def test_reject_upgrade_and_unknown_run_id(
         upgrade_checker.approve_upgrade("nonexistent-id")
     with pytest.raises(upgrade_checker.UpgradeNotFoundError):
         upgrade_checker.reject_upgrade("nonexistent-id")
+
+
+def test_gate2_diffs_against_repo_baseline_when_baseline_omitted(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """When baseline is None, Gate 2 excludes pre-existing baseline CVEs and flags only new ones."""
+    repo = _make_mock_repo(tmp_path)
+
+    existing_cve = {
+        "source": "pip-audit",
+        "severity": "HIGH",
+        "target": "cryptography==42.0.0",
+        "issue_id": "PYSEC-2024-225",
+        "fix_available": "42.0.4",
+        "summary": "Pre-existing cryptography CVE",
+        "action_type": "upgrade_package",
+        "tier": "api_server",
+        "suppressed": False,
+    }
+    newly_introduced_cve = {
+        "source": "pip-audit",
+        "severity": "CRITICAL",
+        "target": "aiohttp==3.14.4",
+        "issue_id": "CVE-2026-NEW-1",
+        "fix_available": "3.14.5",
+        "summary": "New CVE introduced by target version",
+        "action_type": "upgrade_package",
+        "tier": "api_server",
+        "suppressed": False,
+    }
+
+    # Case 1: Sandbox has only the pre-existing baseline CVE -> Gate 2 passes (0 new CVEs)
+    monkeypatch.setattr(
+        upgrade_checker.security_scanner,
+        "run_security_scan",
+        lambda **kwargs: {
+            "findings": [existing_cve],
+            "summary": {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 0, "LOW": 0, "UNKNOWN": 0},
+            "has_blocking_cves": True,
+            "warnings": [],
+        },
+    )
+    res_clean = upgrade_checker.run_upgrade_sandbox(
+        target="fastapi",
+        target_version="0.135.0",
+        tier="api_server",
+        repo_root=repo,
+        baseline=None,
+        dry_run=True,
+    )
+    gate2_clean = res_clean["gates"]["gate2_security_scan"]
+    assert gate2_clean["passed"] is True
+    assert gate2_clean["details"]["baseline_cve_count"] == 1
+    assert gate2_clean["details"]["existing_cve_count"] == 1
+    assert gate2_clean["details"]["new_cve_count"] == 0
+
+    # Case 2: Sandbox introduces a genuinely new CVE not in repo baseline -> Gate 2 blocks
+    def fake_scan_with_new(**kwargs: Any) -> Dict[str, Any]:
+        scanned_root = Path(kwargs["repo_root"]).resolve()
+        findings = [existing_cve] if scanned_root == repo.resolve() else [existing_cve, newly_introduced_cve]
+        return {
+            "findings": findings,
+            "summary": {"CRITICAL": 1, "HIGH": 1, "MEDIUM": 0, "LOW": 0, "UNKNOWN": 0},
+            "has_blocking_cves": True,
+            "warnings": [],
+        }
+
+    monkeypatch.setattr(upgrade_checker.security_scanner, "run_security_scan", fake_scan_with_new)
+    res_blocked = upgrade_checker.run_upgrade_sandbox(
+        target="aiohttp",
+        target_version="3.14.4",
+        tier="api_server",
+        repo_root=repo,
+        baseline=None,
+        dry_run=True,
+    )
+    gate2_blocked = res_blocked["gates"]["gate2_security_scan"]
+    assert gate2_blocked["passed"] is False
+    assert gate2_blocked["details"]["new_cve_count"] == 1
+    assert [c["issue_id"] for c in gate2_blocked["details"]["new_cves"]] == ["CVE-2026-NEW-1"]
+
+
+def test_gate1_installs_pytest_in_sandbox_venv_and_resolves_runner(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Gate 1 installs pytest (+ httpx for api_server) into the sandbox venv after tier install."""
+    repo = _make_mock_repo(tmp_path)
+    recorded_cmds: List[List[str]] = []
+
+    def fake_run_cmd(
+        cmd: List[str], cwd: Any = None, timeout: int = 120
+    ) -> subprocess.CompletedProcess[str]:
+        recorded_cmds.append(cmd)
+        return subprocess.CompletedProcess(args=cmd, returncode=0, stdout="1 passed\n", stderr="")
+
+    monkeypatch.setattr(upgrade_checker, "_run_cmd", fake_run_cmd)
+    monkeypatch.setattr(
+        upgrade_checker.shutil,
+        "which",
+        lambda tool: f"C:/bin/{tool}.exe" if tool in {"uv", "node"} else None,
+    )
+    monkeypatch.setattr(
+        upgrade_checker.security_scanner,
+        "run_security_scan",
+        lambda **kwargs: {
+            "findings": [],
+            "summary": {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 0, "LOW": 0, "UNKNOWN": 0},
+            "has_blocking_cves": False,
+            "warnings": [],
+        },
+    )
+
+    res = upgrade_checker.run_upgrade_sandbox(
+        target="fastapi",
+        target_version="0.128.8",
+        tier="api_server",
+        repo_root=repo,
+        dry_run=False,
+    )
+    assert res["all_gates_green"] is True
+    assert any(
+        "pip" in cmd and "install" in cmd and "pytest" in cmd and "httpx" in cmd
+        for cmd in recorded_cmds
+    )
