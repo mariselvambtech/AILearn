@@ -702,11 +702,69 @@ def _venv_python_path(venv_dir: Path) -> Path:
     return win_py if sys.platform.startswith("win") else posix_py
 
 
+def _ensure_sandbox_test_runner(
+    *,
+    sandbox_root: Path,
+    sandbox_python: str,
+    tier: str,
+    uv_bin: Optional[str],
+    warnings: List[str],
+) -> Dict[str, Any]:
+    """Ensure `pytest` (and `httpx` for API tests) is available inside the sandbox venv."""
+    test_packages = ["pytest", "httpx"] if tier == "api_server" else ["pytest"]
+    if uv_bin:
+        res = _run_cmd(
+            [uv_bin, "pip", "install", "--python", sandbox_python, *test_packages],
+            cwd=sandbox_root,
+            timeout=120,
+        )
+        if res.returncode != 0:
+            msg = (res.stderr or res.stdout or "uv pip install pytest failed").strip()
+            warnings.append(f"Failed to install test runner packages in sandbox venv: {msg}")
+        return {"tool": "uv", "packages": test_packages, "returncode": res.returncode}
+
+    if sandbox_python != sys.executable:
+        res = _run_cmd(
+            [sandbox_python, "-m", "pip", "install", *test_packages],
+            cwd=sandbox_root,
+            timeout=120,
+        )
+        if res.returncode != 0:
+            msg = (res.stderr or res.stdout or "pip install pytest failed").strip()
+            warnings.append(f"Failed to install test runner packages in sandbox venv: {msg}")
+        return {"tool": "pip", "packages": test_packages, "returncode": res.returncode}
+
+    return {"skipped": True, "reason": "using current Python test runner"}
+
+
+def _resolve_pytest_python(
+    sandbox_python: str,
+    sandbox_root: Path,
+    warnings: Optional[List[str]] = None,
+) -> str:
+    """Return `sandbox_python` when `pytest` is importable, otherwise `sys.executable`."""
+    if sandbox_python == sys.executable:
+        return sandbox_python
+    probe = _run_cmd(
+        [sandbox_python, "-c", "import pytest"],
+        cwd=sandbox_root,
+        timeout=20,
+    )
+    if probe.returncode == 0:
+        return sandbox_python
+    if warnings is not None:
+        warnings.append(
+            "pytest unavailable in sandbox venv; running test gate with host test runner."
+        )
+    return sys.executable
+
+
 def _gate1_static_import(
     *,
     sandbox_root: Path,
     sandbox_python: str,
     sandbox_req_path: Optional[Path],
+    tier: str = "dashboard",
     target: str,
     target_version: str,
     module_names: Sequence[str],
@@ -715,7 +773,7 @@ def _gate1_static_import(
     dry_run: bool,
     warnings: List[str],
 ) -> Dict[str, Any]:
-    """Execute Gate 1: `uv` install, `compileall`, `node --check`, and import smoke."""
+    """Execute Gate 1: `uv` install (plus `pytest`), `compileall`, `node --check`, and import smoke."""
     if dry_run:
         return {
             "name": "gate1_static_import",
@@ -730,7 +788,7 @@ def _gate1_static_import(
     tracebacks: List[str] = []
     details: Dict[str, Any] = {}
 
-    # 1a. uv resolution / install
+    # 1a. uv resolution / install + sandbox pytest runner
     if uv_bin and sandbox_req_path and sandbox_req_path.is_file():
         res = _run_cmd(
             [uv_bin, "pip", "install", "--python", sandbox_python, "-r", str(sandbox_req_path)],
@@ -742,6 +800,14 @@ def _gate1_static_import(
             msg = (res.stderr or res.stdout or "uv pip install failed").strip()
             errors.append(f"uv pip install failed (rc={res.returncode})")
             tracebacks.append(msg)
+        else:
+            details["pytest_install"] = _ensure_sandbox_test_runner(
+                sandbox_root=sandbox_root,
+                sandbox_python=sandbox_python,
+                tier=tier,
+                uv_bin=uv_bin,
+                warnings=warnings,
+            )
     elif uv_bin:
         res = _run_cmd(
             [uv_bin, "pip", "install", "--python", sandbox_python, f"{target}=={target_version}"],
@@ -753,6 +819,14 @@ def _gate1_static_import(
             msg = (res.stderr or res.stdout or "uv pip install failed").strip()
             errors.append(f"uv pip install failed (rc={res.returncode})")
             tracebacks.append(msg)
+        else:
+            details["pytest_install"] = _ensure_sandbox_test_runner(
+                sandbox_root=sandbox_root,
+                sandbox_python=sandbox_python,
+                tier=tier,
+                uv_bin=uv_bin,
+                warnings=warnings,
+            )
     else:
         warnings.append("uv executable not found; sandbox package installation skipped.")
         details["uv_install"] = {"skipped": True}
@@ -848,14 +922,30 @@ def _baseline_cve_keys(baseline: Optional[Dict[str, Any]]) -> Tuple[Set[str], bo
     return ids, True
 
 
+def _is_cve_or_dep_finding(finding: Dict[str, Any]) -> bool:
+    """Return True when a normalized finding represents a dependency or CVE alert."""
+    issue_id = str(finding.get("issue_id") or "").strip().upper()
+    return (
+        finding.get("source") in {"pip-audit", "trivy"}
+        or finding.get("action_type") == "upgrade_package"
+        or issue_id.startswith(("CVE-", "GHSA-", "PYSEC-"))
+    )
+
+
 def _gate2_security_scan(
     *,
     sandbox_root: Path,
     tier: str,
     baseline: Optional[Dict[str, Any]],
     warnings: List[str],
+    repo_root: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Execute Gate 2: Run unified security scanner and block on new CVEs."""
+    """
+    Execute Gate 2: Diff sandbox CVEs against baseline and block only on new CVEs.
+
+    When `baseline` omits explicit security findings, runs a pre-upgrade scan on
+    `repo_root` so pre-existing tier CVEs are excluded (`sandbox_cves - baseline_cves`).
+    """
     scan_result = security_scanner.run_security_scan(
         repo_root=sandbox_root,
         tiers=[tier],
@@ -867,20 +957,37 @@ def _gate2_security_scan(
 
     findings = scan_result.get("findings", [])
     baseline_ids, has_security_baseline = _baseline_cve_keys(baseline)
+    if not has_security_baseline and repo_root is not None:
+        baseline_scan = security_scanner.run_security_scan(
+            repo_root=repo_root,
+            tiers=[tier],
+            target_dir=repo_root,
+        )
+        baseline_ids = {
+            str(item.get("issue_id") or "").strip()
+            for item in baseline_scan.get("findings", [])
+            if isinstance(item, dict)
+            and not item.get("suppressed")
+            and _is_cve_or_dep_finding(item)
+            and str(item.get("issue_id") or "").strip()
+        }
+        has_security_baseline = True
 
     new_cves: List[Dict[str, Any]] = []
+    existing_cves: List[Dict[str, Any]] = []
+    sandbox_cve_ids: Set[str] = set()
     for finding in findings:
         if not isinstance(finding, dict):
             continue
-        issue_id = str(finding.get("issue_id") or "").strip()
-        is_cve_or_dep = (
-            finding.get("source") in {"pip-audit", "trivy"}
-            or finding.get("action_type") == "upgrade_package"
-            or issue_id.upper().startswith(("CVE-", "GHSA-", "PYSEC-"))
-        )
-        if not is_cve_or_dep:
+        if finding.get("suppressed"):
             continue
+        if not _is_cve_or_dep_finding(finding):
+            continue
+        issue_id = str(finding.get("issue_id") or "").strip()
+        if issue_id:
+            sandbox_cve_ids.add(issue_id)
         if has_security_baseline and issue_id in baseline_ids:
+            existing_cves.append(finding)
             continue
         new_cves.append(finding)
 
@@ -907,6 +1014,9 @@ def _gate2_security_scan(
         "passed": passed,
         "details": {
             "total_findings": len(findings),
+            "baseline_cve_count": len(baseline_ids),
+            "sandbox_cve_count": len(sandbox_cve_ids),
+            "existing_cve_count": len(existing_cves),
             "new_cve_count": len(new_cves),
             "new_cves": new_cves,
             "fix_suggestions": fix_suggestions,
@@ -920,12 +1030,28 @@ def _gate2_security_scan(
     }
 
 
+def _resolve_gate3_test_target(sandbox_root: Path, tier: str) -> Optional[Path]:
+    """Select the tier-appropriate pytest target directory or file inside `sandbox_root`."""
+    if tier == "api_server":
+        api_test = sandbox_root / "webai_api_server" / "test_phase1_config_and_postgres.py"
+        if api_test.is_file():
+            return api_test
+    if tier == "playwright_client":
+        client_tests = sandbox_root / "webai_playwright_python" / "tests"
+        if client_tests.is_dir():
+            return client_tests
+    dashboard_tests = sandbox_root / "webai_local_server" / "tests"
+    return dashboard_tests if dashboard_tests.is_dir() else None
+
+
 def _gate3_pytest_diff(
     *,
     sandbox_root: Path,
     sandbox_python: str,
+    tier: str = "dashboard",
     baseline: Optional[Dict[str, Any]],
     dry_run: bool,
+    warnings: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     """Execute Gate 3: Compare baseline vs. upgraded pytest failure results."""
     baseline_section = (
@@ -953,10 +1079,11 @@ def _gate3_pytest_diff(
             "traceback": None,
         }
 
-    tests_dir = sandbox_root / "webai_local_server" / "tests"
-    cmd = [sandbox_python, "-m", "pytest"]
-    if tests_dir.is_dir():
-        cmd.append(str(tests_dir))
+    runner_python = _resolve_pytest_python(sandbox_python, sandbox_root, warnings=warnings)
+    test_target = _resolve_gate3_test_target(sandbox_root, tier)
+    cmd = [runner_python, "-m", "pytest"]
+    if test_target is not None:
+        cmd.append(str(test_target))
     cmd.extend(["-q", "--tb=short"])
 
     res = _run_cmd(cmd, cwd=sandbox_root, timeout=300)
@@ -998,6 +1125,7 @@ def _gate4_golden_e2e(
     sandbox_python: str,
     baseline: Optional[Dict[str, Any]],
     dry_run: bool,
+    warnings: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     """Execute Gate 4: Run golden E2E suite and verify zero ARIA snapshot hash drift."""
     baseline_hash = (
@@ -1037,8 +1165,9 @@ def _gate4_golden_e2e(
             "traceback": None,
         }
 
+    runner_python = _resolve_pytest_python(sandbox_python, sandbox_root, warnings=warnings)
     res = _run_cmd(
-        [sandbox_python, "-m", "pytest", str(golden_test), "-q", "--tb=short"],
+        [runner_python, "-m", "pytest", str(golden_test), "-q", "--tb=short"],
         cwd=sandbox_root,
         timeout=300,
     )
@@ -1317,6 +1446,7 @@ def run_upgrade_sandbox(
             sandbox_root=sandbox_root,
             sandbox_python=sandbox_python,
             sandbox_req_path=sandbox_req_path,
+            tier=tier,
             target=bare_target,
             target_version=target_version,
             module_names=impact_map["module_names"],
@@ -1330,18 +1460,22 @@ def run_upgrade_sandbox(
             tier=tier,
             baseline=baseline,
             warnings=warnings,
+            repo_root=resolved_root,
         )
         gate3 = _gate3_pytest_diff(
             sandbox_root=sandbox_root,
             sandbox_python=sandbox_python,
+            tier=tier,
             baseline=baseline,
             dry_run=dry_run,
+            warnings=warnings,
         )
         gate4 = _gate4_golden_e2e(
             sandbox_root=sandbox_root,
             sandbox_python=sandbox_python,
             baseline=baseline,
             dry_run=dry_run,
+            warnings=warnings,
         )
 
         gates_1_to_4: Dict[str, Dict[str, Any]] = {
