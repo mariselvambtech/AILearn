@@ -396,6 +396,20 @@ class TestUpgradesSecurityStaticUiAssets:
             "dismissReasonSelect",
             "dismissCommentInput",
             "confirmDismissAlertBtn",
+            "findingsPaginationBar",
+            "findingsPaginationSummary",
+            "findingsPageSizeSelect",
+            "findingsPrevBtn",
+            "findingsPageIndicator",
+            "findingsNextBtn",
+            "findingsFilterBar",
+            "findingsSearchInput",
+            "findingsSeverityFilter",
+            "findingsSourceFilter",
+            "findingsTierFilter",
+            "findingsClearFiltersBtn",
+            "<th>File to Edit</th>",
+            'colspan="10"',
         ):
             assert sup_id in index_html, f"Missing '{sup_id}' in index.html"
 
@@ -407,8 +421,21 @@ class TestUpgradesSecurityStaticUiAssets:
             "restore-suppression-btn",
             "openDismissModal",
             "restoreSuppression",
+            "findingsPage",
+            "findingsPageSize",
+            "Showing 0 of 0",
+            "findingsSearch",
+            "findingsSeverity",
+            "findingsSource",
+            "findingsTier",
+            "TIER_REQUIREMENTS_MAP",
+            "resolveFindingFile",
         ):
             assert sup_token in app_js, f"Missing '{sup_token}' in app.js"
+
+        assert ".findings-pagination" in styles_css
+        assert ".findings-filter-bar" in styles_css
+        assert ".file-to-edit-cell" in styles_css
 
 
 class TestSecuritySuppressionsApi:

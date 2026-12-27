@@ -5,7 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>WebAI Automation Dashboard</title>
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 
 <body>
@@ -178,6 +178,33 @@
                         <span class="muted" id="securityFindingsMeta" style="font-size:0.82rem;">No scan executed yet.</span>
                     </div>
                 </div>
+                <div class="findings-filter-bar" id="findingsFilterBar">
+                    <input type="search" id="findingsSearchInput" aria-label="Search findings" placeholder="Search Issue ID, target, or summary…" />
+                    <select id="findingsSeverityFilter" aria-label="Filter by severity">
+                        <option value="ALL">Severity: ALL</option>
+                        <option value="CRITICAL">CRITICAL</option>
+                        <option value="HIGH">HIGH</option>
+                        <option value="MEDIUM">MEDIUM</option>
+                        <option value="LOW">LOW</option>
+                        <option value="UNKNOWN">UNKNOWN</option>
+                    </select>
+                    <select id="findingsSourceFilter" aria-label="Filter by source">
+                        <option value="ALL">Source: ALL</option>
+                        <option value="bandit">bandit</option>
+                        <option value="pip-audit">pip-audit</option>
+                        <option value="trivy">trivy</option>
+                        <option value="gitleaks">gitleaks</option>
+                    </select>
+                    <select id="findingsTierFilter" aria-label="Filter by tier">
+                        <option value="ALL">Tier: ALL</option>
+                        <option value="api_server">api_server</option>
+                        <option value="dashboard">dashboard</option>
+                        <option value="playwright_client">playwright_client</option>
+                        <option value="worker">worker</option>
+                        <option value="codebase">codebase</option>
+                    </select>
+                    <button type="button" class="btn btn-ghost btn-sm" id="findingsClearFiltersBtn">Clear Filters</button>
+                </div>
                 <div class="table-wrap">
                     <table class="table" id="securityFindingsTable">
                         <thead>
@@ -186,6 +213,7 @@
                                 <th>Source</th>
                                 <th>Tier</th>
                                 <th>Target</th>
+                                <th>File to Edit</th>
                                 <th>Issue ID</th>
                                 <th>Fix Available</th>
                                 <th>Action Type</th>
@@ -195,10 +223,26 @@
                         </thead>
                         <tbody id="securityFindingsBody">
                             <tr>
-                                <td colspan="9" class="empty-state">Click “Scan Vulnerabilities” to audit dependencies, Python SAST, and filesystem CVEs.</td>
+                                <td colspan="10" class="empty-state">Click “Scan Vulnerabilities” to audit dependencies, Python SAST, and filesystem CVEs.</td>
                             </tr>
                         </tbody>
                     </table>
+                </div>
+                <div class="findings-pagination" id="findingsPaginationBar">
+                    <span class="muted" id="findingsPaginationSummary">Showing 0 of 0</span>
+                    <div class="findings-pagination-controls">
+                        <label class="findings-page-size-label">Per page
+                            <select id="findingsPageSizeSelect" aria-label="Findings per page">
+                                <option value="10" selected>10</option>
+                                <option value="20">20</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                            </select>
+                        </label>
+                        <button type="button" class="btn btn-ghost btn-sm" id="findingsPrevBtn" disabled>← Prev</button>
+                        <span class="findings-page-indicator" id="findingsPageIndicator">Page 1 of 1</span>
+                        <button type="button" class="btn btn-ghost btn-sm" id="findingsNextBtn" disabled>Next →</button>
+                    </div>
                 </div>
             </section>
 
