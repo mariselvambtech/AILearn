@@ -430,12 +430,17 @@ class TestUpgradesSecurityStaticUiAssets:
             "findingsTier",
             "TIER_REQUIREMENTS_MAP",
             "resolveFindingFile",
+            "isSecurityScanning",
+            "setSecurityScanUiBusy",
+            "isUpgradeRunning",
+            "setUpgradeButtonsDisabled",
         ):
             assert sup_token in app_js, f"Missing '{sup_token}' in app.js"
 
         assert ".findings-pagination" in styles_css
         assert ".findings-filter-bar" in styles_css
         assert ".file-to-edit-cell" in styles_css
+        assert ".is-readonly" in styles_css
 
 
 class TestSecuritySuppressionsApi:
