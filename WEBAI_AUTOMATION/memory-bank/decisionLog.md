@@ -1100,6 +1100,24 @@ Dependency upgrades and security auditing across WebAI's multiple runtime tiers 
 
 ---
 
+## Decision 44: 5-Track Harness Engineering Upgrade (Default ARIA Snapshot + Search, Batch Form/Validation, Experience Store & SessionVars, Guardrails/Tracing, Offline Evaluator)
+
+**Date:** 2026-12-28
+**Status:** Implemented ✅
+
+### Context
+Freeform execution needed higher accuracy on long accessibility trees, fewer round trips on multi-field forms, persistent cross-domain lessons and session variables, defense-in-depth against untrusted web content and destructive actions, failure-only Playwright trace bundles, and an offline benchmark evaluator against `golden_site/` — all while keeping Guided Mode (`recorded_steps` LLM bypass), 13-tier `LOCATOR_PRIORITY`, and `fallback_helpers.py`/`recorder.py`/`playwright_actions.py`/`ai.py` untouched.
+
+### Decision
+1. **Isolated Helper Modules (Rule 9):** Implemented all five capabilities in standalone modules (`snapshot_search.py`, `form_batch_helper.py`, `experience_store.py`, `prompt_guardrails.py`, `harness_optimizer.py`) with dedicated TDVC `pytest` suites before wiring into the server loop.
+2. **Default-ON `aria_snapshot` + `findInSnapshot` (`snapshot_search.py`, `local_webai_server_guided.py`):** Flipped `is_aria_snapshot_mode()` default to `True` with explicit opt-out (`WEBAI_ARIA_SNAPSHOT_MODE=false` or `options={"aria_snapshot_mode": False}`), retained the untruncated `[ref=eN]` tree per round in `current_full_aria_snapshot`, and exposed `findInSnapshot` returning matching context excerpts as observations.
+3. **Batch `fill_form` & Post-Navigate `validatePage` (`form_batch_helper.py`, `local_webai_server_guided.py`):** Added `fill_form` short-circuiting on the first failed field so the server triggers `force_fresh_snapshot`, and wired best-effort `validate_page_post_navigate` after `goto` commands using existing `ai.py` `validatePage`.
+4. **Domain Lessons & `SessionVars` (`experience_store.py`, `local_webai_server_guided.py`):** Added `skills/experience_lessons.json` + `skills/EXPERIENCE.md` deduplicated lesson storage, `SessionVars` (`set_var` + `{{var}}` substitution + `task-complete` persistence), domain lesson injection into Freeform prompts, and post-HITL `record_domain_lesson` hooks.
+5. **Security Delimiters, Destructive Gate & Failure `trace.zip` (`prompt_guardrails.py`, `job_recorder.py`):** Wrapped page context in escaped `<untrusted_page_data source="...">` delimiters, gated mutating destructive actions (`delete`, `remove`, `pay`, `purchase`, `transfer`, `confirm order`, `deactivate`, `drop`) with `request_help` confirmation when unauthorized or `allow_destructive=False` (excluding non-mutating `hover`/read actions), and added Playwright `context.tracing` saving `recordings/run_{run_id}_trace.zip` only on failure or `recording_mode == "all_jobs"`.
+6. **Offline Candidate Evaluator (`harness_optimizer.py`):** Added offline `git worktree` candidate evaluation on `golden_site/` with `finally:` cleanup and regression rejection in `compare_with_baseline()`.
+
+---
+
 ## Future Decisions Pending
 
 ### Decision 25: Jira Integration Approach (Pending)

@@ -124,6 +124,29 @@ if _pw_root not in sys.path:
 import websockets
 
 try:
+    from .snapshot_search import find_in_snapshot, resolve_aria_snapshot_mode
+    from .form_batch_helper import execute_fill_form_batch, validate_page_post_navigate
+    from .experience_store import (
+        SessionVars,
+        extract_lesson_from_rescue,
+        load_domain_lessons,
+        normalize_domain,
+        record_domain_lesson,
+    )
+    from .prompt_guardrails import is_destructive_action, wrap_untrusted_page_data
+except ImportError:  # pragma: no cover - direct script execution fallback
+    from snapshot_search import find_in_snapshot, resolve_aria_snapshot_mode  # type: ignore[no-redef]
+    from form_batch_helper import execute_fill_form_batch, validate_page_post_navigate  # type: ignore[no-redef]
+    from experience_store import (  # type: ignore[no-redef]
+        SessionVars,
+        extract_lesson_from_rescue,
+        load_domain_lessons,
+        normalize_domain,
+        record_domain_lesson,
+    )
+    from prompt_guardrails import is_destructive_action, wrap_untrusted_page_data  # type: ignore[no-redef]
+
+try:
     from dotenv import load_dotenv
     # Load .env from local directory or root workspace
     local_env = Path(__file__).resolve().parent.parent / ".env"
@@ -793,6 +816,9 @@ Allowed actions (use targets; do NOT use CSS selectors):
 17) {"action":"request_help","message":"Conversational question asking the human for assistance"}
 18) {"action":"extract_text","target":{"by":"text","text":"..."},"format":"txt","filepath":"D:\\path\\file.txt"}   // format: "txt" | "word" (filepath is optional)
 19) {"action":"extract_table","target":{"by":"text","text":"..."},"format":"excel","filepath":"D:\\path\\file.xlsx"} // format: "excel" | "csv" (filepath is optional)
+20) {"action":"findInSnapshot","query":"keyword or regex","context_lines":2}
+21) {"action":"fill_form","fields":[{"ref":"e1","value":"..."},{"target":{"by":"label","label":"Email"},"value":"..."}]}
+22) {"action":"set_var","key":"order_id","value":"12345"}
 
 """.strip()
 
@@ -1112,39 +1138,22 @@ def is_aria_snapshot_mode(
     env_val: Optional[str] = None,
 ) -> bool:
     """
-    Determine whether optional ``aria_snapshot`` freeform planning mode is enabled.
+    Determine whether ``aria_snapshot`` freeform planning mode is enabled.
 
-    Default is ``False`` (OFF) so existing freeform and guided runs stay unchanged.
-    Request ``options`` take precedence over ``WEBAI_ARIA_SNAPSHOT_MODE``.
+    Default is ``True`` (ON) so freeform planning receives ref-annotated ARIA
+    snapshots with automatic fallback to DOM/Vision when empty. Request
+    ``options`` (``{"aria_snapshot_mode": False}``) or
+    ``WEBAI_ARIA_SNAPSHOT_MODE=false`` opt out to legacy mode.
 
     Args:
         options: Optional task-start ``options`` dictionary.
         env_val: Optional override string for testing env behavior directly.
 
     Returns:
-        ``True`` only when explicitly opted in, else ``False``.
+        ``True`` unless explicitly opted out via ``options`` or environment.
     """
-    if isinstance(options, dict):
-        if "aria_snapshot_mode" in options and options["aria_snapshot_mode"] is not None:
-            raw_opt = options["aria_snapshot_mode"]
-            if isinstance(raw_opt, bool):
-                return raw_opt
-            if isinstance(raw_opt, (int, float)):
-                return bool(raw_opt)
-            if isinstance(raw_opt, str):
-                cleaned = raw_opt.strip().lower()
-                if cleaned in _TRUTHY_FLAGS:
-                    return True
-                if cleaned in _FALSY_FLAGS:
-                    return False
-
-        for key in ("planning_mode", "mode"):
-            mode_val = options.get(key)
-            if isinstance(mode_val, str) and mode_val.strip().lower() == "aria_snapshot":
-                return True
-
-    raw_env = env_val if env_val is not None else _env("WEBAI_ARIA_SNAPSHOT_MODE", "0")
-    return str(raw_env).strip().lower() in _TRUTHY_FLAGS
+    effective_env = env_val if env_val is not None else os.getenv("WEBAI_ARIA_SNAPSHOT_MODE")
+    return resolve_aria_snapshot_mode(options=options, env_val=effective_env, default=True)
 
 
 def _resolve_aria_snapshot_max_chars(options: Optional[Dict[str, Any]] = None) -> int:
@@ -1907,6 +1916,12 @@ async def handle_client(ws: Any):
     session_extracted_files: List[str] = []
     session_extracted_data: Dict[str, Any] = {}
     current_aria_ref_map: Dict[str, Dict[str, Any]] = {}
+    current_full_aria_snapshot: str = ""
+    try:
+        session_vars = SessionVars.load()
+    except Exception as var_err:
+        print(f"⚠️ [SessionVars] Failed to load persistent vars cleanly: {var_err}")
+        session_vars = SessionVars()
 
     path = get_request_path(ws)
     client_key = get_query_param(path, "key")
@@ -2072,6 +2087,10 @@ async def handle_client(ws: Any):
                 raise RuntimeError(f"goto missing url: {act}")
             print(f"{log_prefix} 🌐 Navigating to: {url}")
             await send_command("navigate", {"url": url})
+            try:
+                await validate_page_post_navigate(send_command, url, retry_delay_s=0.05)
+            except Exception as val_err:
+                print(f"{log_prefix} ⚠️ Post-navigate validatePage warning: {val_err}")
             print(f"{log_prefix} ✅ Navigation complete")
             did_any_action = True
             session_action_history.append(_normalize_history_step(act, url=url))
@@ -2686,6 +2705,67 @@ async def handle_client(ws: Any):
                 print(f"{log_prefix} ⚠️ Invalid wait value: {seconds}")
                 return
 
+        if kind in ("findinsnapshot", "find_in_snapshot"):
+            query = str(act.get("query") or "")
+            ctx_lines = int(act.get("context_lines", 2))
+            max_matches = int(act.get("max_matches", 20))
+            matches = find_in_snapshot(
+                current_full_aria_snapshot,
+                query,
+                context_lines=ctx_lines,
+                max_matches=max_matches,
+            )
+            print(f"{log_prefix} 🔎 findInSnapshot('{query}') -> {len(matches)} chars")
+            did_any_action = True
+            return {"observation": f"findInSnapshot('{query}'):\n{matches}"}
+
+        if kind in ("fill_form", "fillform"):
+            raw_fields = act.get("fields") or []
+            sub_fields: List[Dict[str, Any]] = []
+            for f_item in raw_fields if isinstance(raw_fields, list) else []:
+                if isinstance(f_item, dict):
+                    copied = dict(f_item)
+                    if isinstance(copied.get("value"), str):
+                        copied["value"] = session_vars.substitute_template(copied["value"])
+                    sub_fields.append(copied)
+                else:
+                    sub_fields.append(f_item)
+
+            async def _exec_single_fill(field_item: Dict[str, Any]) -> Dict[str, Any]:
+                single_act: Dict[str, Any] = {
+                    "action": "type",
+                    "text": str(field_item.get("value", "")),
+                }
+                if field_item.get("ref"):
+                    single_act["ref"] = field_item["ref"]
+                if field_item.get("target") is not None:
+                    single_act["target"] = field_item["target"]
+                resolved_single = normalize_action(single_act)
+                await exec_action(resolved_single)
+                return {"ok": True}
+
+            batch_res = await execute_fill_form_batch(sub_fields, _exec_single_fill)
+            if not batch_res.get("ok"):
+                raise RuntimeError(
+                    f"fill_form failed at field {batch_res.get('failed_index')}: "
+                    f"{batch_res.get('error')}"
+                )
+            did_any_action = True
+            return batch_res
+
+        if kind in ("set_var", "setvar"):
+            var_key = str(act.get("key") or act.get("name") or "").strip()
+            var_val = act.get("value", "")
+            if var_key:
+                session_vars.set(var_key, var_val)
+                try:
+                    session_vars.save()
+                except Exception as var_save_err:
+                    print(f"{log_prefix} ⚠️ SessionVars save warning: {var_save_err}")
+                did_any_action = True
+                return {"observation": f"Stored session variable '{var_key}'."}
+            raise RuntimeError(f"set_var missing key: {act}")
+
         if kind == "request_help":
             msg = act.get("message") or act.get("reason") or "Human assistance requested"
             print(f"\n{log_prefix} 🆘 [request_help] Requesting human assistance: '{msg}'")
@@ -2742,6 +2822,13 @@ async def handle_client(ws: Any):
                     except Exception as e_doc:
                         print(f"{log_prefix} ⚠️ Word save warning: {e_doc}")
             _attach_extracted_artifacts(result_payload, session_extracted_files, session_extracted_data)
+            try:
+                vars_dict = session_vars.to_dict()
+                if vars_dict:
+                    session_vars.save()
+                    result_payload["session_vars"] = vars_dict
+            except Exception as var_done_err:
+                print(f"{log_prefix} ⚠️ SessionVars done save warning: {var_done_err}")
             await send_json(result_payload)
             raise TaskDone()
 
@@ -2798,6 +2885,10 @@ async def handle_client(ws: Any):
         else:
             task_text = raw_task_text
         options = start_msg.get("options") or {}
+        if isinstance(options, dict) and isinstance(options.get("session_vars"), dict):
+            for sv_k, sv_v in options["session_vars"].items():
+                if isinstance(sv_k, str) and sv_k.strip():
+                    session_vars.set(sv_k.strip(), sv_v)
         task_hash = _task_hash(task_text)
         log_prefix = f"[task={_tid(task_id)} hash={task_hash}]"
         print(f"{log_prefix} ✅ task-start received")
@@ -3066,6 +3157,20 @@ async def handle_client(ws: Any):
                                             )
                                         except Exception as mem_err:
                                             print(f"{log_prefix} [HITL Memory Save Warning]: {mem_err}")
+                                        try:
+                                            lesson_summary = extract_lesson_from_rescue(
+                                                blocker_context=str(last_errors[-1:]) if last_errors else "",
+                                                voice_context=voice_info,
+                                                learned_steps=telemetry_steps,
+                                            )
+                                            record_domain_lesson(
+                                                domain=normalize_domain(url),
+                                                lesson=lesson_summary,
+                                                evidence=str(click_info.get("targetTag") or url),
+                                                source="hitl",
+                                            )
+                                        except Exception as exp_err:
+                                            print(f"{log_prefix} [Experience Store Warning]: {exp_err}")
                                         
                                         # --- START HITL STATE & PROMPT RESET FIX ---
                                         task_text += (
@@ -3195,6 +3300,19 @@ async def handle_client(ws: Any):
                         print(f"{log_prefix} ⚠️ [aria_snapshot] Live capture warning, falling back to interactive elements: {aria_err}")
                         raw_aria_snapshot = None
 
+                if raw_aria_snapshot is not None:
+                    try:
+                        annotated_full, _ = annotate_aria_snapshot_refs(raw_aria_snapshot)
+                        current_full_aria_snapshot = (
+                            annotated_full
+                            if isinstance(annotated_full, str)
+                            else json.dumps(annotated_full, ensure_ascii=False, indent=2)
+                        )
+                    except Exception:
+                        current_full_aria_snapshot = str(raw_aria_snapshot)
+                else:
+                    current_full_aria_snapshot = ""
+
                 context = build_aria_freeform_context(
                     url,
                     title,
@@ -3204,6 +3322,7 @@ async def handle_client(ws: Any):
                     ref_map_out=current_aria_ref_map,
                 )
             else:
+                current_full_aria_snapshot = ""
                 context = _compact_context(url, title, elements)
 
             strict = plan_requires_strict_success(task_text)
@@ -3271,14 +3390,47 @@ async def handle_client(ws: Any):
                     except Exception as snap_text_err:
                         print(f"{log_prefix} ⚠️ getDOMSnapshot text extraction warning: {snap_text_err}")
 
+            domain_lessons_block = ""
+            try:
+                domain_lessons = load_domain_lessons(url, max_lessons=5)
+                if domain_lessons:
+                    formatted_lessons = []
+                    for dl in domain_lessons:
+                        if isinstance(dl, dict):
+                            l_txt = str(dl.get("lesson") or "").strip()
+                        else:
+                            l_txt = str(dl).strip()
+                        if l_txt:
+                            formatted_lessons.append(f"- {l_txt}")
+                    if formatted_lessons:
+                        domain_lessons_block = (
+                            f"\n\nDOMAIN LESSONS ({normalize_domain(url)}):\n"
+                            + "\n".join(formatted_lessons)
+                        )
+            except Exception as dl_err:
+                print(f"{log_prefix} ⚠️ [Experience Store] Lesson lookup warning: {dl_err}")
+
+            wrapped_context = wrap_untrusted_page_data(
+                context,
+                label="aria_snapshot" if aria_mode else "dom_context",
+            )
+            wrapped_pruned_dom = (
+                wrap_untrusted_page_data(pruned_dom, label="visible_page_text")
+                if pruned_dom
+                else ""
+            )
+
             if options.get("keep_alive") or options.get("from_skill"):
                 user_prompt = _build_spatial_prompt(task_text, url, title, elements)
-                if pruned_dom:
+                user_prompt += f"\n\n{wrapped_context}"
+                if domain_lessons_block:
+                    user_prompt += domain_lessons_block
+                if wrapped_pruned_dom:
                     user_prompt += (
                         f"\n\nCRITICAL: The readable body text of the page is provided below in VISIBLE PAGE TEXT / CONTENT. "
                         f"If the requested information (e.g. course list, schedule, details) is visible in the page text, "
                         f"do NOT output scroll_page! Immediately return [\"action\": \"done\", \"summary\": \"<extracted information or answer>\"].\n\n"
-                        f"VISIBLE PAGE TEXT / CONTENT:\n{pruned_dom}"
+                        f"VISIBLE PAGE TEXT / CONTENT:\n{wrapped_pruned_dom}"
                     )
             else:
                 if is_informational or post_hitl_active:
@@ -3295,9 +3447,11 @@ async def handle_client(ws: Any):
                 else:
                     prompt_header = build_subgoal_prompt("act", system)
 
-                user_prompt = prompt_header + "\n\n" + context
-                if pruned_dom:
-                    user_prompt += f"\n\nVISIBLE PAGE TEXT / CONTENT:\n{pruned_dom}"
+                user_prompt = prompt_header + "\n\n" + wrapped_context
+                if domain_lessons_block:
+                    user_prompt += domain_lessons_block
+                if wrapped_pruned_dom:
+                    user_prompt += f"\n\nVISIBLE PAGE TEXT / CONTENT:\n{wrapped_pruned_dom}"
                 user_prompt += "\n\nTASK:\n" + task_text
 
             snap_b64 = None
@@ -3387,6 +3541,29 @@ async def handle_client(ws: Any):
 
             for a in plan[:max_actions_per_round]:
                 a = normalize_action(a)
+                if isinstance(a, dict) and session_vars.to_dict():
+                    for sv_field in ("text", "value", "url"):
+                        if isinstance(a.get(sv_field), str) and "{{" in a[sv_field]:
+                            a[sv_field] = session_vars.substitute_template(a[sv_field])
+                if not (isinstance(options, dict) and options.get("allow_destructive") is True):
+                    destructive, d_reason = is_destructive_action(a)
+                    explicit_block = isinstance(options, dict) and options.get("allow_destructive") is False
+                    kw_match = re.search(r"'([^']+)'", d_reason or "")
+                    kw_authorized = bool(
+                        kw_match
+                        and re.search(
+                            rf"(?<![a-z0-9]){re.escape(kw_match.group(1))}(?![a-z0-9])",
+                            raw_task_text or "",
+                            re.IGNORECASE,
+                        )
+                    )
+                    if destructive and (explicit_block or not kw_authorized):
+                        confirm_msg = (
+                            f"Destructive action detected ({d_reason}). "
+                            f"Confirm executing {a.get('action', 'action')} or take over manually."
+                        )
+                        print(f"{log_prefix} 🛡️ [Guardrail] {confirm_msg}")
+                        a = {"action": "request_help", "message": confirm_msg, "reason": d_reason}
                 try:
                     res = await exec_action(a)
                     consecutive_action_failures = 0
@@ -3418,6 +3595,20 @@ async def handle_client(ws: Any):
                             )
                         except Exception as mem_err:
                             print(f"{log_prefix} [HITL Memory Save Warning]: {mem_err}")
+                        try:
+                            lesson_summary = extract_lesson_from_rescue(
+                                blocker_context=str(last_errors[-1:]) if last_errors else "",
+                                voice_context=transcription,
+                                learned_steps=telemetry_steps,
+                            )
+                            record_domain_lesson(
+                                domain=normalize_domain(url),
+                                lesson=lesson_summary,
+                                evidence=str(url),
+                                source="hitl",
+                            )
+                        except Exception as exp_err:
+                            print(f"{log_prefix} [Experience Store Warning]: {exp_err}")
 
                         print(f"\n{log_prefix} 🧹 [Post-HITL Memory Wipe] Resetting LLM context and wiping action history.")
                         override_prompt = (

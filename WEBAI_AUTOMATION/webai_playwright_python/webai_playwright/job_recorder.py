@@ -221,7 +221,15 @@ async def create_recorded_context(
         if valid_state is not None:
             context_kwargs["storage_state"] = str(valid_state)
 
-    return await browser.new_context(**context_kwargs)
+    ctx = await browser.new_context(**context_kwargs)
+    if mode in {"failed_only", "all_jobs"}:
+        tracing_obj = getattr(ctx, "tracing", None)
+        if tracing_obj is not None:
+            try:
+                await tracing_obj.start(screenshots=True, snapshots=True, sources=False)
+            except Exception as exc:
+                print(f"[job_recorder] WARN: failed to start tracing: {exc}")
+    return ctx
 
 
 def collect_and_persist_exports(
@@ -511,6 +519,33 @@ async def finalize_job_recording(
             )
             if ss_cfg["save_enabled"] and ss_cfg["path"] is not None:
                 await save_context_storage_state(context, ss_cfg["path"])
+
+        if context is not None:
+            tracing_obj = getattr(context, "tracing", None)
+            if tracing_obj is not None and getattr(tracing_obj, "started", True) is not False:
+                should_save_trace = mode == "all_jobs" or (not success and mode != "off")
+                try:
+                    if should_save_trace:
+                        trace_rel = f"recordings/run_{run_id}_trace.zip"
+                        trace_path = base_dir / trace_rel
+                        trace_path.parent.mkdir(parents=True, exist_ok=True)
+                        await tracing_obj.stop(path=str(trace_path))
+                        if saved_artifact is None and trace_path.exists():
+                            saved_artifact = trace_path
+                        if (
+                            storage_adapter is not None
+                            and getattr(storage_adapter, "backend", "local") == "gcs"
+                            and trace_path.exists()
+                        ):
+                            storage_adapter.save_bytes(
+                                trace_rel,
+                                trace_path.read_bytes(),
+                                content_type="application/zip",
+                            )
+                    else:
+                        await tracing_obj.stop()
+                except Exception as exc:
+                    print(f"[job_recorder] WARN: trace stop failed: {exc}")
 
         if context is not None:
             await context.close()
