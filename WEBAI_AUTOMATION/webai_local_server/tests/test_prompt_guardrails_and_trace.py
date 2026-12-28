@@ -485,3 +485,52 @@ def test_handle_client_phase2_guardrails_find_fill_form_and_session_vars(
     assert len(complete_msgs) == 1
     assert complete_msgs[0]["success"] is True
     assert complete_msgs[0]["session_vars"]["user_email"] == "alice@example.com"
+
+
+def test_job_recorder_skips_tracing_stop_for_screenshot_only_or_unstarted(tmp_path: Path) -> None:
+    """finalize_job_recording never calls tracing.stop() on screenshot_only or unstarted contexts."""
+    from webai_playwright import job_recorder
+
+    # 1) screenshot_only never starts tracing and never calls tracing.stop() on finalize
+    ctx_ss = FakeContext()
+    browser_ss = FakeBrowser(ctx_ss)
+
+    async def _run_screenshot_only() -> None:
+        await job_recorder.create_recorded_context(
+            browser=browser_ss,
+            recording_mode="screenshot_only",
+            client_dir=tmp_path,
+        )
+        assert ctx_ss.tracing.started is False
+        assert getattr(ctx_ss, "_webai_tracing_started", False) is False
+        page = FakePage(context=ctx_ss, video=None)
+        await job_recorder.finalize_job_recording(
+            context=ctx_ss,
+            page=page,
+            recording_mode="screenshot_only",
+            run_id="ss_only",
+            execution_id=201,
+            success=False,
+            client_dir=tmp_path,
+        )
+
+    asyncio.run(_run_screenshot_only())
+    assert len(ctx_ss.tracing.stop_calls) == 0
+
+    # 2) failed_only context created externally without tracing started skips tracing.stop()
+    ctx_unstarted = FakeContext()
+    page_unstarted = FakePage(context=ctx_unstarted, video=None)
+
+    async def _run_unstarted() -> None:
+        await job_recorder.finalize_job_recording(
+            context=ctx_unstarted,
+            page=page_unstarted,
+            recording_mode="failed_only",
+            run_id="unstarted",
+            execution_id=202,
+            success=False,
+            client_dir=tmp_path,
+        )
+
+    asyncio.run(_run_unstarted())
+    assert len(ctx_unstarted.tracing.stop_calls) == 0

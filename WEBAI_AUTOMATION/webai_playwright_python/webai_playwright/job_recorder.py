@@ -227,6 +227,7 @@ async def create_recorded_context(
         if tracing_obj is not None:
             try:
                 await tracing_obj.start(screenshots=True, snapshots=True, sources=False)
+                setattr(ctx, "_webai_tracing_started", True)
             except Exception as exc:
                 print(f"[job_recorder] WARN: failed to start tracing: {exc}")
     return ctx
@@ -522,8 +523,12 @@ async def finalize_job_recording(
 
         if context is not None:
             tracing_obj = getattr(context, "tracing", None)
-            if tracing_obj is not None and getattr(tracing_obj, "started", True) is not False:
-                should_save_trace = mode == "all_jobs" or (not success and mode != "off")
+            if (
+                mode in {"failed_only", "all_jobs"}
+                and tracing_obj is not None
+                and getattr(context, "_webai_tracing_started", False) is True
+            ):
+                should_save_trace = mode == "all_jobs" or not success
                 try:
                     if should_save_trace:
                         trace_rel = f"recordings/run_{run_id}_trace.zip"

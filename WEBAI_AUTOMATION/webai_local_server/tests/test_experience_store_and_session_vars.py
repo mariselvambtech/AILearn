@@ -294,3 +294,113 @@ def test_session_vars_handles_missing_and_corrupt_file_gracefully(tmp_path: Path
     corrupt.write_text("{bad json", encoding="utf-8")
     sv_corrupt = SessionVars.load(corrupt)
     assert sv_corrupt.to_dict() == {}
+
+
+def test_freeform_consecutive_failures_hitl_records_domain_lesson(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Freeform consecutive_action_failures HITL rescue extracts and records a domain lesson."""
+    import asyncio
+    import json
+    from unittest.mock import patch
+    from webai_local_server import local_webai_server_guided as srv
+
+    store_file = tmp_path / "experience_lessons.json"
+    md_file = tmp_path / "EXPERIENCE.md"
+    monkeypatch.setenv("WEBAI_EXPERIENCE_STORE_PATH", str(store_file))
+    monkeypatch.setenv("WEBAI_EXPERIENCE_MD_PATH", str(md_file))
+    monkeypatch.setenv("WEBAI_SESSION_VARS_PATH", str(tmp_path / "session_vars.json"))
+    monkeypatch.delenv("WEBAI_ARIA_SNAPSHOT_MODE", raising=False)
+
+    class _WS:
+        def __init__(self, start_msg: Dict[str, Any]) -> None:
+            self.path = "/?key=test"
+            self._incoming = [json.dumps(start_msg)]
+            self.sent: List[Dict[str, Any]] = []
+            self._hitl_triggered = False
+
+        async def recv(self) -> str:
+            if not self._incoming:
+                raise RuntimeError("No more messages")
+            return self._incoming.pop(0)
+
+        async def send(self, payload: str) -> None:
+            msg = json.loads(payload)
+            self.sent.append(msg)
+            if msg.get("type") == "command-request":
+                name = msg.get("name", "")
+                res: Any = None
+                if name == "getCurrentUrl":
+                    res = "https://portal.example.com/forms"
+                elif name == "getTitle":
+                    res = "Portal Forms"
+                elif name == "getInteractiveElements":
+                    res = []
+                elif name == "getAriaSnapshot":
+                    res = '- main:\n  - button "Submit"'
+                elif name == "clickByRole":
+                    res = {"error": "Element detached"}
+                elif name == "request_human_intervention":
+                    self._hitl_triggered = True
+                    res = {
+                        "audio_transcription": "Click the secondary submit button",
+                        "telemetry": [
+                            {
+                                "action": "click",
+                                "name": "Submit",
+                                "locators": [{"type": "role", "value": "button", "name": "Submit"}],
+                            }
+                        ],
+                    }
+                self._incoming.append(
+                    json.dumps(
+                        {
+                            "type": "command-response",
+                            "taskId": msg.get("taskId"),
+                            "index": msg.get("index", 0),
+                            "result": json.dumps(res) if res is not None else "null",
+                        }
+                    )
+                )
+
+    round_state = {"idx": 0}
+
+    async def _mock_llm(
+        system: str,
+        user: str,
+        screenshot_base64: Any = None,
+        settings: Any = None,
+    ) -> str:
+        idx = round_state["idx"]
+        round_state["idx"] += 1
+        if idx == 0:
+            return json.dumps([{"action": "click", "ref": "e1"}])
+        return json.dumps([{"action": "done", "summary": "Completed after HITL"}])
+
+    ws = _WS(
+        {
+            "type": "task-start",
+            "taskId": "t-hitl-lesson",
+            "task": "Submit form on https://portal.example.com/forms",
+            "snapshot": {"screenshot": None},
+            "options": {},
+        }
+    )
+
+    with patch.object(
+        srv,
+        "fetch_runtime_settings",
+        return_value={"max_llm_rounds": "3", "max_actions_per_round": "3", "hitl_threshold": "1"},
+    ), patch.object(srv, "llm_plan_chat", side_effect=_mock_llm), patch(
+        "webai_playwright.hitl_memory_store.lookup_hitl_memory", return_value=[]
+    ), patch(
+        "webai_playwright.hitl_memory_store.save_hitl_memory", return_value=True
+    ):
+        asyncio.run(srv.handle_client(ws))
+
+    assert ws._hitl_triggered is True
+    lessons = load_domain_lessons("https://portal.example.com/forms", store_path=store_file)
+    assert len(lessons) == 1
+    assert "Click the secondary submit button" in lessons[0]["lesson"]
+    assert md_file.exists()

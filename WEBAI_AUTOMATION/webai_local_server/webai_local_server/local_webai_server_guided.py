@@ -3675,6 +3675,20 @@ async def handle_client(ws: Any):
                                     )
                                 except Exception as mem_err:
                                     print(f"{log_prefix} [HITL Memory Save Warning]: {mem_err}")
+                                try:
+                                    lesson_summary = extract_lesson_from_rescue(
+                                        blocker_context=str(last_errors[-1:]) if last_errors else "",
+                                        voice_context=transcription,
+                                        learned_steps=telemetry_steps,
+                                    )
+                                    record_domain_lesson(
+                                        domain=normalize_domain(url),
+                                        lesson=lesson_summary,
+                                        evidence=str(url),
+                                        source="hitl",
+                                    )
+                                except Exception as exp_err:
+                                    print(f"{log_prefix} [Experience Store Warning]: {exp_err}")
 
                                 print(f"\n{log_prefix} 🧹 [Post-HITL Memory Wipe] Resetting LLM context and wiping action history.")
                                 override_prompt = (
