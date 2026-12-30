@@ -479,6 +479,7 @@ async def finalize_job_recording(
     retention_days: int = 7,
     storage_state_path: Optional[Union[str, Path]] = None,
     save_storage_state: Optional[bool] = None,
+    attached_browser: bool = False,
 ) -> Optional[Path]:
     """
     Finalize Playwright video, failure screenshot, and optional session ``storage_state``.
@@ -489,6 +490,9 @@ async def finalize_job_recording(
     - In ``screenshot_only``: captures ``recordings/run_{run_id}.png`` when ``success`` is False.
     - When ``success`` is True and storage-state saving is opted in, persists ``storage_state.json``
       before closing ``context``.
+    - When ``attached_browser`` is True (live CDP attach), the context is never closed,
+      failure screenshots and storage-state capture are skipped, and the attached
+      browser is left running (see ``browser_attach``).
     - Prunes recordings older than ``retention_days``.
     """
     mode = normalize_recording_mode(recording_mode)
@@ -498,8 +502,9 @@ async def finalize_job_recording(
     saved_artifact: Optional[Path] = None
 
     try:
-        # Capture failure diagnostic screenshot before closing the context
-        if not success and mode != "off" and page is not None:
+        # Capture failure diagnostic screenshot before closing the context.
+        # Attached (live CDP) browsers are never screenshotted for privacy.
+        if not success and mode != "off" and page is not None and not attached_browser:
             png_rel = f"recordings/run_{run_id}.png"
             png_path = base_dir / png_rel
             try:
@@ -512,7 +517,7 @@ async def finalize_job_recording(
 
         video_obj = getattr(page, "video", None) if page is not None else None
 
-        if success and context is not None:
+        if success and context is not None and not attached_browser:
             ss_cfg = resolve_storage_state_config(
                 client_dir=base_dir,
                 storage_state_path=storage_state_path,
@@ -552,7 +557,8 @@ async def finalize_job_recording(
                 except Exception as exc:
                     print(f"[job_recorder] WARN: trace stop failed: {exc}")
 
-        if context is not None:
+        # Never close a live, user-owned attached browser context (see browser_attach).
+        if context is not None and not attached_browser:
             await context.close()
         detach_page_telemetry(page)
 
@@ -650,6 +656,52 @@ def _sanitize_telemetry_message(raw_text: Any, max_len: int = MAX_TELEMETRY_MSG_
     return _truncate_text(text, max_len)
 
 
+MAX_DETAIL_BODY_CHARS: int = 64 * 1024
+
+_SENSITIVE_HEADER_NAMES: "frozenset[str]" = frozenset(
+    {
+        "authorization",
+        "proxy-authorization",
+        "cookie",
+        "set-cookie",
+        "x-api-key",
+        "api-key",
+        "apikey",
+        "x-auth-token",
+        "authentication",
+    }
+)
+
+_JSON_SECRET_STRING_RE: "re.Pattern[str]" = re.compile(
+    r'(?i)(")(token|password|passwd|secret|api_key|apikey|access_token|refresh_token|session_id|authorization)(")\s*:\s*"[^"]*"'
+)
+
+
+def _redact_detail_headers(raw_headers: Any) -> Dict[str, str]:
+    """Redact values of sensitive headers while preserving every other entry."""
+    if not isinstance(raw_headers, dict):
+        return {}
+    redacted: Dict[str, str] = {}
+    for key, value in raw_headers.items():
+        name = str(key)
+        if name.strip().lower() in _SENSITIVE_HEADER_NAMES:
+            redacted[name] = "[REDACTED]"
+        else:
+            redacted[name] = _truncate_text(str(value), MAX_TELEMETRY_MSG_CHARS)
+    return redacted
+
+
+def _redact_detail_text(raw_text: Any, max_len: int = MAX_DETAIL_BODY_CHARS) -> str:
+    """Redact bearer/secret patterns (including JSON string values) without collapsing whitespace."""
+    text = str(raw_text or "")
+    if not text:
+        return ""
+    text = _BEARER_RE.sub("Bearer [REDACTED]", text)
+    text = _SECRET_KV_RE.sub(r"\1\2[REDACTED]", text)
+    text = _JSON_SECRET_STRING_RE.sub(r'\1\2\3: "[REDACTED]"', text)
+    return _truncate_text(text, max_len)
+
+
 def _build_timeline_events(
     http_errors: Any,
     console_errors: Any,
@@ -713,6 +765,11 @@ class PageTelemetryCollector:
     dropped_http_errors: int = 0
     dropped_console_errors: int = 0
     dropped_network_requests: int = 0
+    private_task: bool = False
+    _detailed_responses: deque[Any] = field(
+        default_factory=lambda: deque(maxlen=MAX_TELEMETRY_NETWORK_REQUESTS),
+        repr=False,
+    )
     _listeners: Dict[str, Any] = field(default_factory=dict, repr=False)
 
     def _offset_and_ts(self) -> tuple[float, str]:
@@ -733,7 +790,8 @@ class PageTelemetryCollector:
         return resolved if resolved > 0 else None
 
     def record_response(self, response: Any) -> None:
-        """Capture bounded network request metadata (all statuses) and HTTP 4xx/5xx errors."""
+        """Capture bounded network request metadata (all statuses), HTTP 4xx/5xx errors, and
+        the raw Response for on-demand detail inspection unless the run is private."""
         try:
             status = getattr(response, "status", None)
             if callable(status):
@@ -768,6 +826,11 @@ class PageTelemetryCollector:
                 "resource_type": clean_resource_type,
                 "url": clean_url,
             })
+
+            # Decision 45 privacy contract: private/auth-marked runs never retain
+            # raw response objects, so full-body/header inspection is impossible.
+            if not self.private_task:
+                self._detailed_responses.append(response)
 
             if status < 400:
                 return
@@ -895,10 +958,14 @@ class PageTelemetryCollector:
         limit: int = 50,
         status_min: Optional[int] = None,
         url_contains: Optional[str] = None,
+        filter_regex: Optional[str] = None,
     ) -> Dict[str, Any]:
         """
         Return a read-only, non-mutating slice of sanitized HTTP response metadata
-        (including 2xx/3xx), optionally filtered by ``status_min`` and ``url_contains``.
+        (including 2xx/3xx), optionally filtered by ``status_min``, ``url_contains``,
+        and a ``filter_regex`` regular expression matched against the sanitized URL.
+
+        Returns ``{}`` when any argument is invalid (including malformed ``filter_regex``).
         """
         resolved_limit = self._parse_positive_int(limit)
         if resolved_limit is None:
@@ -919,12 +986,24 @@ class PageTelemetryCollector:
                 return {}
             needle = url_contains.strip().lower()
 
+        compiled: Optional["re.Pattern[str]"] = None
+        if filter_regex is not None:
+            if not isinstance(filter_regex, str):
+                return {}
+            try:
+                compiled = re.compile(filter_regex)
+            except re.error:
+                return {}
+
         all_entries = list(self.network_requests)
-        matched: List[Dict[str, Any]] = []
+        matched: list[Dict[str, Any]] = []
         for entry in all_entries:
+            entry_url = str(entry.get("url") or "")
             if resolved_status_min is not None and entry.get("status", 0) < resolved_status_min:
                 continue
-            if needle and needle not in str(entry.get("url") or "").lower():
+            if needle and needle not in entry_url.lower():
+                continue
+            if compiled is not None and not compiled.search(entry_url):
                 continue
             matched.append(entry)
 
@@ -939,14 +1018,197 @@ class PageTelemetryCollector:
             },
         }
 
+    async def get_request_details(
+        self,
+        index: Any,
+        part: Optional[str] = None,
+        filename: Optional[str] = None,
+        allowed_roots: Optional[list[Any]] = None,
+    ) -> Dict[str, Any]:
+        """
+        Return ``browser_network_request``-style details for the retained response at
+        1-based chronological ``index`` (headers redacted, bodies capped and redacted).
+
+        Fails closed (``{"ok": False, "privacy_blocked": True}``) when this collector is
+        marked private per the Decision 45 contract — raw bodies/headers are never
+        retained, returned, or written to ``filename`` for private/auth-marked runs.
+        ``part`` selects a single field; ``filename`` writes the full view under
+        containment-enforced ``allowed_roots`` (default: current working directory).
+        """
+        resolved_index = self._parse_positive_int(index)
+        if resolved_index is None:
+            return {"ok": False, "error": "index must be a positive integer (1-based)."}
+        if self.private_task:
+            return {
+                "ok": False,
+                "privacy_blocked": True,
+                "error": (
+                    "Raw request details are disabled for private/auth-marked runs "
+                    "(Decision 45); no bodies or headers were retained."
+                ),
+            }
+        retained: list[Any] = list(self._detailed_responses)
+        if resolved_index > len(retained):
+            return {
+                "ok": False,
+                "error": f"index {resolved_index} out of range; {len(retained)} responses retained.",
+            }
+
+        request_view = await self._build_detail_view(retained[resolved_index - 1])
+
+        if part is not None:
+            if part not in request_view:
+                return {
+                    "ok": False,
+                    "error": f"unknown part '{part}'; expected one of {sorted(request_view)}.",
+                }
+            return {
+                "ok": True,
+                "index": resolved_index,
+                "part": part,
+                "value": request_view[part],
+                "retained": len(retained),
+            }
+
+        if filename is not None:
+            target = self._resolve_detail_target(filename, allowed_roots)
+            if isinstance(target, str):
+                return {"ok": False, "error": target}
+            try:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(
+                    json.dumps(
+                        {"ok": True, "index": resolved_index, "request": request_view},
+                        ensure_ascii=False,
+                        indent=2,
+                    ),
+                    encoding="utf-8",
+                )
+            except (OSError, TypeError, ValueError) as exc:
+                return {"ok": False, "error": f"failed to write detail file: {exc}"}
+            return {
+                "ok": True,
+                "index": resolved_index,
+                "saved_path": str(target),
+                "retained": len(retained),
+            }
+
+        return {
+            "ok": True,
+            "index": resolved_index,
+            "retained": len(retained),
+            "request": request_view,
+        }
+
+    @staticmethod
+    def _resolve_detail_target(filename: Any, allowed_roots: Optional[list[Any]]) -> Union[Path, str]:
+        """Resolve a detail-export ``filename`` under containment roots. Returns a Path or error."""
+        if not isinstance(filename, str) or not filename.strip():
+            return "filename must be a non-empty string."
+        if "\x00" in filename:
+            return "filename contains a null byte."
+
+        roots: list[Path] = []
+        for root in (allowed_roots or [Path.cwd()]):
+            if isinstance(root, (str, Path)):
+                roots.append(Path(root).resolve())
+
+        candidate = Path(filename.strip())
+        base = roots[0] if roots else Path.cwd().resolve()
+        resolved = candidate if candidate.is_absolute() else (base / candidate)
+        resolved = resolved.resolve()
+
+        if not any(resolved == root or root in resolved.parents for root in roots):
+            return f"filename '{filename}' escapes the allowed roots."
+        return resolved
+
+    @staticmethod
+    def _redact_post_data(post_data: Any) -> str:
+        """Redact and cap request post data, preserving ``[binary N bytes]`` placeholders."""
+        if post_data is None:
+            return ""
+        if isinstance(post_data, (bytes, bytearray)):
+            try:
+                return _redact_detail_text(bytes(post_data).decode("utf-8"))
+            except UnicodeDecodeError:
+                return f"[binary {len(post_data)} bytes]"
+        return _redact_detail_text(post_data)
+
+    async def _extract_detail_body(self, response: Any) -> str:
+        """Return the redacted, capped body text; degrade to ``[binary N bytes]`` when undecodable."""
+        text_fn = getattr(response, "text", None)
+        if callable(text_fn):
+            try:
+                return _redact_detail_text(await text_fn())
+            except (AttributeError, TypeError, ValueError, RuntimeError, OSError) as exc:
+                print(f"[job_recorder] WARN: response.text() unavailable, falling back to body(): {exc}")
+        body_fn = getattr(response, "body", None)
+        if callable(body_fn):
+            try:
+                raw_bytes = await body_fn()
+                if isinstance(raw_bytes, (bytes, bytearray)):
+                    try:
+                        return _redact_detail_text(bytes(raw_bytes).decode("utf-8"))
+                    except UnicodeDecodeError:
+                        return f"[binary {len(raw_bytes)} bytes]"
+                return _redact_detail_text(raw_bytes)
+            except (AttributeError, TypeError, ValueError, RuntimeError, OSError) as exc:
+                print(f"[job_recorder] WARN: response body capture failed: {exc}")
+        return "[unavailable]"
+
+    async def _build_detail_view(self, response: Any) -> Dict[str, Any]:
+        """Build the redacted, bounded detail view (url/status/headers/post_data/body) for a raw Response."""
+        status = getattr(response, "status", None)
+        if callable(status):
+            status = status()
+        raw_url = getattr(response, "url", "")
+        if callable(raw_url):
+            raw_url = raw_url()
+        status_text = getattr(response, "status_text", "")
+        if callable(status_text):
+            status_text = status_text()
+        req = getattr(response, "request", None)
+        method = getattr(req, "method", None) if req is not None else None
+        if callable(method):
+            method = method()
+        resource_type = getattr(req, "resource_type", None) if req is not None else None
+        if callable(resource_type):
+            resource_type = resource_type()
+        req_headers = getattr(req, "headers", None) if req is not None else None
+        if callable(req_headers):
+            req_headers = req_headers()
+        resp_headers = getattr(response, "headers", None)
+        if callable(resp_headers):
+            resp_headers = resp_headers()
+        post_data = getattr(req, "post_data", None) if req is not None else None
+        if callable(post_data):
+            post_data = post_data()
+
+        view: Dict[str, Any] = {
+            "url": _sanitize_telemetry_url(raw_url),
+            "status": status,
+            "status_text": _sanitize_telemetry_message(status_text, max_len=120),
+            "method": str(method or "").upper()[:16],
+            "resource_type": str(resource_type or "")[:32],
+            "request_headers": _redact_detail_headers(req_headers),
+            "response_headers": _redact_detail_headers(resp_headers),
+            "post_data": self._redact_post_data(post_data),
+        }
+        view["body"] = await self._extract_detail_body(response)
+        return view
+
 
 def attach_page_telemetry(
     page: Any,
     run_start_ts: Optional[float] = None,
+    private_task: bool = False,
 ) -> Optional[PageTelemetryCollector]:
     """
     Idempotently attach Playwright ``response``, ``console``, and ``pageerror``
     failure telemetry listeners to ``page``.
+
+    When ``private_task`` is True (Decision 45), the collector never retains raw
+    response objects, so on-demand request detail inspection fails closed.
 
     Returns the attached ``PageTelemetryCollector`` or ``None`` if ``page`` does not
     expose ``on(...)``. Never raises into the browser automation flow.
@@ -962,7 +1224,8 @@ def attach_page_telemetry(
         return None
 
     collector = PageTelemetryCollector(
-        run_start_ts=float(run_start_ts) if run_start_ts is not None else time.time()
+        run_start_ts=float(run_start_ts) if run_start_ts is not None else time.time(),
+        private_task=bool(private_task),
     )
     listeners = {
         "response": collector.record_response,
@@ -1056,10 +1319,14 @@ def get_network_requests(
     limit: int = 50,
     status_min: Optional[int] = None,
     url_contains: Optional[str] = None,
+    filter_regex: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
     Read-only mid-run inspection helper returning bounded, sanitized network
     request metadata (2xx/3xx/4xx/5xx) from ``page`` without mutating buffers.
+
+    ``filter_regex`` (Playwright MCP ``browser_network_requests`` parity) narrows
+    results by regular expression against the sanitized URL.
 
     Returns ``{}`` gracefully when ``page`` is ``None``, lacks an attached
     ``PageTelemetryCollector``, or filter/limit arguments are invalid.
@@ -1074,6 +1341,37 @@ def get_network_requests(
             limit=limit,
             status_min=status_min,
             url_contains=url_contains,
+            filter_regex=filter_regex,
+        )
+    except (AttributeError, TypeError, ValueError, RuntimeError):
+        return {}
+
+
+async def get_network_request_details(
+    page: Any,
+    index: Any,
+    part: Optional[str] = None,
+    filename: Optional[str] = None,
+    allowed_roots: Optional[list[Any]] = None,
+) -> Dict[str, Any]:
+    """
+    Read-only mid-run inspection helper (Playwright MCP ``browser_network_request`` parity)
+    returning the redacted detail view for the retained response at 1-based ``index``.
+
+    Fails closed with ``privacy_blocked`` for private/auth-marked runs (Decision 45).
+    Returns ``{}`` gracefully when ``page`` is ``None`` or lacks an attached collector.
+    """
+    if page is None:
+        return {}
+    try:
+        collector = getattr(page, "_webai_telemetry", None)
+        if not isinstance(collector, PageTelemetryCollector):
+            return {}
+        return await collector.get_request_details(
+            index,
+            part=part,
+            filename=filename,
+            allowed_roots=allowed_roots,
         )
     except (AttributeError, TypeError, ValueError, RuntimeError):
         return {}

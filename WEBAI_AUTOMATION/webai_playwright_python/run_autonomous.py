@@ -217,6 +217,7 @@ def _resolve_task_file() -> Path:
 async def main() -> None:
     """Run autonomously, disabling media and diagnostic capture for authentication tasks."""
     from webai_playwright.plugins.intervention_privacy import is_private
+    from webai_playwright.browser_attach import connect_attached_browser, resolve_attach_config
     from playwright.async_api import async_playwright
     from webai_playwright.ai import ai, ClientError
     from webai_playwright.config import sanitize_ws_url, websocket_url
@@ -259,13 +260,22 @@ async def main() -> None:
         storage = get_storage_adapter(local_base_dir=CLIENT_DIR)
         run_start_ts = time.time()
 
-        browser = await p.chromium.launch(headless=resolve_headless_mode())
-        context = await create_recorded_context(
-            browser,
-            recording_mode=rec_cfg["recording_mode"],
-            client_dir=CLIENT_DIR,
-        )
-        page = await context.new_page()
+        cdp_endpoint = resolve_attach_config()
+        attached = cdp_endpoint is not None
+        if attached:
+            # Live CDP attach (Playwright MCP extension-mode parity): reuse the user's
+            # real browser. Recording stays off and teardown never closes the attach.
+            print(f"[run_autonomous] Attaching to live browser over CDP: {cdp_endpoint}")
+            rec_cfg["recording_mode"] = "off"
+            browser, context, page = await connect_attached_browser(p, cdp_endpoint)
+        else:
+            browser = await p.chromium.launch(headless=resolve_headless_mode())
+            context = await create_recorded_context(
+                browser,
+                recording_mode=rec_cfg["recording_mode"],
+                client_dir=CLIENT_DIR,
+            )
+            page = await context.new_page()
         if not private_task:
             attach_page_telemetry(page, run_start_ts=run_start_ts)
         run_success = False
@@ -398,8 +408,12 @@ async def main() -> None:
                 storage_adapter=storage,
                 client_dir=CLIENT_DIR,
                 retention_days=rec_cfg["retention_days"],
+                attached_browser=attached,
             )
-            await browser.close()
+            if not attached:
+                await browser.close()
+            else:
+                print("[run_autonomous] Live CDP-attached browser left running.")
 
         if not run_success:
             print("[run_autonomous] Exiting with code 1 because task did not succeed.")

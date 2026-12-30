@@ -1,13 +1,58 @@
 """
-Prompt injection delimiter and destructive-action guardrails for WebAI guided execution.
+Prompt injection delimiter, destructive-action, and network-control guardrails for
+WebAI guided execution.
 """
 from __future__ import annotations
 
 import logging
+import os
 import re
-from typing import Any, Dict, List, Pattern, Tuple
+from typing import Any, Dict, List, Optional, Pattern, Tuple
 
 logger = logging.getLogger(__name__)
+
+# --- Playwright MCP parity: network control action gating (Decision 46) ---
+
+NETWORK_CONTROL_ACTIONS: "frozenset[str]" = frozenset(
+    {
+        "mocknetworkrequest",
+        "mock_network_request",
+        "setnetworkstate",
+        "set_network_state",
+        "clearnetworkroutes",
+        "clear_network_routes",
+    }
+)
+
+_TRUTHY_ENV: "frozenset[str]" = frozenset({"1", "true", "yes", "on"})
+
+
+def is_network_control_action(act: Dict[str, Any]) -> bool:
+    """Return True when ``act`` is a Playwright-MCP-parity network control action."""
+    kind = str((act or {}).get("action") or "").strip().lower()
+    return kind in NETWORK_CONTROL_ACTIONS
+
+
+def network_actions_enabled(options: Optional[Dict[str, Any]] = None) -> bool:
+    """
+    Return True when network control actions may execute.
+
+    Enabled only when ``options["allow_network_mock"] is True`` or the
+    ``WEBAI_ALLOW_NETWORK_MOCK`` environment variable is truthy. An explicit
+    ``options["allow_network_mock"] is False`` always fails closed. Default OFF.
+    """
+    if isinstance(options, dict) and options.get("allow_network_mock") is False:
+        return False
+    if isinstance(options, dict) and options.get("allow_network_mock") is True:
+        return True
+    return str(os.getenv("WEBAI_ALLOW_NETWORK_MOCK", "")).strip().lower() in _TRUTHY_ENV
+
+
+NETWORK_CONTROL_DISABLED_OBSERVATION: str = (
+    "Network control actions (mockNetworkRequest/setNetworkState/clearNetworkRoutes) "
+    "are NOT enabled for this task. Continue the task normally WITHOUT mocking, "
+    "aborting, or rewriting network requests."
+)
 
 _TAG_NAME = "untrusted_page_data"
 _SPOOFED_TAG_RE: Pattern[str] = re.compile(

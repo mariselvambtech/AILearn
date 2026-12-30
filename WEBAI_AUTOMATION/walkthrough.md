@@ -568,4 +568,30 @@ If you want to go deeper, read these (in order):
 4. [`memory-bank/techContext.md`](memory-bank/techContext.md:1) — Tech stack, ports, and setup commands
 5. [`memory-bank/decisionLog.md`](memory-bank/decisionLog.md:1) — Why certain choices were made
 6. [`memory-bank/progress.md`](memory-bank/progress.md:1) — What's built vs. what's left
+
+
+## 🆕 What's New: Playwright MCP Parity Additions (Decision 46, 2026-12-30)
+
+WebAI can now do three things it previously only watched Playwright MCP do:
+
+1. **Mock or block web traffic (`network_control.py`)** — the AI (only when you explicitly
+   allow it) can intercept network requests: serve fake responses, abort them, rewrite
+   headers, or pretend the internet is offline. Useful for testing how a site behaves
+   without real backends. Enabled per-task with `options["allow_network_mock"]=True`
+   or the `WEBAI_ALLOW_NETWORK_MOCK=1` environment variable. Logs it all.
+2. **Deep network request inspection (`job_recorder.py`)** — beyond the sanitized traffic
+   list, you can now pull the full detail of a single request (headers and body, with
+   secrets automatically masked) via `getNetworkRequestDetails`, indexes start at 1.
+   **Privacy rule:** if your task mentions logins/passwords/OTPs (private tasks per
+   Decision 45), nothing raw is ever recorded or returned — the tool says "privacy blocked."
+3. **Run on your real browser (`browser_attach.py`)** — set `WEBAI_CDP_ENDPOINT=http://127.0.0.1:9222`
+   (start Chrome with `--remote-debugging-port=9222`) and WebAI will use your already-open,
+   already-logged-in browser instead of a fresh one. It will never close your browser,
+   record video of it, or take failure screenshots of it.
+
+What we deliberately did NOT add: a "run arbitrary code" escape hatch
+(Playwright MCP's `browser_run_code_unsafe`). It was excluded by decision as
+RCE-equivalent.
+
+
 7. [`memory-bank/activeContext.md`](memory-bank/activeContext.md:1) — Current session notes (changes often)

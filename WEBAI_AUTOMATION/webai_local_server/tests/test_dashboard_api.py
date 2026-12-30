@@ -1006,7 +1006,9 @@ class TestLiveStreamOpenRouterAndDiagnostics:
         import playwright.async_api as pw_async
 
         task_file = tmp_path / "generated_task.txt"
-        task_file.write_text("Open https://example.com\nClick Login\n", encoding="utf-8")
+        # Fixture uses a non-auth task: private/auth-marked tasks disable failure
+        # diagnostics per Decision 45 (is_private -> recording_mode="off").
+        task_file.write_text("Open https://example.com\nClick Get Started\n", encoding="utf-8")
         monkeypatch.setenv("WEBAI_RUN_ID", "99")
         monkeypatch.setenv("WEBAI_RECORDING_MODE", "failed_only")
 

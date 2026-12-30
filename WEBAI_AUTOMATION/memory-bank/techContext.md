@@ -79,6 +79,8 @@ ENCRYPTION_KEY=f1HDOevt9N9oTVaTRjH21CtQjasFCjuvBCd9-vkNvAo=
 
 ### AI Server (optional env vars, with defaults)
 
+> **Playwright MCP parity additions (Decision 46, 2026-12-30):** `WEBAI_ALLOW_NETWORK_MOCK` (default empty = OFF) enables the server-side `NetworkGate` so Freeform `mockNetworkRequest` / `setNetworkState` / `clearNetworkRoutes` actions forward to the client; a per-task `options["allow_network_mock"] = True` also enables them, and `allow_network_mock=False` always wins. `WEBAI_CDP_ENDPOINT` (default empty = OFF) makes `run_autonomous.py` / `run_from_task_txt_guided.py` run against a live, already-open Chromium (`chromium --remote-debugging-port=9222`) instead of launching an ephemeral one — attached browsers are never closed or recorded, and failure screenshots/storage-state capture are skipped for them.
+
 | Variable | Default | Purpose |
 |----------|---------|---------|
 | `OLLAMA_URL` | `http://localhost:11434/api/chat` | Ollama chat endpoint |

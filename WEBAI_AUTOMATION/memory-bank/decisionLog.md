@@ -1145,4 +1145,23 @@ Resume is a checkpoint, not proof of learning. Freeform no longer executes legac
 ## Related Documents
 - `systemPatterns.md` — How these decisions manifest in code
 - `progress.md` — Which decisions are implemented vs pending
+
+
+---
+
+## Decision 46: Playwright MCP Gap Parity Fleet (Network Mocking, Request Details & Live CDP Attach)
+
+**Date:** 2026-12-30
+**Status:** Implemented ✅
+
+### Context
+The 2026-12-30 WebAI-vs-Playwright-MCP comparison identified three remaining implementable capability gaps while confirming two alleged gaps as already closed (BYO-LLM via `vision_llm_router.py` OpenAI-compatible providers + external agents via `webai_mcp_server.py`). Codified as the multi-agent fleet contract in `.agents/workflows/playwright_mcp_gap_parity_fleet.md` (CTO → track agents → Integrator → QA → Doc, per Rule 7 TDVC and Rule 9 isolation). The user explicitly excluded the `browser_run_code_unsafe` escape hatch (RCE-equivalent) and required Track 2's `get_request_details` to fail closed for private/auth-marked runs (Decision 45 consistency).
+
+### Decision
+1. **Track 1 — `network_control.py` (new isolated module, `@net-mock-agent`):** `add_network_route` with full `browser_route` parameter parity (mock/abort/modify/passthrough modes, `resourceType` filtering, `bodyFile` containment-checked and size-capped, per-request re-read), `clear_network_routes` / `list_network_routes` with a weak-keyed per-context registry capped at 32 routes, and `set_network_state` (`browser_network_state_set` parity) via `context.set_offline`. All calls bridged sync/async (`_maybe_await`) for mock safety; documented deviations: `allowOrigin` decorates mocked responses only, missing/unreadable body files abort deterministically.
+2. **Track 2 — `job_recorder.py` additive request-detail inspection:** `PageTelemetryCollector` gains `private_task` + bounded raw-response retention, `get_request_details` (1-based index, `part` selector, containment-guarded `filename` export), header redaction (`authorization`, `cookie`, `set-cookie`, …), secret-pattern body/post_data redaction (incl. JSON string values), `[binary N bytes]` degradation, and an additive `filter_regex` on `recent_network_requests`/`get_network_requests`. **Privacy contract:** private tasks never retain raw responses and `get_request_details` returns `{"ok": False, "privacy_blocked": True}`; `attach_page_telemetry(..., private_task=...)` plumbs the flag and `run_from_task_txt_guided.py` now mirrors `run_autonomous.py`'s skip-telemetry-for-private behavior.
+3. **Track 4 — `browser_attach.py` (new isolated module, `@cdp-attach-agent`):** `resolve_attach_config()` (env `WEBAI_CDP_ENDPOINT`, default OFF) and `connect_attached_browser()` reusing the live browser's default context/first open page over `connect_over_cdp`. `finalize_job_recording` gains `attached_browser: bool = False` guard: attached contexts are never closed, failure screenshots and storage-state capture are skipped, and both runners gate `browser.close()` behind `if not attached:` (recording forced off in attach mode). Default path is byte-identical to before.
+4. **Integrator (single locked pass):** `ai._dispatch_command` wires `mockNetworkRequest` / `setNetworkState` / `clearNetworkRoutes` / `getNetworkRequestDetails` (+ snake_case aliases, lazy imports, camelCase argument mapping), and `local_webai_server_guided.py` adds prompt exemplars 23–25 plus an `exec_action` gate mirroring `allow_destructive`: network actions forward to the client only when `network_actions_enabled(options)` (`options["allow_network_mock"] is True` or env `WEBAI_ALLOW_NETWORK_MOCK` truthy; explicit False always fails closed; new helpers `is_network_control_action` / `network_actions_enabled` / `NETWORK_CONTROL_DISABLED_OBSERVATION` in `prompt_guardrails.py`). Guided mode, `fallback_helpers.py`, `recorder.py`, and the 13-tier `LOCATOR_PRIORITY` are untouched.
+5. **QA:** TDVC suites `test_network_control.py` (`15 passed`), `test_network_request_details.py` (`8 passed`), `test_browser_attach.py` (`7 passed`), `test_network_integrator.py` (`6 passed`) plus pre-existing telemetry suites (`19 passed`) and client core units (`18 passed`). One stale fixture corrected: `test_dashboard_api.py::test_failure_traceback_and_screenshot_diagnostics` used an auth-marked task ("Click Login") that Decision 45 legitimately silences (recording off); the fixture task was changed to a non-auth phrase per the Decision 44 precedent for updating legacy fixtures to intentional behavior — assertions untouched.
+
 - `activeContext.md` — Current open questions

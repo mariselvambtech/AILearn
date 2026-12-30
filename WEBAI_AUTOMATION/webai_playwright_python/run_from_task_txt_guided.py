@@ -29,6 +29,8 @@ from webai_playwright.job_recorder import (
     save_job_output,
 )
 from webai_playwright.skill_executor import resolve_headless_mode
+from webai_playwright.plugins.intervention_privacy import is_private
+from webai_playwright.browser_attach import connect_attached_browser, resolve_attach_config
 from webai_playwright.storage_adapter import get_storage_adapter
 
 
@@ -42,6 +44,9 @@ def _load_recorded_steps() -> list:
 async def main():
     task_text = Path("generated_task.txt").read_text(encoding="utf-8").strip()
     recorded_steps = _load_recorded_steps()
+    # Decision 45: private/auth-marked tasks skip telemetry attachment entirely so raw
+    # request details are never retained (mirrors run_autonomous.py's privacy wall).
+    private_task = is_private(task_text)
 
     # Preload first URL from the task, if present
     first_url = None
@@ -56,14 +61,24 @@ async def main():
     run_start_ts = time.time()
 
     async with async_playwright() as p:
-        browser = await p.chromium.launch(headless=resolve_headless_mode())
-        context = await create_recorded_context(
-            browser,
-            recording_mode=rec_cfg["recording_mode"],
-            client_dir=PROJECT_ROOT,
-        )
-        page = await context.new_page()
-        attach_page_telemetry(page, run_start_ts=run_start_ts)
+        cdp_endpoint = resolve_attach_config()
+        attached = cdp_endpoint is not None
+        if attached:
+            # Live CDP attach (Playwright MCP extension-mode parity): reuse the user's
+            # real browser. Recording stays off and teardown never closes the attach.
+            print(f"[run_from_task] Attaching to live browser over CDP: {cdp_endpoint}")
+            rec_cfg["recording_mode"] = "off"
+            browser, context, page = await connect_attached_browser(p, cdp_endpoint)
+        else:
+            browser = await p.chromium.launch(headless=resolve_headless_mode())
+            context = await create_recorded_context(
+                browser,
+                recording_mode=rec_cfg["recording_mode"],
+                client_dir=PROJECT_ROOT,
+            )
+            page = await context.new_page()
+        if not private_task:
+            attach_page_telemetry(page, run_start_ts=run_start_ts)
         run_success = False
         result = None
 
@@ -116,8 +131,12 @@ async def main():
                 storage_adapter=storage,
                 client_dir=PROJECT_ROOT,
                 retention_days=rec_cfg["retention_days"],
+                attached_browser=attached,
             )
-            await browser.close()
+            if not attached:
+                await browser.close()
+            else:
+                print("[run_from_task] Live CDP-attached browser left running.")
 
 
 if __name__ == "__main__":

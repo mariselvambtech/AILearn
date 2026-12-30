@@ -135,7 +135,13 @@ try:
         normalize_domain,
         record_domain_lesson,
     )
-    from .prompt_guardrails import is_destructive_action, wrap_untrusted_page_data
+    from .prompt_guardrails import (
+        NETWORK_CONTROL_DISABLED_OBSERVATION,
+        is_destructive_action,
+        is_network_control_action,
+        network_actions_enabled,
+        wrap_untrusted_page_data,
+    )
 except ImportError:  # pragma: no cover - direct script execution fallback
     from snapshot_search import find_in_snapshot, resolve_aria_snapshot_mode  # type: ignore[no-redef]
     from task_progress import TaskProgressLedger
@@ -148,7 +154,13 @@ except ImportError:  # pragma: no cover - direct script execution fallback
         normalize_domain,
         record_domain_lesson,
     )
-    from prompt_guardrails import is_destructive_action, wrap_untrusted_page_data  # type: ignore[no-redef]
+    from prompt_guardrails import (  # type: ignore[no-redef]
+        NETWORK_CONTROL_DISABLED_OBSERVATION,
+        is_destructive_action,
+        is_network_control_action,
+        network_actions_enabled,
+        wrap_untrusted_page_data,
+    )
 
 try:
     from dotenv import load_dotenv
@@ -867,6 +879,9 @@ Allowed actions (use targets; do NOT use CSS selectors):
 20) {"action":"findInSnapshot","query":"keyword or regex","context_lines":2}
 21) {"action":"fill_form","fields":[{"ref":"e1","value":"..."},{"target":{"by":"label","label":"Email"},"value":"..."}]}
 22) {"action":"set_var","key":"order_id","value":"12345"}
+23) {"action":"mockNetworkRequest","pattern":"**/api/quotes","body":"{\"price\": 10}","status":200,"contentType":"application/json"}   // network mock; ONLY available when the task explicitly enables it (options allow_network_mock)
+24) {"action":"setNetworkState","state":"offline"}   // simulate offline; requires allow_network_mock
+25) {"action":"clearNetworkRoutes"}   // remove all registered mocks; requires allow_network_mock
 
 """.strip()
 
@@ -2842,6 +2857,56 @@ async def handle_client(ws: Any):
                 did_any_action = True
                 return {"observation": f"Stored session variable '{var_key}'."}
             raise RuntimeError(f"set_var missing key: {act}")
+
+        # --- Playwright MCP parity: network control actions (Decision 46, gated default OFF) ---
+        if is_network_control_action(act):
+            if not network_actions_enabled(options):
+                print(f"{log_prefix} 🛡️ [NetworkGate] Blocking '{kind}' (allow_network_mock not enabled).")
+                return {"observation": NETWORK_CONTROL_DISABLED_OBSERVATION}
+            if kind in ("mocknetworkrequest", "mock_network_request"):
+                mock_payload: Dict[str, Any] = {"pattern": act.get("pattern") or ""}
+                for src_field, dst_field in (
+                    ("resource_type", "resourceType"),
+                    ("abort", "abort"),
+                    ("status", "status"),
+                    ("body", "body"),
+                    ("body_file", "bodyFile"),
+                    ("content_type", "contentType"),
+                    ("headers", "headers"),
+                    ("remove_headers", "removeHeaders"),
+                    ("allow_origin", "allowOrigin"),
+                    ("upstream", "upstream"),
+                ):
+                    field_value = act.get(src_field)
+                    if field_value is not None:
+                        mock_payload[dst_field] = field_value
+                mock_res = await send_command("mockNetworkRequest", mock_payload)
+                _mark_mutating_action()
+                return (
+                    mock_res
+                    if isinstance(mock_res, dict)
+                    else {"observation": "mockNetworkRequest registered."}
+                )
+            if kind in ("setnetworkstate", "set_network_state"):
+                requested_state = str(act.get("state") or "online").strip().lower() or "online"
+                state_res = await send_command("setNetworkState", {"state": requested_state})
+                _mark_mutating_action()
+                return (
+                    state_res
+                    if isinstance(state_res, dict)
+                    else {"observation": f"Network state set to {requested_state}."}
+                )
+            # remaining network control kind: clearNetworkRoutes
+            route_id_value = act.get("route_id") or act.get("routeId")
+            clear_payload: Dict[str, Any] = (
+                {"routeId": route_id_value} if route_id_value is not None else {}
+            )
+            clear_res = await send_command("clearNetworkRoutes", clear_payload)
+            return (
+                clear_res
+                if isinstance(clear_res, dict)
+                else {"observation": "Network routes cleared."}
+            )
 
         if kind == "request_help":
             msg = act.get("message") or act.get("reason") or "Human assistance requested"

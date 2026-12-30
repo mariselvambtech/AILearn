@@ -164,9 +164,12 @@ async def _dispatch_command(page: Page, command: Dict[str, Any]) -> Any:
     Supports ``getAriaSnapshot`` via Playwright ``locator('body').aria_snapshot(timeout=...)``
     with graceful degradation to ``None`` on timeout or unsupported errors,
     optional ``nth`` disambiguation on ``clickByRole`` / ``typeByRole`` / ``waitForRole``,
-    read-only ``getRecentTelemetry`` / ``get_recent_telemetry`` and
-    ``getNetworkRequests`` / ``get_network_requests`` inspection via
-    ``job_recorder``, and on-demand PDF/screenshot capture
+    read-only ``getRecentTelemetry`` / ``get_recent_telemetry``,
+    ``getNetworkRequests`` / ``get_network_requests`` and
+    ``getNetworkRequestDetails`` / ``get_network_request_details`` inspection via
+    ``job_recorder``, Playwright-MCP-parity network control
+    (``mockNetworkRequest`` / ``setNetworkState`` / ``clearNetworkRoutes``) via
+    ``network_control``, and on-demand PDF/screenshot capture
     (``savePagePdf`` / ``takePageScreenshot``) via ``export_media``.
     """
     active_page = pw.get_active_page(page)
@@ -652,6 +655,57 @@ async def _dispatch_command(page: Page, command: Dict[str, Any]) -> Any:
             limit=args_dict.get("limit", 50),
             status_min=args_dict.get("statusMin", args_dict.get("status_min")),
             url_contains=args_dict.get("urlContains", args_dict.get("url_contains")),
+            filter_regex=args_dict.get("filterRegex", args_dict.get("filter_regex")),
+        )
+
+    if name in ("getNetworkRequestDetails", "get_network_request_details"):
+        from .job_recorder import get_network_request_details
+
+        args_dict = args if isinstance(args, dict) else {}
+        return await get_network_request_details(
+            active_page,
+            index=args_dict.get("index", args_dict.get("requestIndex", 1)),
+            part=args_dict.get("part"),
+            filename=args_dict.get("filename"),
+            allowed_roots=args_dict.get("allowedRoots", args_dict.get("allowed_roots")),
+        )
+
+    if name in ("mockNetworkRequest", "mock_network_request"):
+        from .network_control import add_network_route
+
+        args_dict = args if isinstance(args, dict) else {}
+        return await add_network_route(
+            active_page,
+            args_dict.get("pattern", ""),
+            resource_type=args_dict.get("resourceType", args_dict.get("resource_type")),
+            abort=args_dict.get("abort"),
+            status=args_dict.get("status"),
+            body=args_dict.get("body"),
+            body_file=args_dict.get("bodyFile", args_dict.get("body_file")),
+            content_type=args_dict.get("contentType", args_dict.get("content_type")),
+            headers=args_dict.get("headers"),
+            remove_headers=args_dict.get("removeHeaders", args_dict.get("remove_headers")),
+            allow_origin=args_dict.get("allowOrigin", args_dict.get("allow_origin")),
+            upstream=args_dict.get("upstream"),
+            allowed_roots=args_dict.get("allowedRoots", args_dict.get("allowed_roots")),
+        )
+
+    if name in ("clearNetworkRoutes", "clear_network_routes"):
+        from .network_control import clear_network_routes
+
+        args_dict = args if isinstance(args, dict) else {}
+        return await clear_network_routes(
+            active_page,
+            route_id=args_dict.get("routeId", args_dict.get("route_id")),
+        )
+
+    if name in ("setNetworkState", "set_network_state"):
+        from .network_control import set_network_state
+
+        args_dict = args if isinstance(args, dict) else {}
+        return await set_network_state(
+            active_page,
+            state=str(args_dict.get("state", args_dict.get("network_state", "online")) or "online"),
         )
 
     if name in ("savePagePdf", "save_page_pdf"):
