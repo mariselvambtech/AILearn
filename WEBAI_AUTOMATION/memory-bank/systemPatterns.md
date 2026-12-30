@@ -2,6 +2,25 @@
 
 ## High-Level Architecture
 
+### Intervention confirmation (2026-12-30)
+
+Both pause modes share a styled Resume AI button and Ctrl+Shift+Enter in the browser. Private mode speaks a fixed notification but installs no input capture or microphone recording. A timeout is not confirmation. The observer owns the per-page shortcut, navigation injections and heartbeat and cleans them up on exit or cancellation.
+
+### Freeform product-price verification (Decision 45)
+
+```mermaid
+flowchart LR
+    A[Optional private pause] --> B[Search]
+    B -->|Query and listing evidence| C[Select matching product]
+    C -->|Related detail page| D[Extract price]
+    D -->|Observed amount matches extraction| E[Summary with same price]
+    C -->|Repeated search blocked| C
+    C -->|Dismissal observed| F[Check next snapshot]
+    F -->|Overlay gone and results remain| G[Conditional advisory only]
+```
+
+The scoped ledger runs only in Freeform. Browser state is observed again after navigation or selection. Private pauses send no human action history; legacy HITL records do not authorize Freeform replay.
+
 ```mermaid
 flowchart TB
     User([👤 User Browser])

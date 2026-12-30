@@ -2,7 +2,35 @@
 
 > **This file updates most frequently.** It tracks the current session state, recent changes, open questions, and immediate next steps.
 
-## Current Session (2026-12-28)
+## Current Session (2026-12-30)
+
+### Recent Work Completed — Hotfix 1: private Resume control
+- Reproduced hidden button under a site CSS reset and cancellation during panel injection. Shared explicit button styling, keyboard confirmation (Ctrl+Shift+Enter), safe private voice cue and readiness diagnostics. Navigation callbacks and heartbeat are cancelled at teardown. CLI interruption exits 130.
+- Chromium coverage includes replacement, navigation, consecutive pauses, new tabs, timeout and cancellation. 12 focused, 36 server and 20 client tests passed. No live Flipkart login attempted. Search planner and memory policy unchanged by this hotfix.
+
+### Recent Work Completed — Media5 Freeform search and intervention safety
+- Added a per-run ledger for explicit single quoted product searches with a product-page price requirement. All seven results snapshots in the saved failure trace were classified as SELECT_PRODUCT, after five earlier SEARCH observations. No live account was used.
+- Explicit immediate login pauses precede planning; private panels skip microphone and action listeners. Authentication-marked autonomous runs omit browser recordings, startup DOM/image, live stream and page telemetry. Ordinary planning refreshes its image instead of reusing the launch image.
+- Freeform uses conditional advice, not legacy HITL replay. Only an observed dismissal with listing links remaining can promote the fixed overlay advisory. Existing historical stores were not purged. See Decision 45 for scope.
+- Validation: 10 focused tests, 188 server regressions, 20 client/golden tests passed. Live product selection and exact colors still require real-site validation.
+
+## Previous Session (2026-12-29)
+
+- **Post-HITL `post_hitl_active` Header Gate & Mutating-Action Reset (`local_webai_server_guided.py`, Rules 7 & 9):**
+  - Fixed Freeform mode switching to `SUBGOAL: INFORMATIONAL / POST-HITL EXECUTION` on shopping/search tasks after HITL resolution:
+    1. Computed `expect["task_type"] = _infer_task_type(raw_task_text)` (when `raw_task_text` is non-empty) so `normalize_task()`'s boilerplate `"For informational queries ('check', 'find out')..."` text no longer forces non-informational search tasks into `task_type="informational"`.
+    2. Computed `voice_indicates_reading` before `should_include_dom_text` and `prompt_header`, gating the read-first `INFORMATIONAL / POST-HITL EXECUTION` header on `is_informational or (post_hitl_active and voice_indicates_reading)`.
+    3. Reset `post_hitl_active = False` inside `_mark_mutating_action()` when a Freeform browser action succeeds.
+  - **Verification**: `py_compile` exited `0`; 5 pytest suites (`test_hitl_checkpoint_and_guards.py` [9], `test_experience_store_and_session_vars.py` [33], `test_hitl_memory_and_multi_action.py` [12], `test_circuit_breaker_anti_loop.py` [9], `test_aria_snapshot_mode.py` [9]) passed (`72 passed`).
+
+- **HITL Checkpoint State, Popup Close Capture, Duplicate-`goto` Guard & Noise-Filtered Experience Store (`experience_store.py`, `hitl_plugin.py`, `local_webai_server_guided.py`, Rules 7 & 9):**
+  - Applied in strict TDVC order using patterns from `self-improving-agent`, `langgraph-human-in-the-loop` (checkpoint/resume), and `playwright-best-practices`:
+    1. **`webai_local_server/webai_local_server/experience_store.py`**: Filtered placeholder/empty guidance (`"None"`, `"User completed actions..."`, `""`) and raw `waitForText`/`waitForRole` timeout strings lacking actionable steps; added `_redact_sensitive_text()` (masking phone numbers / OTP digits in voice and telemetry summaries) while preserving deduplicated reusable lessons in `skills/experience_lessons.json` and `skills/EXPERIENCE.md`.
+    2. **`webai_local_server/webai_local_server/local_webai_server_guided.py` (Freeform path only)**: Replaced stateless `override_prompt` overwrite with lightweight `completed_interventions` checkpoint list injected into LLM prompts (`COMPLETED INTERVENTIONS:`), added duplicate-`request_help` guard on the same normalized URL when `actions_since_last_hitl == 0`, and added duplicate-`goto` guard skipping re-navigation when normalized target URL equals current URL.
+    3. **`webai_playwright_python/webai_playwright/plugins/hitl_plugin.py`**: Enhanced Shield 1/Shield 2 (`js_inject_code`) with `resolveIconCloseControl` (walking up 5 `<= 60x60px` ancestors for `svg`, `×`/`✕`/`X`, `close`/`dismiss` `aria-label`, or top-right `fixed`/`absolute` controls), `"Close Dialog (X)"` fallback label, bounding-box center `(x, y)` fallback, and immediate flush (`_is_duplicate_step`).
+  - **Verification**: `py_compile` exited `0`; 7 pytest suites (`test_experience_store_and_session_vars.py`, `test_hitl_memory_and_multi_action.py`, `test_hitl_checkpoint_and_guards.py`, `test_aria_snapshot_mode.py`, `test_aria_refs.py`, `test_circuit_breaker_anti_loop.py`, `test_prompt_guardrails_and_trace.py`) passed (`124 passed` with `DATABASE_URL='sqlite:///:memory:'`). Core files (`fallback_helpers.py`, `recorder.py`, `playwright_actions.py`, `ai.py`) remained untouched.
+
+## Previous Session (2026-12-28)
 
 - **5-Track Harness Engineering Upgrade (`snapshot_search.py`, `form_batch_helper.py`, `experience_store.py`, `prompt_guardrails.py`, `harness_optimizer.py`, `local_webai_server_guided.py`, `job_recorder.py`, Decision 44, Rules 7 & 9):**
   - **Track 1 — Default `aria_snapshot` + `findInSnapshot` (`snapshot_search.py`):** Implemented `find_in_snapshot(full_snapshot, query, context_lines=2, max_matches=20)` (case-insensitive regex with literal escaped fallback and preserved `[ref=eN]` IDs) and `resolve_aria_snapshot_mode(..., default=True)`; flipped `is_aria_snapshot_mode()` in `local_webai_server_guided.py` to default `True` (opt-out via `WEBAI_ARIA_SNAPSHOT_MODE=false` or `options={"aria_snapshot_mode": False}`), retained untruncated `current_full_aria_snapshot` per round, and wired `findInSnapshot` into `handle_client` (`test_snapshot_search_and_default_aria.py`: **10 passed**).

@@ -32,6 +32,81 @@ _NON_ALNUM_RE: re.Pattern[str] = re.compile(r"[^a-z0-9\s]+")
 _DIGITS_RE: re.Pattern[str] = re.compile(r"\d+")
 _WHITESPACE_RE: re.Pattern[str] = re.compile(r"\s+")
 
+_OTP_LABEL_BEFORE_RE: re.Pattern[str] = re.compile(
+    r"\b(otp|one[- ]time[- ]pass(?:word|code)?|pin(?:\s+code)?|passcode|"
+    r"verification\s+code|security\s+code|auth(?:entication)?\s+code|"
+    r"2fa\s+code|mfa\s+code)\b(\s*(?::|=|is|was|of|-)?\s*)(\d{4,8})\b(?!ms\b|px\b)",
+    re.IGNORECASE,
+)
+_OTP_LABEL_AFTER_RE: re.Pattern[str] = re.compile(
+    r"\b(\d{4,8})\b(\s+(?:is\s+(?:the\s+)?|as\s+(?:the\s+)?|for\s+(?:the\s+)?)"
+    r"(?:otp|pin(?:\s+code)?|passcode|verification\s+code|security\s+code|"
+    r"2fa\s+code|mfa\s+code))\b",
+    re.IGNORECASE,
+)
+_OTP_FIELD_RE: re.Pattern[str] = re.compile(
+    r"\b(?:otp|one[- ]time[- ]pass(?:word|code)?|pin|passcode|"
+    r"verification[\s_-]*code|security[\s_-]*code|auth[\s_-]*code|2fa|mfa)\b",
+    re.IGNORECASE,
+)
+_PHONE_FIELD_RE: re.Pattern[str] = re.compile(
+    r"\b(?:phone|mobile|telephone|tel|cell|whatsapp|contact[\s_-]*number)\b",
+    re.IGNORECASE,
+)
+_PHONE_RE: re.Pattern[str] = re.compile(
+    r"(?<!\d)(?:\+\d{1,3}[\s.-]?)?"
+    r"(?:\(\d{2,4}\)[\s.-]?\d{3,4}[\s.-]?\d{4}|\d{5}[\s.-]\d{5}|"
+    r"\d{3}[\s.-]\d{3}[\s.-]\d{4}|\d{4}[\s.-]\d{6}|\d{10})"
+    r"(?![\d]|ms\b|px\b|s\b|%)",
+    re.IGNORECASE,
+)
+_RAW_WAIT_TIMEOUT_RE: re.Pattern[str] = re.compile(
+    r"\b(?:waitForText|waitForRole|wait_for_text|wait_for_role)\b.*\b(?:timed?\s*out|timeout|exceeded)\b"
+    r"|\b(?:timed?\s*out|timeout|exceeded)\b.*\b(?:waitForText|waitForRole|wait_for_text|wait_for_role)\b",
+    re.IGNORECASE,
+)
+_GUIDANCE_SEGMENT_RE: re.Pattern[str] = re.compile(
+    r"\bguidance\s*:\s*([^;]+)",
+    re.IGNORECASE,
+)
+_STEPS_SEGMENT_RE: re.Pattern[str] = re.compile(
+    r"\bsteps\s*:\s*(.+)$",
+    re.IGNORECASE,
+)
+_ACTIONABLE_STEP_RE: re.Pattern[str] = re.compile(
+    r"\b(?:click|dblclick|double_click|type|fill|input|select|select_option|"
+    r"check|uncheck|press|key|submit|hover|scroll|scroll_page|navigate|goto|"
+    r"drag|upload|focus|clear)\b",
+    re.IGNORECASE,
+)
+_PLACEHOLDER_GUIDANCE: frozenset[str] = frozenset(
+    {"none", "null", "n/a", "na", "no guidance", "no", "-"}
+)
+_NON_ACTIONABLE_ACTIONS: frozenset[str] = frozenset(
+    {
+        "",
+        "wait",
+        "waitfor",
+        "wait_for",
+        "waitfortext",
+        "wait_for_text",
+        "waitforrole",
+        "wait_for_role",
+        "waitforselector",
+        "wait_for_selector",
+        "sleep",
+        "pause",
+        "screenshot",
+        "snapshot",
+        "getariasnapshot",
+        "geturl",
+        "getcurrenturl",
+        "gettitle",
+        "noop",
+        "none",
+    }
+)
+
 _SIMILARITY_SEQUENCE_THRESHOLD: float = 0.82
 _SIMILARITY_JACCARD_THRESHOLD: float = 0.78
 
@@ -161,16 +236,107 @@ def _lessons_are_similar(lesson_a: str, lesson_b: str) -> bool:
     return jaccard >= _SIMILARITY_JACCARD_THRESHOLD
 
 
+def _redact_sensitive_text(text: str) -> str:
+    """Redact phone numbers and OTP/PIN/passcode digits without corrupting timestamps."""
+    if not text:
+        return ""
+    redacted = _OTP_LABEL_BEFORE_RE.sub(r"\1\2[REDACTED_OTP]", str(text))
+    redacted = _OTP_LABEL_AFTER_RE.sub(r"[REDACTED_OTP]\2", redacted)
+    redacted = _PHONE_RE.sub("[REDACTED_PHONE]", redacted)
+    return redacted
+
+
+def _normalize_guidance_text(voice_context: Optional[Union[str, List[str]]]) -> str:
+    """Normalize voice/guidance text, dropping empty/placeholder phrases and redacting PII."""
+    if voice_context is None:
+        return ""
+    if isinstance(voice_context, str):
+        collapsed = _WHITESPACE_RE.sub(" ", voice_context).strip()
+    elif isinstance(voice_context, list):
+        collapsed = "; ".join(
+            _WHITESPACE_RE.sub(" ", str(item)).strip()
+            for item in voice_context
+            if str(item).strip()
+        ).strip()
+    else:
+        collapsed = _WHITESPACE_RE.sub(" ", str(voice_context)).strip()
+
+    if not collapsed:
+        return ""
+
+    lowered = collapsed.rstrip(".!,;: ").lower()
+    if re.fullmatch(r"(?:guidance:\s*)?(?:thank you|thanks|i don['’]?t know|please)(?:[.,! ]+please)?", lowered):
+        return ""
+    if not lowered or lowered in _PLACEHOLDER_GUIDANCE or lowered.startswith("user completed actions"):
+        return ""
+    return _redact_sensitive_text(collapsed)
+
+
+def _has_actionable_steps(learned_steps: Optional[List[Dict[str, Any]]]) -> bool:
+    """Return True if learned_steps contains at least one actionable interaction step."""
+    if not learned_steps:
+        return False
+    for step in learned_steps:
+        if not isinstance(step, dict):
+            continue
+        action = str(step.get("action") or "").strip().lower()
+        if action not in _NON_ACTIONABLE_ACTIONS:
+            return True
+    return False
+
+
+def _is_raw_wait_timeout(text: str) -> bool:
+    """Return True when text represents a raw waitForText or waitForRole timeout error."""
+    if not text:
+        return False
+    return bool(_RAW_WAIT_TIMEOUT_RE.search(text))
+
+
+def _lesson_noise_reason(
+    lesson_text: str,
+    *,
+    blocker_text: str = "",
+    guidance_text: str = "",
+    has_actionable_steps: Optional[bool] = None,
+) -> Optional[str]:
+    """Return a non-empty noise reason when a lesson should be skipped, else None."""
+    if has_actionable_steps is not None:
+        norm_guidance = _normalize_guidance_text(guidance_text)
+        norm_blocker = _normalize_guidance_text(blocker_text)
+        if not norm_guidance and not has_actionable_steps:
+            if not norm_blocker:
+                return "empty_or_placeholder"
+            if _is_raw_wait_timeout(norm_blocker):
+                return "raw_wait_timeout_without_actions"
+        return None
+
+    collapsed = _WHITESPACE_RE.sub(" ", str(lesson_text)).strip()
+    if not collapsed or not _normalize_guidance_text(collapsed):
+        return "empty_or_placeholder"
+
+    if _is_raw_wait_timeout(collapsed):
+        guidance_match = _GUIDANCE_SEGMENT_RE.search(collapsed)
+        has_guidance = bool(guidance_match and _normalize_guidance_text(guidance_match.group(1)))
+        steps_match = _STEPS_SEGMENT_RE.search(collapsed)
+        has_steps = bool(steps_match and _ACTIONABLE_STEP_RE.search(steps_match.group(1)))
+        if not has_guidance and not has_steps:
+            return "raw_wait_timeout_without_actions"
+
+    return None
+
+
 def _format_evidence(evidence: Optional[Union[str, Dict[str, Any], List[Any]]]) -> str:
-    """Convert optional evidence payload into a clean single-line summary string."""
+    """Convert optional evidence payload into a clean, redacted single-line summary string."""
     if evidence is None:
         return ""
     if isinstance(evidence, str):
-        return _WHITESPACE_RE.sub(" ", evidence).strip()
+        raw = _WHITESPACE_RE.sub(" ", evidence).strip()
+        return _redact_sensitive_text(raw)
     try:
-        return json.dumps(evidence, ensure_ascii=False, sort_keys=True)
+        raw = json.dumps(evidence, ensure_ascii=False, sort_keys=True)
     except (TypeError, ValueError):
-        return str(evidence).strip()
+        raw = str(evidence).strip()
+    return _redact_sensitive_text(raw)
 
 
 def _export_markdown(lessons: List[Dict[str, Any]], markdown_path: Path) -> None:
@@ -265,7 +431,7 @@ def record_domain_lesson(
     """
     Record a domain lesson into the JSON experience store and export EXPERIENCE.md.
 
-    Near-duplicate lessons for the same domain are merged into the existing entry,
+    Near-duplicate lessons in the same trust class are merged into the existing entry,
     incrementing its occurrence count and refreshing timestamps.
 
     Args:
@@ -277,18 +443,33 @@ def record_domain_lesson(
         markdown_path: Optional override path for the exported Markdown file.
 
     Returns:
-        The created or updated lesson record dictionary.
+        The created or updated lesson record dictionary, or ``{"skipped": True, ...}``
+        when the lesson is filtered out as empty/placeholder/timeout noise.
 
     Raises:
-        ValueError: If ``domain`` or ``lesson`` is empty after normalization.
+        ValueError: If ``domain`` is empty after normalization.
     """
     norm_domain = normalize_domain(domain)
     if not norm_domain:
         raise ValueError(f"Invalid or empty domain: {domain!r}")
 
-    clean_lesson = _WHITESPACE_RE.sub(" ", str(lesson)).strip()
+    collapsed_lesson = _WHITESPACE_RE.sub(" ", str(lesson)).strip()
+    noise_reason = _lesson_noise_reason(collapsed_lesson)
+    if noise_reason is not None:
+        logger.debug("Skipping noisy lesson for %s (%s)", norm_domain, noise_reason)
+        return {
+            "skipped": True,
+            "reason": noise_reason,
+            "domain": norm_domain,
+        }
+
+    clean_lesson = _redact_sensitive_text(collapsed_lesson)
     if not clean_lesson:
-        raise ValueError("Lesson text must not be empty.")
+        return {
+            "skipped": True,
+            "reason": "empty_or_placeholder",
+            "domain": norm_domain,
+        }
 
     clean_evidence = _format_evidence(evidence)
     clean_source = str(source or "hitl").strip() or "hitl"
@@ -302,6 +483,8 @@ def record_domain_lesson(
     matched_entry: Optional[Dict[str, Any]] = None
     for entry in lessons:
         if normalize_domain(str(entry.get("domain", ""))) != norm_domain:
+            continue
+        if (entry.get('source') in ('candidate', 'verified_search_dismissal') or clean_source in ('candidate', 'verified_search_dismissal')) and entry.get('source') != clean_source:
             continue
         if _lessons_are_similar(str(entry.get("lesson", "")), clean_lesson):
             matched_entry = entry
@@ -341,9 +524,9 @@ def record_domain_lesson(
 
 
 def _summarize_blocker(blocker_context: Union[str, Dict[str, Any]]) -> str:
-    """Extract a concise blocker phrase from string or dict context."""
+    """Extract a concise, redacted blocker phrase from string or dict context."""
     if isinstance(blocker_context, str):
-        return _WHITESPACE_RE.sub(" ", blocker_context).strip()
+        return _redact_sensitive_text(_WHITESPACE_RE.sub(" ", blocker_context).strip())
     if isinstance(blocker_context, dict):
         parts: List[str] = []
         for key in ("reason", "error", "message", "blocker", "detail"):
@@ -359,28 +542,17 @@ def _summarize_blocker(blocker_context: Union[str, Dict[str, Any]]) -> str:
                 parts.append(f"at {act} '{name}'")
             elif act:
                 parts.append(f"at {act}")
-        return " ".join(parts).strip()
+        return _redact_sensitive_text(" ".join(parts).strip())
     return ""
 
 
 def _summarize_voice(voice_context: Optional[Union[str, List[str]]]) -> str:
-    """Normalize optional voice transcript context into a concise string."""
-    if voice_context is None:
-        return ""
-    if isinstance(voice_context, str):
-        return _WHITESPACE_RE.sub(" ", voice_context).strip()
-    if isinstance(voice_context, list):
-        joined = "; ".join(
-            _WHITESPACE_RE.sub(" ", str(item)).strip()
-            for item in voice_context
-            if str(item).strip()
-        )
-        return joined.strip()
-    return _WHITESPACE_RE.sub(" ", str(voice_context)).strip()
+    """Normalize optional voice transcript context into a concise, redacted string."""
+    return _normalize_guidance_text(voice_context)
 
 
 def _summarize_steps(learned_steps: Optional[List[Dict[str, Any]]], max_steps: int = 5) -> str:
-    """Format learned rescue steps into a compact 'action -> action' sequence."""
+    """Format learned rescue steps into a compact, PII-redacted 'action -> action' sequence."""
     if not learned_steps:
         return ""
     formatted: List[str] = []
@@ -388,15 +560,32 @@ def _summarize_steps(learned_steps: Optional[List[Dict[str, Any]]], max_steps: i
         if not isinstance(step, dict):
             continue
         action = str(step.get("action") or "step").strip()
-        label = str(
+        raw_label = str(
             step.get("name")
             or step.get("label")
             or step.get("target")
             or step.get("url")
             or ""
         ).strip()
-        if label:
-            formatted.append(f'{action} "{label}"')
+        clean_label = _redact_sensitive_text(raw_label) if raw_label else ""
+
+        raw_value_obj = step.get("value") if step.get("value") is not None else step.get("text")
+        raw_value = _WHITESPACE_RE.sub(" ", str(raw_value_obj)).strip() if raw_value_obj is not None else ""
+        clean_value = ""
+        if raw_value:
+            if raw_label and _OTP_FIELD_RE.search(raw_label):
+                clean_value = "[REDACTED_OTP]"
+            elif raw_label and _PHONE_FIELD_RE.search(raw_label):
+                clean_value = "[REDACTED_PHONE]"
+            else:
+                clean_value = _redact_sensitive_text(raw_value)
+
+        if clean_label and clean_value:
+            formatted.append(f'{action} "{clean_label}" = "{clean_value}"')
+        elif clean_label:
+            formatted.append(f'{action} "{clean_label}"')
+        elif clean_value:
+            formatted.append(f'{action} "{clean_value}"')
         else:
             formatted.append(action)
     if len(learned_steps) > max_steps:
@@ -411,11 +600,13 @@ def extract_lesson_from_rescue(
     llm_fn: Optional[Callable[[str], str]] = None,
 ) -> str:
     """
-    Extract a concise reusable lesson from a HITL or self-healing rescue event.
+    Extract a concise, redacted reusable lesson from a HITL or self-healing rescue event.
 
-    Always builds a deterministic summary and, when ``llm_fn`` is provided, attempts
-    to refine it via the LLM hook—falling back cleanly to the deterministic summary
-    if the LLM hook raises an exception or returns empty/invalid output.
+    Filters out empty/placeholder guidance and raw ``waitForText``/``waitForRole``
+    timeouts when no actionable steps exist (returning ``""`` without calling
+    ``llm_fn``). Otherwise builds a deterministic summary and, when ``llm_fn``
+    is provided, attempts to refine it via the LLM hook—falling back cleanly to
+    the deterministic summary on errors or empty/noisy output.
 
     Args:
         blocker_context: Error message or structured context describing the blocker.
@@ -424,11 +615,24 @@ def extract_lesson_from_rescue(
         llm_fn: Optional callable accepting a prompt string and returning a summary string.
 
     Returns:
-        A concise lesson string suitable for ``record_domain_lesson``.
+        A concise lesson string suitable for ``record_domain_lesson``, or ``""``
+        when the event is filtered as noise.
     """
     blocker_summary = _summarize_blocker(blocker_context)
     voice_summary = _summarize_voice(voice_context)
     steps_summary = _summarize_steps(learned_steps)
+    has_actions = _has_actionable_steps(learned_steps)
+
+    if (
+        _lesson_noise_reason(
+            "",
+            blocker_text=blocker_summary,
+            guidance_text=voice_summary,
+            has_actionable_steps=has_actions,
+        )
+        is not None
+    ):
+        return ""
 
     segments: List[str] = []
     if blocker_summary:
@@ -438,11 +642,11 @@ def extract_lesson_from_rescue(
     if steps_summary:
         segments.append(f"steps: {steps_summary}")
 
-    deterministic = "; ".join(segments).strip()
+    deterministic = _redact_sensitive_text("; ".join(segments).strip())
     if deterministic and not deterministic.endswith("."):
         deterministic += "."
     if not deterministic:
-        deterministic = "Manual rescue completed for interaction blocker."
+        return ""
 
     if llm_fn is not None:
         prompt = (
@@ -455,10 +659,10 @@ def extract_lesson_from_rescue(
         try:
             raw_reply = llm_fn(prompt)
             if isinstance(raw_reply, str):
-                cleaned = raw_reply.strip().strip('"').strip("'")
-                if cleaned:
-                    return _WHITESPACE_RE.sub(" ", cleaned)
-                logger.warning("LLM lesson extractor returned empty string; using deterministic summary.")
+                cleaned = _redact_sensitive_text(_WHITESPACE_RE.sub(" ", raw_reply.strip().strip('"').strip("'")))
+                if cleaned and _lesson_noise_reason(cleaned) is None:
+                    return cleaned
+                logger.warning("LLM lesson extractor returned empty or noisy string; using deterministic summary.")
             else:
                 logger.warning(
                     "LLM lesson extractor returned non-string (%s); using deterministic summary.",

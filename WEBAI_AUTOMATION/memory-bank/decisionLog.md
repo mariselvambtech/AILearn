@@ -1118,6 +1118,12 @@ Freeform execution needed higher accuracy on long accessibility trees, fewer rou
 
 ---
 
+## Decision 45: Evidence-gated Freeform search and private intervention (2026-12-30)
+
+Use a conservative per-task ledger rather than increasing planner rounds. Single quoted searches with an explicit product/item-page price requirement use current search evidence, related title/heading terms, detail controls and matching currency extraction. These are heuristics, not proof of visual identity. Unrelated tasks keep normal planning. No hardcoded store selectors.
+
+Resume is a checkpoint, not proof of learning. Freeform no longer executes legacy recovery sequences. Only a fixed overlay advisory may be promoted and suggested under matching evidence. Other candidate guidance is not injected. Guided/skill lookups filter private, empty and typed records. No historical migration or deletion. The autonomous runner disables session media for recognized authentication tasks; an unexpected later login cannot retroactively protect an already-recording context. No new dependencies.
+
 ## Future Decisions Pending
 
 ### Decision 25: Jira Integration Approach (Pending)

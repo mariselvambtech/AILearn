@@ -101,3 +101,13 @@ You are authorized to autonomously test and patch your own code using Playwright
    - **If `exit_code != 0`:** Capture `stderr` tracebacks and Playwright failure reasons (e.g., `TimeoutError: locator not found`). Use this error context to patch the target implementation file.
 4. **Forbidden Test Modification:** You are **strictly forbidden** from modifying assertion lines in `tests/` to force a pass. You must fix the implementation code.
 5. **Hard Stop:** If the loop reaches 5 failed attempts, stop immediately and report the architectural blocker to the user.
+
+
+---
+
+## 12. Universal Website-Agnostic Architecture
+Do NOT introduce website-specific hardcoded solutions (e.g., domain checks, store-only CSS selectors, site-specific URL patterns like `/p/`, or hardcoded button labels) when fixing bugs or adding features.
+
+1. **Generalize First:** Solve problems using universal web semantics—ARIA roles, semantic containers (`header`, `nav`, `main`, `form`, `footer`), `aria_snapshot` refs, and the 13-tier `LOCATOR_PRIORITY` fallback cascade.
+2. **Site Variation via Config Only:** If a site genuinely needs different timing or wait behaviour, express it in external configuration (`site_config.py` profiles), never as hardcoded branching inside core logic (`local_webai_server_guided.py`, `fallback_helpers.py`, `recorder.py`, `playwright_actions.py`, `ai.py`).
+3. **Reusable Lessons:** Any learned recovery or experience entry must remain generic and evidence-gated rather than memorizing one website's brittle DOM structure.

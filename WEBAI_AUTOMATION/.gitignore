@@ -40,3 +40,11 @@ graphify-out/
 **/recordings/run_*.png
 **/recordings/_tmp/
 
+.agents/skills/
+# Local runtime skill memory & test artifacts
+webai_playwright_python/skills/hitl_memory.json
+webai_playwright_python/skills/skills_registry.json
+webai_playwright_python/extracted_data.*
+webai_playwright_python/extracted_output.*
+webai_playwright_python/extracted_table*.xlsx
+webai_playwright_python/generated_task.txt

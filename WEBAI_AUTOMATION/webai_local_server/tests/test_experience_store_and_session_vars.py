@@ -404,3 +404,168 @@ def test_freeform_consecutive_failures_hitl_records_domain_lesson(
     assert len(lessons) == 1
     assert "Click the secondary submit button" in lessons[0]["lesson"]
     assert md_file.exists()
+
+
+# ==============================================================================
+# 6. Noise Filtering & Sensitive PII Redaction (TDVC)
+# ==============================================================================
+
+
+@pytest.mark.parametrize(
+    "blocker,voice,steps",
+    [
+        ("", "None", None),
+        ("", "none", []),
+        ("", "User completed actions manually.", []),
+        ("", "", None),
+        ("waitForText 'Dashboard' timed out after 10000ms", "None", []),
+        (
+            {"reason": "waitForRole button 'Continue' timed out after 15000ms"},
+            "User completed actions...",
+            [{"action": "waitForText", "target": "Continue"}],
+        ),
+    ],
+)
+def test_extract_lesson_from_rescue_filters_noise_without_calling_llm(
+    blocker: Any,
+    voice: Any,
+    steps: Any,
+) -> None:
+    """extract_lesson_from_rescue returns '' for placeholder/raw-wait noise without calling llm_fn."""
+    llm_called = False
+
+    def _fail_if_called(prompt: str) -> str:
+        nonlocal llm_called
+        llm_called = True
+        return "Should not be called"
+
+    result = extract_lesson_from_rescue(blocker, voice, steps, llm_fn=_fail_if_called)
+    assert result == ""
+    assert llm_called is False
+
+
+def test_extract_lesson_from_rescue_preserves_non_noise_long_blocker() -> None:
+    """extract_lesson_from_rescue keeps existing long non-noise blocker summaries intact."""
+    long_blocker = "A" * 240
+    result = extract_lesson_from_rescue(long_blocker)
+    assert long_blocker in result
+
+
+@pytest.mark.parametrize(
+    "noisy_lesson",
+    [
+        "",
+        "   ",
+        "None",
+        "none",
+        "User completed actions manually.",
+        "User completed actions...",
+        "waitForText 'Loading' timed out after 10000ms",
+        "waitForRole button 'Submit' timed out after 5000ms",
+    ],
+)
+def test_record_domain_lesson_skips_noise_without_writing_files(
+    tmp_path: Path,
+    noisy_lesson: str,
+) -> None:
+    """record_domain_lesson skips noisy/placeholder lessons and avoids writing JSON or EXPERIENCE.md."""
+    store = tmp_path / "experience_lessons.json"
+    md = tmp_path / "EXPERIENCE.md"
+
+    res = record_domain_lesson(
+        domain="https://app.example.com/form",
+        lesson=noisy_lesson,
+        evidence="waitForText timeout",
+        source="hitl",
+        store_path=store,
+        markdown_path=md,
+    )
+    assert res.get("skipped") is True
+    assert not store.exists()
+    assert not md.exists()
+
+
+def test_extract_and_record_redacts_phone_and_otp_preserving_timestamps(tmp_path: Path) -> None:
+    """Phone numbers and OTP/PIN codes are redacted in both voice and steps while keeping timestamps."""
+    store = tmp_path / "experience_lessons.json"
+    md = tmp_path / "EXPERIENCE.md"
+
+    blocker = "waitForText 'Verified' timed out after 10000ms"
+    voice = (
+        "Call +91 9876543210 or 98765-43210 or (555) 123-4567, wait 10000ms, "
+        "then enter OTP: 482910 and PIN: 7391."
+    )
+    steps: List[Dict[str, Any]] = [
+        {"action": "type", "name": "Phone Number", "value": "+91 9876543210"},
+        {"action": "type", "label": "OTP", "value": "482910"},
+        {"action": "type", "target": "Verification Code", "value": "918273"},
+        {"action": "type", "name": "PIN: 7391", "value": "7391"},
+        {"action": "type", "label": "Passcode", "value": "554433"},
+        {"action": "click", "name": "Verify"},
+    ]
+
+    summary = extract_lesson_from_rescue(blocker, voice, steps)
+    assert summary != ""
+    assert "[REDACTED_PHONE]" in summary
+    assert "[REDACTED_OTP]" in summary
+    assert "10000ms" in summary
+    for secret in ("9876543210", "98765-43210", "(555) 123-4567", "482910", "918273", "7391", "554433"):
+        assert secret not in summary
+
+    saved = record_domain_lesson(
+        domain="https://auth.example.com/verify",
+        lesson=summary,
+        evidence="Failed on OTP: 482910 for +91 9876543210",
+        source="hitl",
+        store_path=store,
+        markdown_path=md,
+    )
+    assert saved.get("skipped") is not True
+    assert store.exists()
+    assert md.exists()
+
+    json_text = store.read_text(encoding="utf-8")
+    md_text = md.read_text(encoding="utf-8")
+    for blob in (json_text, md_text):
+        assert "[REDACTED_PHONE]" in blob
+        assert "[REDACTED_OTP]" in blob
+        assert "10000ms" in blob
+        for secret in ("9876543210", "98765-43210", "(555) 123-4567", "482910", "918273", "7391", "554433"):
+            assert secret not in blob
+
+
+def test_reusable_actionable_lesson_with_pii_saves_and_deduplicates(tmp_path: Path) -> None:
+    """Reusable actionable lessons redact PII cleanly and deduplicate across episodes."""
+    store = tmp_path / "experience_lessons.json"
+    md = tmp_path / "EXPERIENCE.md"
+
+    first = record_domain_lesson(
+        domain="https://portal.example.com/login",
+        lesson="Wait 10000ms, enter phone +91 9876543210 and OTP: 482910, then click Submit.",
+        evidence="Episode 1",
+        source="hitl",
+        store_path=store,
+        markdown_path=md,
+    )
+    assert first["occurrences"] == 1
+    assert "[REDACTED_PHONE]" in first["lesson"]
+    assert "[REDACTED_OTP]" in first["lesson"]
+
+    second = record_domain_lesson(
+        domain="portal.example.com",
+        lesson="Wait 10000ms, enter phone (555) 123-4567 and OTP: 112233, then click Submit.",
+        evidence="Episode 2",
+        source="hitl",
+        store_path=store,
+        markdown_path=md,
+    )
+    assert second["occurrences"] == 2
+
+    loaded = load_domain_lessons("portal.example.com", max_lessons=10, store_path=store)
+    assert len(loaded) == 1
+    md_text = md.read_text(encoding="utf-8")
+    assert "Occurrences: 2" in md_text
+    assert "9876543210" not in md_text
+    assert "482910" not in md_text
+    assert "112233" not in md_text
+

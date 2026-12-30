@@ -215,7 +215,8 @@ def _resolve_task_file() -> Path:
 
 
 async def main() -> None:
-    """Main execution loop for purely autonomous AI navigation (supports non-interactive worker runs)."""
+    """Run autonomously, disabling media and diagnostic capture for authentication tasks."""
+    from webai_playwright.plugins.intervention_privacy import is_private
     from playwright.async_api import async_playwright
     from webai_playwright.ai import ai, ClientError
     from webai_playwright.config import sanitize_ws_url, websocket_url
@@ -252,6 +253,9 @@ async def main() -> None:
         from webai_playwright.storage_adapter import get_storage_adapter
 
         rec_cfg = resolve_recording_config()
+        private_task = is_private(task_text)
+        if private_task:
+            rec_cfg["recording_mode"] = "off"
         storage = get_storage_adapter(local_base_dir=CLIENT_DIR)
         run_start_ts = time.time()
 
@@ -262,7 +266,8 @@ async def main() -> None:
             client_dir=CLIENT_DIR,
         )
         page = await context.new_page()
-        attach_page_telemetry(page, run_start_ts=run_start_ts)
+        if not private_task:
+            attach_page_telemetry(page, run_start_ts=run_start_ts)
         run_success = False
         result: Any = None
 
@@ -276,7 +281,7 @@ async def main() -> None:
 
             print("[run_autonomous] Delegating navigation to local AI server...")
             # Pure autonomous execution: No recorded_steps loaded or passed
-            result = await ai(task_text, page=page, options={"max_rounds": 25})
+            result = await ai(task_text, page=page, options={"max_rounds": 25, "private_task": private_task})
             run_success = bool(isinstance(result, dict) and result.get("success", False))
 
             print("\n=== AI RESULT ===")
@@ -383,6 +388,7 @@ async def main() -> None:
         finally:
             print("[run_autonomous] Finalizing job recording and cleaning up browser resources...")
             await finalize_job_recording(
+                save_storage_state=False if private_task else None,
                 context=context,
                 page=page,
                 recording_mode=rec_cfg["recording_mode"],
@@ -401,4 +407,8 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    try:
+        asyncio.run(main())
+    except KeyboardInterrupt:
+        print("[run_autonomous] Cancelled by user.")
+        sys.exit(130)

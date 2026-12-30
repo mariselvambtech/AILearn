@@ -16,6 +16,7 @@ import time
 from typing import Any, Dict, Optional, TYPE_CHECKING
 
 from ..audio_transcriber import ACTIVE_TRANSCRIBER
+from .intervention_privacy import PRIVATE_PANEL, RESUME_PANEL, is_private
 
 if TYPE_CHECKING:
     from playwright.async_api import Page, BrowserContext
@@ -77,8 +78,24 @@ class HITLPlugin:
         thread = threading.Thread(target=tts_thread, daemon=True)
         thread.start()
 
-    async def _inject_and_await_observer_mode(self, page: Page, timeout_sec: float = 120.0) -> Dict[str, Any]:
-        """Injects floating UI panel in Observer Mode across all context tabs and awaits user clicking 'Resume AI'."""
+    async def _inject_and_await_observer_mode(self, page: Page, timeout_sec: float = 120.0, *, private: bool = False) -> Dict[str, Any]:
+        """Inject floating UI panel in Observer Mode across all context tabs and await 'Resume AI'.
+
+        Share the click/keyboard control but omit capture listeners in private mode.
+        Otherwise use Shield 1 filtering (including small <= 60x60px
+        icon-only close controls via `resolveIconCloseControl`) and Shield 2 immediate flushing
+        for navigational clicks and icon close controls with bounding-box center coord fallback.
+        """
+        def _is_duplicate_step(first: Dict[str, Any], second: Dict[str, Any]) -> bool:
+            """Return True if two telemetry dicts represent the same event within 250ms."""
+            return (
+                first.get("action") == second.get("action")
+                and first.get("name") == second.get("name")
+                and first.get("css") == second.get("css")
+                and first.get("x") == second.get("x")
+                and first.get("y") == second.get("y")
+                and abs(first.get("timestamp_ms", 0) - second.get("timestamp_ms", 0)) < 250
+            )
         context: Optional[BrowserContext] = getattr(page, "context", None)
 
         resolution_event = asyncio.Event()
@@ -93,6 +110,7 @@ class HITLPlugin:
         # Attach active state dict directly onto target_obj so existing exposed binding references latest invocation
         start_ms = int(time.time() * 1000)
         target_state = {
+            "private": private,
             "event": resolution_event,
             "payload": resolved_payload,
             "telemetry": [],
@@ -135,20 +153,15 @@ class HITLPlugin:
             if not ev_data or not isinstance(ev_data, dict):
                 return
             state = getattr(target_obj, "_webai_hitl_state", None)
-            if state and isinstance(state.get("telemetry"), list):
+            if state and not state.get("private") and isinstance(state.get("telemetry"), list):
                 # Safeguard 1: Normalize timestamp_ms against Python session start_ms
                 now_ms = int(time.time() * 1000)
                 st_ms = state.get("start_ms", now_ms)
                 ev_data["timestamp_ms"] = max(0, now_ms - st_ms)
                 
-                # Deduplicate by action, name, timestamp within 250ms window
+                # Deduplicate by action, name, target identity, and timestamp within 250ms window
                 t_list = state["telemetry"]
-                is_dup = any(
-                    existing.get("action") == ev_data.get("action")
-                    and existing.get("name") == ev_data.get("name")
-                    and abs(existing.get("timestamp_ms", 0) - ev_data["timestamp_ms"]) < 250
-                    for existing in t_list
-                )
+                is_dup = any(_is_duplicate_step(existing, ev_data) for existing in t_list)
                 if not is_dup:
                     t_list.append(ev_data)
 
@@ -169,6 +182,8 @@ class HITLPlugin:
             pass
 
         js_inject_code = r"""() => {
+            const privateField = el => el.matches('[type=password],[type=tel],[maxlength="1"],[autocomplete=one-time-code],[autocomplete=current-password],[autocomplete=new-password]') ||
+                /password|otp|phone|mobile|verification|passcode/i.test([el.name, el.id, el.placeholder, el.getAttribute('aria-label')].join(' '));
             window.__webai_observer_start = window.__webai_observer_start || Date.now();
             window.__webai_telemetry = window.__webai_telemetry || [];
 
@@ -259,68 +274,12 @@ class HITLPlugin:
                 return locs;
             }
 
-            if (!document.getElementById('webai-hitl-observer-panel')) {
-                const panel = document.createElement('div');
-                panel.id = 'webai-hitl-observer-panel';
-                panel.style.cssText = `
-                    position: fixed;
-                    bottom: 24px;
-                    right: 24px;
-                    z-index: 2147483647;
-                    background: #1e1e2e;
-                    color: #cdd6f4;
-                    padding: 16px 20px;
-                    border-radius: 12px;
-                    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-                    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-                    display: flex;
-                    flex-direction: column;
-                    gap: 10px;
-                    min-width: 260px;
-                    max-width: 340px;
-                    font-size: 13px;
-                    border: 2px solid #89b4fa;
-                    line-height: 1.4;
-                    user-select: none;
-                `;
-
-                panel.innerHTML = `
-                    <div style="display: flex; align-items: center; justify-content: space-between;">
-                        <span style="font-weight: 700; color: #89b4fa; font-size: 14px;">[HITL] Observer Mode Active</span>
-                        <span style="background: #a6e3a1; color: #11111b; font-size: 10px; font-weight: bold; padding: 2px 6px; border-radius: 4px;">LIVE</span>
-                    </div>
-                    <div style="color: #a6adc8;">
-                        Please interact with the page to complete your action (login, form fill, etc.).
-                    </div>
-                    <button id="webai-hitl-resume-btn" style="
-                        background: #89b4fa;
-                        color: #11111b;
-                        font-weight: 700;
-                        font-size: 13px;
-                        border: none;
-                        padding: 10px 14px;
-                        border-radius: 8px;
-                        cursor: pointer;
-                        text-align: center;
-                        transition: background 0.2s ease;
-                        margin-top: 4px;
-                    ">Resume AI</button>
-                `;
-
-                document.body.appendChild(panel);
-
-                const btn = document.getElementById('webai-hitl-resume-btn');
-                if (btn) {
-                    btn.addEventListener('mouseenter', () => { btn.style.background = '#b4befe'; });
-                    btn.addEventListener('mouseleave', () => { btn.style.background = '#89b4fa'; });
-                    btn.addEventListener('click', (e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
+            const ready = (""" + RESUME_PANEL + r""")(false, (e) => {
 
                         // Flush active element input/type before resolving
                         try {
                             const activeEl = document.activeElement;
-                            if (activeEl && !activeEl.closest('#webai-hitl-observer-panel')) {
+                            if (activeEl && !privateField(activeEl) && !activeEl.closest('#webai-hitl-observer-panel')) {
                                 const activeTag = (activeEl.tagName || '').toLowerCase();
                                 if (activeTag === 'input' || activeTag === 'textarea' || activeEl.isContentEditable) {
                                     const val = activeEl.value || activeEl.innerText || '';
@@ -342,8 +301,7 @@ class HITLPlugin:
                             }
                         } catch (_) {}
 
-                        if (window.resumeWebAI) {
-                            window.resumeWebAI({
+                        return window.resumeWebAI({
                                 status: "resolved",
                                 action: "observer_mode_complete",
                                 x: e.clientX,
@@ -353,52 +311,126 @@ class HITLPlugin:
                                 textContent: "Resume AI",
                                 telemetry: window.__webai_telemetry || [],
                                 timestamp: Date.now()
-                            });
-                        }
-                    });
+                        });
+            });
+
+            // 1. Click Listener with Semantic Filter (Shield 1) & Immediate/Mutation Flush (Shield 2)
+            function resolveIconCloseControl(el) {
+                if (!el || !el.tagName) return null;
+                const closeGlyphRe = /^[×✕✖✗✘xX]$/;
+                const closeKeywordRe = /\b(close|dismiss|cancel)\b/i;
+                let cur = el;
+                let matched = null;
+
+                for (let depth = 0; cur && depth < 5; depth++, cur = cur.parentElement) {
+                    const cTag = (cur.tagName || '').toLowerCase();
+                    if (!cTag || cTag === 'body' || cTag === 'html') break;
+                    if (cur.id === 'webai-hitl-observer-panel') return null;
+
+                    const rect = cur.getBoundingClientRect ? cur.getBoundingClientRect() : null;
+                    if (!rect || rect.width <= 0 || rect.height <= 0) continue;
+                    if (rect.width > 60 || rect.height > 60) {
+                        if (matched) break;
+                        continue;
+                    }
+
+                    const style = window.getComputedStyle ? window.getComputedStyle(cur) : null;
+                    const isPointer = Boolean(style && style.cursor === 'pointer');
+                    const isCornerPos = Boolean(style && (style.position === 'absolute' || style.position === 'fixed'));
+                    const role = (cur.getAttribute && cur.getAttribute('role')) || '';
+                    const aria = ((cur.getAttribute && (cur.getAttribute('aria-label') || cur.getAttribute('title') || cur.getAttribute('alt'))) || '').trim();
+                    const classStr = (cur.getAttribute && cur.getAttribute('class')) || '';
+                    const idStr = cur.id || '';
+                    const rawText = ((cur.innerText !== undefined ? cur.innerText : cur.textContent) || '').trim();
+                    const hasSvg = cTag === 'svg' || Boolean(cur.querySelector && cur.querySelector('svg'));
+                    const isCloseText = closeGlyphRe.test(rawText);
+                    const hasCloseKeyword = closeKeywordRe.test(aria) || closeKeywordRe.test(idStr + ' ' + classStr);
+
+                    const qualifies = (
+                        (role === 'button' && (hasSvg || isCloseText || hasCloseKeyword || rawText.length <= 2)) ||
+                        (hasSvg && (isPointer || hasCloseKeyword || isCornerPos || cTag === 'button')) ||
+                        (hasCloseKeyword && (isCloseText || hasSvg || rawText.length <= 2)) ||
+                        (isCornerPos && (isCloseText || hasSvg || hasCloseKeyword)) ||
+                        (cTag === 'button' && (hasSvg || isCloseText || hasCloseKeyword))
+                    );
+
+                    if (qualifies) {
+                        matched = cur;
+                    }
                 }
+                return matched;
             }
 
-            // 1. Click Listener with Semantic Filter & Shield 2 MutationObserver
             if (!window.__webai_click_handler) {
                 window.__webai_click_handler = function(e) {
                     if (e.target && e.target.closest && e.target.closest('#webai-hitl-observer-panel')) return;
 
                     const target = e.target;
-                    const tag = (target.tagName || '').toLowerCase();
+                    const iconCloseControl = resolveIconCloseControl(target);
+                    const controlEl = iconCloseControl || target;
+                    const tag = (controlEl.tagName || '').toLowerCase();
                     const isRootContainer = tag === 'body' || tag === 'html';
 
-                    const text = isRootContainer ? '' : (
-                        target.innerText ||
-                        target.getAttribute('aria-label') ||
-                        target.getAttribute('alt') ||
-                        target.getAttribute('placeholder') ||
-                        target.getAttribute('title') ||
-                        target.value ||
+                    const closeGlyphRe = /^[×✕✖✗✘xX]$/;
+                    const rawInnerText = isRootContainer ? '' : ((controlEl.innerText !== undefined ? controlEl.innerText : '') || '').trim();
+                    const ariaLabel = isRootContainer ? '' : (
+                        controlEl.getAttribute('aria-label') ||
+                        controlEl.getAttribute('title') ||
+                        controlEl.getAttribute('alt') ||
                         ''
                     ).trim();
+
+                    let text = isRootContainer ? '' : (
+                        rawInnerText ||
+                        ariaLabel ||
+                        controlEl.getAttribute('placeholder') ||
+                        controlEl.value ||
+                        ''
+                    ).trim();
+
+                    if (iconCloseControl) {
+                        if (ariaLabel) {
+                            text = ariaLabel;
+                        } else if (!text || closeGlyphRe.test(text)) {
+                            text = 'Close Dialog (X)';
+                        }
+                    }
 
                     const isInteractiveTag = [
                         'a', 'button', 'input', 'select', 'textarea', 'option', 'label', 'summary'
                     ].includes(tag);
 
                     const hasInteractiveRole = Boolean(
-                        target.closest('[role="button"], [role="link"], [role="option"], [role="checkbox"], [role="menuitem"], [role="tab"], [role="combobox"]') ||
-                        target.hasAttribute('onclick') ||
-                        target.getAttribute('role')
+                        controlEl.closest('[role="button"], [role="link"], [role="option"], [role="checkbox"], [role="menuitem"], [role="tab"], [role="combobox"]') ||
+                        controlEl.hasAttribute('onclick') ||
+                        controlEl.getAttribute('role')
                     );
 
                     const hasText = text.length > 0;
-                    if (!isInteractiveTag && !hasInteractiveRole && !hasText) {
+                    const isIconCloseControl = Boolean(iconCloseControl);
+                    if (!isInteractiveTag && !hasInteractiveRole && !hasText && !isIconCloseControl) {
                         return;
                     }
 
                     let css = tag;
-                    if (target.id) {
-                        css += '#' + target.id;
-                    } else if (target.className && typeof target.className === 'string') {
-                        const classes = target.className.trim().split(/\s+/).filter(Boolean).slice(0, 2).join('.');
+                    if (controlEl.id) {
+                        css += '#' + controlEl.id;
+                    } else {
+                        const cls = typeof controlEl.className === 'string'
+                            ? controlEl.className
+                            : (controlEl.getAttribute ? (controlEl.getAttribute('class') || '') : '');
+                        const classes = cls.trim().split(/\s+/).filter(Boolean).slice(0, 2).join('.');
                         if (classes) css += '.' + classes;
+                    }
+
+                    let clickX = typeof e.clientX === 'number' ? e.clientX : 0;
+                    let clickY = typeof e.clientY === 'number' ? e.clientY : 0;
+                    if (clickX === 0 && clickY === 0 && controlEl.getBoundingClientRect) {
+                        const rect = controlEl.getBoundingClientRect();
+                        if (rect.width > 0 || rect.height > 0) {
+                            clickX = Math.round(rect.left + rect.width / 2);
+                            clickY = Math.round(rect.top + rect.height / 2);
+                        }
                     }
 
                     const telemetryEvent = {
@@ -407,16 +439,16 @@ class HITLPlugin:
                         name: text.substring(0, 100),
                         text: text.substring(0, 100),
                         css: css,
-                        x: e.clientX,
-                        y: e.clientY,
+                        x: clickX,
+                        y: clickY,
                         url: window.location.href,
-                        locators: extract13Locators(target),
+                        locators: extract13Locators(controlEl),
                         timestamp_ms: Date.now() - window.__webai_observer_start
                     };
 
                     const initialUrl = window.location.href;
-                    const isNavigational = Boolean(target.closest('a[href], button, [type="submit"]'));
-                    if (isNavigational) {
+                    const isNavigational = Boolean(controlEl.closest('a[href], button, [type="submit"]'));
+                    if (isNavigational || isIconCloseControl) {
                         window.__webai_telemetry.push(telemetryEvent);
                         if (window.recordHITLTelemetry) {
                             try { window.recordHITLTelemetry(telemetryEvent); } catch (_) {}
@@ -464,6 +496,7 @@ class HITLPlugin:
             let inputDebounceTimer = null;
             if (!window.__webai_type_handler) {
                 window.__webai_type_handler = function(e) {
+                    if (privateField(e.target)) return;
                     if (e.target && e.target.closest && e.target.closest('#webai-hitl-observer-panel')) return;
                     const target = e.target;
                     const tag = (target.tagName || '').toLowerCase();
@@ -616,9 +649,17 @@ class HITLPlugin:
                 };
                 window.addEventListener('beforeunload', window.__webai_unload_handler, true);
             }
+            return ready;
         }"""
 
+        if private:
+            js_inject_code = PRIVATE_PANEL
+
         js_remove_code = """() => {
+            if (window.__webai_resume_shortcut) {
+                window.removeEventListener('keydown', window.__webai_resume_shortcut, true);
+                delete window.__webai_resume_shortcut;
+            }
             const panel = document.getElementById('webai-hitl-observer-panel');
             if (panel) { panel.remove(); }
             if (window.__webai_click_handler) {
@@ -657,16 +698,20 @@ class HITLPlugin:
         }"""
 
         # Helper to safely inject UI onto any page with URL check
-        async def inject_into_page(p: Page):
+        async def inject_into_page(p: Page) -> None:
+            """Install once per document and report actual readiness, not just DOM presence."""
             try:
-                if p.is_closed():
+                if resolution_event.is_set() or p.is_closed():
                     return
-                url = p.url or ""
-                if url == "about:blank":
-                    return
-                await p.evaluate(js_inject_code)
-            except Exception:
-                pass
+                ready = await p.evaluate(js_inject_code)
+                if isinstance(ready, dict) and not private:
+                    on_resume_webai(ready)
+                elif ready is True:
+                    print('[HITL] Resume button and callback available. Waiting for confirmation.', flush=True)
+                elif ready is False:
+                    print('[HITL] Resume control obstructed or callback missing. Still paused.', flush=True)
+            except Exception as exc:
+                print(f'[HITL] Panel injection interrupted ({type(exc).__name__}); retrying while paused.')
 
         # Helper to safely remove UI from any page
         async def cleanup_page(p: Page):
@@ -679,10 +724,18 @@ class HITLPlugin:
 
         # Attach domcontentloaded listener to re-inject panel on same-tab navigations
         page_dom_listeners = []
+        pending_injections: set[asyncio.Task] = set()
+
+        def schedule_injection(p: Page) -> None:
+            """Track navigation callbacks so they cannot restore a finished pause."""
+            if not resolution_event.is_set():
+                task = asyncio.create_task(inject_into_page(p))
+                pending_injections.add(task)
+                task.add_done_callback(pending_injections.discard)
         def _attach_dom_listener(p_target: Page):
             if hasattr(p_target, "on"):
                 def _on_dom_ready():
-                    asyncio.create_task(inject_into_page(p_target))
+                    schedule_injection(p_target)
                 try:
                     p_target.on("domcontentloaded", _on_dom_ready)
                     page_dom_listeners.append((p_target, _on_dom_ready))
@@ -691,33 +744,12 @@ class HITLPlugin:
 
         # Inject into all existing pages in context
         pages_list = context.pages if context and hasattr(context, "pages") and isinstance(context.pages, (list, tuple)) else [page]
-        for p in pages_list:
-            _attach_dom_listener(p)
-            try:
-                test_eval = await p.evaluate(js_inject_code)
-                if isinstance(test_eval, dict):
-                    on_resume_webai(test_eval)
-            except Exception:
-                pass
-            await inject_into_page(p)
-
-        # Listen for new pages opened during Observer Mode with domcontentloaded wait & retry loop
+        # Listen before installing the initial panel, including tabs opened during setup.
         new_page_listener = None
         if context and hasattr(context, "on"):
             def _on_new_page(new_p: Page):
                 _attach_dom_listener(new_p)
-                async def _handle_new_tab():
-                    try:
-                        await new_p.wait_for_load_state("domcontentloaded", timeout=5000)
-                    except Exception:
-                        pass
-                    # Poll / retry for 3 seconds to guarantee panel visibility on re-renders
-                    for _ in range(6):
-                        if new_p.is_closed():
-                            break
-                        await inject_into_page(new_p)
-                        await asyncio.sleep(0.5)
-                asyncio.create_task(_handle_new_tab())
+                schedule_injection(new_p)
 
             new_page_listener = _on_new_page
             try:
@@ -726,8 +758,10 @@ class HITLPlugin:
                 pass
 
         # Heartbeat loop to keep panel injected across same-tab navigations
-        async def _heartbeat_loop():
+        async def _heartbeat_loop() -> None:
+            """Restore missing controls after page redraws without racing initial injection."""
             while not resolution_event.is_set():
+                await asyncio.sleep(1.0)
                 try:
                     all_pages = context.pages if context and hasattr(context, "pages") and isinstance(context.pages, (list, tuple)) else [page]
                     for p in all_pages:
@@ -736,18 +770,23 @@ class HITLPlugin:
                             if p_url and p_url != "about:blank":
                                 has_panel = False
                                 try:
-                                    has_panel = await p.evaluate("() => Boolean(document.getElementById('webai-hitl-observer-panel'))")
+                                    has_panel = await p.evaluate("""() => {
+                                        const b = document.querySelector('#webai-hitl-observer-panel #webai-hitl-resume-btn');
+                                        return !!b && b.offsetHeight >= 40 && b.offsetWidth > 0 &&
+                                            getComputedStyle(b).visibility === 'visible' && typeof window.resumeWebAI === 'function';
+                                    }""")
                                 except Exception:
                                     pass
                                 if not has_panel:
                                     await inject_into_page(p)
                 except Exception:
                     pass
-                await asyncio.sleep(1.0)
-
-        heartbeat_task = asyncio.create_task(_heartbeat_loop())
-
         try:
+            for p in pages_list:
+                _attach_dom_listener(p)
+                schedule_injection(p)
+            heartbeat_task = asyncio.create_task(_heartbeat_loop())
+            pending_injections.add(heartbeat_task)
             await asyncio.wait_for(resolution_event.wait(), timeout=timeout_sec)
             target_state = getattr(target_obj, "_webai_hitl_state", {})
             res_dict = (
@@ -770,12 +809,7 @@ class HITLPlugin:
             browser_telemetry = res_dict.get("telemetry") or []
             combined_telemetry = list(py_telemetry)
             for b_step in browser_telemetry:
-                if not any(
-                    c.get("action") == b_step.get("action")
-                    and c.get("name") == b_step.get("name")
-                    and abs(c.get("timestamp_ms", 0) - b_step.get("timestamp_ms", 0)) < 250
-                    for c in combined_telemetry
-                ):
+                if not any(_is_duplicate_step(c, b_step) for c in combined_telemetry):
                     combined_telemetry.append(b_step)
             combined_telemetry.sort(key=lambda s: s.get("timestamp_ms", 0))
             res_dict["telemetry"] = combined_telemetry
@@ -803,8 +837,11 @@ class HITLPlugin:
                 "timestamp": time.time()
             }
         finally:
-            if heartbeat_task and not heartbeat_task.done():
-                heartbeat_task.cancel()
+            resolution_event.set()
+            outstanding = list(pending_injections)
+            for task in outstanding:
+                task.cancel()
+            await asyncio.gather(*outstanding, return_exceptions=True)
             # Safeguard 2: Remove domcontentloaded listeners so panels are never re-injected after Observer Mode finishes
             for p_item, fn in page_dom_listeners:
                 try:
@@ -841,11 +878,23 @@ class HITLPlugin:
         Main entrypoint called when human intervention is required.
         1. Speaks TTS audio cue asynchronously using context-aware prompt if provided.
         2. Injects floating UI panel in Observer Mode across context tabs and awaits user clicking 'Resume AI'.
-        3. Attempts background audio recording and vocal transcription.
+        3. Authentication pauses use only a Resume panel; other pauses can record voice.
         4. Packages resolution payload.
         """
         payload = payload or {}
         reason = payload.get("message") or payload.get("reason") or self.tts_prompt
+        if payload.get("private") is True or is_private(str(payload)):
+            print(f"[HITL] Private pause ({timeout_sec:g}s). Input and microphone capture off. "
+                  "Click Resume AI or press Ctrl+Shift+Enter in the browser.", flush=True)
+            try:
+                self._speak_tts_cue_async('Automation paused. Complete sign-in manually, then click Resume AI.')
+            except RuntimeError:
+                print('[HITL] Voice notification unavailable; use the browser panel.')
+            result = await self._inject_and_await_observer_mode(page, timeout_sec=timeout_sec, private=True)
+            if result.get("targetTag") != "RESUME_AI":
+                raise RuntimeError("Private pause ended without manual confirmation")
+            print('[HITL] Private confirmation received. Resuming automation.', flush=True)
+            return {"status": "resolved", "action": "observer_mode_complete", "private": True}
         print(f"\n [HITLPlugin] INTERVENTION TRIGGERED (Reason/Message: {reason})")
 
         # Step 1: Speak TTS Audio Cue (Non-blocking daemon thread)
@@ -884,13 +933,15 @@ class HITLPlugin:
         except Exception:
             pass
 
-        # Await Observer Mode resolution via 'Resume AI' button click across all tabs
-        click_data = await self._inject_and_await_observer_mode(page, timeout_sec=timeout_sec)
-
-        # Stop audio recording
-        is_recording_audio = False
-        if audio_recorder_thread and audio_recorder_thread.is_alive():
-            audio_recorder_thread.join(timeout=1.0)
+        # Stop audio even when Ctrl+C interrupts a learning pause.
+        try:
+            click_data = await self._inject_and_await_observer_mode(page, timeout_sec=timeout_sec)
+        finally:
+            is_recording_audio = False
+            if audio_recorder_thread and audio_recorder_thread.is_alive():
+                audio_recorder_thread.join(timeout=1.0)
+        if click_data.get('targetTag') in ('TIMEOUT', 'ERROR'):
+            raise RuntimeError('Observer pause ended without manual confirmation')
 
         # Step 4: Transcribe voice (segments & full text)
         transcription = ""
@@ -945,5 +996,5 @@ class HITLPlugin:
             "timestamp": time.time(),
         }
 
-        print(f" [HITLPlugin] INTERVENTION RESOLVED: {resolution}\n")
+        print(f" [HITLPlugin] Intervention ended ({len(aligned_telemetry)} actions)")
         return resolution

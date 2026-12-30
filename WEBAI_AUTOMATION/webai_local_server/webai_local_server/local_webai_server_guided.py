@@ -125,6 +125,8 @@ import websockets
 
 try:
     from .snapshot_search import find_in_snapshot, resolve_aria_snapshot_mode
+    from .task_progress import TaskProgressLedger
+    from .experience_validator import ADVICE, RecoveryCandidate, eligible_lesson
     from .form_batch_helper import execute_fill_form_batch, validate_page_post_navigate
     from .experience_store import (
         SessionVars,
@@ -136,6 +138,8 @@ try:
     from .prompt_guardrails import is_destructive_action, wrap_untrusted_page_data
 except ImportError:  # pragma: no cover - direct script execution fallback
     from snapshot_search import find_in_snapshot, resolve_aria_snapshot_mode  # type: ignore[no-redef]
+    from task_progress import TaskProgressLedger
+    from experience_validator import ADVICE, RecoveryCandidate, eligible_lesson
     from form_batch_helper import execute_fill_form_batch, validate_page_post_navigate  # type: ignore[no-redef]
     from experience_store import (  # type: ignore[no-redef]
         SessionVars,
@@ -521,6 +525,50 @@ def _make_action_sig(act: Dict[str, Any]) -> str:
     }
     clean = {k: v for k, v in key_fields.items() if v is not None and v != ""}
     return f"{kind}:{json.dumps(clean, sort_keys=True)}"
+
+
+def _normalize_url_for_guard(raw_url: str) -> str:
+    """Normalize a URL for duplicate-action guard checks (case-insensitive, trailing '/' stripped)."""
+    if not isinstance(raw_url, str):
+        return ""
+    return raw_url.strip().lower().rstrip("/")
+
+
+def _format_completed_interventions(interventions: List[Dict[str, Any]]) -> str:
+    """Format resolved HITL interventions into a checkpoint block for Freeform LLM prompts."""
+    if not interventions:
+        return ""
+    lines: List[str] = [
+        "COMPLETED INTERVENTIONS: (already resolved by human — do NOT repeat these or call request_help again on the same page without trying direct actions first)"
+    ]
+    for idx, item in enumerate(interventions, 1):
+        if not isinstance(item, dict):
+            continue
+        i_url = str(item.get("url") or "").strip() or "(unknown url)"
+        reason = str(item.get("reason") or "").strip() or "human_intervention"
+        guidance = str(item.get("guidance") or "").strip()
+        resolved_actions = item.get("resolved_actions")
+        parts = [f"{idx}. url={i_url}", f"reason={reason}"]
+        if guidance and guidance.lower() != "none":
+            parts.append(f"guidance={guidance}")
+        if isinstance(resolved_actions, list) and resolved_actions:
+            summary_items: List[str] = []
+            for act_item in resolved_actions[:5]:
+                if isinstance(act_item, dict):
+                    act_name = str(act_item.get("action") or act_item.get("type") or "step").strip()
+                    act_label = str(act_item.get("name") or act_item.get("text") or "").strip()
+                    summary_items.append(f"{act_name}({act_label})" if act_label else act_name)
+                else:
+                    summary_items.append(str(act_item).strip())
+            if len(resolved_actions) > 5:
+                summary_items.append(f"+{len(resolved_actions) - 5} more")
+            parts.append(f"resolved_actions=[{', '.join(summary_items)}]")
+        elif isinstance(resolved_actions, int) and resolved_actions > 0:
+            parts.append(f"resolved_actions={resolved_actions}")
+        lines.append("- " + " | ".join(parts))
+    if len(lines) == 1:
+        return ""
+    return "\n".join(lines)
 
 
 def _normalize_history_step(act: Dict[str, Any], url: Optional[str] = None) -> Dict[str, Any]:
@@ -1899,7 +1947,7 @@ def _has_progress(prev_url: Optional[str], prev_title: Optional[str], url: str, 
 
 async def handle_client(ws: Any):
     """
-    Core WebSocket connection handler for incoming automation clients.
+    Handle clients, validating Freeform price progress and advisory recovery evidence per task.
     
     This function implements the "AI Brain" component of the 3-tier architecture. 
     It receives raw DOM snapshots from the Playwright browser robot, constructs 
@@ -1917,6 +1965,12 @@ async def handle_client(ws: Any):
     session_extracted_data: Dict[str, Any] = {}
     current_aria_ref_map: Dict[str, Dict[str, Any]] = {}
     current_full_aria_snapshot: str = ""
+    candidate: Optional[RecoveryCandidate] = None
+    current_page_url: str = ""
+    completed_interventions: List[Dict[str, Any]] = []
+    actions_since_last_hitl: int = 0
+    guided_mode: bool = False
+    aria_mode: bool = False
     try:
         session_vars = SessionVars.load()
     except Exception as var_err:
@@ -1924,8 +1978,7 @@ async def handle_client(ws: Any):
         session_vars = SessionVars()
 
     path = get_request_path(ws)
-    client_key = get_query_param(path, "key")
-    print(f"✅ Client connected: {path} | key={'(none)' if not client_key else client_key}")
+    print(f"✅ Client connected: {path.split('?')[0]}")
 
     task_id: Optional[str] = None
     command_index = 0
@@ -1947,7 +2000,11 @@ async def handle_client(ws: Any):
             pass
 
     async def send_command(name: str, arguments: Dict[str, Any]) -> Any:
+        """Dispatch commands, requesting private mode for initial authentication pauses."""
         nonlocal command_index, task_id
+        if name in ('request_help', 'request_human_intervention') and not guided_mode:
+            if private_task and not completed_interventions:
+                arguments = {**arguments, 'private': True}
 
         await send_json({
             "type": "command-request",
@@ -2068,8 +2125,15 @@ async def handle_client(ws: Any):
             TaskDone: When the action is 'done' and the task has successfully completed.
             RuntimeError: For unsupported actions or missing required arguments.
         """
-        nonlocal did_any_action, session_action_history
+        nonlocal did_any_action, session_action_history, current_page_url, actions_since_last_hitl, post_hitl_active
         url = primary_url or ""
+
+        def _mark_mutating_action() -> None:
+            nonlocal did_any_action, actions_since_last_hitl, post_hitl_active
+            did_any_action = True
+            if not guided_mode:
+                actions_since_last_hitl += 1
+                post_hitl_active = False
 
         kind = (act.get("action") or "").strip().lower()
         timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
@@ -2085,14 +2149,27 @@ async def handle_client(ws: Any):
             url = (act.get("url") or "").strip()
             if not url:
                 raise RuntimeError(f"goto missing url: {act}")
+            if (
+                not guided_mode
+                and current_page_url
+                and _normalize_url_for_guard(url) == _normalize_url_for_guard(current_page_url)
+            ):
+                print(f"{log_prefix} ⏭️ [GotoGuard] Skipping redundant goto to current URL: {url}")
+                return {
+                    "observation": (
+                        f"Already on {current_page_url}. Do NOT call goto again for this URL; "
+                        f"inspect the current page and interact with elements directly."
+                    )
+                }
             print(f"{log_prefix} 🌐 Navigating to: {url}")
             await send_command("navigate", {"url": url})
+            current_page_url = url
             try:
                 await validate_page_post_navigate(send_command, url, retry_delay_s=0.05)
             except Exception as val_err:
                 print(f"{log_prefix} ⚠️ Post-navigate validatePage warning: {val_err}")
             print(f"{log_prefix} ✅ Navigation complete")
-            did_any_action = True
+            _mark_mutating_action()
             session_action_history.append(_normalize_history_step(act, url=url))
             return
 
@@ -2102,7 +2179,7 @@ async def handle_client(ws: Any):
             print(f"{log_prefix} 🎯 Clicking at coordinates: ({x}, {y})")
             await send_command("clickLocation", {"x": x, "y": y})
             print(f"{log_prefix} ✅ Click successful")
-            did_any_action = True
+            _mark_mutating_action()
             session_action_history.append(_normalize_history_step(act))
             return
 
@@ -2116,7 +2193,7 @@ async def handle_client(ws: Any):
             else:
                 await send_command("scrollPage", {"target": direction})
             print(f"{log_prefix} ✅ Scroll successful")
-            did_any_action = True
+            _mark_mutating_action()
             session_action_history.append(_normalize_history_step(act))
             return
 
@@ -2130,7 +2207,7 @@ async def handle_client(ws: Any):
                 "target_coords": act.get("target_coords"),
             })
             print(f"{log_prefix} ✅ Drag and drop successful")
-            did_any_action = True
+            _mark_mutating_action()
             session_action_history.append(_normalize_history_step(act))
             return
 
@@ -2139,7 +2216,7 @@ async def handle_client(ws: Any):
             print(f"{log_prefix} ⏎ Pressing key: {key}")
             await send_command("pressKey", {"key": key})
             print(f"{log_prefix} ✅ Key press successful")
-            did_any_action = True
+            _mark_mutating_action()
             session_action_history.append(_normalize_history_step(act))
             return
 
@@ -2149,7 +2226,7 @@ async def handle_client(ws: Any):
             print(f"{log_prefix} 🎯 Hovering at coordinates: ({x}, {y})")
             await send_command("hoverLocation", {"x": x, "y": y})
             print(f"{log_prefix} ✅ Hover successful")
-            did_any_action = True
+            _mark_mutating_action()
             session_action_history.append(_normalize_history_step(act))
             return
 
@@ -2166,7 +2243,7 @@ async def handle_client(ws: Any):
                 await send_command("hoverByText", {"text": hover_text, "exact": bool(target.get("exact", False))})
             elif "x" in act and "y" in act:
                 await send_command("hoverLocation", {"x": int(act["x"]), "y": int(act["y"])})
-            did_any_action = True
+            _mark_mutating_action()
             session_action_history.append(_normalize_history_step(act))
             return
 
@@ -2195,7 +2272,7 @@ async def handle_client(ws: Any):
                 print(f"{log_prefix} 🖱️ Clicking element by label: '{label}'")
                 await send_command("clickByLabel", {"label": label, "exact": bool(target.get("exact", False))})
                 print(f"{log_prefix} ✅ Click successful")
-                did_any_action = True
+                _mark_mutating_action()
                 session_action_history.append(_normalize_history_step(act))
                 return
             if by == "role":
@@ -2211,7 +2288,7 @@ async def handle_client(ws: Any):
                     click_payload["nth"] = int(target["nth"])
                 await send_command("clickByRole", click_payload)
                 print(f"{log_prefix} ✅ Click successful")
-                did_any_action = True
+                _mark_mutating_action()
                 session_action_history.append(_normalize_history_step(act))
                 return
             if by == "text":
@@ -2219,7 +2296,7 @@ async def handle_client(ws: Any):
                 print(f"{log_prefix} 🖱️ Clicking element with text: '{text}'")
                 await send_command("clickByText", {"text": text, "exact": bool(target.get("exact", False))})
                 print(f"{log_prefix} ✅ Click successful")
-                did_any_action = True
+                _mark_mutating_action()
                 session_action_history.append(_normalize_history_step(act))
                 return
             
@@ -2247,7 +2324,7 @@ async def handle_client(ws: Any):
                 print(f"{log_prefix} ⌨️  Typing into element with id '{element_id}': '{text}'")
                 await send_command("typeById", {"id": element_id, "text": text})
                 print(f"{log_prefix} ✅ Type successful")
-                did_any_action = True
+                _mark_mutating_action()
                 session_action_history.append(_normalize_history_step(act))
                 return
             if by == "name":
@@ -2255,7 +2332,7 @@ async def handle_client(ws: Any):
                 print(f"{log_prefix} ⌨️  Typing into element with name '{name_attr}': '{text}'")
                 await send_command("typeByName", {"name": name_attr, "text": text})
                 print(f"{log_prefix} ✅ Type successful")
-                did_any_action = True
+                _mark_mutating_action()
                 session_action_history.append(_normalize_history_step(act))
                 return
             if by == "css":
@@ -2263,7 +2340,7 @@ async def handle_client(ws: Any):
                 print(f"{log_prefix} ⌨️  Typing into element with CSS '{css[:50]}': '{text}'")
                 await send_command("typeByCSS", {"css": css, "text": text})
                 print(f"{log_prefix} ✅ Type successful")
-                did_any_action = True
+                _mark_mutating_action()
                 session_action_history.append(_normalize_history_step(act))
                 return
             if by == "xpath":
@@ -2271,7 +2348,7 @@ async def handle_client(ws: Any):
                 print(f"{log_prefix} ⌨️  Typing into element with XPath: '{text}'")
                 await send_command("typeByXPath", {"xpath": xpath, "text": text})
                 print(f"{log_prefix} ✅ Type successful")
-                did_any_action = True
+                _mark_mutating_action()
                 session_action_history.append(_normalize_history_step(act))
                 return
             if by == "aria-label":
@@ -2279,7 +2356,7 @@ async def handle_client(ws: Any):
                 print(f"{log_prefix} ⌨️  Typing into element with aria-label '{aria_label}': '{text}'")
                 await send_command("typeByAriaLabel", {"aria_label": aria_label, "text": text})
                 print(f"{log_prefix} ✅ Type successful")
-                did_any_action = True
+                _mark_mutating_action()
                 session_action_history.append(_normalize_history_step(act))
                 return
             if by == "label":
@@ -2287,7 +2364,7 @@ async def handle_client(ws: Any):
                 print(f"{log_prefix} ⌨️  Typing into field '{label}': '{text}'")
                 await send_command("typeByLabel", {"label": label, "text": text, "exact": bool(target.get("exact", False))})
                 print(f"{log_prefix} ✅ Type successful")
-                did_any_action = True
+                _mark_mutating_action()
                 session_action_history.append(_normalize_history_step(act))
                 return
             if by == "placeholder":
@@ -2295,7 +2372,7 @@ async def handle_client(ws: Any):
                 print(f"{log_prefix} ⌨️  Typing into field with placeholder '{placeholder}': '{text}'")
                 await send_command("typeByPlaceholder", {"placeholder": placeholder, "text": text, "exact": bool(target.get("exact", False))})
                 print(f"{log_prefix} ✅ Type successful")
-                did_any_action = True
+                _mark_mutating_action()
                 session_action_history.append(_normalize_history_step(act))
                 return
             if by == "role":
@@ -2312,7 +2389,7 @@ async def handle_client(ws: Any):
                     type_payload["nth"] = int(target["nth"])
                 await send_command("typeByRole", type_payload)
                 print(f"{log_prefix} ✅ Type successful")
-                did_any_action = True
+                _mark_mutating_action()
                 session_action_history.append(_normalize_history_step(act))
                 return
             raise RuntimeError(f"Unsupported type target: {target}")
@@ -2321,7 +2398,7 @@ async def handle_client(ws: Any):
             target = act.get("target") or {}
             option_text = act.get("option_text", "")
             await send_command("selectSmart", {"target": target, "optionText": option_text})
-            did_any_action = True
+            _mark_mutating_action()
             return
 
         if kind == "select_search":
@@ -2329,7 +2406,7 @@ async def handle_client(ws: Any):
             query = act.get("query", "")
             option_text = act.get("option_text", "")
             await send_command("selectSearchSmart", {"target": target, "query": query, "optionText": option_text})
-            did_any_action = True
+            _mark_mutating_action()
             return
 
         if kind == "verify_url":
@@ -2365,7 +2442,7 @@ async def handle_client(ws: Any):
             print(f"{log_prefix} 🔄 Typing with fallback: '{text}' ({len(locators)} locators)")
             await send_command("typeWithFallback", {"locators": locators, "text": text})
             print(f"{log_prefix} ✅ Type successful")
-            did_any_action = True
+            _mark_mutating_action()
             session_action_history.append(_normalize_history_step(act))
             return
 
@@ -2374,7 +2451,7 @@ async def handle_client(ws: Any):
             print(f"{log_prefix} 🔄 Clicking with fallback ({len(locators)} locators)")
             await send_command("clickWithFallback", {"locators": locators})
             print(f"{log_prefix} ✅ Click successful")
-            did_any_action = True
+            _mark_mutating_action()
             session_action_history.append(_normalize_history_step(act))
             return
 
@@ -2768,10 +2845,61 @@ async def handle_client(ws: Any):
 
         if kind == "request_help":
             msg = act.get("message") or act.get("reason") or "Human assistance requested"
+            if not guided_mode:
+                target_url = current_page_url or url
+                norm_target_url = _normalize_url_for_guard(target_url)
+                if (
+                    norm_target_url
+                    and actions_since_last_hitl == 0
+                    and any(
+                        _normalize_url_for_guard(str(item.get("url") or "")) == norm_target_url
+                        for item in completed_interventions
+                        if isinstance(item, dict)
+                    )
+                ):
+                    print(
+                        f"{log_prefix} 🛡️ [RequestHelpGuard] Blocking duplicate request_help "
+                        f"on already-resolved URL: {target_url}"
+                    )
+                    return {
+                        "observation": (
+                            "Human intervention on this page is already resolved. "
+                            "Do NOT call request_help again; inspect the current page and execute the next action or finish."
+                        )
+                    }
+
             print(f"\n{log_prefix} 🆘 [request_help] Requesting human assistance: '{msg}'")
             hitl_res = await send_command("request_help", {"message": msg, "reason": msg})
-            print(f"{log_prefix} 🤝 [HITL] Received resolution payload: {hitl_res}")
+            print(f"{log_prefix} [HITL] Intervention response received")
             did_any_action = True
+            if not guided_mode:
+                is_observer_resolved = isinstance(hitl_res, dict) and (
+                    hitl_res.get("action") == "observer_mode_complete"
+                    or hitl_res.get("status") == "resolved"
+                    or (
+                        isinstance(hitl_res.get("click"), dict)
+                        and hitl_res["click"].get("action") == "observer_mode_complete"
+                    )
+                )
+                is_cancelled = isinstance(hitl_res, dict) and (
+                    hitl_res.get("status") in ("cancelled", "aborted", "rejected")
+                    or hitl_res.get("cancelled") is True
+                )
+                if not is_observer_resolved and not is_cancelled:
+                    guidance_txt = ""
+                    if isinstance(hitl_res, dict):
+                        guidance_txt = str(
+                            hitl_res.get("audio_transcription")
+                            or hitl_res.get("observation")
+                            or ""
+                        ).strip()
+                    completed_interventions.append({
+                        "url": current_page_url or url,
+                        "reason": str(msg),
+                        "guidance": guidance_txt,
+                        "resolved_actions": [],
+                    })
+                    actions_since_last_hitl = 0
             return hitl_res
 
         if kind == "done":
@@ -2837,7 +2965,9 @@ async def handle_client(ws: Any):
     tried_recovery_urls = set()
 
     async def _try_learned_recovery(current_url: str) -> bool:
-        """Attempt to self-heal using database/JSON learned HITL memories before triggering modal popup."""
+        """Preserve guided recovery; Freeform uses verified advice, not raw recorded actions."""
+        if not guided_mode:
+            return False
         if not current_url or current_url in tried_recovery_urls:
             return False
         tried_recovery_urls.add(current_url)
@@ -2866,6 +2996,64 @@ async def handle_client(ws: Any):
             print(f"{log_prefix} ⚠️ [HITL Memory Recovery Error]: {rec_err}")
             return False
 
+    def _apply_freeform_hitl_resolution(
+        hitl_payload: Dict[str, Any],
+        active_url: str,
+        reason: str,
+        dom_context: str = "",
+    ) -> None:
+        """Checkpoint a pause without treating Resume as evidence of a successful recovery."""
+        nonlocal candidate
+        nonlocal latest_transcription, actions_since_last_hitl, system
+        nonlocal failures, last_errors, repeat_action_count, last_action_sig, last_seen_url, post_hitl_active
+
+        from webai_playwright.plugins.intervention_privacy import is_private
+        private = hitl_payload.get('private') or is_private(reason)
+        transcription = (hitl_payload.get("audio_transcription") or "").strip()
+        if hitl_payload.get('private') or (private and any(c.isdigit() for c in transcription)):
+            transcription = ''
+        if not transcription or transcription.startswith("User completed actions"):
+            transcription = "None"
+        latest_transcription = transcription
+
+        click_payload = hitl_payload.get("click")
+        click_telemetry = click_payload.get("telemetry") if isinstance(click_payload, dict) else None
+        raw_steps = hitl_payload.get("telemetry") or click_telemetry or []
+        telemetry_steps = [] if private else [
+            {'action': 'click', 'name': str(step.get('name', ''))[:80]}
+            for step in raw_steps if isinstance(step, dict) and step.get('action') == 'click'
+        ]
+        candidate = None
+        if not private and telemetry_steps and len(raw_steps) == len(telemetry_steps) and not is_private(str(raw_steps)):
+            candidate = RecoveryCandidate.capture(active_url, current_full_aria_snapshot, ledger.goal, telemetry_steps, transcription)
+            if (not candidate and not private_task and not is_private(transcription)
+                    and re.fullmatch(r'(?i)(?:click|select|dismiss|close) [a-z ]{2,100}[.]?', transcription)):
+                try:
+                    record_domain_lesson(domain=normalize_domain(active_url), lesson=transcription, source='candidate')
+                except (ValueError, OSError) as err:
+                    print(f'{log_prefix} Candidate save skipped: {err}')
+
+        checkpoint_url = current_page_url or active_url or ""
+        guidance = "" if transcription == "None" else transcription
+        completed_interventions.append({
+            "url": checkpoint_url,
+            "reason": reason,
+            "guidance": guidance,
+            "resolved_actions": list(telemetry_steps) if isinstance(telemetry_steps, list) else [],
+        })
+        actions_since_last_hitl = 0
+        print(
+            f"\n{log_prefix} ✅ [Post-HITL Checkpoint] Recorded intervention #{len(completed_interventions)} "
+            f"at '{checkpoint_url}' (preserving task_text observations)."
+        )
+        system = build_system_prompt(task_text, expect, aria_snapshot_mode=aria_mode)
+        failures = 0
+        last_errors = []
+        repeat_action_count = 0
+        last_action_sig = None
+        last_seen_url = None
+        post_hitl_active = True
+
     try:
         start_msg = await recv_json()
         if start_msg.get("type") != "task-start":
@@ -2879,6 +3067,9 @@ async def handle_client(ws: Any):
 
         task_id = start_msg.get("taskId") or start_msg.get("task_id") or "handoff_session"
         raw_task_text = start_msg.get("task", "")
+        from webai_playwright.plugins.intervention_privacy import is_private
+        ledger = TaskProgressLedger(raw_task_text or '')
+        private_task = is_private(raw_task_text) or bool((start_msg.get('options') or {}).get('private_task'))
         if _env("TASK_NORMALIZATION", "1") == "1":
             task_text = normalize_task(raw_task_text)
             print("🧩 Normalized task:\n" + task_text)
@@ -2906,6 +3097,8 @@ async def handle_client(ws: Any):
 
 
         expect = extract_success_expectations(task_text)
+        if raw_task_text:
+            expect["task_type"] = _infer_task_type(raw_task_text)
         print("🎯 Success expectations:", expect)
         primary_url = extract_primary_open_url(task_text)
         did_force_open = False
@@ -3127,7 +3320,7 @@ async def handle_client(ws: Any):
                                         "reason": "consecutive_action_failures",
                                         "last_error": str(e)
                                     })
-                                    print(f"{log_prefix} 🤝 [HITL] Received resolution payload: {hitl_res}")
+                                    print(f"{log_prefix} [HITL] Intervention response received")
                                     consecutive_action_failures = 0
                                    
                                     if isinstance(hitl_res, dict):
@@ -3255,14 +3448,28 @@ async def handle_client(ws: Any):
                 force_fresh_snapshot = False
 
             url = await send_command("getCurrentUrl", {})
+            if isinstance(url, str) and url.strip():
+                current_page_url = url.strip()
             # ✅ Safety-net: ensure we are on the main URL before asking the model to "act"
-            if primary_url and not did_force_open:
+            if primary_url and not did_force_open and round_idx == 0:
                 if (not url) or (url == "about:blank") or (not url.startswith(primary_url)):
                     print(f"🧭 Forcing initial navigation to primary URL: {primary_url} (current: {url})")
                     await send_command("navigate", {"url": primary_url})
+                    current_page_url = primary_url
                     session_action_history.append(_normalize_history_step({"action": "goto", "url": primary_url}))
                     did_force_open = True
                     continue
+
+            if (private_task and not completed_interventions and
+                    re.search(r'\brequest_help(?: action)? immediately\b', raw_task_text, re.I)):
+                pause = await send_command('request_help', {'private': True, 'message': 'Complete manual sign-in, then Resume AI.'})
+                if not isinstance(pause, dict) or pause.get('status') != 'resolved' or pause.get('cancelled'):
+                    await send_json({'type': 'task-complete', 'taskId': task_id, 'success': False,
+                                     'error': 'Manual sign-in was not confirmed.'})
+                    return
+                _apply_freeform_hitl_resolution({'private': True}, active_url=url, reason='Manual login pause completed')
+                did_any_action = True
+                continue
 
             title = await send_command("getTitle", {})
             elements = await send_command("getInteractiveElements", {}) or []
@@ -3325,6 +3532,15 @@ async def handle_client(ws: Any):
                 current_full_aria_snapshot = ""
                 context = _compact_context(url, title, elements)
 
+            ledger.observe(url or '', current_full_aria_snapshot or context, title)
+            if candidate is not None:
+                if candidate.verify(url, current_full_aria_snapshot, ledger.goal):
+                    try:
+                        record_domain_lesson(domain=normalize_domain(url), lesson=ADVICE,
+                                             evidence='overlay removed; result links remain', source='verified_search_dismissal')
+                    except (ValueError, OSError) as err:
+                        print(f'{log_prefix} Advisory save skipped: {err}')
+                candidate = None
             strict = plan_requires_strict_success(task_text)
             url_ok = url_meets_expectations(url, expect.get("expected_url_substrings", []))
             text_ok = await verify_texts(send_command, expect.get("expected_texts", []))
@@ -3338,7 +3554,7 @@ async def handle_client(ws: Any):
             # Only allow early success if:
             # - user explicitly asked verification (Verify ... lines present)
             # - and we actually executed actions
-            if strict and explicit_verify and did_any_action and (url_ok or text_ok):
+            if not ledger.query and strict and explicit_verify and did_any_action and (url_ok or text_ok):
                 early_complete: Dict[str, Any] = {
                     "type": "task-complete",
                     "taskId": task_id,
@@ -3352,7 +3568,15 @@ async def handle_client(ws: Any):
 
             # ---- LLM planning (single round for simplicity) ----
             is_informational = (expect.get("task_type") == "informational")
-            should_include_dom_text = is_informational or post_hitl_active or (repeat_action_count >= 1)
+            voice_indicates_reading = any(
+                k in (latest_transcription or "").lower()
+                for k in ["listed", "read", "extract", "page itself", "courses", "here"]
+            )
+            should_include_dom_text = (
+                is_informational
+                or (post_hitl_active and voice_indicates_reading)
+                or (repeat_action_count >= 1)
+            )
 
             pruned_dom = ""
             if should_include_dom_text:
@@ -3392,7 +3616,8 @@ async def handle_client(ws: Any):
 
             domain_lessons_block = ""
             try:
-                domain_lessons = load_domain_lessons(url, max_lessons=5)
+                domain_lessons = [row for row in load_domain_lessons(url, max_lessons=100)
+                                  if eligible_lesson(row, ledger.goal, current_full_aria_snapshot)][:5]
                 if domain_lessons:
                     formatted_lessons = []
                     for dl in domain_lessons:
@@ -3420,11 +3645,15 @@ async def handle_client(ws: Any):
                 else ""
             )
 
+            completed_interventions_block = _format_completed_interventions(completed_interventions)
+
             if options.get("keep_alive") or options.get("from_skill"):
                 user_prompt = _build_spatial_prompt(task_text, url, title, elements)
                 user_prompt += f"\n\n{wrapped_context}"
                 if domain_lessons_block:
                     user_prompt += domain_lessons_block
+                if completed_interventions_block:
+                    user_prompt += f"\n\n{completed_interventions_block}"
                 if wrapped_pruned_dom:
                     user_prompt += (
                         f"\n\nCRITICAL: The readable body text of the page is provided below in VISIBLE PAGE TEXT / CONTENT. "
@@ -3433,7 +3662,9 @@ async def handle_client(ws: Any):
                         f"VISIBLE PAGE TEXT / CONTENT:\n{wrapped_pruned_dom}"
                     )
             else:
-                if is_informational or post_hitl_active:
+                if ledger.query:
+                    prompt_header = system + '\nUse the CURRENT SUBGOAL below, not completed steps in the original task.'
+                elif is_informational or (post_hitl_active and voice_indicates_reading):
                     prompt_header = (
                         system
                         + "\n\nSUBGOAL: INFORMATIONAL / POST-HITL EXECUTION\n"
@@ -3450,13 +3681,24 @@ async def handle_client(ws: Any):
                 user_prompt = prompt_header + "\n\n" + wrapped_context
                 if domain_lessons_block:
                     user_prompt += domain_lessons_block
+                if completed_interventions_block:
+                    user_prompt += f"\n\n{completed_interventions_block}"
                 if wrapped_pruned_dom:
                     user_prompt += f"\n\nVISIBLE PAGE TEXT / CONTENT:\n{wrapped_pruned_dom}"
                 user_prompt += "\n\nTASK:\n" + task_text
 
+            user_prompt += ledger.prompt()
             snap_b64 = None
-            if isinstance(start_msg.get("snapshot"), dict):
-                snap_b64 = start_msg["snapshot"].get("screenshot")
+            if not private_task and isinstance(start_msg.get("snapshot"), dict):
+                if round_idx == 0:
+                    snap_b64 = start_msg["snapshot"].get("screenshot")
+                elif start_msg['snapshot'].get('screenshot'):
+                    try:
+                        current_image = await send_command('takePageScreenshot', {'fullPage': False})
+                        if isinstance(current_image, dict):
+                            snap_b64 = current_image.get('base64')
+                    except RuntimeError:
+                        print(f'{log_prefix} Current screenshot unavailable; using page context only')
 
             llm_out = await llm_plan_chat(system, user_prompt, screenshot_base64=snap_b64, settings=runtime_settings)
             print(f"{log_prefix} 🤖 Raw LLM Output: {llm_out}")
@@ -3490,8 +3732,7 @@ async def handle_client(ws: Any):
 
             # Anti-scroll interceptor: If user intervened or task is informational and transcription indicates reading/extraction,
             # intercept pointless scroll_page if body text was already provided in pruned_dom
-            voice_indicates_reading = any(k in latest_transcription.lower() for k in ["listed", "read", "extract", "page itself", "courses", "here"])
-            if (post_hitl_active or is_informational) and voice_indicates_reading and pruned_dom:
+            if not ledger.query and (post_hitl_active or is_informational) and voice_indicates_reading and pruned_dom:
                 if plan and any(p.get("action") == "scroll_page" or p.get("kind") == "scroll_page" for p in plan):
                     print(f"{log_prefix} 🛑 Intercepted redundant scroll_page after HITL handoff. Re-prompting LLM to extract directly from VISIBLE PAGE TEXT...")
                     extract_prompt = (
@@ -3510,6 +3751,14 @@ async def handle_client(ws: Any):
                     except Exception:
                         plan = [{"action": "done", "summary": pruned_dom[:4000]}]
 
+            # Do not let repeated completed searches enter generic recovery or replay.
+            if ledger.query and plan and ledger.reject(normalize_action(plan[0])):
+                print(f'{log_prefix} [Progress] {ledger.goal}: {ledger.feedback}')
+                if ledger.repeats >= 3:
+                    await send_json({'type': 'task-complete', 'taskId': task_id, 'success': False,
+                                     'error': f'No progress at {ledger.goal}: {ledger.feedback}'})
+                    return
+                continue
             # Circuit Breaker: Detect repetitive non-navigating actions and trigger proactive HITL
             if plan:
                 first_act = plan[0]
@@ -3528,7 +3777,7 @@ async def handle_client(ws: Any):
                     if await _try_learned_recovery(url):
                         repeat_action_count = 0
                         last_action_sig = None
-                        break
+                        continue
 
                 if repeat_action_count >= 2:
                     print(f"{log_prefix} 🚨 [CircuitBreaker] Stuck action loop detected ({repeat_action_count} identical non-navigating actions). Overwriting plan with proactive HITL request_help...")
@@ -3545,6 +3794,8 @@ async def handle_client(ws: Any):
                     for sv_field in ("text", "value", "url"):
                         if isinstance(a.get(sv_field), str) and "{{" in a[sv_field]:
                             a[sv_field] = session_vars.substitute_template(a[sv_field])
+                if ledger.reject(a):
+                    break
                 if not (isinstance(options, dict) and options.get("allow_destructive") is True):
                     destructive, d_reason = is_destructive_action(a)
                     explicit_block = isinstance(options, dict) and options.get("allow_destructive") is False
@@ -3567,64 +3818,29 @@ async def handle_client(ws: Any):
                 try:
                     res = await exec_action(a)
                     consecutive_action_failures = 0
-
+                    if ledger.query and a.get('action') in ('extract', 'extract_text'):
+                        default_name = 'extracted_value' if a['action'] == 'extract' else 'extracted_text'
+                        ledger.extracted(str(session_extracted_data.get(a.get('name') or default_name, '')))
+                    if ledger.query and a.get('action') in ('click', 'clickLocation', 'goto', 'press_key'):
+                        # The next action must be grounded in the new page, not stale refs.
+                        break
                     if isinstance(res, dict) and "observation" in res:
                         obs_msg = res["observation"]
                         print(f"{log_prefix} 📌 Context observation: {obs_msg}")
                         task_text += f"\n\nObservation: {obs_msg}"
 
-                    if isinstance(res, dict) and (res.get("action") == "observer_mode_complete" or res.get("status") == "resolved" or res.get("click", {}).get("action") == "observer_mode_complete"):
-                        transcription = (res.get("audio_transcription") or "").strip()
-                        if not transcription or transcription.startswith("User completed actions"):
-                            transcription = "None"
-                        latest_transcription = transcription
-
-                        telemetry_steps = res.get("telemetry") or res.get("click", {}).get("telemetry") or []
-                        for t_step in telemetry_steps:
-                            session_action_history.append(_normalize_history_step(t_step, url=url))
-
-                        try:
-                            from webai_playwright.hitl_memory_store import save_hitl_memory
-                            save_hitl_memory(
-                                url=url,
-                                voice_context=transcription,
-                                learned_steps=telemetry_steps,
-                                dom_excerpt=context[:2000] if 'context' in locals() else "",
-                                blocker_context=str(last_errors[-1:]) if last_errors else "",
-                                automation_id=options.get("automation_id")
-                            )
-                        except Exception as mem_err:
-                            print(f"{log_prefix} [HITL Memory Save Warning]: {mem_err}")
-                        try:
-                            lesson_summary = extract_lesson_from_rescue(
-                                blocker_context=str(last_errors[-1:]) if last_errors else "",
-                                voice_context=transcription,
-                                learned_steps=telemetry_steps,
-                            )
-                            record_domain_lesson(
-                                domain=normalize_domain(url),
-                                lesson=lesson_summary,
-                                evidence=str(url),
-                                source="hitl",
-                            )
-                        except Exception as exp_err:
-                            print(f"{log_prefix} [Experience Store Warning]: {exp_err}")
-
-                        print(f"\n{log_prefix} 🧹 [Post-HITL Memory Wipe] Resetting LLM context and wiping action history.")
-                        override_prompt = (
-                            f"\n\nSYSTEM OVERRIDE: The human user has manually intervened, navigated the browser, and handed control back to you. "
-                            f"Their spoken instructions during handoff were: '{transcription}'. "
-                            f"You are now on a new page. DO NOT repeat past actions or attempt to navigate back. "
-                            f"Analyze the CURRENT DOM below and take the next logical step to complete the original task."
+                    if isinstance(res, dict) and (
+                        res.get("action") == "observer_mode_complete"
+                        or res.get("status") == "resolved"
+                        or (isinstance(res.get("click"), dict) and res["click"].get("action") == "observer_mode_complete")
+                    ):
+                        help_reason = str(a.get("reason") or a.get("message") or "request_help").strip()
+                        _apply_freeform_hitl_resolution(
+                            res,
+                            active_url=url,
+                            reason=help_reason,
+                            dom_context=context if "context" in locals() else "",
                         )
-                        task_text = raw_task_text + override_prompt
-                        system = build_system_prompt(task_text, expect, aria_snapshot_mode=aria_mode)
-                        failures = 0
-                        last_errors = []
-                        repeat_action_count = 0
-                        last_action_sig = None
-                        last_seen_url = None
-                        post_hitl_active = True
                         break
                 except TaskDone:
                     raise
@@ -3650,62 +3866,25 @@ async def handle_client(ws: Any):
                                 "message": hitl_message,
                                 "last_error": str(e)
                             })
-                            print(f"{log_prefix} 🤝 [HITL] Received resolution payload: {hitl_res}")
+                            print(f"{log_prefix} [HITL] Intervention response received")
                             consecutive_action_failures = 0
 
                             if isinstance(hitl_res, dict):
-                                transcription = (hitl_res.get("audio_transcription") or "").strip()
-                                if not transcription or transcription.startswith("User completed actions"):
-                                    transcription = "None"
-                                latest_transcription = transcription
-
-                                telemetry_steps = hitl_res.get("telemetry") or hitl_res.get("click", {}).get("telemetry") or []
-                                for t_step in telemetry_steps:
-                                    session_action_history.append(_normalize_history_step(t_step, url=url))
-
-                                try:
-                                    from webai_playwright.hitl_memory_store import save_hitl_memory
-                                    save_hitl_memory(
-                                        url=url,
-                                        voice_context=transcription,
-                                        learned_steps=telemetry_steps,
-                                        dom_excerpt=context[:2000] if 'context' in locals() else "",
-                                        blocker_context=str(last_errors[-1:]) if last_errors else "",
-                                        automation_id=options.get("automation_id")
-                                    )
-                                except Exception as mem_err:
-                                    print(f"{log_prefix} [HITL Memory Save Warning]: {mem_err}")
-                                try:
-                                    lesson_summary = extract_lesson_from_rescue(
-                                        blocker_context=str(last_errors[-1:]) if last_errors else "",
-                                        voice_context=transcription,
-                                        learned_steps=telemetry_steps,
-                                    )
-                                    record_domain_lesson(
-                                        domain=normalize_domain(url),
-                                        lesson=lesson_summary,
-                                        evidence=str(url),
-                                        source="hitl",
-                                    )
-                                except Exception as exp_err:
-                                    print(f"{log_prefix} [Experience Store Warning]: {exp_err}")
-
-                                print(f"\n{log_prefix} 🧹 [Post-HITL Memory Wipe] Resetting LLM context and wiping action history.")
-                                override_prompt = (
-                                    f"\n\nSYSTEM OVERRIDE: The human user has manually intervened, navigated the browser, and handed control back to you. "
-                                    f"Their spoken instructions during handoff were: '{transcription}'. "
-                                    f"You are now on a new page. DO NOT repeat past actions or attempt to navigate back. "
-                                    f"Analyze the CURRENT DOM below and take the next logical step to complete the original task."
+                                _apply_freeform_hitl_resolution(
+                                    hitl_res,
+                                    active_url=url,
+                                    reason="consecutive_action_failures",
+                                    dom_context=context if "context" in locals() else "",
                                 )
-                                task_text = raw_task_text + override_prompt
-                                system = build_system_prompt(task_text, expect, aria_snapshot_mode=aria_mode)
-                                failures = 0
-                                last_errors = []
-                                repeat_action_count = 0
-                                last_action_sig = None
-                                last_seen_url = None
-                                post_hitl_active = True
                                 break # Safely flushes remaining stale actions in current plan
+                            elif hitl_res:
+                                _apply_freeform_hitl_resolution(
+                                    {},
+                                    active_url=url,
+                                    reason="consecutive_action_failures",
+                                    dom_context=context if "context" in locals() else "",
+                                )
+                                break
                         except Exception as hitl_err:
                             print(f"{log_prefix} ⚠️ [HITL] Human intervention handler error: {hitl_err}")
 

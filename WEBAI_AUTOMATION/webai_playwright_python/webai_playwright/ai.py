@@ -91,7 +91,9 @@ def _pretty_command_name(name: str) -> str:
     return name.replace("CDP", "").replace("_", " ")
 
 async def _send_task_start(page: Page, task_id: str, task: str, options: Optional[Dict[str, Any]]) -> None:
-    snapshot = await pw.get_snapshot(page)
+    """Start a task without capturing initial DOM/media in private mode."""
+    snapshot = (dict(dom='', screenshot=None, pixelRatio=1, viewportWidth=0, viewportHeight=0)
+                if (options or {}).get('private_task') else await pw.get_snapshot(page))
     if LOGS_ENABLED:
         try:
             snap_json = json.dumps(snapshot)
@@ -747,7 +749,7 @@ async def ai(task: Union[str, Sequence[str]], *, page: Page, options: Optional[D
 
     screencast = None
     run_id = (os.getenv("WEBAI_RUN_ID") or "").strip()
-    if run_id:
+    if run_id and not (options or {}).get('private_task'):
         try:
             screencast = await start_live_screencast(page, run_id=run_id)
         except Exception:
