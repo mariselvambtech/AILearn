@@ -48,3 +48,6 @@ webai_playwright_python/extracted_data.*
 webai_playwright_python/extracted_output.*
 webai_playwright_python/extracted_table*.xlsx
 webai_playwright_python/generated_task.txt
+
+# Local E2E test bench website
+test_bench_site/

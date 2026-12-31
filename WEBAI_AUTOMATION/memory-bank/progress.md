@@ -4,6 +4,8 @@
 
 ## Feature Status Overview
 
+**2026-12-31 — Local E2E Test Bench (`test_bench_site/`):** Added standalone FastAPI test website (`http://127.0.0.1:5050`, gitignored & dockerignored) with V1↔V2 DOM self-healing toggle, 5-page paginated table, auth/variables, Decision 45 shop search, HITL/guardrails sandbox, network/telemetry lab, sample `recorded_steps_*.json`/prompts, and `test_bench_site/e2e_verify.py` (`11 passed, 1 skipped` incl. `test_golden_baseline.py`). Surfaced 3 real bugs in core files (`type_with_fallback` `clear()` 30s timeout, `extractData` `True` overwrite, `set_network_state(Page)` context resolution) for follow-up fix.
+
 **2026-12-30 — Playwright MCP Gap Parity Fleet (Decision 46):** Shipped `network_control.py` (browser_route/state parity), privacy-first `get_network_request_details` with Decision 45 fail-closed privacy gate, and opt-in `browser_attach.py` CDP attach with never-close teardown guarantees. `runCode` excluded by user decision. 36 new TDVC tests + regressions green.
 
 **2026-12-30 — Private Resume hotfix:** Verified the CSS-hidden control regression and cancellation cleanup in Chromium. Shared styled button and Ctrl+Shift+Enter, private TTS notification without microphone capture, explicit timeout failure. 68 tests passed. Live site retest pending.

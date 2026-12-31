@@ -2,7 +2,24 @@
 
 > **This file updates most frequently.** It tracks the current session state, recent changes, open questions, and immediate next steps.
 
-## Current Session (2026-12-30)
+## Current Session (2026-12-31)
+
+### Recent Work Completed — Local WebAI E2E Test Bench (`test_bench_site/`)
+- Created standalone local FastAPI test website (`test_bench_site/app.py`, port `5050`, ignored via `.gitignore` and `.dockerignore`) covering every WebAI capability end-to-end without relying on external websites or disturbing `webai_playwright_python/tests/golden_site/`:
+  - `/forms`: all 13 `LOCATOR_PRIORITY` strategies with **V1 ↔ V2 DOM mutation toggle** (`id`, `data-testid`, CSS, and XPath depth mutate in V2 while semantic attributes stay intact), native `<select>`, custom ARIA combobox, searchable autocomplete, embedded `/iframe-widget`, hover tooltip, native `alert`/`confirm`/`prompt`, file upload/downloads (instant + slow), and text/attribute extraction targets.
+  - `/table`: 25-row, 5-page dynamic paginated inventory table (`/api/table`) with configurable delay and duplicate-page simulation.
+  - `/shop`, `/search`, `/product/{id}`: product search, `target="_blank"` detail tabs, optional dismissible promo overlay, and price verification (Decision 45).
+  - `/login`, `/account`: real cookie auth (`demo_user`/`demo_pass`) for `{{username}}`/`{{password}}` substitution, `storage_state.json`, and private-pause flows.
+  - `/hitl-sandbox`: 600ms delayed popup with 32×32 icon-only close button, unresponsive legacy button (Shield 2 + circuit breaker), drag-and-drop + switch unlock flow, duplicate role `nth` buttons, scrollable container, untrusted prompt-injection block, and destructive action button (`Delete Account Data`).
+  - `/network-lab`: `/api/items` (200), `/api/fail-404`, `/api/fail-500`, `/api/auth-echo` (secret redaction + `privacy_blocked`), and console/pageerror triggers.
+- Added pre-built sample artifacts under `test_bench_site/samples/` (`recorded_steps_guided_forms.json`, `recorded_steps_table_extract.json`, `recorded_steps_login_vars.json`, `prompts.md`), documentation (`test_bench_site/README.md`), and automated E2E verification suite (`test_bench_site/e2e_verify.py`).
+- **Verification (`e2e_verify.py` + `test_golden_baseline.py`):** **11 passed, 1 skipped** (live 8000/8765/8080 check gated on `WEBAI_LIVE_E2E=1`); zero core WebAI files modified and `LOCATOR_PRIORITY` untouched.
+- **3 Real WebAI Bugs Surfaced by Live E2E Testing (pending Modification Plan approval before patching):**
+  1. `webai_playwright_python/webai_playwright/fallback_helpers.py` (`type_with_fallback`): `await loc_obj.clear()` omits `timeout=`, falling back to Playwright's 30s default timeout per broken locator during V1→V2 fallback.
+  2. `webai_playwright_python/webai_playwright/ai.py` (`extractData`) + `local_webai_server_guided.py`: `ai.py` stores the extracted string on `page.__extracted_data__[key]` then returns `True`, causing `local_webai_server_guided.py` (`session_extracted_data[key]`) and `_materialize_task_complete_artifacts` to overwrite `page.__extracted_data__[key]` with `True`.
+  3. `webai_playwright_python/webai_playwright/network_control.py` (`_resolve_browser_context`) + `ai.py` (`setNetworkState`): `ai.py` passes `active_page` (`Page`) to `set_network_state()`, and `_resolve_browser_context` returns `Page` (which exposes `.route`/`.unroute`) instead of `Page.context`, causing `set_network_state` to fail with `"browser context does not expose set_offline(...)"` on real Playwright pages.
+
+## Previous Session (2026-12-30)
 
 ### Recent Work Completed — Playwright MCP Gap Parity Fleet (Decision 46)
 - Executed the `.agents/workflows/playwright_mcp_gap_parity_fleet.md` multi-agent contract (CTO → 3 track agents → single-lock Integrator → QA → Doc). `runCode` escape hatch excluded by user decision (RCE-equivalent); BYO-LLM verified as already closed.
