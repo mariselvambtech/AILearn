@@ -102,7 +102,7 @@ def save_hitl_memory(
 ) -> bool:
     """
     Saves a HITL learned memory record to the central API server (MSSQL)
-    and mirrors to local JSON fallback (skills/hitl_memory.json).
+    and mirrors to local JSON fallback, excluding private and typed recoveries.
     """
     domain, pattern = _extract_domain_and_pattern(url)
     payload = {
@@ -116,6 +116,9 @@ def save_hitl_memory(
         "learned_steps_json": learned_steps
     }
 
+    from .plugins.intervention_privacy import safe_memory
+    if not safe_memory(payload):
+        return False
     # Always mirror to local file
     _save_to_local_file(payload)
 
@@ -139,8 +142,9 @@ def lookup_hitl_memory(
     skill_name: Optional[str] = None
 ) -> List[Dict[str, Any]]:
     """
-    Queries learned HITL memories from API server with fallback to local JSON.
+    Query API/local memory, excluding private and typed records from both sources.
     """
+    from .plugins.intervention_privacy import safe_memory
     # Attempt API query first
     try:
         endpoint = f"{DEFAULT_API_URL.rstrip('/')}/hitl-memory"
@@ -154,9 +158,10 @@ def lookup_hitl_memory(
         if resp.status_code == 200:
             results = resp.json()
             if isinstance(results, list) and len(results) > 0:
-                return results
+                return [row for row in results if safe_memory(row)]
     except Exception as e:
         print(f" [HITLMemoryStore] API server query unreachable ({e}); falling back to local JSON.")
 
     # Fallback to local file lookup
-    return _lookup_from_local_file(url, automation_id=automation_id, skill_name=skill_name)
+    return [row for row in _lookup_from_local_file(url, automation_id=automation_id, skill_name=skill_name)
+            if safe_memory(row)]

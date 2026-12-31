@@ -2,6 +2,47 @@
 
 ## High-Level Architecture
 
+### Playwright MCP parity: network control & request details (Decision 46, 2026-12-30)
+
+Network interception lives in the isolated `network_control.py` module, wired into `ai._dispatch_command` and gated server-side by `prompt_guardrails.network_actions_enabled` (default OFF; `allow_network_mock` option or `WEBAI_ALLOW_NETWORK_MOCK` env; explicit False always fails closed). Request-detail inspection is additive to `PageTelemetryCollector` and **fails closed for private/auth-marked runs**: raw responses are never retained when `private_task` is set, so `get_network_request_details` can never leak bodies or headers for Decision 45 scenarios. Live CDP attach (`browser_attach.py`, `WEBAI_CDP_ENDPOINT`) reuses the user's real browser and carries a structural teardown invariant: attached browsers are never closed, recorded, screenshotted, or storage-state captured (`finalize_job_recording(attached_browser=…)`).
+
+```mermaid
+flowchart LR
+    subgraph Freeform [Server Brain]
+        LLM[Planner] --> PG[NetworkGate: allow_network_mock?]
+        PG -->|allowed| CMD[command-request]
+        PG -->|blocked| OBS[observation: continue without mocking]
+    end
+    subgraph Client [Browser Robot]
+        CMD --> NC[network_control.add_network_route / set_network_state]
+        CMD --> JR[job_recorder.get_network_request_details]
+        NC --> CTX[(BrowserContext.route / set_offline)]
+        JR --> PRIV{private_task?}
+        PRIV -->|true| BLOCK[privacy_blocked: nothing retained]
+        PRIV -->|false| DET[redacted detail view / file export]
+    end
+    ATT[WEBAI_CDP_ENDPOINT set] --> BA[browser_attach.connect_over_cdp] --> FJ[finalize: never close/screenshot attached]
+```
+
+### Intervention confirmation (2026-12-30)
+
+Both pause modes share a styled Resume AI button and Ctrl+Shift+Enter in the browser. Private mode speaks a fixed notification but installs no input capture or microphone recording. A timeout is not confirmation. The observer owns the per-page shortcut, navigation injections and heartbeat and cleans them up on exit or cancellation.
+
+### Freeform product-price verification (Decision 45)
+
+```mermaid
+flowchart LR
+    A[Optional private pause] --> B[Search]
+    B -->|Query and listing evidence| C[Select matching product]
+    C -->|Related detail page| D[Extract price]
+    D -->|Observed amount matches extraction| E[Summary with same price]
+    C -->|Repeated search blocked| C
+    C -->|Dismissal observed| F[Check next snapshot]
+    F -->|Overlay gone and results remain| G[Conditional advisory only]
+```
+
+The scoped ledger runs only in Freeform. Browser state is observed again after navigation or selection. Private pauses send no human action history; legacy HITL records do not authorize Freeform replay.
+
 ```mermaid
 flowchart TB
     User([👤 User Browser])

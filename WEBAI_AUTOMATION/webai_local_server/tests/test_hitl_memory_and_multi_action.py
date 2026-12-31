@@ -528,3 +528,123 @@ def test_prune_dom_snapshot_strips_header_nav_and_preserves_tables():
     assert pruned.index("Programmes Offered") < 200
 
 
+@pytest.mark.asyncio
+async def test_hitl_shield1_captures_icon_only_close_buttons():
+    """Verify Shield 1 & Shield 2 in HITLPlugin capture small (<=60x60px) icon-only close buttons,
+    fall back to element bounding-box center on programmatic clicks (clientX=0, clientY=0),
+    flush immediately before Resume AI, and still filter out large non-interactive spacers."""
+    from urllib.parse import quote
+    from playwright.async_api import async_playwright, expect
+    from webai_playwright.plugins.hitl_plugin import HITLPlugin
+
+    html = """<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>HITL Icon Close Test</title></head>
+<body style="margin: 0; padding: 24px; font-family: sans-serif;">
+  <div id="bg-spacer" style="width: 300px; height: 200px; background: #eee;"></div>
+  <div id="modal" style="position: relative; width: 320px; height: 180px; border: 1px solid #ccc; margin-top: 16px; padding: 16px;">
+    <svg id="svg-close" width="24" height="24" viewBox="0 0 24 24" style="cursor: pointer; display: block;">
+      <path id="svg-close-path" d="M6 6 L18 18 M18 6 L6 18" stroke="black" stroke-width="2"></path>
+    </svg>
+    <span id="role-btn-close" role="button" style="display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; margin-top: 8px;">
+      <svg width="16" height="16" viewBox="0 0 16 16">
+        <path id="role-btn-path" d="M2 2 L14 14 M14 2 L2 14" stroke="black" stroke-width="2"></path>
+      </svg>
+    </span>
+    <div id="aria-close" aria-label="Close modal" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; margin-top: 8px;">✕</div>
+    <div id="corner-dismiss" style="position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; text-align: center; line-height: 24px;">×</div>
+  </div>
+</body>
+</html>"""
+    data_url = "data:text/html;charset=utf-8," + quote(html)
+
+    plugin = HITLPlugin(tts_prompt="Test")
+
+    with patch.object(plugin, "_speak_tts_cue_async", return_value=None), \
+         patch("webai_playwright.plugins.hitl_plugin.ACTIVE_TRANSCRIBER") as mock_tr:
+        mock_tr.transcribe_text.return_value = "Close modal"
+        mock_tr.transcribe_segments.return_value = []
+
+        async with async_playwright() as p:
+            browser = await p.chromium.launch(headless=True)
+            context = await browser.new_context(viewport={"width": 1024, "height": 768})
+            page = await context.new_page()
+            try:
+                await page.goto(data_url, wait_until="domcontentloaded")
+
+                intervention_task = asyncio.create_task(
+                    plugin.trigger_intervention(page, {"reason": "test_icon_close"}, timeout_sec=10.0)
+                )
+
+                resume_btn = page.locator("#webai-hitl-resume-btn")
+                await expect(resume_btn).to_be_visible(timeout=5000)
+
+                # 1. Large non-interactive background spacer (300x200) must be filtered out
+                await page.locator("#bg-spacer").click()
+
+                # 2. Small SVG <path> with cursor: pointer
+                await page.locator("#svg-close-path").click()
+
+                # 3. <span role="button"> icon-only button (click inner path)
+                await page.locator("#role-btn-path").click()
+
+                # 4. Programmatic click on <div aria-label="Close modal">✕</div> (clientX=0, clientY=0)
+                aria_box = await page.locator("#aria-close").bounding_box()
+                assert aria_box is not None
+                await page.evaluate("() => document.getElementById('aria-close').click()")
+
+                # 5. Corner position: absolute × dismiss control, then immediately Resume AI (<800ms)
+                await page.locator("#corner-dismiss").click()
+                await resume_btn.click()
+
+                res = await intervention_task
+            finally:
+                await browser.close()
+
+    assert res["status"] == "resolved"
+    telemetry = res["telemetry"]
+    click_events = [step for step in telemetry if step.get("action") == "click"]
+
+    # Background spacer must be filtered out; all 4 icon close controls captured with zero duplicates
+    assert not any(
+        "bg-spacer" in (ev.get("css") or "")
+        or any(loc.get("value") == "bg-spacer" for loc in (ev.get("locators") or []))
+        for ev in click_events
+    )
+    assert len(click_events) == 4, f"Expected 4 icon close clicks, got {len(click_events)}: {click_events}"
+
+    for ev in click_events:
+        assert ev.get("x", 0) > 0
+        assert ev.get("y", 0) > 0
+        assert (ev.get("name") or "").strip() != ""
+
+    # SVG cursor:pointer without aria-label gets meaningful fallback name
+    svg_ev = next(
+        (ev for ev in click_events if any(loc.get("value") == "svg-close" for loc in (ev.get("locators") or []))),
+        None,
+    )
+    assert svg_ev is not None, f"Missing svg-close event in {click_events}"
+    assert svg_ev["name"] == "Close Dialog (X)"
+
+    # Programmatic click falls back to bounding-box center coordinates
+    aria_ev = next(
+        (ev for ev in click_events if any(loc.get("value") == "aria-close" for loc in (ev.get("locators") or []))),
+        None,
+    )
+    assert aria_ev is not None, f"Missing aria-close event in {click_events}"
+    expected_cx = aria_box["x"] + aria_box["width"] / 2.0
+    expected_cy = aria_box["y"] + aria_box["height"] / 2.0
+    assert abs(aria_ev["x"] - expected_cx) <= 2.0
+    assert abs(aria_ev["y"] - expected_cy) <= 2.0
+    assert aria_ev["name"] == "Close modal"
+
+    # Corner dismiss control flushed immediately before Resume AI
+    corner_ev = next(
+        (ev for ev in click_events if any(loc.get("value") == "corner-dismiss" for loc in (ev.get("locators") or []))),
+        None,
+    )
+    assert corner_ev is not None, f"Missing corner-dismiss event in {click_events}"
+    assert corner_ev["name"] == "Close Dialog (X)"
+
+
+

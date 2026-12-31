@@ -53,27 +53,28 @@ class _MockWebSocket:
             self._incoming.append(json.dumps(resp))
 
 
-def test_aria_snapshot_mode_default_off_and_opt_in(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Default mode is OFF; explicit options or env var opt-in activates aria_snapshot mode."""
+def test_aria_snapshot_mode_default_on_and_opt_out(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Default mode is ON; explicit options or env var opt-out disables aria_snapshot mode."""
     monkeypatch.delenv("WEBAI_ARIA_SNAPSHOT_MODE", raising=False)
+    assert is_aria_snapshot_mode() is True
+    assert is_aria_snapshot_mode({}) is True
+    assert is_aria_snapshot_mode({"planning_mode": "freeform"}) is True
+
+    # Opt-out via request options
+    assert is_aria_snapshot_mode({"aria_snapshot_mode": False}) is False
+    assert is_aria_snapshot_mode({"aria_snapshot_mode": "false"}) is False
+    assert is_aria_snapshot_mode({"aria_snapshot_mode": "off"}) is False
+
+    # Opt-out via environment variable
+    monkeypatch.setenv("WEBAI_ARIA_SNAPSHOT_MODE", "false")
     assert is_aria_snapshot_mode() is False
     assert is_aria_snapshot_mode({}) is False
-    assert is_aria_snapshot_mode({"planning_mode": "freeform"}) is False
 
-    # Opt-in via request options
+    # Explicit option True overrides env var
     assert is_aria_snapshot_mode({"aria_snapshot_mode": True}) is True
     assert is_aria_snapshot_mode({"aria_snapshot_mode": "true"}) is True
     assert is_aria_snapshot_mode({"planning_mode": "aria_snapshot"}) is True
     assert is_aria_snapshot_mode({"mode": "aria_snapshot"}) is True
-
-    # Opt-in via environment variable
-    monkeypatch.setenv("WEBAI_ARIA_SNAPSHOT_MODE", "1")
-    assert is_aria_snapshot_mode() is True
-    assert is_aria_snapshot_mode({}) is True
-
-    # Explicit option False overrides env var
-    assert is_aria_snapshot_mode({"aria_snapshot_mode": False}) is False
-    assert is_aria_snapshot_mode({"aria_snapshot_mode": "off"}) is False
 
 
 def test_default_off_preserves_legacy_prompt_and_13_tier_locator_priority() -> None:
@@ -169,7 +170,7 @@ async def test_handle_client_freeform_default_off_vs_opt_in_and_guided_untouched
         "getInteractiveElements": elements,
     }
 
-    # 1) Default OFF freeform run uses _compact_context ("VISIBLE INTERACTIVE ELEMENTS")
+    # 1) Explicit opt-out freeform run uses _compact_context ("VISIBLE INTERACTIVE ELEMENTS")
     captured_off: List[Dict[str, str]] = []
 
     async def _mock_llm_off(
@@ -187,7 +188,7 @@ async def test_handle_client_freeform_default_off_vs_opt_in_and_guided_untouched
             "taskId": "t-off",
             "task": "Click Go on https://example.com/start",
             "snapshot": {"screenshot": None, "aria_snapshot": '- button "Go"'},
-            "options": {},
+            "options": {"aria_snapshot_mode": False},
         },
         cmd_responses,
     )

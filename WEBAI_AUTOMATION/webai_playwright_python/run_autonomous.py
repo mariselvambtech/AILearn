@@ -215,7 +215,9 @@ def _resolve_task_file() -> Path:
 
 
 async def main() -> None:
-    """Main execution loop for purely autonomous AI navigation (supports non-interactive worker runs)."""
+    """Run autonomously, disabling media and diagnostic capture for authentication tasks."""
+    from webai_playwright.plugins.intervention_privacy import is_private
+    from webai_playwright.browser_attach import connect_attached_browser, resolve_attach_config
     from playwright.async_api import async_playwright
     from webai_playwright.ai import ai, ClientError
     from webai_playwright.config import sanitize_ws_url, websocket_url
@@ -252,17 +254,30 @@ async def main() -> None:
         from webai_playwright.storage_adapter import get_storage_adapter
 
         rec_cfg = resolve_recording_config()
+        private_task = is_private(task_text)
+        if private_task:
+            rec_cfg["recording_mode"] = "off"
         storage = get_storage_adapter(local_base_dir=CLIENT_DIR)
         run_start_ts = time.time()
 
-        browser = await p.chromium.launch(headless=resolve_headless_mode())
-        context = await create_recorded_context(
-            browser,
-            recording_mode=rec_cfg["recording_mode"],
-            client_dir=CLIENT_DIR,
-        )
-        page = await context.new_page()
-        attach_page_telemetry(page, run_start_ts=run_start_ts)
+        cdp_endpoint = resolve_attach_config()
+        attached = cdp_endpoint is not None
+        if attached:
+            # Live CDP attach (Playwright MCP extension-mode parity): reuse the user's
+            # real browser. Recording stays off and teardown never closes the attach.
+            print(f"[run_autonomous] Attaching to live browser over CDP: {cdp_endpoint}")
+            rec_cfg["recording_mode"] = "off"
+            browser, context, page = await connect_attached_browser(p, cdp_endpoint)
+        else:
+            browser = await p.chromium.launch(headless=resolve_headless_mode())
+            context = await create_recorded_context(
+                browser,
+                recording_mode=rec_cfg["recording_mode"],
+                client_dir=CLIENT_DIR,
+            )
+            page = await context.new_page()
+        if not private_task:
+            attach_page_telemetry(page, run_start_ts=run_start_ts)
         run_success = False
         result: Any = None
 
@@ -276,7 +291,7 @@ async def main() -> None:
 
             print("[run_autonomous] Delegating navigation to local AI server...")
             # Pure autonomous execution: No recorded_steps loaded or passed
-            result = await ai(task_text, page=page, options={"max_rounds": 25})
+            result = await ai(task_text, page=page, options={"max_rounds": 25, "private_task": private_task})
             run_success = bool(isinstance(result, dict) and result.get("success", False))
 
             print("\n=== AI RESULT ===")
@@ -383,6 +398,7 @@ async def main() -> None:
         finally:
             print("[run_autonomous] Finalizing job recording and cleaning up browser resources...")
             await finalize_job_recording(
+                save_storage_state=False if private_task else None,
                 context=context,
                 page=page,
                 recording_mode=rec_cfg["recording_mode"],
@@ -392,8 +408,12 @@ async def main() -> None:
                 storage_adapter=storage,
                 client_dir=CLIENT_DIR,
                 retention_days=rec_cfg["retention_days"],
+                attached_browser=attached,
             )
-            await browser.close()
+            if not attached:
+                await browser.close()
+            else:
+                print("[run_autonomous] Live CDP-attached browser left running.")
 
         if not run_success:
             print("[run_autonomous] Exiting with code 1 because task did not succeed.")
@@ -401,4 +421,8 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    try:
+        asyncio.run(main())
+    except KeyboardInterrupt:
+        print("[run_autonomous] Cancelled by user.")
+        sys.exit(130)
