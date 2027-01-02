@@ -48,13 +48,27 @@ def _error(message: str) -> Dict[str, Any]:
 
 
 def _resolve_browser_context(target: Any) -> Optional[Any]:
-    """Resolve a BrowserContext from a Page or BrowserContext ``target`` (None when invalid)."""
+    """
+    Resolve a BrowserContext from a Page or BrowserContext ``target`` (None when invalid).
+
+    Unwraps ``target.context`` before treating ``target`` itself as a BrowserContext
+    when ``target`` exposes ``.context`` (with ``.route``) and lacks a callable
+    ``set_offline`` method (such as a Playwright ``Page``, which also defines
+    ``.route`` and ``.unroute``).
+    """
     if target is None:
         return None
+    ctx = getattr(target, "context", None)
+    if (
+        ctx is not None
+        and ctx is not target
+        and hasattr(ctx, "route")
+        and not callable(getattr(target, "set_offline", None))
+    ):
+        return ctx
     if hasattr(target, "route") and hasattr(target, "unroute"):
         return target
-    ctx = getattr(target, "context", None)
-    if ctx is not None and hasattr(ctx, "route"):
+    if ctx is not None and ctx is not target and hasattr(ctx, "route"):
         return ctx
     return None
 

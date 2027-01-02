@@ -38,6 +38,8 @@ def _materialize_task_complete_artifacts(page: Page, completion: Dict[str, Any])
     Persist extracted data and base64-encoded export files from a ``task-complete``
     payload onto ``page.__extracted_data__`` and ``CLIENT_DIR`` (plus
     ``recordings/run_{WEBAI_RUN_ID}_export{ext}`` when ``WEBAI_RUN_ID`` is set).
+    Skips boolean values in ``extracted_data`` so legacy boolean command acks
+    never overwrite extracted values on ``page.__extracted_data__``.
     """
     if not isinstance(completion, dict):
         return
@@ -47,7 +49,9 @@ def _materialize_task_complete_artifacts(page: Page, completion: Dict[str, Any])
         existing = getattr(page, "__extracted_data__", None)
         if not isinstance(existing, dict):
             page.__extracted_data__ = {}
-        page.__extracted_data__.update(extracted_data)
+        for k, v in extracted_data.items():
+            if not isinstance(v, bool):
+                page.__extracted_data__[k] = v
 
     extracted_files = completion.get("extracted_files")
     if not isinstance(extracted_files, list) or not extracted_files:
@@ -164,6 +168,8 @@ async def _dispatch_command(page: Page, command: Dict[str, Any]) -> Any:
     Supports ``getAriaSnapshot`` via Playwright ``locator('body').aria_snapshot(timeout=...)``
     with graceful degradation to ``None`` on timeout or unsupported errors,
     optional ``nth`` disambiguation on ``clickByRole`` / ``typeByRole`` / ``waitForRole``,
+    ``extractData`` returning ``{"success": True, "key": key, "value": value}``
+    (preserving truthiness while propagating extracted values to the server),
     read-only ``getRecentTelemetry`` / ``get_recent_telemetry``,
     ``getNetworkRequests`` / ``get_network_requests`` and
     ``getNetworkRequestDetails`` / ``get_network_request_details`` inspection via
@@ -486,14 +492,15 @@ async def _dispatch_command(page: Page, command: Dict[str, Any]) -> Any:
         )
         
         # Store in session
-        if not hasattr(active_page, '__extracted_data__'):
+        if not isinstance(getattr(active_page, '__extracted_data__', None), dict):
             active_page.__extracted_data__ = {}
         active_page.__extracted_data__[key] = value
-        
-        print(f"\n[{timestamp}]  EXTRACTED: {key} = '{value[:100] if len(value) > 100 else value}'")
+
+        value_preview = "" if value is None else str(value)
+        print(f"\n[{timestamp}]  EXTRACTED: {key} = '{value_preview[:100]}'")
         print(f"   Stored in active_page.__extracted_data__['{key}']\n")
-        
-        return True
+
+        return {"success": True, "key": key, "value": value}
 
     if name == "extractTableData":
         # NEW: Phase 8.3 - Table extraction with pagination

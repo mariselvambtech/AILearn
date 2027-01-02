@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "updated_at": "2027-01-02T17:39:29.027380+00:00",
+  "vars": {
+    "marker_obs": "preserve_me",
+    "kept_key": "kept_val",
+    "tmp": "1"
+  }
+}

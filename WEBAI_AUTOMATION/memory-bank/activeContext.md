@@ -4,6 +4,17 @@
 
 ## Current Session (2027-01-02)
 
+### Recent Work Completed — Resolution of 3 E2E Bugs Surfaced by `test_bench_site/` (`fallback_helpers.py`, `ai.py`, `local_webai_server_guided.py`, `network_control.py`, Decision 49)
+- **Goal:** Fix the 3 real WebAI bugs surfaced by live `test_bench_site/` E2E testing without altering `LOCATOR_PRIORITY`, Guided Mode zero-LLM behavior, or breaking legacy mock stubs.
+- **Bug 1 (`webai_playwright_python/webai_playwright/fallback_helpers.py` `type_with_fallback`):** Added optional `timeout_ms: int = 5000` and passed `timeout=timeout_ms` to all three `.clear()` and `.fill()` calls (primary attempt, strict-mode visible-element loop, and `.first` fallback), eliminating the 30s default timeout per broken V1→V2 locator.
+- **Bug 2 (`webai_playwright_python/webai_playwright/ai.py` `extractData` & `_materialize_task_complete_artifacts` + `webai_local_server/webai_local_server/local_webai_server_guided.py` `exec_action`):** `extractData` now returns `{"success": True, "key": key, "value": value}` (preserving truthiness), while `session_extracted_data[key]` and `page.__extracted_data__[key]` guard with `not isinstance(..., bool)` so extracted strings (`"$42.00"`, `"84.25"`, `"POL-2026"`) are never overwritten by `True`.
+- **Bug 3 (`webai_playwright_python/webai_playwright/network_control.py` `_resolve_browser_context`):** Unwraps `target.context` first when `ctx` exists (`ctx is not target` with `.route`) and `target` lacks callable `set_offline`, enabling `set_network_state(page, ...)` on real Playwright `Page` objects without breaking `BrowserContext` or mock stubs.
+- **Tests & Verification (109 passed, 1 skipped offline, 1 deselected `-k`, 0 failed):**
+  - `py_compile`: 8/8 OK.
+  - New TDVC suites: `test_fallback_clear_timeout.py` (4 passed), `test_network_context_resolution.py` (3 passed), `test_extract_data_roundtrip.py` (4 passed).
+  - Regressions: `test_network_control.py` (15), `test_network_integrator.py` (6), `test_hitl_pause_phrases.py` (12), `test_tab_context_awareness.py` (14), `test_distributed_worker_orchestrator.py -k "not test_single_slot_frame_buffer_and_stream_control"` (24 passed, 1 deselected), `test_webai.py` (10), `test_phase1_locators.py` (1), `test_agentic_extraction.py` (4), `test_multi_tab.py` (2).
+  - Test Bench parity (`test_bench_site/e2e_verify.py` incl. `test_e2e_bug_fixes_parity`): 10 passed, 1 skipped (`test_live_stack_health_when_enabled`, `:8080/api/health` unreachable).
+
 ### Recent Work Completed — Hybrid HITL Pause Triggering (`hitl_pause_phrases.py`, `crud.py`, `local_webai_server_guided.py`, Decision 48)
 - **Goal:** Keep `request_help` strictly as the internal protocol action while letting users trigger upfront private pauses with natural phrases (`"pause for me until i login manually"`, `"wait for me"`, etc.) or fall back cleanly to the LLM planner.
 - **New isolated helper `webai_local_server/webai_local_server/hitl_pause_phrases.py`** (Rule 9): `DEFAULT_HITL_PAUSE_PHRASES` (9 defaults), `parse_pause_phrases(raw_value)` (supports JSON arrays, comma-separated strings, sequences, explicit `"[]"` opt-out, and graceful fallback to defaults when `None`/blank/malformed), and `matches_pause_phrase(task_text, phrases)` (case-insensitive, whitespace-flexible, `\w`-boundary-safe so `"login manually"` does not collide with `"log in manually"`).
@@ -44,7 +55,7 @@
   - `/network-lab`: `/api/items` (200), `/api/fail-404`, `/api/fail-500`, `/api/auth-echo` (secret redaction + `privacy_blocked`), and console/pageerror triggers.
 - Added pre-built sample artifacts under `test_bench_site/samples/` (`recorded_steps_guided_forms.json`, `recorded_steps_table_extract.json`, `recorded_steps_login_vars.json`, `prompts.md`), documentation (`test_bench_site/README.md`), and automated E2E verification suite (`test_bench_site/e2e_verify.py`).
 - **Verification (`e2e_verify.py` + `test_golden_baseline.py`):** **11 passed, 1 skipped** (live 8000/8765/8080 check gated on `WEBAI_LIVE_E2E=1`); zero core WebAI files modified and `LOCATOR_PRIORITY` untouched.
-- **3 Real WebAI Bugs Surfaced by Live E2E Testing (pending Modification Plan approval before patching):**
+- **3 Real WebAI Bugs Surfaced by Live E2E Testing (pending Modification Plan approval before patching) (Fixed in Decision 49 on 2027-01-02):**
   1. `webai_playwright_python/webai_playwright/fallback_helpers.py` (`type_with_fallback`): `await loc_obj.clear()` omits `timeout=`, falling back to Playwright's 30s default timeout per broken locator during V1→V2 fallback.
   2. `webai_playwright_python/webai_playwright/ai.py` (`extractData`) + `local_webai_server_guided.py`: `ai.py` stores the extracted string on `page.__extracted_data__[key]` then returns `True`, causing `local_webai_server_guided.py` (`session_extracted_data[key]`) and `_materialize_task_complete_artifacts` to overwrite `page.__extracted_data__[key]` with `True`.
   3. `webai_playwright_python/webai_playwright/network_control.py` (`_resolve_browser_context`) + `ai.py` (`setNetworkState`): `ai.py` passes `active_page` (`Page`) to `set_network_state()`, and `_resolve_browser_context` returns `Page` (which exposes `.route`/`.unroute`) instead of `Page.context`, causing `set_network_state` to fail with `"browser context does not expose set_offline(...)"` on real Playwright pages.
