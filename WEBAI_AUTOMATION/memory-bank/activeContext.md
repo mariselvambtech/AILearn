@@ -2,7 +2,37 @@
 
 > **This file updates most frequently.** It tracks the current session state, recent changes, open questions, and immediate next steps.
 
-## Current Session (2026-12-31)
+## Current Session (2027-01-02)
+
+### Recent Work Completed — Hybrid HITL Pause Triggering (`hitl_pause_phrases.py`, `crud.py`, `local_webai_server_guided.py`, Decision 48)
+- **Goal:** Keep `request_help` strictly as the internal protocol action while letting users trigger upfront private pauses with natural phrases (`"pause for me until i login manually"`, `"wait for me"`, etc.) or fall back cleanly to the LLM planner.
+- **New isolated helper `webai_local_server/webai_local_server/hitl_pause_phrases.py`** (Rule 9): `DEFAULT_HITL_PAUSE_PHRASES` (9 defaults), `parse_pause_phrases(raw_value)` (supports JSON arrays, comma-separated strings, sequences, explicit `"[]"` opt-out, and graceful fallback to defaults when `None`/blank/malformed), and `matches_pause_phrase(task_text, phrases)` (case-insensitive, whitespace-flexible, `\w`-boundary-safe so `"login manually"` does not collide with `"log in manually"`).
+- **DB-backed `SystemSetting` seed (`webai_api_server/crud.py`):** Added `hitl_pause_phrases` (`category="hitl"`, JSON array of the 9 defaults) to `DEFAULT_SYSTEM_SETTINGS`.
+- **Wiring & LLM fallback (`webai_local_server/webai_local_server/local_webai_server_guided.py`):**
+  1. Added `HUMAN PAUSE RULE` to `BASE_PROMPT` instructing the planner to immediately emit `{"action": "request_help", "message": "..."}` whenever the user asks to pause, wait, hold on, or log in/enter OTP manually.
+  2. Parsed `pause_phrases = parse_pause_phrases(runtime_settings.get("hitl_pause_phrases"))` from the existing 15s TTL-cached `fetch_runtime_settings()` payload.
+  3. Replaced the hardcoded `re.search(r'\brequest_help(?: action)? immediately\b', raw_task_text, re.I)` check in `handle_client()` with `url and url != "about:blank" and matches_pause_phrase(raw_task_text, pause_phrases)` (gated on `private_task and not completed_interventions`, ensuring prompts without an `https://` prefix navigate off `about:blank` before triggering the upfront private pause).
+- **Core Isolation:** Untouched `hitl_pause_phrases.py`, `LOCATOR_PRIORITY` (13 tiers), Guided Mode zero-LLM invariant, `fallback_helpers.py`, `recorder.py`, `playwright_actions.py`, `ai.py`, and existing test assertions.
+- **TDVC & Test Bench Parity:**
+  - Wrote `webai_local_server/tests/test_hitl_pause_phrases.py` first (Red -> Green: **12 passed**, including `test_upfront_pause_skips_about_blank_until_site_loads`).
+  - Extended `test_bench_site/e2e_verify.py` (`test_hybrid_hitl_pause_phrases_e2e` and `test_hybrid_hitl_pause_skips_about_blank_e2e` against `/login` → `/account` and non-private `/shop`) and `test_bench_site/samples/prompts.md` Prompt #5.
+  - Verification: `py_compile` OK; 8 server suites (`test_hitl_pause_phrases.py`, `test_hitl_checkpoint_and_guards.py`, `test_autonomous_search_progress.py`, `test_circuit_breaker_anti_loop.py`, `test_hitl_private_panel.py`, `test_prompt_guardrails_and_trace.py`, `test_tab_context_awareness.py`, `test_hitl_memory_and_multi_action.py`) **116 passed**; `webai_api_server/test_phase1_config_and_postgres.py` **5 passed**; `test_bench_site/e2e_verify.py` **9 passed, 1 skipped** (live stack gated on `WEBAI_LIVE_E2E=1`).
+- **Graph Sync Note:** `graphify update .` extracted AST chunks for the 20 uncached files and fail-closed refused overwriting the 83,290-node semantic `graph.json` (`--force` avoided per Rule 6); `scripts/graphify_to_mermaid.py` regenerated `MERMAID_GRAPH.md` and `mermaid_viewer.html`. `.understand-anything/` is not present in this repository.
+
+### Recent Work Completed — New-Tab Context Awareness & Navigation Loop Guards (Freeform)
+- **Root cause fixed (Media5.mp4 / sairam.edu.in run):** after a click opened a new tab, the Freeform LLM was never told the active tab changed, so it re-planned the home-page flow (`goto → Departments → ECE`) until rounds were exhausted. Also, interleaved same/alternating-URL `goto` loops evaded the consecutive-only GotoGuard.
+- **New isolated module `webai_local_server/webai_local_server/tab_context_tracker.py`** (Rule 9): `normalize_url_key` (mirrors `_normalize_url_for_guard`), `detect_tab_change(prev, prev_url, curr, curr_url)` → new-tab advisory observation, `should_block_repeat_goto(url, visit_counts, max_visits=2)` → 3rd-visit goto loop breaker. Pure functions, no core-loop coupling.
+- **Three minimal gated insertions in `local_webai_server_guided.py`** (all `not guided_mode` only, Guided Mode Zero-LLM invariant untouched):
+  1. Goto handler: `GotoLoopGuard` after the classic GotoGuard — blocks the 3rd goto to the same normalized URL with an advisory observation (counts blocked attempts too; catches alternating A→B→A loops GotoGuard misses).
+  2. Freeform round-start: queries `tabList` (graceful degradation on unsupported/error → `prev_tab_count=None`), injects `ACTIVE TABS: N | CURRENT URL: …` into both prompt branches, and appends `New tab opened and is now active (URL: …). Do NOT re-click elements from the previous page; continue on this tab.` to `task_text` when the tab count grew after actions.
+  3. `exec_action` nonlocal: `goto_visit_counts` added to the declaration.
+- **TDVC (Rule 7):** `webai_local_server/tests/test_tab_context_awareness.py` written FIRST (red), then implemented (green). 14 tests: pure-function units (tab-change detection, repeat-goto blocking, normalization parity with `_normalize_url_for_guard`), Freeform wiring (new-tab observation + ACTIVE TABS line, same-URL goto GotoGuard behavior, alternating-loop breaker), Guided-mode invariance (no `tabList` queries, zero LLM calls), and `tabList`-unavailable graceful degradation.
+- **Verification:** `py_compile` OK; new suite **14 passed**; 10-suite regression sweep (hitl checkpoint, circuit breaker, prompt guardrails, aria snapshot, hitl memory, experience store, snapshot search, fill form, done/export, tab context) **176 passed, 0 failed** (client venv, `DATABASE_URL='sqlite:///:memory:'`). The one `test_aria_snapshot_mode` failure under the server venv is a pre-existing missing `playwright`/`sqlalchemy` dependency in that venv, not a code regression.
+- **Live E2E (real Ollama hermes3):** reproduced the Media5 scenario on `test_bench_site` (`/shop` → "Open in New Tab" `target="_blank"` → read product name on the new tab). Result: **success=True**, LLM received `ACTIVE TABS: 2` and the new-tab observation, and finished with `done` reporting the product name — no re-click loop.
+- **Incidental repair:** an intermediate PowerShell `Set-Content` re-encoding pass had introduced a UTF-8 BOM + double-encoded emoji (mojibake) into `local_webai_server_guided.py`; fully repaired via targeted Python round-trip scripts (verified `git diff` now shows only the 30 intended insertions + 1 modified line; HEAD emoji restored byte-exact).
+- **pytest-asyncio** installed into `webai_local_server/.venv` (was missing; existing async suites in `test_hitl_checkpoint_and_guards.py` were silently failing to run before this).
+
+## Previous Session (2026-12-31)
 
 ### Recent Work Completed — Local WebAI E2E Test Bench (`test_bench_site/`)
 - Created standalone local FastAPI test website (`test_bench_site/app.py`, port `5050`, ignored via `.gitignore` and `.dockerignore`) covering every WebAI capability end-to-end without relying on external websites or disturbing `webai_playwright_python/tests/golden_site/`:

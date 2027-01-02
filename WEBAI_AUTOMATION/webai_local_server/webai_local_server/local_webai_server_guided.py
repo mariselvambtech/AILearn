@@ -128,6 +128,8 @@ try:
     from .task_progress import TaskProgressLedger
     from .experience_validator import ADVICE, RecoveryCandidate, eligible_lesson
     from .form_batch_helper import execute_fill_form_batch, validate_page_post_navigate
+    from .hitl_pause_phrases import matches_pause_phrase, parse_pause_phrases
+    from .tab_context_tracker import detect_tab_change, should_block_repeat_goto
     from .experience_store import (
         SessionVars,
         extract_lesson_from_rescue,
@@ -147,6 +149,8 @@ except ImportError:  # pragma: no cover - direct script execution fallback
     from task_progress import TaskProgressLedger
     from experience_validator import ADVICE, RecoveryCandidate, eligible_lesson
     from form_batch_helper import execute_fill_form_batch, validate_page_post_navigate  # type: ignore[no-redef]
+    from hitl_pause_phrases import matches_pause_phrase, parse_pause_phrases  # type: ignore[no-redef]
+    from tab_context_tracker import detect_tab_change, should_block_repeat_goto  # type: ignore[no-redef]
     from experience_store import (  # type: ignore[no-redef]
         SessionVars,
         extract_lesson_from_rescue,
@@ -706,6 +710,7 @@ BASE_PROMPT = (
     "1. VERBS VS. NOUNS: Navigation links in headers/nav (e.g., 'Cart', 'Menu', 'Login') are NOUNS used for viewing pages. Call-to-action buttons (e.g., 'Add to Cart', 'Buy Now', 'Submit') are VERBS used to execute actions.\n"
     "2. CONTEXT AWARENESS: If the user's intent is to perform an action on a specific item (e.g., purchasing, submitting), prioritize elements located in the 'main' or 'form' containers over elements in 'header' or 'nav'.\n"
     "3. EXACT MATCHING: Do not click a header link just because it shares a word with your goal. If your goal is to add an item to a cart, look for the exact verb phrase 'Add to Cart' in the main content area.\n"
+    'HUMAN PAUSE RULE: Whenever the user asks to pause, wait, hold on, or log in/enter OTP manually, immediately emit {"action": "request_help", "message": "..."}.\n'
     "If you cannot decide which item to pick, or if you encounter a login, CAPTCHA, or verification screen, output the request_help action with a clear, conversational message asking the human for help.\n"
 )
 
@@ -1970,8 +1975,10 @@ async def handle_client(ws: Any):
     and sends structured execution commands back to the browser.
     
     It manages the lifecycle of a task execution, including subgoal transitions 
-    (navigate -> act -> verify), API server logging, fallback recovery, and 
-    propagating extracted data/files back in task-complete payloads.
+    (navigate -> act -> verify), DB-backed upfront private HITL pause phrases 
+    via ``runtime_settings`` (once a non-blank page URL is loaded), API server
+    logging, fallback recovery, and propagating extracted data/files back in
+    task-complete payloads.
     """
     did_any_action = False
     latest_transcription: str = ""
@@ -2140,7 +2147,7 @@ async def handle_client(ws: Any):
             TaskDone: When the action is 'done' and the task has successfully completed.
             RuntimeError: For unsupported actions or missing required arguments.
         """
-        nonlocal did_any_action, session_action_history, current_page_url, actions_since_last_hitl, post_hitl_active
+        nonlocal did_any_action, session_action_history, current_page_url, actions_since_last_hitl, post_hitl_active, goto_visit_counts
         url = primary_url or ""
 
         def _mark_mutating_action() -> None:
@@ -2176,6 +2183,10 @@ async def handle_client(ws: Any):
                         f"inspect the current page and interact with elements directly."
                     )
                 }
+            repeat_block = should_block_repeat_goto(url, goto_visit_counts)
+            if repeat_block:
+                print(f"{log_prefix} 🛑 [GotoLoopGuard] {repeat_block}")
+                return {"observation": repeat_block}
             print(f"{log_prefix} 🌐 Navigating to: {url}")
             await send_command("navigate", {"url": url})
             current_page_url = url
@@ -3175,6 +3186,7 @@ async def handle_client(ws: Any):
         MAX_CONSECUTIVE_FAILURES = int(runtime_settings.get("hitl_threshold") or _env("MAX_CONSECUTIVE_FAILURES", "2"))
         action_timeout_ms = int(runtime_settings.get("action_timeout_ms") or _env("ACTION_TIMEOUT_MS", "10000"))
         page_load_timeout_ms = int(runtime_settings.get("page_load_timeout_ms") or _env("PAGE_LOAD_TIMEOUT_MS", "30000"))
+        pause_phrases = parse_pause_phrases(runtime_settings.get("hitl_pause_phrases"))
         consecutive_action_failures = 0
 
         replay_enabled = False  # cache/replay disabled by design
@@ -3190,6 +3202,9 @@ async def handle_client(ws: Any):
         repeat_action_count: int = 0
         last_seen_url: Optional[str] = None
         post_hitl_active: bool = False
+        goto_visit_counts: Dict[str, int] = {}
+        prev_tab_count: Optional[int] = None
+        prev_tab_url: str = ""
 
         
         # -----------------------------
@@ -3526,7 +3541,8 @@ async def handle_client(ws: Any):
                     continue
 
             if (private_task and not completed_interventions and
-                    re.search(r'\brequest_help(?: action)? immediately\b', raw_task_text, re.I)):
+                    url and url != "about:blank" and
+                    matches_pause_phrase(raw_task_text, pause_phrases)):
                 pause = await send_command('request_help', {'private': True, 'message': 'Complete manual sign-in, then Resume AI.'})
                 if not isinstance(pause, dict) or pause.get('status') != 'resolved' or pause.get('cancelled'):
                     await send_json({'type': 'task-complete', 'taskId': task_id, 'success': False,
@@ -3538,6 +3554,22 @@ async def handle_client(ws: Any):
 
             title = await send_command("getTitle", {})
             elements = await send_command("getInteractiveElements", {}) or []
+            active_tabs_line = ""
+            if not guided_mode:
+                try:
+                    tab_info = await send_command("tabList", {})
+                    if isinstance(tab_info, dict) and isinstance(tab_info.get("count"), int):
+                        curr_tab_count = int(tab_info["count"])
+                        active_tabs_line = f"ACTIVE TABS: {curr_tab_count} | CURRENT URL: {url}"
+                        tab_change = detect_tab_change(prev_tab_count, prev_tab_url, curr_tab_count, url)
+                        if tab_change and did_any_action:
+                            task_text += f"\n\nObservation: {tab_change}"
+                            print(f"{log_prefix} 📌 Tab observation: {tab_change}")
+                        prev_tab_count = curr_tab_count
+                        prev_tab_url = url
+                except Exception as tab_err:
+                    print(f"{log_prefix} ⚠️ [TabContext] tabList unavailable: {tab_err}")
+                    prev_tab_count = None
             if aria_mode:
                 raw_aria_snapshot: Any = None
                 if isinstance(options, dict) and options.get("aria_snapshot") is not None:
@@ -3714,6 +3746,8 @@ async def handle_client(ws: Any):
 
             if options.get("keep_alive") or options.get("from_skill"):
                 user_prompt = _build_spatial_prompt(task_text, url, title, elements)
+                if active_tabs_line:
+                    user_prompt += f"\n\n{active_tabs_line}"
                 user_prompt += f"\n\n{wrapped_context}"
                 if domain_lessons_block:
                     user_prompt += domain_lessons_block
@@ -3744,6 +3778,8 @@ async def handle_client(ws: Any):
                     prompt_header = build_subgoal_prompt("act", system)
 
                 user_prompt = prompt_header + "\n\n" + wrapped_context
+                if active_tabs_line:
+                    user_prompt += f"\n\n{active_tabs_line}"
                 if domain_lessons_block:
                     user_prompt += domain_lessons_block
                 if completed_interventions_block:

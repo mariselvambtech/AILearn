@@ -2,6 +2,57 @@
 
 > **Records important architectural choices, technical decisions, and alternative approaches that were considered.**
 
+## Decision 48: Hybrid HITL Pause Triggering (DB-Backed Fast-Path + LLM Fallback)
+
+**Date:** 2027-01-02
+**Status:** Implemented ✅
+
+### Context
+The upfront private HITL pause previously relied on a hardcoded `re.search(r'\brequest_help(?: action)? immediately\b', raw_task_text, re.I)` regex inside `handle_client()`, forcing users to know the internal `request_help` protocol action name when writing prompts.
+
+### Decision
+1. **Protocol Separation:** Keep `request_help` strictly as the internal WebSocket/planner action name.
+2. **DB-Backed Fast-Path (`SystemSetting`):** Seed `hitl_pause_phrases` (`category="hitl"`) in `webai_api_server/crud.py` (`DEFAULT_SYSTEM_SETTINGS`) with default phrases (`"pause the bot"`, `"pause for me"`, `"wait for me"`, `"login manually"`, `"manual login"`, `"sign in manually"`, `"let me login"`, `"request_help immediately"`, `"request_help action immediately"`). Read it via the existing 15s TTL-cached `fetch_runtime_settings()` in `local_webai_server_guided.py`.
+3. **Isolated Helper (`hitl_pause_phrases.py`):** Implement `parse_pause_phrases` (JSON array or comma-separated, explicit `"[]"` opt-out, offline/missing/malformed fallback to defaults) and `matches_pause_phrase` (case-insensitive, whitespace-flexible, `\w`-boundary-safe) outside `local_webai_server_guided.py`. Keep `handle_client()` gated on `private_task and not completed_interventions and url and url != "about:blank"` so prompts lacking an `https://` prefix navigate off `about:blank` before triggering the upfront private pause.
+4. **LLM Fallback (`BASE_PROMPT`):** Add `HUMAN PAUSE RULE` instructing the planner to immediately emit `{"action": "request_help", "message": "..."}` whenever the user asks to pause, wait, hold on, or log in/enter OTP manually.
+
+### Alternatives Considered
+1. **Hardcode natural-language regexes directly in `handle_client()`** — Rejected: cannot be tuned live without redeploying and violates Rule 9 helper isolation.
+2. **Remove `private_task` gate on upfront fast-path** — Rejected: would pause non-private tasks into private mode before planning instead of letting the LLM handle or request non-private help.
+
+### Impact
+- **Positive:** Users can write natural pause/login phrases without memorizing internal protocol tokens, admins can customize phrases live via `/settings`, and legacy `"request_help [action] immediately"` prompts remain backward-compatible.
+- **Invariants preserved:** Guided Mode zero-LLM invariant, 13-tier `LOCATOR_PRIORITY`, `fallback_helpers.py`, `recorder.py`, `playwright_actions.py`, `ai.py`, and existing test assertions remain untouched.
+
+---
+## Decision 47: New-Tab Context Awareness & Goto Loop Breaker (Freeform)
+
+**Date:** 2027-01-02
+**Status:** Implemented ✅
+
+### Context
+Live run against sairam.edu.in (Media5.mp4) exposed two Freeform planning blind spots:
+1. When a click opened a new tab (`target="_blank"`), the next LLM round received no signal that the active tab changed. The model re-planned the pre-click flow (`goto → Departments → ECE`), each cycle timing out on elements that only exist on the previous page, until rounds were exhausted.
+2. The GotoGuard only blocks a goto whose URL equals the *current* URL (consecutive). Interleaved loops (`goto A → click → fail → goto A` or alternating `A→B→A→B`) reset the URL component of the CircuitBreaker signature and evaded every existing guard.
+
+### Decision
+- New isolated module `webai_local_server/webai_local_server/tab_context_tracker.py` (Rule 9) with three pure functions: `normalize_url_key` (byte-parity with `_normalize_url_for_guard`), `detect_tab_change`, `should_block_repeat_goto` (max 2 visits; blocked attempts still count so loops escalate).
+- Three minimal insertions in `local_webai_server_guided.py`, all gated on `not guided_mode`:
+  1. `GotoLoopGuard` in the goto handler after the classic GotoGuard (returns an advisory observation instead of navigating on the 3rd visit).
+  2. Per-round `tabList` query (graceful degradation: on error/unsupported, `prev_tab_count=None` and no observation) feeding an `ACTIVE TABS: N | CURRENT URL: …` line into both prompt branches plus a `New tab opened and is now active (URL: …). Do NOT re-click elements from the previous page; continue on this tab.` observation appended to `task_text` when the tab count grew after actions.
+  3. `goto_visit_counts` added to `exec_action`'s nonlocal declaration.
+
+### Alternatives Considered
+1. **Client-side tab-change event push** — Rejected: requires `ai.py`/`websocket_client.py` protocol changes; server-side polling of the existing `tabList` command needs zero client changes.
+2. **Hard block (raise) instead of advisory observation** — Rejected: an observation lets the LLM recover autonomously (scroll, read, done) and matches the existing GotoGuard/CircuitBreaker observation pattern.
+3. **Scroll-first recovery for missing expected text** — Deferred: separate follow-up, out of scope for this fix.
+
+### Impact
+- **Positive:** Freeform survives `target="_blank"` flows (verified live on `test_bench_site` with real Ollama: success=True, product name read from the new tab, no re-click loop); alternating goto loops now break after 2 visits per URL.
+- **Negative:** One extra `tabList` command per Freeform round (negligible; degrades gracefully).
+- **Invariants preserved:** Guided Mode Zero-LLM (all wiring under `not guided_mode`), 13-tier `LOCATOR_PRIORITY` (untouched), website-agnostic (pure tab-count/URL state, no selectors or URL patterns).
+
+---
 ## Decision: Refactoring `recorder.py` to Event Bus & Plugin Isolation
 
 **Date:** 2026-08-03

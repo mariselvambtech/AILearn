@@ -158,7 +158,7 @@ Guided mode (replaying pre-recorded steps with existing locators) intentionally 
 
 1. Set your task prompt in webai_playwright_python/generated_task.txt (or create one):PlaintextOpen https://en.wikipedia.org and search for "Artificial Intelligence"
 
-2. In Terminal , run the autonomous client:PowerShellcd webai_playwright_python
+2. In Terminal , run the autonomous client:PowerShell cd webai_playwright_python
 .\.venv\Scripts\Activate.ps1
 python run_autonomous.py
 

@@ -2,6 +2,25 @@
 
 ## High-Level Architecture
 
+### New-tab context awareness & goto loop breaker (Decision 47, 2027-01-02)
+
+Freeform tab/loop state lives in the isolated `tab_context_tracker.py` module and is wired into `local_webai_server_guided.py` at three `not guided_mode`-gated points: (1) the goto handler runs `GotoLoopGuard` after the classic GotoGuard, blocking the 3rd goto to the same normalized URL with an advisory observation; (2) each Freeform round queries `tabList` (graceful degradation on error) and injects `ACTIVE TABS: N | CURRENT URL: …` into the prompt plus a `New tab opened and is now active (URL: …). Do NOT re-click elements from the previous page; continue on this tab.` observation when the tab count grew after actions; (3) `goto_visit_counts` persists per run via `exec_action`'s nonlocal declaration. Guided Mode and the 13-tier `LOCATOR_PRIORITY` are untouched.
+
+```mermaid
+flowchart LR
+    subgraph Round [Freeform round start]
+        U[getCurrentUrl] --> TL[tabList query]
+        TL -->|count grew & did_any_action| OBS[New-tab observation appended to task_text]
+        TL -->|always| LINE[ACTIVE TABS line into prompt]
+        TL -->|error/unsupported| GD[degrade: prev_tab_count=None]
+    end
+    subgraph Goto [goto handler]
+        GG[GotoGuard: url == current?] -->|yes| SKIP[Already on ... observation]
+        GG -->|no| GLG[GotoLoopGuard: 3rd visit to same URL?]
+        GLG -->|yes| BLOCK[Do NOT goto again observation]
+        GLG -->|no| NAV[navigate]
+    end
+```
 ### Playwright MCP parity: network control & request details (Decision 46, 2026-12-30)
 
 Network interception lives in the isolated `network_control.py` module, wired into `ai._dispatch_command` and gated server-side by `prompt_guardrails.network_actions_enabled` (default OFF; `allow_network_mock` option or `WEBAI_ALLOW_NETWORK_MOCK` env; explicit False always fails closed). Request-detail inspection is additive to `PageTelemetryCollector` and **fails closed for private/auth-marked runs**: raw responses are never retained when `private_task` is set, so `get_network_request_details` can never leak bodies or headers for Decision 45 scenarios. Live CDP attach (`browser_attach.py`, `WEBAI_CDP_ENDPOINT`) reuses the user's real browser and carries a structural teardown invariant: attached browsers are never closed, recorded, screenshotted, or storage-state captured (`finalize_job_recording(attached_browser=…)`).

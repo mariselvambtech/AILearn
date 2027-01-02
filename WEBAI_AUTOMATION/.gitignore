@@ -16,6 +16,11 @@ __pycache__/
 .vscode/
 .idea/
 
+# Kilo Code agent state
+.kilo/
+
+.conda/
+
 # Database files
 *.sqlite3
 *.db
