@@ -4,6 +4,9 @@
 
 ## Feature Status Overview
 
+**2027-01-02 — New-Tab Context Awareness & Navigation Loop Guards (Freeform):** Fixed the Media5/sairam.edu.in failure mode: new-tab openings now inject a `New tab opened and is now active (URL: …)` observation + `ACTIVE TABS: N | CURRENT URL: …` prompt line (graceful degradation when `tabList` is unavailable), and a `GotoLoopGuard` blocks the 3rd goto to the same normalized URL (catches alternating A→B→A loops the consecutive-only GotoGuard missed). New isolated `tab_context_tracker.py` (Rule 9); all wiring gated on `not guided_mode` (Guided Zero-LLM invariant untouched; `LOCATOR_PRIORITY` untouched). TDVC suite `test_tab_context_awareness.py` **14 passed**; 10-suite regression **176 passed, 0 failed**; live Ollama E2E on `test_bench_site` new-tab scenario **success=True** with no re-click loop.
+
+
 **2026-12-31 — Local E2E Test Bench (`test_bench_site/`):** Added standalone FastAPI test website (`http://127.0.0.1:5050`, gitignored & dockerignored) with V1↔V2 DOM self-healing toggle, 5-page paginated table, auth/variables, Decision 45 shop search, HITL/guardrails sandbox, network/telemetry lab, sample `recorded_steps_*.json`/prompts, and `test_bench_site/e2e_verify.py` (`11 passed, 1 skipped` incl. `test_golden_baseline.py`). Surfaced 3 real bugs in core files (`type_with_fallback` `clear()` 30s timeout, `extractData` `True` overwrite, `set_network_state(Page)` context resolution) for follow-up fix.
 
 **2026-12-30 — Playwright MCP Gap Parity Fleet (Decision 46):** Shipped `network_control.py` (browser_route/state parity), privacy-first `get_network_request_details` with Decision 45 fail-closed privacy gate, and opt-in `browser_attach.py` CDP attach with never-close teardown guarantees. `runCode` excluded by user decision. 36 new TDVC tests + regressions green.

@@ -2,6 +2,34 @@
 
 > **Records important architectural choices, technical decisions, and alternative approaches that were considered.**
 
+## Decision 47: New-Tab Context Awareness & Goto Loop Breaker (Freeform)
+
+**Date:** 2027-01-02
+**Status:** Implemented ✅
+
+### Context
+Live run against sairam.edu.in (Media5.mp4) exposed two Freeform planning blind spots:
+1. When a click opened a new tab (`target="_blank"`), the next LLM round received no signal that the active tab changed. The model re-planned the pre-click flow (`goto → Departments → ECE`), each cycle timing out on elements that only exist on the previous page, until rounds were exhausted.
+2. The GotoGuard only blocks a goto whose URL equals the *current* URL (consecutive). Interleaved loops (`goto A → click → fail → goto A` or alternating `A→B→A→B`) reset the URL component of the CircuitBreaker signature and evaded every existing guard.
+
+### Decision
+- New isolated module `webai_local_server/webai_local_server/tab_context_tracker.py` (Rule 9) with three pure functions: `normalize_url_key` (byte-parity with `_normalize_url_for_guard`), `detect_tab_change`, `should_block_repeat_goto` (max 2 visits; blocked attempts still count so loops escalate).
+- Three minimal insertions in `local_webai_server_guided.py`, all gated on `not guided_mode`:
+  1. `GotoLoopGuard` in the goto handler after the classic GotoGuard (returns an advisory observation instead of navigating on the 3rd visit).
+  2. Per-round `tabList` query (graceful degradation: on error/unsupported, `prev_tab_count=None` and no observation) feeding an `ACTIVE TABS: N | CURRENT URL: …` line into both prompt branches plus a `New tab opened and is now active (URL: …). Do NOT re-click elements from the previous page; continue on this tab.` observation appended to `task_text` when the tab count grew after actions.
+  3. `goto_visit_counts` added to `exec_action`'s nonlocal declaration.
+
+### Alternatives Considered
+1. **Client-side tab-change event push** — Rejected: requires `ai.py`/`websocket_client.py` protocol changes; server-side polling of the existing `tabList` command needs zero client changes.
+2. **Hard block (raise) instead of advisory observation** — Rejected: an observation lets the LLM recover autonomously (scroll, read, done) and matches the existing GotoGuard/CircuitBreaker observation pattern.
+3. **Scroll-first recovery for missing expected text** — Deferred: separate follow-up, out of scope for this fix.
+
+### Impact
+- **Positive:** Freeform survives `target="_blank"` flows (verified live on `test_bench_site` with real Ollama: success=True, product name read from the new tab, no re-click loop); alternating goto loops now break after 2 visits per URL.
+- **Negative:** One extra `tabList` command per Freeform round (negligible; degrades gracefully).
+- **Invariants preserved:** Guided Mode Zero-LLM (all wiring under `not guided_mode`), 13-tier `LOCATOR_PRIORITY` (untouched), website-agnostic (pure tab-count/URL state, no selectors or URL patterns).
+
+---
 ## Decision: Refactoring `recorder.py` to Event Bus & Plugin Isolation
 
 **Date:** 2026-08-03
