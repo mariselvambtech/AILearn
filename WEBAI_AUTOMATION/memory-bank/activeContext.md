@@ -2,6 +2,25 @@
 
 > **This file updates most frequently.** It tracks the current session state, recent changes, open questions, and immediate next steps.
 
+## Current Session (2027-01-03)
+
+### Recent Work Completed — Wave 3 Playwright MCP & DevTools Practical Parity Fleet (`run_autonomous.py`, `run_from_task_txt_guided.py`, `trace_inspector.py`, `heap_analyzer.py`, `lighthouse_audit.py`, `ai.py`, `local_webai_server_guided.py`, `test_bench_site/`, Decision 52)
+- **Goal:** Close the practical remaining Wave 3 gaps from `missing features.docx` in isolated Rule 9 modules via strict TDVC without disturbing Guided Mode zero-LLM invariants, 13-tier `LOCATOR_PRIORITY`, Decision 45 privacy gates, Decision 46 network defaults, or Rule 12 website-agnostic core architecture. `--extension` relay, Chrome 144+ interactive `--autoConnect`, external CrUX API, and `browser_run_code_unsafe` remain out-of-scope / excluded.
+- **Track A (`webai_playwright_python/run_autonomous.py`, `webai_playwright_python/run_from_task_txt_guided.py`):** Wired `device_emulation.resolve_browser_engine(os.getenv("WEBAI_BROWSER", "chromium"))` via `_resolve_engine_with_cdp_guard()` and `launch_configured_browser()` across both runners (`chromium`, `firefox`, `webkit`, `msedge`), enforcing a Chromium/Edge-only guard when `WEBAI_CDP_ENDPOINT` is set. TDVC suite `test_multibrowser_runners.py`: **42 passed**.
+- **Track B (`webai_playwright_python/webai_playwright/trace_inspector.py`):** Pure-stdlib `inspect_trace_zip()` (`*.trace`/`*.network`/`*.ndjson`/`*.jsonl`/`*.json` inside `zipfile` with path containment & zip-bomb `max_bytes` cap), `record_video_chapter()` / `get_video_chapters()` storing bounded markers on `page._webai_video_chapters`, and CLI entrypoint (`python -m webai_playwright.trace_inspector`). TDVC suite `test_trace_inspector.py`: **10 passed**.
+- **Track C (`webai_playwright_python/webai_playwright/heap_analyzer.py`):** Pure-stdlib V8 `.heapsnapshot` parser/summarizer (`summarize_heap_snapshot`) and diff leak detector (`diff_heap_snapshots` reporting `delta_bytes`, `delta_nodes`, `top_growth`, `top_shrunk`, `likely_leaks`) enforcing Decision 45 fail-closed `privacy_blocked=True`, `max_bytes` cap, and path containment. TDVC suite `test_heap_analyzer.py`: **25 passed**.
+- **Track D (`webai_playwright_python/webai_playwright/lighthouse_audit.py`):** Graceful async headless `lighthouse` CLI wrapper (`run_lighthouse_audit`) validating HTTP(S) URLs, `VALID_CATEGORIES`, and `timeout_sec`, degrading cleanly (`ok=False, available=False`) when `lighthouse` CLI is absent on PATH, failing closed with `privacy_blocked=True` under Decision 45, and normalizing 0–100 scores + failing audits. TDVC suite `test_lighthouse_audit.py`: **50 passed**.
+- **Integrator (`ai.py`, `local_webai_server_guided.py`):**
+  - `ai.py`: lazy-imported `_dispatch_command` handlers for `inspectTraceZip`/`inspect_trace_zip`, `recordVideoChapter`/`record_video_chapter`, `summarizeHeapSnapshot`/`summarize_heap_snapshot`, `diffHeapSnapshots`/`diff_heap_snapshots`, and `runLighthouseAudit`/`run_lighthouse_audit`, enforcing `_is_private_task_active` across trace inspection, heap analysis, and Lighthouse audits.
+  - `local_webai_server_guided.py`: added `ALLOWED_ACTIONS` exemplars 39–41 and Freeform `exec_action` dispatch with Decision 45 `private_task` pre-gating (`[PrivacyGate]`); Guided Mode zero-LLM and `LOCATOR_PRIORITY` untouched. TDVC suite `test_wave3_parity_integrator.py`: **14 passed**.
+- **Test Bench Parity (`test_bench_site/e2e_verify.py` & `README.md`):** Added `test_wave3_parity_e2e` exercising `launch_configured_browser`, non-Chromium CDP attach rejection, live Playwright `trace.zip` + `inspect_trace_zip`, `record_video_chapter`, live Chromium `.heapsnapshot` capture + `summarize_heap_snapshot`/`diff_heap_snapshots`, graceful `run_lighthouse_audit`, and Decision 45 `private_task` fail-closed guards (`RULE12_HITS: []`).
+- **Tests & Verification (396 passed, 1 skipped, 0 failed):**
+  - `py_compile` (13 Wave 3 files): OK (`exit=0`); Rule 12 core check: `[]`.
+  - 5 Wave 3 TDVC suites: **141 passed** (`2.77s`).
+  - 9 server & prior-wave regressions (`test_wave1_parity_integrator.py`, `test_wave2_parity_integrator.py`, `test_codegen_exporter.py`, `test_perf_tracer.py`, `test_memory_debugger.py`, `test_slim_and_agent_roles.py`, `test_extract_data_roundtrip.py`, `test_browser_attach.py`, `test_device_emulation_and_ws.py`): **228 passed** (`1.43s`).
+  - Client suites (`test_fallback_clear_timeout.py`, `test_webai.py`): **14 passed** (`0.11s`).
+  - Test Bench (`test_bench_site/e2e_verify.py`): **13 passed, 1 skipped** (`test_live_stack_health_when_enabled`, `155.24s`).
+
 ## Current Session (2027-01-02)
 
 ### Recent Work Completed — Wave 2 Playwright MCP & DevTools Parity Fleet (`codegen_exporter.py`, `perf_tracer.py`, `memory_debugger.py`, `agent_roles.py`, `ai.py`, `webai_mcp_server.py`, `local_webai_server_guided.py`, `test_bench_site/`, Decision 51)
