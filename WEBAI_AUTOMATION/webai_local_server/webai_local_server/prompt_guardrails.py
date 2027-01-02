@@ -17,6 +17,8 @@ NETWORK_CONTROL_ACTIONS: "frozenset[str]" = frozenset(
     {
         "mocknetworkrequest",
         "mock_network_request",
+        "mockwebsocketroute",
+        "mock_websocket_route",
         "setnetworkstate",
         "set_network_state",
         "clearnetworkroutes",

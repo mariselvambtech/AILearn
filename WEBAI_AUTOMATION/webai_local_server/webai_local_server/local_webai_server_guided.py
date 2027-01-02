@@ -887,6 +887,19 @@ Allowed actions (use targets; do NOT use CSS selectors):
 23) {"action":"mockNetworkRequest","pattern":"**/api/quotes","body":"{\"price\": 10}","status":200,"contentType":"application/json"}   // network mock; ONLY available when the task explicitly enables it (options allow_network_mock)
 24) {"action":"setNetworkState","state":"offline"}   // simulate offline; requires allow_network_mock
 25) {"action":"clearNetworkRoutes"}   // remove all registered mocks; requires allow_network_mock
+26) {"action":"mockWebSocketRoute","pattern":"**/ws","mock_responses":["{\"ok\":true}"]}   // WebSocket mock/abort; requires allow_network_mock
+27) {"action":"getCookies"}   // also setCookie, deleteCookie, clearCookies (reads blocked in private_task)
+28) {"action":"getLocalStorage","key":"theme"}   // also setLocalStorage, listLocalStorage, removeLocalStorage, clearLocalStorage
+29) {"action":"getSessionStorage","key":"step"}   // also setSessionStorage, listSessionStorage, removeSessionStorage, clearSessionStorage
+30) {"action":"generateLocator","target":{"by":"role","role":"button","name":"Submit"}}   // also verifyElementVisible
+31) {"action":"verifyListVisible","target":".item","min_items":2}   // also verifyTextVisible, verifyValue
+32) {"action":"emulateEnvironment","device":"iPhone 13","color_scheme":"dark"}   // also resolveDevicePreset
+33) {"action":"mouseDown","button":"left","click_count":1}   // also mouseUp
+34) {"action":"mouseMoveXy","x":100,"y":200}   // also mouseDragXy (start_x, start_y, end_x, end_y)
+35) {"action":"highlightElement","target":{"by":"text","text":"Submit"},"label":"Click here"}   // also annotatePage, clearAnnotations
+36) {"action":"exportCodegen","lang":"python","steps":[...]}   // emit Playwright code (python|typescript|java|csharp)
+37) {"action":"startPerfTrace"}   // also stopPerfTrace, analyzePerfInsights (blocked in private_task)
+38) {"action":"getHeapUsage"}   // also takeHeapSnapshot; requires options allow_memory_debug (default OFF, blocked in private_task)
 
 """.strip()
 
@@ -2144,7 +2157,10 @@ async def handle_client(ws: Any):
         Execute an action dictionary produced by the planner or guided step sequence.
 
         Handles structured ``extractData`` responses while guarding
-        ``session_extracted_data`` against legacy boolean acknowledgements.
+        ``session_extracted_data`` against legacy boolean acknowledgements, and
+        dispatches gated Wave 1 MCP-parity actions (storage CRUD, assertions,
+        device/environment emulation, WebSocket mocking, mouse primitives, and
+        visual debug overlays) while preserving Decision 45/46 safeguards.
 
         Raises:
             TaskDone: When the action is 'done' and the task has successfully completed.
@@ -2907,6 +2923,41 @@ async def handle_client(ws: Any):
                     if isinstance(mock_res, dict)
                     else {"observation": "mockNetworkRequest registered."}
                 )
+            if kind in ("mockwebsocketroute", "mock_websocket_route"):
+                if private_task:
+                    print(f"{log_prefix} 🛡️ [PrivacyGate] Blocking '{kind}' (Decision 45 private_task).")
+                    return {
+                        "observation": (
+                            "WebSocket interception is blocked during private/auth-marked tasks (Decision 45)."
+                        )
+                    }
+                ws_payload: Dict[str, Any] = {
+                    "pattern": act.get("pattern") or "",
+                    "allowNetworkMock": True,
+                }
+                mock_responses = (
+                    act.get("mock_responses")
+                    if act.get("mock_responses") is not None
+                    else act.get("mockResponses")
+                )
+                if mock_responses is not None:
+                    ws_payload["mock_responses"] = mock_responses
+                if act.get("abort") is not None:
+                    ws_payload["abort"] = bool(act.get("abort"))
+                close_code = (
+                    act.get("close_code")
+                    if act.get("close_code") is not None
+                    else act.get("closeCode")
+                )
+                if close_code is not None:
+                    ws_payload["close_code"] = close_code
+                ws_res = await send_command("mockWebSocketRoute", ws_payload)
+                _mark_mutating_action()
+                if isinstance(ws_res, dict):
+                    if "observation" not in ws_res:
+                        ws_res = {**ws_res, "observation": f"mockWebSocketRoute: {jdump(ws_res)}"}
+                    return ws_res
+                return {"observation": "mockWebSocketRoute registered."}
             if kind in ("setnetworkstate", "set_network_state"):
                 requested_state = str(act.get("state") or "online").strip().lower() or "online"
                 state_res = await send_command("setNetworkState", {"state": requested_state})
@@ -2927,6 +2978,323 @@ async def handle_client(ws: Any):
                 if isinstance(clear_res, dict)
                 else {"observation": "Network routes cleared."}
             )
+
+        # --- Wave 1 Freeform: Storage CRUD (Decision 45 privacy-gated reads) ---
+        _STORAGE_READ_CMDS: Dict[str, Tuple[str, Tuple[str, ...]]] = {
+            "getcookies": ("getCookies", ("urls", "url", "name")),
+            "get_cookies": ("getCookies", ("urls", "url", "name")),
+            "getlocalstorage": ("getLocalStorage", ("key",)),
+            "get_local_storage": ("getLocalStorage", ("key",)),
+            "listlocalstorage": ("listLocalStorage", ()),
+            "list_local_storage": ("listLocalStorage", ()),
+            "getsessionstorage": ("getSessionStorage", ("key",)),
+            "get_session_storage": ("getSessionStorage", ("key",)),
+            "listsessionstorage": ("listSessionStorage", ()),
+            "list_session_storage": ("listSessionStorage", ()),
+        }
+        if kind in _STORAGE_READ_CMDS:
+            if private_task:
+                print(f"{log_prefix} 🛡️ [PrivacyGate] Blocking '{kind}' (Decision 45 private_task).")
+                return {
+                    "observation": (
+                        "Storage reads are disabled during private/auth-marked tasks (Decision 45)."
+                    )
+                }
+            cmd_name, forward_keys = _STORAGE_READ_CMDS[kind]
+            read_payload = {k: act[k] for k in forward_keys if act.get(k) is not None}
+            storage_res = await send_command(cmd_name, read_payload)
+            did_any_action = True
+            return {"observation": f"{cmd_name}: {jdump(storage_res)}"}
+
+        if kind in ("setcookie", "set_cookie"):
+            cookie_payload: Dict[str, Any] = {
+                "name": act.get("name") or "",
+                "value": "" if act.get("value") is None else str(act.get("value")),
+            }
+            for src_key, dst_key in (
+                ("url", "url"),
+                ("domain", "domain"),
+                ("path", "path"),
+                ("expires", "expires"),
+                ("http_only", "httpOnly"),
+                ("httpOnly", "httpOnly"),
+                ("secure", "secure"),
+                ("same_site", "sameSite"),
+                ("sameSite", "sameSite"),
+            ):
+                if act.get(src_key) is not None and dst_key not in cookie_payload:
+                    cookie_payload[dst_key] = act[src_key]
+            res_cookie = await send_command("setCookie", cookie_payload)
+            _mark_mutating_action()
+            return {"observation": f"setCookie: {jdump(res_cookie)}"}
+
+        if kind in ("deletecookie", "delete_cookie"):
+            del_payload: Dict[str, Any] = {"name": act.get("name") or ""}
+            for field in ("domain", "path", "url"):
+                if act.get(field) is not None:
+                    del_payload[field] = act[field]
+            res_del = await send_command("deleteCookie", del_payload)
+            _mark_mutating_action()
+            return {"observation": f"deleteCookie: {jdump(res_del)}"}
+
+        _SIMPLE_STORAGE_MUTATIONS: Dict[str, Tuple[str, bool]] = {
+            "clearcookies": ("clearCookies", False),
+            "clear_cookies": ("clearCookies", False),
+            "setlocalstorage": ("setLocalStorage", True),
+            "set_local_storage": ("setLocalStorage", True),
+            "removelocalstorage": ("removeLocalStorage", True),
+            "remove_local_storage": ("removeLocalStorage", True),
+            "clearlocalstorage": ("clearLocalStorage", False),
+            "clear_local_storage": ("clearLocalStorage", False),
+            "setsessionstorage": ("setSessionStorage", True),
+            "set_session_storage": ("setSessionStorage", True),
+            "removesessionstorage": ("removeSessionStorage", True),
+            "remove_session_storage": ("removeSessionStorage", True),
+            "clearsessionstorage": ("clearSessionStorage", False),
+            "clear_session_storage": ("clearSessionStorage", False),
+        }
+        if kind in _SIMPLE_STORAGE_MUTATIONS:
+            cmd_name, needs_key = _SIMPLE_STORAGE_MUTATIONS[kind]
+            mut_payload: Dict[str, Any] = {}
+            if needs_key:
+                mut_payload["key"] = act.get("key") or ""
+                if cmd_name in ("setLocalStorage", "setSessionStorage"):
+                    mut_payload["value"] = "" if act.get("value") is None else str(act.get("value"))
+            mut_res = await send_command(cmd_name, mut_payload)
+            _mark_mutating_action()
+            return {"observation": f"{cmd_name}: {jdump(mut_res)}"}
+
+        def _resolve_act_target() -> Any:
+            if act.get("target") is not None:
+                return act.get("target")
+            return act.get("locators") or act.get("selector")
+
+        # --- Wave 1 Freeform: Test Assertions & Locator Generation ---
+        if kind in ("generatelocator", "generate_locator"):
+            loc_res = await send_command("generateLocator", {"target": _resolve_act_target()})
+            did_any_action = True
+            return {"observation": f"generateLocator: {jdump(loc_res)}"}
+
+        if kind in ("verifyelementvisible", "verify_element_visible"):
+            raw_timeout = act.get("timeout_ms", act.get("timeoutMs", action_timeout_ms))
+            vis_res = await send_command(
+                "verifyElementVisible",
+                {"target": _resolve_act_target(), "timeoutMs": int(raw_timeout)},
+            )
+            did_any_action = True
+            return {"observation": f"verifyElementVisible: {jdump(vis_res)}"}
+
+        if kind in ("verifylistvisible", "verify_list_visible"):
+            raw_min = act.get("min_items", act.get("minItems", 1))
+            raw_timeout = act.get("timeout_ms", act.get("timeoutMs", action_timeout_ms))
+            list_res = await send_command(
+                "verifyListVisible",
+                {
+                    "target": _resolve_act_target(),
+                    "minItems": int(raw_min),
+                    "timeoutMs": int(raw_timeout),
+                },
+            )
+            did_any_action = True
+            return {"observation": f"verifyListVisible: {jdump(list_res)}"}
+
+        if kind in ("verifytextvisible", "verify_text_visible"):
+            raw_timeout = act.get("timeout_ms", act.get("timeoutMs", action_timeout_ms))
+            txt_res = await send_command(
+                "verifyTextVisible",
+                {
+                    "text": act.get("text") or "",
+                    "timeoutMs": int(raw_timeout),
+                    "exact": bool(act.get("exact", False)),
+                },
+            )
+            did_any_action = True
+            return {"observation": f"verifyTextVisible: {jdump(txt_res)}"}
+
+        if kind in ("verifyvalue", "verify_value"):
+            raw_timeout = act.get("timeout_ms", act.get("timeoutMs", action_timeout_ms))
+            expected_val = act.get("expected") if act.get("expected") is not None else (act.get("value") or "")
+            val_res = await send_command(
+                "verifyValue",
+                {
+                    "target": _resolve_act_target(),
+                    "expected": str(expected_val),
+                    "timeoutMs": int(raw_timeout),
+                    "exact": bool(act.get("exact", True)),
+                },
+            )
+            did_any_action = True
+            return {"observation": f"verifyValue: {jdump(val_res)}"}
+
+        # --- Wave 1 Freeform: Device & Environment Emulation ---
+        if kind in ("resolvedevicepreset", "resolve_device_preset"):
+            preset_name = act.get("name") or act.get("device") or ""
+            preset_res = await send_command("resolveDevicePreset", {"name": preset_name})
+            did_any_action = True
+            return {"observation": f"resolveDevicePreset: {jdump(preset_res)}"}
+
+        if kind in ("emulateenvironment", "emulate_environment"):
+            emu_payload: Dict[str, Any] = {}
+            for src_key, dst_key in (
+                ("cpu_rate", "cpuRate"),
+                ("cpuRate", "cpuRate"),
+                ("network_preset", "networkPreset"),
+                ("networkPreset", "networkPreset"),
+                ("color_scheme", "colorScheme"),
+                ("colorScheme", "colorScheme"),
+                ("geolocation", "geolocation"),
+                ("user_agent", "userAgent"),
+                ("userAgent", "userAgent"),
+                ("viewport", "viewport"),
+                ("device", "device"),
+            ):
+                if act.get(src_key) is not None and dst_key not in emu_payload:
+                    emu_payload[dst_key] = act[src_key]
+            emu_res = await send_command("emulateEnvironment", emu_payload)
+            _mark_mutating_action()
+            return {"observation": f"emulateEnvironment: {jdump(emu_res)}"}
+
+        # --- Wave 1 Freeform: Low-level Mouse Primitives & Visual Overlays ---
+        if kind in ("mousedown", "mouse_down", "mouseup", "mouse_up"):
+            cmd_name = "mouseDown" if kind in ("mousedown", "mouse_down") else "mouseUp"
+            raw_count = act.get("click_count", act.get("clickCount", 1))
+            mouse_payload = {
+                "button": str(act.get("button") or "left"),
+                "clickCount": int(1 if raw_count is None else raw_count),
+            }
+            m_res = await send_command(cmd_name, mouse_payload)
+            _mark_mutating_action()
+            return {"observation": f"{cmd_name}: {jdump(m_res)}"}
+
+        if kind in ("mousemovexy", "mouse_move_xy"):
+            raw_steps = act.get("steps", 1)
+            move_payload = {
+                "x": act.get("x"),
+                "y": act.get("y"),
+                "steps": int(1 if raw_steps is None else raw_steps),
+            }
+            mm_res = await send_command("mouseMoveXy", move_payload)
+            _mark_mutating_action()
+            return {"observation": f"mouseMoveXy: {jdump(mm_res)}"}
+
+        if kind in ("mousedragxy", "mouse_drag_xy"):
+            raw_steps = act.get("steps", 10)
+            drag_payload = {
+                "startX": act.get("start_x", act.get("startX")),
+                "startY": act.get("start_y", act.get("startY")),
+                "endX": act.get("end_x", act.get("endX")),
+                "endY": act.get("end_y", act.get("endY")),
+                "steps": int(10 if raw_steps is None else raw_steps),
+                "button": str(act.get("button") or "left"),
+            }
+            md_res = await send_command("mouseDragXy", drag_payload)
+            _mark_mutating_action()
+            return {"observation": f"mouseDragXy: {jdump(md_res)}"}
+
+        if kind in ("highlightelement", "highlight_element"):
+            hl_payload: Dict[str, Any] = {"target": _resolve_act_target()}
+            if act.get("label") is not None:
+                hl_payload["label"] = act.get("label")
+            if act.get("color") is not None:
+                hl_payload["color"] = act.get("color")
+            raw_timeout = act.get("timeout_ms", act.get("timeoutMs", action_timeout_ms))
+            hl_payload["timeoutMs"] = int(raw_timeout)
+            hl_res = await send_command("highlightElement", hl_payload)
+            did_any_action = True
+            return {"observation": f"highlightElement: {jdump(hl_res)}"}
+
+        if kind in ("annotatepage", "annotate_page"):
+            ann_payload = {
+                "annotations": act.get("annotations") or [],
+                "clearExisting": bool(act.get("clear_existing", act.get("clearExisting", True))),
+            }
+            ann_res = await send_command("annotatePage", ann_payload)
+            did_any_action = True
+            return {"observation": f"annotatePage: {jdump(ann_res)}"}
+
+        if kind in ("clearannotations", "clear_annotations"):
+            clr_res = await send_command("clearAnnotations", {})
+            did_any_action = True
+            return {"observation": f"clearAnnotations: {jdump(clr_res)}"}
+
+        # --- Wave 2 Freeform: Codegen Export, Perf Tracer & Gated Memory Debugger ---
+        if kind in ("exportcodegen", "export_codegen"):
+            cg_payload: Dict[str, Any] = {
+                "stepsOrSkill": act.get("steps_or_skill", act.get("stepsOrSkill"))
+                or act.get("skill")
+                or act.get("steps")
+                or session_action_history,
+                "lang": str(act.get("lang") or "python"),
+                "testName": str(act.get("test_name") or act.get("testName") or "test_webai_flow"),
+            }
+            if act.get("base_url") or act.get("baseUrl"):
+                cg_payload["baseUrl"] = act.get("base_url") or act.get("baseUrl")
+            if act.get("output_path") or act.get("outputPath"):
+                cg_payload["outputPath"] = act.get("output_path") or act.get("outputPath")
+            cg_res = await send_command("exportCodegen", cg_payload)
+            did_any_action = True
+            return {"observation": f"exportCodegen: {jdump(cg_res)}"}
+
+        if kind in (
+            "startperftrace",
+            "start_perf_trace",
+            "stopperftrace",
+            "stop_perf_trace",
+            "analyzeperfinsights",
+            "analyze_perf_insights",
+        ):
+            if private_task:
+                print(f"{log_prefix} 🛡️ [PrivacyGate] Blocking '{kind}' (Decision 45 private_task).")
+                return {
+                    "observation": (
+                        "Performance tracing is disabled during private/auth-marked tasks (Decision 45)."
+                    )
+                }
+            if kind in ("startperftrace", "start_perf_trace"):
+                perf_cmd, perf_payload = "startPerfTrace", {}
+            elif kind in ("stopperftrace", "stop_perf_trace"):
+                perf_cmd = "stopPerfTrace"
+                perf_payload = {}
+                if act.get("output_path") or act.get("outputPath"):
+                    perf_payload["outputPath"] = act.get("output_path") or act.get("outputPath")
+            else:
+                perf_cmd, perf_payload = "analyzePerfInsights", {}
+            perf_res = await send_command(perf_cmd, perf_payload)
+            did_any_action = True
+            return {"observation": f"{perf_cmd}: {jdump(perf_res)}"}
+
+        if kind in ("getheapusage", "get_heap_usage", "takeheapsnapshot", "take_heap_snapshot"):
+            if private_task:
+                print(f"{log_prefix} 🛡️ [PrivacyGate] Blocking '{kind}' (Decision 45 private_task).")
+                return {
+                    "observation": (
+                        "Memory debugging is disabled during private/auth-marked tasks (Decision 45)."
+                    )
+                }
+            opt_allow = options.get("allow_memory_debug") if isinstance(options, dict) else None
+            mem_allowed = (
+                False
+                if opt_allow is False
+                else (True if opt_allow is True else _env("WEBAI_ALLOW_MEMORY_DEBUG", "").strip().lower() in _TRUTHY_FLAGS)
+            )
+            if not mem_allowed:
+                print(f"{log_prefix} 🛡️ [MemoryGate] Blocking '{kind}' (allow_memory_debug not enabled).")
+                return {
+                    "observation": (
+                        "Memory debugging (getHeapUsage/takeHeapSnapshot) is NOT enabled for this task "
+                        "(allow_memory_debug=False). Continue the task without heap inspection."
+                    )
+                }
+            mem_cmd = "getHeapUsage" if kind in ("getheapusage", "get_heap_usage") else "takeHeapSnapshot"
+            mem_payload: Dict[str, Any] = {"allowMemoryDebug": True}
+            if mem_cmd == "takeHeapSnapshot":
+                if act.get("output_path") or act.get("outputPath"):
+                    mem_payload["outputPath"] = act.get("output_path") or act.get("outputPath")
+                if act.get("max_bytes") is not None or act.get("maxBytes") is not None:
+                    mem_payload["maxBytes"] = act.get("max_bytes", act.get("maxBytes"))
+            mem_res = await send_command(mem_cmd, mem_payload)
+            did_any_action = True
+            return {"observation": f"{mem_cmd}: {jdump(mem_res)}"}
 
         if kind == "request_help":
             msg = act.get("message") or act.get("reason") or "Human assistance requested"

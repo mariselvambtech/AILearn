@@ -22,6 +22,7 @@ import json
 import os
 from pathlib import Path
 import re
+import sys
 from typing import Any, Callable, Dict, List, Optional, Protocol, Sequence, Tuple, Union
 from urllib.parse import urlsplit
 import uuid
@@ -658,12 +659,22 @@ class WebAIMCPGateway:
 class FallbackMCPGatewayServer:
     """Lightweight MCP-compatible tool registry and dispatcher used when ``mcp`` SDK is absent."""
 
-    def __init__(self, gateway: WebAIMCPGateway, name: str = "webai-automation-mcp") -> None:
+    def __init__(
+        self,
+        gateway: WebAIMCPGateway,
+        name: str = "webai-automation-mcp",
+        *,
+        slim: Optional[bool] = None,
+    ) -> None:
         self.gateway = gateway
         self.name = name
+        self.slim: bool = resolve_slim_mode(slim)
 
     def list_tools(self) -> List[Dict[str, Any]]:
-        """Return strict JSON schemas for all exposed WebAI MCP tools."""
+        """Return strict JSON schemas for exposed WebAI MCP tools (full or slim 3-tool mode)."""
+        if self.slim:
+            return _load_slim_tool_manifest()
+
         descriptions = {
             "run_webai_task": "Submit an isolated WebAI browser automation task with bounded concurrency.",
             "get_task_status": "Retrieve scoped execution status and bounded summary for a single task_id.",
@@ -681,6 +692,8 @@ class FallbackMCPGatewayServer:
     async def call_tool(self, name: str, arguments: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """Dispatch an MCP tool call cleanly to the isolated ``WebAIMCPGateway``."""
         args = arguments if isinstance(arguments, dict) else {}
+        if self.slim:
+            return await _dispatch_slim_tool(self.gateway, name, args)
         if name == "run_webai_task":
             return await self.gateway.run_webai_task(
                 task=args.get("task", ""),
@@ -710,19 +723,141 @@ class FallbackMCPGatewayServer:
         )
 
 
+_TRUTHY_SLIM_FLAGS = frozenset({"1", "true", "yes", "on"})
+
+
+def resolve_slim_mode(slim: Optional[bool] = None) -> bool:
+    """Resolve opt-in ``--slim`` mode (default OFF; checks ``WEBAI_MCP_SLIM`` when None)."""
+    if slim is False:
+        return False
+    if slim is True:
+        return True
+    raw = (os.getenv("WEBAI_MCP_SLIM", "") or "").strip().lower()
+    return raw in _TRUTHY_SLIM_FLAGS
+
+
+def _load_slim_tool_manifest() -> List[Dict[str, Any]]:
+    """Load the 3-tool slim MCP manifest from ``webai_playwright.agent_roles``."""
+    client_root = str((Path(__file__).resolve().parent / "webai_playwright_python").resolve(strict=False))
+    if client_root not in sys.path:
+        sys.path.insert(0, client_root)
+    from webai_playwright.agent_roles import get_slim_tool_manifest
+
+    return get_slim_tool_manifest()
+
+
+async def _dispatch_slim_tool(
+    gateway: WebAIMCPGateway,
+    name: str,
+    args: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Dispatch slim-mode MCP tools (``navigate``, ``act``, ``snapshot``) onto ``WebAIMCPGateway``."""
+    if name == "navigate":
+        raw_url = args.get("url", "")
+        if not isinstance(raw_url, str) or not raw_url.strip():
+            return {"status": "error", "error": "navigate requires a non-empty 'url'."}
+        wait_until = str(args.get("wait_until", "domcontentloaded") or "domcontentloaded")
+        timeout_ms = args.get("timeout_ms", 30000)
+        return await gateway.run_webai_task(
+            task=f"Navigate to {raw_url.strip()} (wait_until={wait_until}, timeout_ms={timeout_ms})",
+            url=raw_url,
+            aria_snapshot_mode=True,
+        )
+    if name == "act":
+        action_name = args.get("action", "")
+        if not isinstance(action_name, str) or not action_name.strip():
+            return {"status": "error", "error": "act requires a non-empty 'action'."}
+        payload = {k: v for k, v in args.items() if v is not None}
+        return await gateway.run_webai_task(
+            task=f"Execute browser action: {json.dumps(payload, ensure_ascii=False, default=str)}",
+            aria_snapshot_mode=True,
+        )
+    if name == "snapshot":
+        mode = str(args.get("mode", "aria") or "aria")
+        search = args.get("search")
+        include_url = bool(args.get("include_url", True))
+        task_desc = f"Capture {mode} snapshot (include_url={include_url})"
+        if isinstance(search, str) and search.strip():
+            task_desc += f" matching '{search.strip()}'"
+        return await gateway.run_webai_task(
+            task=task_desc,
+            aria_snapshot_mode=True,
+        )
+    return {"status": "error", "error": f"Unknown slim MCP tool: {name!r}"}
+
+
 def create_mcp_server(
     gateway: Optional[WebAIMCPGateway] = None,
     name: str = "webai-automation-mcp",
+    *,
+    slim: Optional[bool] = None,
 ) -> Any:
     """
     Build a FastMCP server bound to an isolated ``WebAIMCPGateway`` when the
     optional ``mcp`` SDK is installed, or a ``FallbackMCPGatewayServer`` otherwise.
+
+    When ``slim=True`` (or ``WEBAI_MCP_SLIM`` is truthy), exposes the 3-tool
+    minimal coding-agent surface (``navigate``, ``act``, ``snapshot``) instead
+    of the default 3-tool orchestrator wrapper.
     """
     gw = gateway or WebAIMCPGateway()
+    is_slim = resolve_slim_mode(slim)
     if MCP_SDK_AVAILABLE:
         from mcp.server.fastmcp import FastMCP  # type: ignore[import-not-found]
 
         mcp_app = FastMCP(name)
+
+        if is_slim:
+            @mcp_app.tool()
+            async def navigate(
+                url: str,
+                wait_until: str = "domcontentloaded",
+                timeout_ms: int = 30000,
+            ) -> Dict[str, Any]:
+                """Navigate the browser to ``url`` cleanly."""
+                return await _dispatch_slim_tool(
+                    gw,
+                    "navigate",
+                    {"url": url, "wait_until": wait_until, "timeout_ms": timeout_ms},
+                )
+
+            @mcp_app.tool()
+            async def act(
+                action: str,
+                target: Any = None,
+                value: Optional[str] = None,
+                exact: bool = False,
+                min_items: int = 1,
+                timeout_ms: int = 15000,
+            ) -> Dict[str, Any]:
+                """Execute a declarative browser action or assertion primitive."""
+                return await _dispatch_slim_tool(
+                    gw,
+                    "act",
+                    {
+                        "action": action,
+                        "target": target,
+                        "value": value,
+                        "exact": exact,
+                        "min_items": min_items,
+                        "timeout_ms": timeout_ms,
+                    },
+                )
+
+            @mcp_app.tool()
+            async def snapshot(
+                mode: str = "aria",
+                search: Optional[str] = None,
+                include_url: bool = True,
+            ) -> Dict[str, Any]:
+                """Capture a structured accessibility snapshot of the active page."""
+                return await _dispatch_slim_tool(
+                    gw,
+                    "snapshot",
+                    {"mode": mode, "search": search, "include_url": include_url},
+                )
+
+            return mcp_app
 
         @mcp_app.tool()
         async def run_webai_task(
@@ -751,7 +886,7 @@ def create_mcp_server(
 
         return mcp_app
 
-    return FallbackMCPGatewayServer(gateway=gw, name=name)
+    return FallbackMCPGatewayServer(gateway=gw, name=name, slim=is_slim)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> None:
@@ -765,9 +900,15 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
     )
     parser.add_argument("--host", default=os.getenv("WEBAI_MCP_HOST", "127.0.0.1"))
     parser.add_argument("--port", type=int, default=int(os.getenv("WEBAI_MCP_PORT", "8090")))
+    parser.add_argument(
+        "--slim",
+        action="store_true",
+        default=None,
+        help="Expose the minimal 3-tool surface (navigate, act, snapshot) for lightweight agents.",
+    )
     args = parser.parse_args(list(argv) if argv is not None else None)
 
-    server = create_mcp_server()
+    server = create_mcp_server(slim=(True if args.slim else None))
     if isinstance(server, FallbackMCPGatewayServer):
         server.run(transport=args.transport, host=args.host, port=args.port)
         return
