@@ -9,9 +9,11 @@ user's natural language goal.
 """
 import asyncio
 import json
+import os
+import sys
 import time
 from pathlib import Path
-import sys
+from typing import Any, Dict, Optional, Tuple
 from playwright.async_api import async_playwright
 
 # ensure local project root used
@@ -31,7 +33,53 @@ from webai_playwright.job_recorder import (
 from webai_playwright.skill_executor import resolve_headless_mode
 from webai_playwright.plugins.intervention_privacy import is_private
 from webai_playwright.browser_attach import connect_attached_browser, resolve_attach_config
+from webai_playwright.device_emulation import resolve_browser_engine
 from webai_playwright.storage_adapter import get_storage_adapter
+
+
+def _resolve_engine_with_cdp_guard(
+    browser_name: Optional[str] = None,
+    cdp_endpoint: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Resolve the configured browser engine and reject non-Chromium CDP attach."""
+    raw_browser = browser_name if browser_name is not None else os.getenv("WEBAI_BROWSER", "chromium")
+    engine_spec = resolve_browser_engine(raw_browser)
+    cleaned_cdp = cdp_endpoint.strip() if isinstance(cdp_endpoint, str) else ""
+    if cleaned_cdp and engine_spec["playwright_attr"] != "chromium":
+        raise RuntimeError(
+            "Live CDP attach (WEBAI_CDP_ENDPOINT) is only supported for Chromium/Edge engines."
+        )
+    return engine_spec
+
+
+async def launch_configured_browser(
+    pw: Any,
+    browser_name: Optional[str] = None,
+    *,
+    headless: Optional[bool] = None,
+    cdp_endpoint: Optional[str] = None,
+) -> Tuple[Any, Dict[str, Any]]:
+    """
+    Resolve the configured browser engine and launch (or attach over CDP).
+
+    Uses ``browser_name`` when provided, otherwise ``WEBAI_BROWSER`` (default
+    ``"chromium"``). Enforces the Chromium/Edge CDP attach guard before
+    attempting ``connect_over_cdp``, and delegates headless resolution to
+    ``resolve_headless_mode()`` when ``headless`` is ``None``.
+    """
+    engine_spec = _resolve_engine_with_cdp_guard(
+        browser_name=browser_name,
+        cdp_endpoint=cdp_endpoint,
+    )
+    cleaned_cdp = cdp_endpoint.strip() if isinstance(cdp_endpoint, str) else ""
+    if cleaned_cdp:
+        browser, _context, _page = await connect_attached_browser(pw, cleaned_cdp)
+        return browser, engine_spec
+
+    resolved_headless = resolve_headless_mode() if headless is None else bool(headless)
+    launcher = getattr(pw, engine_spec["playwright_attr"])
+    browser = await launcher.launch(headless=resolved_headless, **engine_spec["launch_kwargs"])
+    return browser, engine_spec
 
 
 def _load_recorded_steps() -> list:
@@ -41,7 +89,8 @@ def _load_recorded_steps() -> list:
     return json.loads(p.read_text(encoding="utf-8"))
 
 
-async def main():
+async def main() -> None:
+    """Execute the guided task on the configured browser engine (or attached Chromium CDP)."""
     task_text = Path("generated_task.txt").read_text(encoding="utf-8").strip()
     recorded_steps = _load_recorded_steps()
     # Decision 45: private/auth-marked tasks skip telemetry attachment entirely so raw
@@ -63,6 +112,7 @@ async def main():
     async with async_playwright() as p:
         cdp_endpoint = resolve_attach_config()
         attached = cdp_endpoint is not None
+        _resolve_engine_with_cdp_guard(cdp_endpoint=cdp_endpoint)
         if attached:
             # Live CDP attach (Playwright MCP extension-mode parity): reuse the user's
             # real browser. Recording stays off and teardown never closes the attach.
@@ -70,7 +120,7 @@ async def main():
             rec_cfg["recording_mode"] = "off"
             browser, context, page = await connect_attached_browser(p, cdp_endpoint)
         else:
-            browser = await p.chromium.launch(headless=resolve_headless_mode())
+            browser, _engine_spec = await launch_configured_browser(p)
             context = await create_recorded_context(
                 browser,
                 recording_mode=rec_cfg["recording_mode"],

@@ -13,7 +13,7 @@ import sys
 import time
 import traceback
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 # Ensure standard output uses UTF-8 to prevent Windows console crashes
 if sys.platform == "win32":
@@ -214,14 +214,64 @@ def _resolve_task_file() -> Path:
     return CLIENT_DIR / "generated_task.txt"
 
 
+def _resolve_engine_with_cdp_guard(
+    browser_name: Optional[str] = None,
+    cdp_endpoint: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Resolve the configured browser engine and reject non-Chromium CDP attach."""
+    from webai_playwright.device_emulation import resolve_browser_engine
+
+    raw_browser = browser_name if browser_name is not None else os.getenv("WEBAI_BROWSER", "chromium")
+    engine_spec = resolve_browser_engine(raw_browser)
+    cleaned_cdp = cdp_endpoint.strip() if isinstance(cdp_endpoint, str) else ""
+    if cleaned_cdp and engine_spec["playwright_attr"] != "chromium":
+        raise RuntimeError(
+            "Live CDP attach (WEBAI_CDP_ENDPOINT) is only supported for Chromium/Edge engines."
+        )
+    return engine_spec
+
+
+async def launch_configured_browser(
+    pw: Any,
+    browser_name: Optional[str] = None,
+    *,
+    headless: Optional[bool] = None,
+    cdp_endpoint: Optional[str] = None,
+) -> Tuple[Any, Dict[str, Any]]:
+    """
+    Resolve the configured browser engine and launch (or attach over CDP).
+
+    Uses ``browser_name`` when provided, otherwise ``WEBAI_BROWSER`` (default
+    ``"chromium"``). Enforces the Chromium/Edge CDP attach guard before
+    attempting ``connect_over_cdp``, and delegates headless resolution to
+    ``resolve_headless_mode()`` when ``headless`` is ``None``.
+    """
+    engine_spec = _resolve_engine_with_cdp_guard(
+        browser_name=browser_name,
+        cdp_endpoint=cdp_endpoint,
+    )
+    cleaned_cdp = cdp_endpoint.strip() if isinstance(cdp_endpoint, str) else ""
+    if cleaned_cdp:
+        from webai_playwright.browser_attach import connect_attached_browser
+
+        browser, _context, _page = await connect_attached_browser(pw, cleaned_cdp)
+        return browser, engine_spec
+
+    from webai_playwright.skill_executor import resolve_headless_mode
+
+    resolved_headless = resolve_headless_mode() if headless is None else bool(headless)
+    launcher = getattr(pw, engine_spec["playwright_attr"])
+    browser = await launcher.launch(headless=resolved_headless, **engine_spec["launch_kwargs"])
+    return browser, engine_spec
+
+
 async def main() -> None:
-    """Run autonomously, disabling media and diagnostic capture for authentication tasks."""
+    """Run autonomously on the configured browser engine, disabling media and diagnostics for auth tasks."""
     from webai_playwright.plugins.intervention_privacy import is_private
     from webai_playwright.browser_attach import connect_attached_browser, resolve_attach_config
     from playwright.async_api import async_playwright
     from webai_playwright.ai import ai, ClientError
     from webai_playwright.config import sanitize_ws_url, websocket_url
-    from webai_playwright.skill_executor import resolve_headless_mode
 
     task_file = _resolve_task_file()
     if not task_file.exists():
@@ -262,6 +312,7 @@ async def main() -> None:
 
         cdp_endpoint = resolve_attach_config()
         attached = cdp_endpoint is not None
+        _resolve_engine_with_cdp_guard(cdp_endpoint=cdp_endpoint)
         if attached:
             # Live CDP attach (Playwright MCP extension-mode parity): reuse the user's
             # real browser. Recording stays off and teardown never closes the attach.
@@ -269,7 +320,7 @@ async def main() -> None:
             rec_cfg["recording_mode"] = "off"
             browser, context, page = await connect_attached_browser(p, cdp_endpoint)
         else:
-            browser = await p.chromium.launch(headless=resolve_headless_mode())
+            browser, _engine_spec = await launch_configured_browser(p)
             context = await create_recorded_context(
                 browser,
                 recording_mode=rec_cfg["recording_mode"],

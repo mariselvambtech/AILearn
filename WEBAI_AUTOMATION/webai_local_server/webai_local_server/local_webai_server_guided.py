@@ -900,6 +900,9 @@ Allowed actions (use targets; do NOT use CSS selectors):
 36) {"action":"exportCodegen","lang":"python","steps":[...]}   // emit Playwright code (python|typescript|java|csharp)
 37) {"action":"startPerfTrace"}   // also stopPerfTrace, analyzePerfInsights (blocked in private_task)
 38) {"action":"getHeapUsage"}   // also takeHeapSnapshot; requires options allow_memory_debug (default OFF, blocked in private_task)
+39) {"action":"recordVideoChapter","title":"Checkout step"}   // also inspectTraceZip(trace_path, filter) (inspectTraceZip blocked in private_task)
+40) {"action":"summarizeHeapSnapshot","path":"heap.heapsnapshot"}   // also diffHeapSnapshots(before, after) (blocked in private_task)
+41) {"action":"runLighthouseAudit","url":"https://example.com"}   // optional Lighthouse CLI audit (blocked in private_task)
 
 """.strip()
 
@@ -3295,6 +3298,99 @@ async def handle_client(ws: Any):
             mem_res = await send_command(mem_cmd, mem_payload)
             did_any_action = True
             return {"observation": f"{mem_cmd}: {jdump(mem_res)}"}
+
+        if kind in ("recordvideochapter", "record_video_chapter"):
+            ch_payload: Dict[str, Any] = {
+                "title": act.get("title") if act.get("title") is not None else act.get("name", ""),
+            }
+            if act.get("timestamp_ms") is not None or act.get("timestampMs") is not None:
+                ch_payload["timestampMs"] = act.get("timestampMs", act.get("timestamp_ms"))
+            if act.get("category") is not None:
+                ch_payload["category"] = act.get("category")
+            if act.get("metadata") is not None:
+                ch_payload["metadata"] = act.get("metadata")
+            ch_res = await send_command("recordVideoChapter", ch_payload)
+            did_any_action = True
+            return {"observation": f"recordVideoChapter: {jdump(ch_res)}"}
+
+        if kind in ("inspecttracezip", "inspect_trace_zip"):
+            if private_task:
+                print(f"{log_prefix} 🛡️ [PrivacyGate] Blocking '{kind}' (Decision 45 private_task).")
+                return {
+                    "observation": (
+                        "Trace inspection is disabled during private/auth-marked tasks (Decision 45)."
+                    )
+                }
+            tr_payload: Dict[str, Any] = {
+                "tracePath": (
+                    act.get("trace_path")
+                    or act.get("tracePath")
+                    or act.get("path")
+                    or ""
+                ),
+            }
+            flt = act.get("filter_type") or act.get("filterType") or act.get("filter")
+            if flt is not None:
+                tr_payload["filterType"] = flt
+            if act.get("limit") is not None:
+                tr_payload["limit"] = act.get("limit")
+            tr_res = await send_command("inspectTraceZip", tr_payload)
+            did_any_action = True
+            return {"observation": f"inspectTraceZip: {jdump(tr_res)}"}
+
+        if kind in (
+            "summarizeheapsnapshot",
+            "summarize_heap_snapshot",
+            "diffheapsnapshots",
+            "diff_heap_snapshots",
+        ):
+            if private_task:
+                print(f"{log_prefix} 🛡️ [PrivacyGate] Blocking '{kind}' (Decision 45 private_task).")
+                return {
+                    "observation": (
+                        "Heap analysis is disabled during private/auth-marked tasks (Decision 45)."
+                    )
+                }
+            is_sum = kind in ("summarizeheapsnapshot", "summarize_heap_snapshot")
+            heap_cmd = "summarizeHeapSnapshot" if is_sum else "diffHeapSnapshots"
+            heap_payload: Dict[str, Any] = {}
+            if is_sum:
+                if act.get("snapshot") is not None:
+                    heap_payload["snapshot"] = act.get("snapshot")
+                else:
+                    heap_payload["path"] = (
+                        act.get("path")
+                        or act.get("snapshot_path")
+                        or act.get("snapshotPath")
+                        or ""
+                    )
+            else:
+                heap_payload["before"] = act.get("before") or act.get("before_path") or act.get("beforePath") or ""
+                heap_payload["after"] = act.get("after") or act.get("after_path") or act.get("afterPath") or ""
+            if act.get("top_n") is not None or act.get("topN") is not None:
+                heap_payload["topN"] = act.get("topN", act.get("top_n"))
+            heap_res = await send_command(heap_cmd, heap_payload)
+            did_any_action = True
+            return {"observation": f"{heap_cmd}: {jdump(heap_res)}"}
+
+        if kind in ("runlighthouseaudit", "run_lighthouse_audit"):
+            if private_task:
+                print(f"{log_prefix} 🛡️ [PrivacyGate] Blocking '{kind}' (Decision 45 private_task).")
+                return {
+                    "observation": (
+                        "Lighthouse audits are disabled during private/auth-marked tasks (Decision 45)."
+                    )
+                }
+            lh_payload: Dict[str, Any] = {}
+            if act.get("url") or act.get("target_url"):
+                lh_payload["url"] = act.get("url") or act.get("target_url")
+            if act.get("categories") is not None:
+                lh_payload["categories"] = act.get("categories")
+            if act.get("timeout_sec") is not None or act.get("timeoutSec") is not None:
+                lh_payload["timeoutSec"] = act.get("timeoutSec", act.get("timeout_sec"))
+            lh_res = await send_command("runLighthouseAudit", lh_payload)
+            did_any_action = True
+            return {"observation": f"runLighthouseAudit: {jdump(lh_res)}"}
 
         if kind == "request_help":
             msg = act.get("message") or act.get("reason") or "Human assistance requested"

@@ -2,6 +2,30 @@
 
 > **Records important architectural choices, technical decisions, and alternative approaches that were considered.**
 
+## Decision 52: Wave 3 Playwright MCP & Chrome DevTools Practical Parity Fleet
+
+**Date:** 2027-01-03
+**Status:** Implemented ✅
+
+### Context
+Following Waves 1–2 (Decisions 50–51), several practical parity gaps remained in `missing features.docx`: end-to-end `WEBAI_BROWSER` multi-browser engine selection in default runners, terminal/API inspection of Playwright `trace.zip` archives plus interactive video chapter markers, offline V8 `.heapsnapshot` summarization and before/after leak diffing, and an optional wrapper around headless Lighthouse CLI audits—while excluding Chrome/Edge `--extension` relay, Chrome 144+ `--autoConnect`, external CrUX APIs, and `browser_run_code_unsafe`.
+
+### Decision
+Implemented four Wave 3 tracks via strict Red → Green TDVC in isolated modules (Rule 9) and integrated them sequentially:
+1. **Multi-Browser Runner Wiring (`webai_playwright_python/run_autonomous.py`, `webai_playwright_python/run_from_task_txt_guided.py`):** Added `_resolve_engine_with_cdp_guard()` and `launch_configured_browser()` consuming `device_emulation.resolve_browser_engine(os.getenv("WEBAI_BROWSER", "chromium"))` (`chromium`/`firefox`/`webkit`/`msedge`), rejecting live CDP attach (`WEBAI_CDP_ENDPOINT`) when a non-Chromium engine is selected while leaving default Chromium behavior unchanged.
+2. **Trace Zip Inspector & Video Chapter Markers (`webai_playwright_python/webai_playwright/trace_inspector.py`):** Pure-stdlib `inspect_trace_zip` (path-contained, zip-bomb `max_bytes`-bounded extraction of actions, console/page/action errors, network events, durations), `record_video_chapter` / `get_video_chapters` on `page._webai_video_chapters`, and CLI entrypoint (`python -m webai_playwright.trace_inspector`).
+3. **Offline V8 Heap Snapshot Analyzer (`webai_playwright_python/webai_playwright/heap_analyzer.py`):** Zero-dependency `summarize_heap_snapshot` and `diff_heap_snapshots` computing `delta_bytes`, `delta_nodes`, `top_growth`, `top_shrunk`, and `likely_leaks` under strict path containment, `max_bytes` caps, and Decision 45 fail-closed `privacy_blocked=True`.
+4. **Graceful Optional Lighthouse CLI Wrapper (`webai_playwright_python/webai_playwright/lighthouse_audit.py`):** Async `run_lighthouse_audit` validating HTTP(S) URLs, `VALID_CATEGORIES`, and `timeout_sec`, degrading cleanly (`ok=False, available=False`) when `lighthouse` CLI is not installed on PATH, enforcing Decision 45 `privacy_blocked=True`, and normalizing 0–100 category scores + top failing audits.
+5. **Sequential Integration & Test Bench Parity (`ai.py`, `local_webai_server_guided.py`, `test_bench_site/e2e_verify.py`, `test_bench_site/README.md`):** Lazy-imported camelCase/snake_case handlers for `inspectTraceZip`, `recordVideoChapter`, `summarizeHeapSnapshot`, `diffHeapSnapshots`, and `runLighthouseAudit` in `ai._dispatch_command` (enforcing `_is_private_task_active` across trace/heap/Lighthouse); added `ALLOWED_ACTIONS` 39–41 and Freeform `exec_action` Decision 45 privacy pre-gates in `local_webai_server_guided.py` (leaving Guided Mode & 13-tier `LOCATOR_PRIORITY` untouched); added `test_wave3_parity_e2e` exercising real Chromium `launch_configured_browser`, `trace.zip`, video chapters, live V8 `.heapsnapshot` capture & diff, Lighthouse graceful/privacy behavior, and runner CDP guards.
+
+### Alternatives Considered
+1. **Bundle Node.js / `lighthouse` npm dependencies or native V8 heap parsers into Python requirements** — Rejected: Rule 5 forbids unrequested installs and Rule 9 favors zero-dependency stdlib analyzers plus graceful optional subprocess wrappers.
+2. **Allow CDP attach with Firefox/WebKit or permit trace/heap/Lighthouse diagnostics in `private_task` runs** — Rejected: non-Chromium engines lack Chromium CDP endpoints, and Decision 45 requires fail-closed blocking on trace/heap/Lighthouse inspection during authenticated/private flows.
+
+### Impact
+- **Positive:** Completes Wave 3 practical parity with zero added runtime dependencies (`396 passed, 1 skipped, 0 failed` across Wave 3 TDVC, server/Wave 1–2/client regressions, and `test_bench_site/e2e_verify.py`).
+- **Invariants preserved:** Guided Mode zero-LLM invariant, all 13 tiers of `LOCATOR_PRIORITY`, Decision 45 privacy gates, Decision 46 network defaults, Rule 12 website-agnostic core modules (`RULE12_HITS: []`), and permanent exclusion of `browser_run_code_unsafe`.
+
 ## Decision 51: Wave 2 Playwright MCP & Chrome DevTools Parity Fleet
 
 **Date:** 2027-01-02

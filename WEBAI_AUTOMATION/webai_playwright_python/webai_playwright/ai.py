@@ -217,9 +217,12 @@ async def _dispatch_command(page: Page, command: Dict[str, Any]) -> Any:
     (``mouseDown``/``mouseUp``/``mouseMoveXy``/``mouseDragXy``/``highlightElement``/``annotatePage``/``clearAnnotations``)
     via ``visual_debug``, codegen export (``exportCodegen``) via ``codegen_exporter``,
     performance tracing/insights (``startPerfTrace``/``stopPerfTrace``/``analyzePerfInsights``)
-    via ``perf_tracer``, and gated heap memory diagnostics
-    (``getHeapUsage``/``takeHeapSnapshot``) via ``memory_debugger`` (supporting both
-    camelCase and snake_case command names).
+    via ``perf_tracer``, gated heap memory diagnostics
+    (``getHeapUsage``/``takeHeapSnapshot``) via ``memory_debugger``, and Wave 3
+    diagnostics (``inspectTraceZip``/``recordVideoChapter`` via ``trace_inspector``,
+    ``summarizeHeapSnapshot``/``diffHeapSnapshots`` via ``heap_analyzer``, and
+    ``runLighthouseAudit`` via ``lighthouse_audit``) supporting both camelCase and
+    snake_case command names.
     """
     active_page = pw.get_active_page(page)
 
@@ -1181,6 +1184,91 @@ async def _dispatch_command(page: Page, command: Dict[str, Any]) -> Any:
             private_task=_is_private_task_active(args_dict, active_page, page),
             max_bytes=DEFAULT_MAX_SNAPSHOT_BYTES if raw_max is None else raw_max,
             allowed_roots=args_dict.get("allowedRoots", args_dict.get("allowed_roots")),
+        )
+
+    # Wave 3 Diagnostics: Trace Inspector, Video Chapters, Heap Analyzer & Lighthouse CLI
+    if name in ("inspectTraceZip", "inspect_trace_zip"):
+        args_dict = args if isinstance(args, dict) else {}
+        if _is_private_task_active(args_dict, active_page, page):
+            return {
+                "ok": False,
+                "privacy_blocked": True,
+                "error": "Trace inspection is disabled during private/auth-marked tasks (Decision 45).",
+            }
+        from .trace_inspector import DEFAULT_MAX_TRACE_BYTES, inspect_trace_zip
+
+        raw_limit = args_dict.get("limit", 50)
+        raw_max = args_dict.get("maxBytes", args_dict.get("max_bytes", DEFAULT_MAX_TRACE_BYTES))
+        return inspect_trace_zip(
+            args_dict.get("tracePath", args_dict.get("trace_path", args_dict.get("path", ""))),
+            filter_type=args_dict.get("filterType", args_dict.get("filter_type", args_dict.get("filter"))),
+            limit=50 if raw_limit is None else raw_limit,
+            allowed_roots=args_dict.get("allowedRoots", args_dict.get("allowed_roots")),
+            max_bytes=DEFAULT_MAX_TRACE_BYTES if raw_max is None else raw_max,
+        )
+
+    if name in ("recordVideoChapter", "record_video_chapter"):
+        from .trace_inspector import record_video_chapter
+
+        args_dict = args if isinstance(args, dict) else {}
+        return record_video_chapter(
+            active_page,
+            args_dict.get("title", args_dict.get("name", "")),
+            timestamp_ms=args_dict.get("timestampMs", args_dict.get("timestamp_ms")),
+            category=args_dict.get("category"),
+            metadata=args_dict.get("metadata"),
+        )
+
+    if name in ("summarizeHeapSnapshot", "summarize_heap_snapshot"):
+        from .heap_analyzer import DEFAULT_MAX_SNAPSHOT_BYTES, summarize_heap_snapshot
+
+        args_dict = args if isinstance(args, dict) else {}
+        raw_top = args_dict.get("topN", args_dict.get("top_n", 10))
+        raw_max = args_dict.get("maxBytes", args_dict.get("max_bytes", DEFAULT_MAX_SNAPSHOT_BYTES))
+        snap_input = args_dict.get(
+            "snapshot",
+            args_dict.get("snapshotPath", args_dict.get("snapshot_path", args_dict.get("path", ""))),
+        )
+        return summarize_heap_snapshot(
+            snap_input,
+            top_n=10 if raw_top is None else raw_top,
+            private_task=_is_private_task_active(args_dict, active_page, page),
+            allowed_roots=args_dict.get("allowedRoots", args_dict.get("allowed_roots")),
+            max_bytes=DEFAULT_MAX_SNAPSHOT_BYTES if raw_max is None else raw_max,
+        )
+
+    if name in ("diffHeapSnapshots", "diff_heap_snapshots"):
+        from .heap_analyzer import DEFAULT_MAX_SNAPSHOT_BYTES, diff_heap_snapshots
+
+        args_dict = args if isinstance(args, dict) else {}
+        raw_top = args_dict.get("topN", args_dict.get("top_n", 10))
+        raw_max = args_dict.get("maxBytes", args_dict.get("max_bytes", DEFAULT_MAX_SNAPSHOT_BYTES))
+        return diff_heap_snapshots(
+            args_dict.get("before", args_dict.get("beforePath", args_dict.get("before_path", ""))),
+            args_dict.get("after", args_dict.get("afterPath", args_dict.get("after_path", ""))),
+            top_n=10 if raw_top is None else raw_top,
+            private_task=_is_private_task_active(args_dict, active_page, page),
+            allowed_roots=args_dict.get("allowedRoots", args_dict.get("allowed_roots")),
+            max_bytes=DEFAULT_MAX_SNAPSHOT_BYTES if raw_max is None else raw_max,
+        )
+
+    if name in ("runLighthouseAudit", "run_lighthouse_audit"):
+        from .lighthouse_audit import DEFAULT_CATEGORIES, run_lighthouse_audit
+
+        args_dict = args if isinstance(args, dict) else {}
+        raw_url = (
+            args_dict.get("url")
+            if "url" in args_dict and args_dict.get("url") is not None
+            else (getattr(active_page, "url", None) or "")
+        )
+        raw_cats = args_dict.get("categories")
+        raw_timeout = args_dict.get("timeoutSec", args_dict.get("timeout_sec", 60))
+        return await run_lighthouse_audit(
+            raw_url,
+            categories=DEFAULT_CATEGORIES if raw_cats is None else raw_cats,
+            private_task=_is_private_task_active(args_dict, active_page, page),
+            timeout_sec=60 if raw_timeout is None else raw_timeout,
+            executable_path=args_dict.get("executablePath", args_dict.get("executable_path")),
         )
 
     # ================================================
