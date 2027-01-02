@@ -2,6 +2,31 @@
 
 > **Records important architectural choices, technical decisions, and alternative approaches that were considered.**
 
+## Decision 50: Wave 1 Playwright MCP & Chrome DevTools Parity Fleet
+
+**Date:** 2027-01-02
+**Status:** Implemented ✅
+
+### Context
+To close the Wave 1 core capability gaps identified in `missing features.docx` against `@playwright/mcp` and `chrome-devtools-mcp` without introducing external dependencies, breaking Guided Mode, or altering `LOCATOR_PRIORITY`, the platform needed granular browser storage CRUD, first-class locator/assertion helpers, device/CPU/network/media/geolocation emulation, gated WebSocket mocking, low-level mouse primitives, and temporary DOM debug annotations.
+
+### Decision
+Implemented four isolated Rule 9 modules via parallel Red → Green TDVC tracks followed by a single-lock `@integrator` pass and `test_bench_site/` E2E parity:
+1. **Granular Storage CRUD (`webai_playwright_python/webai_playwright/storage_crud.py`):** Async cookie (`get_cookies`, `set_cookie`, `delete_cookie`, `clear_cookies`), `localStorage`, and `sessionStorage` CRUD helpers. All read/list calls enforce Decision 45 (`_is_private_target` fails closed with `privacy_blocked=True`).
+2. **Testing & Locator Assertions (`webai_playwright_python/webai_playwright/test_assertions.py`):** `generate_locator`, `verify_element_visible`, `verify_list_visible`, `verify_text_visible`, and `verify_value` reusing `fallback_helpers.LOCATOR_PRIORITY` and `playwright_actions._iter_target_locators`, returning structured `{ok, matched, detail}` dicts without unhandled timeout crashes.
+3. **Device/Environment Emulation & WebSocket Mocking (`webai_playwright_python/webai_playwright/device_emulation.py`):** `resolve_browser_engine` (`chromium`/`firefox`/`webkit`/`msedge`), `resolve_device_preset` (143 Playwright descriptors incl. `"iPhone 15"`), `emulate_environment` (CDP `Emulation.setCPUThrottlingRate`, `Network.emulateNetworkConditions` presets `slow_3g`/`fast_3g`/`slow_4g`/`offline`/`online`, `color_scheme`, `geolocation`, `user_agent`, `viewport`, `device` with graceful non-Chromium degradation), and `mock_websocket_route` (`page.route_web_socket()` gated by Decision 46 `allow_network_mock` default OFF and Decision 45 `private_task` fail-closed).
+4. **Low-Level Mouse Primitives & Visual Debug Overlays (`webai_playwright_python/webai_playwright/visual_debug.py`):** Bounds-validated `mouse_down`, `mouse_up`, `mouse_move_xy`, `mouse_drag_xy` (rejecting `bool`/`NaN`/`Inf`/out-of-bounds) and non-destructive temporary overlays (`highlight_element`, `annotate_page`, `clear_annotations` tagged `data-webai-debug-overlay="1"`).
+5. **Sequential Integration & Safeguards (`ai.py`, `prompt_guardrails.py`, `local_webai_server_guided.py`):** `ai()` snapshots and restores `_webai_private_task` on `page` and `page.context` in a `finally:` block so reused `Page`/`BrowserContext` objects never stay locked in private mode; `_dispatch_command` lazy-imports all 29 camelCase/snake_case Wave 1 actions; `prompt_guardrails.NETWORK_CONTROL_ACTIONS` includes `mockwebsocketroute`/`mock_websocket_route`; `local_webai_server_guided.py` exposes exemplars 26–35 and Freeform `exec_action` dispatch while keeping Guided Mode and 13-tier `LOCATOR_PRIORITY` untouched. `browser_run_code_unsafe` remains excluded.
+6. **Test Bench Parity (`test_bench_site/`):** Extended `/network-lab` with `@app.websocket("/ws/echo")`, WS Echo UI button, `#wave1-probe-list`, and `#wave1-mouse-pad`, and added `test_wave1_parity_ws_and_capabilities_e2e` to `e2e_verify.py` (noting `page.route_web_socket()` applies on subsequent navigations/reloads).
+
+### Alternatives Considered
+1. **Modify `playwright_actions.py`, `fallback_helpers.py`, and `network_control.py` directly in parallel** — Rejected: increases merge conflict risk across core modules and violates Rule 9 isolation.
+2. **Include Wave 2 items (`--codegen`, `--extension`, Chrome `--autoConnect`, Lighthouse, CrUX, `--memoryDebugging`) in Wave 1** — Rejected: requires external tooling/Node CLIs, API keys, or non-CDP engine architecture changes best handled after Wave 1 stabilization.
+
+### Impact
+- **Positive:** Closes Wave 1 Playwright MCP & Chrome DevTools parity gaps with zero new Python dependencies (`318 passed, 1 skipped, 1 deselected, 0 failed` across TDVC, server/client regressions, and `test_bench_site/e2e_verify.py`).
+- **Invariants preserved:** Guided Mode zero-LLM invariant, 13-tier `LOCATOR_PRIORITY`, Decision 45 privacy gates, Decision 46 network defaults, Rule 12 website-agnostic core modules, and exclusion of `browser_run_code_unsafe`.
+
 ## Decision 49: Resolution of 3 Live E2E Bugs Surfaced by test_bench_site
 
 **Date:** 2027-01-02

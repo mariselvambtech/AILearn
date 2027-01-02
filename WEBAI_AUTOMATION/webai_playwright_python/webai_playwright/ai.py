@@ -10,14 +10,16 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import inspect
 import json
 import os
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Union
+from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 import websockets
+import websockets.exceptions
 
 from .config import LOGS_ENABLED
 
@@ -159,6 +161,33 @@ def _optional_nth_kwargs(args: Dict[str, Any]) -> Dict[str, Any]:
     return {}
 
 
+_PRIVATE_ATTR_ABSENT = object()
+
+
+def _is_true_flag(value: Any) -> bool:
+    """Return True only for explicit boolean/int truthy flags (MagicMock-safe)."""
+    return isinstance(value, (bool, int)) and bool(value)
+
+
+def _is_private_task_active(args_dict: Dict[str, Any], active_page: Any, page: Any) -> bool:
+    """Return True when command args, active_page, page, or its context mark Decision 45 private mode."""
+    if bool(args_dict.get("privateTask", args_dict.get("private_task", False))):
+        return True
+    if _is_true_flag(getattr(active_page, "_webai_private_task", False)):
+        return True
+    if _is_true_flag(getattr(page, "_webai_private_task", False)):
+        return True
+    ctx = getattr(page, "context", None)
+    return _is_true_flag(getattr(ctx, "_webai_private_task", False))
+
+
+def _resolve_target_arg(args_dict: Dict[str, Any]) -> Any:
+    """Extract target selector, dict, or locator list from command arguments."""
+    if "target" in args_dict and args_dict["target"] is not None:
+        return args_dict["target"]
+    return args_dict.get("locators") or args_dict.get("selector")
+
+
 async def _dispatch_command(page: Page, command: Dict[str, Any]) -> Any:
     """Internal dispatcher for AI commands against the active Playwright page.
 
@@ -175,8 +204,18 @@ async def _dispatch_command(page: Page, command: Dict[str, Any]) -> Any:
     ``getNetworkRequestDetails`` / ``get_network_request_details`` inspection via
     ``job_recorder``, Playwright-MCP-parity network control
     (``mockNetworkRequest`` / ``setNetworkState`` / ``clearNetworkRoutes``) via
-    ``network_control``, and on-demand PDF/screenshot capture
-    (``savePagePdf`` / ``takePageScreenshot``) via ``export_media``.
+    ``network_control``, on-demand PDF/screenshot capture
+    (``savePagePdf`` / ``takePageScreenshot``) via ``export_media``, storage CRUD
+    (``getCookies``/``setCookie``/``deleteCookie``/``clearCookies``,
+    ``getLocalStorage``/``setLocalStorage``/``listLocalStorage``/``removeLocalStorage``/``clearLocalStorage``,
+    ``getSessionStorage``/``setSessionStorage``/``listSessionStorage``/``removeSessionStorage``/``clearSessionStorage``)
+    via ``storage_crud``, test assertions
+    (``generateLocator``/``verifyElementVisible``/``verifyListVisible``/``verifyTextVisible``/``verifyValue``)
+    via ``test_assertions``, device/environment emulation and gated WebSocket mocking
+    (``resolveDevicePreset``/``emulateEnvironment``/``mockWebSocketRoute``) via
+    ``device_emulation``, and low-level mouse/visual-overlay helpers
+    (``mouseDown``/``mouseUp``/``mouseMoveXy``/``mouseDragXy``/``highlightElement``/``annotatePage``/``clearAnnotations``)
+    via ``visual_debug`` (supporting both camelCase and snake_case command names).
     """
     active_page = pw.get_active_page(page)
 
@@ -746,6 +785,319 @@ async def _dispatch_command(page: Page, command: Dict[str, Any]) -> Any:
         )
 
     # ================================================
+    # Wave 1: Storage CRUD (Decision 45 privacy-gated reads)
+    # ================================================
+    if name in ("getCookies", "get_cookies"):
+        from .storage_crud import get_cookies
+
+        args_dict = args if isinstance(args, dict) else {}
+        return await get_cookies(
+            active_page,
+            urls=args_dict.get("urls", args_dict.get("url")),
+            name=args_dict.get("name"),
+            private_task=_is_private_task_active(args_dict, active_page, page),
+        )
+
+    if name in ("setCookie", "set_cookie"):
+        from .storage_crud import set_cookie
+
+        args_dict = args if isinstance(args, dict) else {}
+        path_val = args_dict.get("path")
+        return await set_cookie(
+            active_page,
+            args_dict.get("name", ""),
+            args_dict.get("value", ""),
+            url=args_dict.get("url"),
+            domain=args_dict.get("domain"),
+            path="/" if path_val is None else path_val,
+            expires=args_dict.get("expires"),
+            http_only=bool(args_dict.get("httpOnly", args_dict.get("http_only", False))),
+            secure=bool(args_dict.get("secure", False)),
+            same_site=args_dict.get("sameSite", args_dict.get("same_site")),
+        )
+
+    if name in ("deleteCookie", "delete_cookie"):
+        from .storage_crud import delete_cookie
+
+        args_dict = args if isinstance(args, dict) else {}
+        return await delete_cookie(
+            active_page,
+            args_dict.get("name", ""),
+            domain=args_dict.get("domain"),
+            path=args_dict.get("path"),
+            url=args_dict.get("url"),
+        )
+
+    if name in ("clearCookies", "clear_cookies"):
+        from .storage_crud import clear_cookies
+
+        return await clear_cookies(active_page)
+
+    if name in ("getLocalStorage", "get_local_storage"):
+        from .storage_crud import get_local_storage
+
+        args_dict = args if isinstance(args, dict) else {}
+        return await get_local_storage(
+            active_page,
+            args_dict.get("key", ""),
+            private_task=_is_private_task_active(args_dict, active_page, page),
+        )
+
+    if name in ("setLocalStorage", "set_local_storage"):
+        from .storage_crud import set_local_storage
+
+        args_dict = args if isinstance(args, dict) else {}
+        return await set_local_storage(
+            active_page,
+            args_dict.get("key", ""),
+            args_dict.get("value", ""),
+        )
+
+    if name in ("listLocalStorage", "list_local_storage"):
+        from .storage_crud import list_local_storage
+
+        args_dict = args if isinstance(args, dict) else {}
+        return await list_local_storage(
+            active_page,
+            private_task=_is_private_task_active(args_dict, active_page, page),
+        )
+
+    if name in ("removeLocalStorage", "remove_local_storage"):
+        from .storage_crud import remove_local_storage
+
+        args_dict = args if isinstance(args, dict) else {}
+        return await remove_local_storage(active_page, args_dict.get("key", ""))
+
+    if name in ("clearLocalStorage", "clear_local_storage"):
+        from .storage_crud import clear_local_storage
+
+        return await clear_local_storage(active_page)
+
+    if name in ("getSessionStorage", "get_session_storage"):
+        from .storage_crud import get_session_storage
+
+        args_dict = args if isinstance(args, dict) else {}
+        return await get_session_storage(
+            active_page,
+            args_dict.get("key", ""),
+            private_task=_is_private_task_active(args_dict, active_page, page),
+        )
+
+    if name in ("setSessionStorage", "set_session_storage"):
+        from .storage_crud import set_session_storage
+
+        args_dict = args if isinstance(args, dict) else {}
+        return await set_session_storage(
+            active_page,
+            args_dict.get("key", ""),
+            args_dict.get("value", ""),
+        )
+
+    if name in ("listSessionStorage", "list_session_storage"):
+        from .storage_crud import list_session_storage
+
+        args_dict = args if isinstance(args, dict) else {}
+        return await list_session_storage(
+            active_page,
+            private_task=_is_private_task_active(args_dict, active_page, page),
+        )
+
+    if name in ("removeSessionStorage", "remove_session_storage"):
+        from .storage_crud import remove_session_storage
+
+        args_dict = args if isinstance(args, dict) else {}
+        return await remove_session_storage(active_page, args_dict.get("key", ""))
+
+    if name in ("clearSessionStorage", "clear_session_storage"):
+        from .storage_crud import clear_session_storage
+
+        return await clear_session_storage(active_page)
+
+    # ================================================
+    # Wave 1: Test Assertions & Locator Generation
+    # ================================================
+    if name in ("generateLocator", "generate_locator"):
+        from .test_assertions import generate_locator
+
+        args_dict = args if isinstance(args, dict) else {}
+        return await generate_locator(active_page, _resolve_target_arg(args_dict))
+
+    if name in ("verifyElementVisible", "verify_element_visible"):
+        from .test_assertions import verify_element_visible
+
+        args_dict = args if isinstance(args, dict) else {}
+        raw_timeout = args_dict.get("timeoutMs", args_dict.get("timeout_ms", 5000))
+        return await verify_element_visible(
+            active_page,
+            _resolve_target_arg(args_dict),
+            timeout_ms=5000 if raw_timeout is None else raw_timeout,
+        )
+
+    if name in ("verifyListVisible", "verify_list_visible"):
+        from .test_assertions import verify_list_visible
+
+        args_dict = args if isinstance(args, dict) else {}
+        raw_min = args_dict.get("minItems", args_dict.get("min_items", 1))
+        raw_timeout = args_dict.get("timeoutMs", args_dict.get("timeout_ms", 5000))
+        return await verify_list_visible(
+            active_page,
+            _resolve_target_arg(args_dict),
+            min_items=1 if raw_min is None else raw_min,
+            timeout_ms=5000 if raw_timeout is None else raw_timeout,
+        )
+
+    if name in ("verifyTextVisible", "verify_text_visible"):
+        from .test_assertions import verify_text_visible
+
+        args_dict = args if isinstance(args, dict) else {}
+        raw_timeout = args_dict.get("timeoutMs", args_dict.get("timeout_ms", 5000))
+        return await verify_text_visible(
+            active_page,
+            args_dict.get("text", ""),
+            timeout_ms=5000 if raw_timeout is None else raw_timeout,
+            exact=bool(args_dict.get("exact", False)),
+        )
+
+    if name in ("verifyValue", "verify_value"):
+        from .test_assertions import verify_value
+
+        args_dict = args if isinstance(args, dict) else {}
+        raw_timeout = args_dict.get("timeoutMs", args_dict.get("timeout_ms", 5000))
+        return await verify_value(
+            active_page,
+            _resolve_target_arg(args_dict),
+            args_dict.get("expected", args_dict.get("value", "")),
+            timeout_ms=5000 if raw_timeout is None else raw_timeout,
+            exact=bool(args_dict.get("exact", True)),
+        )
+
+    # ================================================
+    # Wave 1: Device Emulation & Gated WebSocket Mocking
+    # ================================================
+    if name in ("resolveDevicePreset", "resolve_device_preset"):
+        from .device_emulation import resolve_device_preset
+
+        args_dict = args if isinstance(args, dict) else {}
+        return resolve_device_preset(args_dict.get("name", args_dict.get("device", "")))
+
+    if name in ("emulateEnvironment", "emulate_environment"):
+        from .device_emulation import emulate_environment
+
+        args_dict = args if isinstance(args, dict) else {}
+        return await emulate_environment(
+            active_page,
+            cpu_rate=args_dict.get("cpuRate", args_dict.get("cpu_rate")),
+            network_preset=args_dict.get("networkPreset", args_dict.get("network_preset")),
+            color_scheme=args_dict.get("colorScheme", args_dict.get("color_scheme")),
+            geolocation=args_dict.get("geolocation"),
+            user_agent=args_dict.get("userAgent", args_dict.get("user_agent")),
+            viewport=args_dict.get("viewport"),
+            device=args_dict.get("device"),
+        )
+
+    if name in ("mockWebSocketRoute", "mock_websocket_route"):
+        from .device_emulation import mock_websocket_route
+
+        args_dict = args if isinstance(args, dict) else {}
+        raw_allow = args_dict.get("allowNetworkMock")
+        if raw_allow is None:
+            raw_allow = args_dict.get("allow_network_mock", False)
+        return await mock_websocket_route(
+            active_page,
+            args_dict.get("pattern", ""),
+            mock_responses=args_dict.get("mockResponses", args_dict.get("mock_responses")),
+            abort=bool(args_dict.get("abort", False)),
+            close_code=args_dict.get("closeCode", args_dict.get("close_code")),
+            allow_network_mock=bool(raw_allow),
+            private_task=_is_private_task_active(args_dict, active_page, page),
+        )
+
+    # ================================================
+    # Wave 1: Mouse Primitives & Visual Debug Overlays
+    # ================================================
+    if name in ("mouseDown", "mouse_down"):
+        from .visual_debug import mouse_down
+
+        args_dict = args if isinstance(args, dict) else {}
+        raw_btn = args_dict.get("button")
+        raw_count = args_dict.get("clickCount", args_dict.get("click_count", 1))
+        return await mouse_down(
+            active_page,
+            button="left" if raw_btn is None else raw_btn,
+            click_count=1 if raw_count is None else raw_count,
+        )
+
+    if name in ("mouseUp", "mouse_up"):
+        from .visual_debug import mouse_up
+
+        args_dict = args if isinstance(args, dict) else {}
+        raw_btn = args_dict.get("button")
+        raw_count = args_dict.get("clickCount", args_dict.get("click_count", 1))
+        return await mouse_up(
+            active_page,
+            button="left" if raw_btn is None else raw_btn,
+            click_count=1 if raw_count is None else raw_count,
+        )
+
+    if name in ("mouseMoveXy", "mouse_move_xy"):
+        from .visual_debug import mouse_move_xy
+
+        args_dict = args if isinstance(args, dict) else {}
+        raw_steps = args_dict.get("steps", 1)
+        return await mouse_move_xy(
+            active_page,
+            args_dict.get("x"),
+            args_dict.get("y"),
+            steps=1 if raw_steps is None else raw_steps,
+        )
+
+    if name in ("mouseDragXy", "mouse_drag_xy"):
+        from .visual_debug import mouse_drag_xy
+
+        args_dict = args if isinstance(args, dict) else {}
+        raw_steps = args_dict.get("steps", 10)
+        raw_btn = args_dict.get("button")
+        return await mouse_drag_xy(
+            active_page,
+            args_dict.get("startX", args_dict.get("start_x")),
+            args_dict.get("startY", args_dict.get("start_y")),
+            args_dict.get("endX", args_dict.get("end_x")),
+            args_dict.get("endY", args_dict.get("end_y")),
+            steps=10 if raw_steps is None else raw_steps,
+            button="left" if raw_btn is None else raw_btn,
+        )
+
+    if name in ("highlightElement", "highlight_element"):
+        from .visual_debug import highlight_element
+
+        args_dict = args if isinstance(args, dict) else {}
+        raw_color = args_dict.get("color")
+        raw_timeout = args_dict.get("timeoutMs", args_dict.get("timeout_ms", 5000))
+        return await highlight_element(
+            active_page,
+            _resolve_target_arg(args_dict),
+            label=args_dict.get("label"),
+            color="#ff5722" if raw_color is None else raw_color,
+            timeout_ms=5000 if raw_timeout is None else raw_timeout,
+        )
+
+    if name in ("annotatePage", "annotate_page"):
+        from .visual_debug import annotate_page
+
+        args_dict = args if isinstance(args, dict) else {}
+        raw_annotations = args_dict.get("annotations")
+        return await annotate_page(
+            active_page,
+            [] if raw_annotations is None else raw_annotations,
+            clear_existing=bool(args_dict.get("clearExisting", args_dict.get("clear_existing", True))),
+        )
+
+    if name in ("clearAnnotations", "clear_annotations"):
+        from .visual_debug import clear_annotations
+
+        return await clear_annotations(active_page)
+
+    # ================================================
 
 
     raise ClientError(f"Unsupported command: {name}")
@@ -758,7 +1110,8 @@ async def ai(task: Union[str, Sequence[str]], *, page: Page, options: Optional[D
     Args:
       task: a prompt string or a list/tuple of prompts
       page: Playwright Page (Chromium recommended)
-      options: dict supports keys: debug, model, type ('action'|'assert'|'query'), disableScroll
+      options: dict supports keys: debug, model, type ('action'|'assert'|'query'),
+        disableScroll, private_task, allow_network_mock
       parallelism: when task is a list, how many to run in parallel
       fail_immediately: when task is a list, fail as soon as any task fails
 
@@ -780,8 +1133,19 @@ async def ai(task: Union[str, Sequence[str]], *, page: Page, options: Optional[D
         raise _make_error_message(f"Provided task string is too long, max length is {MAX_TASK_CHARS} chars")
 
     task_id = str(uuid.uuid4())
+    opts_dict = options if isinstance(options, dict) else {}
+    private_targets: List[Any] = [page]
+    try:
+        ctx = getattr(page, "context", None)
+    except (AttributeError, RuntimeError):
+        ctx = None
+    if ctx is not None and ctx is not page:
+        private_targets.append(ctx)
 
-    await _send_task_start(page, task_id, task, options)
+    prior_private_states: List[Tuple[Any, Any]] = [
+        (target_obj, inspect.getattr_static(target_obj, "_webai_private_task", _PRIVATE_ATTR_ABSENT))
+        for target_obj in private_targets
+    ]
 
     completion: Dict[str, Any] = {}
 
@@ -809,14 +1173,25 @@ async def ai(task: Union[str, Sequence[str]], *, page: Page, options: Optional[D
         return False
 
     screencast = None
-    run_id = (os.getenv("WEBAI_RUN_ID") or "").strip()
-    if run_id and not (options or {}).get('private_task'):
-        try:
-            screencast = await start_live_screencast(page, run_id=run_id)
-        except Exception:
-            screencast = None
-
     try:
+        if "private_task" in opts_dict and opts_dict.get("private_task") is not None:
+            explicit_private = bool(opts_dict.get("private_task"))
+            for target_obj in private_targets:
+                try:
+                    setattr(target_obj, "_webai_private_task", explicit_private)
+                except AttributeError as attr_err:
+                    if LOGS_ENABLED:
+                        print(f"[client] Could not set _webai_private_task: {attr_err}")
+
+        await _send_task_start(page, task_id, task, options)
+
+        run_id = (os.getenv("WEBAI_RUN_ID") or "").strip()
+        if run_id and not opts_dict.get('private_task'):
+            try:
+                screencast = await start_live_screencast(page, run_id=run_id)
+            except Exception:
+                screencast = None
+
         try:
             await listen(task_id, handler)
         except websockets.exceptions.ConnectionClosed:
@@ -826,8 +1201,25 @@ async def ai(task: Union[str, Sequence[str]], *, page: Page, options: Optional[D
             else:
                 raise
     finally:
-        if screencast is not None:
-            await screencast.stop()
+        try:
+            if screencast is not None:
+                await screencast.stop()
+        finally:
+            for target_obj, prior_val in prior_private_states:
+                try:
+                    if prior_val is _PRIVATE_ATTR_ABSENT:
+                        if (
+                            inspect.getattr_static(
+                                target_obj, "_webai_private_task", _PRIVATE_ATTR_ABSENT
+                            )
+                            is not _PRIVATE_ATTR_ABSENT
+                        ):
+                            delattr(target_obj, "_webai_private_task")
+                    else:
+                        setattr(target_obj, "_webai_private_task", prior_val)
+                except AttributeError as attr_err:
+                    if LOGS_ENABLED:
+                        print(f"[client] Could not restore _webai_private_task: {attr_err}")
     return completion
 
 async def _run_in_parallel(tasks: List[str], *, page: Page, options: Optional[Dict[str, Any]],
