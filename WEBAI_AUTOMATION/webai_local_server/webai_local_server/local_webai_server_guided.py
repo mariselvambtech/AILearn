@@ -897,6 +897,9 @@ Allowed actions (use targets; do NOT use CSS selectors):
 33) {"action":"mouseDown","button":"left","click_count":1}   // also mouseUp
 34) {"action":"mouseMoveXy","x":100,"y":200}   // also mouseDragXy (start_x, start_y, end_x, end_y)
 35) {"action":"highlightElement","target":{"by":"text","text":"Submit"},"label":"Click here"}   // also annotatePage, clearAnnotations
+36) {"action":"exportCodegen","lang":"python","steps":[...]}   // emit Playwright code (python|typescript|java|csharp)
+37) {"action":"startPerfTrace"}   // also stopPerfTrace, analyzePerfInsights (blocked in private_task)
+38) {"action":"getHeapUsage"}   // also takeHeapSnapshot; requires options allow_memory_debug (default OFF, blocked in private_task)
 
 """.strip()
 
@@ -3213,6 +3216,85 @@ async def handle_client(ws: Any):
             clr_res = await send_command("clearAnnotations", {})
             did_any_action = True
             return {"observation": f"clearAnnotations: {jdump(clr_res)}"}
+
+        # --- Wave 2 Freeform: Codegen Export, Perf Tracer & Gated Memory Debugger ---
+        if kind in ("exportcodegen", "export_codegen"):
+            cg_payload: Dict[str, Any] = {
+                "stepsOrSkill": act.get("steps_or_skill", act.get("stepsOrSkill"))
+                or act.get("skill")
+                or act.get("steps")
+                or session_action_history,
+                "lang": str(act.get("lang") or "python"),
+                "testName": str(act.get("test_name") or act.get("testName") or "test_webai_flow"),
+            }
+            if act.get("base_url") or act.get("baseUrl"):
+                cg_payload["baseUrl"] = act.get("base_url") or act.get("baseUrl")
+            if act.get("output_path") or act.get("outputPath"):
+                cg_payload["outputPath"] = act.get("output_path") or act.get("outputPath")
+            cg_res = await send_command("exportCodegen", cg_payload)
+            did_any_action = True
+            return {"observation": f"exportCodegen: {jdump(cg_res)}"}
+
+        if kind in (
+            "startperftrace",
+            "start_perf_trace",
+            "stopperftrace",
+            "stop_perf_trace",
+            "analyzeperfinsights",
+            "analyze_perf_insights",
+        ):
+            if private_task:
+                print(f"{log_prefix} 🛡️ [PrivacyGate] Blocking '{kind}' (Decision 45 private_task).")
+                return {
+                    "observation": (
+                        "Performance tracing is disabled during private/auth-marked tasks (Decision 45)."
+                    )
+                }
+            if kind in ("startperftrace", "start_perf_trace"):
+                perf_cmd, perf_payload = "startPerfTrace", {}
+            elif kind in ("stopperftrace", "stop_perf_trace"):
+                perf_cmd = "stopPerfTrace"
+                perf_payload = {}
+                if act.get("output_path") or act.get("outputPath"):
+                    perf_payload["outputPath"] = act.get("output_path") or act.get("outputPath")
+            else:
+                perf_cmd, perf_payload = "analyzePerfInsights", {}
+            perf_res = await send_command(perf_cmd, perf_payload)
+            did_any_action = True
+            return {"observation": f"{perf_cmd}: {jdump(perf_res)}"}
+
+        if kind in ("getheapusage", "get_heap_usage", "takeheapsnapshot", "take_heap_snapshot"):
+            if private_task:
+                print(f"{log_prefix} 🛡️ [PrivacyGate] Blocking '{kind}' (Decision 45 private_task).")
+                return {
+                    "observation": (
+                        "Memory debugging is disabled during private/auth-marked tasks (Decision 45)."
+                    )
+                }
+            opt_allow = options.get("allow_memory_debug") if isinstance(options, dict) else None
+            mem_allowed = (
+                False
+                if opt_allow is False
+                else (True if opt_allow is True else _env("WEBAI_ALLOW_MEMORY_DEBUG", "").strip().lower() in _TRUTHY_FLAGS)
+            )
+            if not mem_allowed:
+                print(f"{log_prefix} 🛡️ [MemoryGate] Blocking '{kind}' (allow_memory_debug not enabled).")
+                return {
+                    "observation": (
+                        "Memory debugging (getHeapUsage/takeHeapSnapshot) is NOT enabled for this task "
+                        "(allow_memory_debug=False). Continue the task without heap inspection."
+                    )
+                }
+            mem_cmd = "getHeapUsage" if kind in ("getheapusage", "get_heap_usage") else "takeHeapSnapshot"
+            mem_payload: Dict[str, Any] = {"allowMemoryDebug": True}
+            if mem_cmd == "takeHeapSnapshot":
+                if act.get("output_path") or act.get("outputPath"):
+                    mem_payload["outputPath"] = act.get("output_path") or act.get("outputPath")
+                if act.get("max_bytes") is not None or act.get("maxBytes") is not None:
+                    mem_payload["maxBytes"] = act.get("max_bytes", act.get("maxBytes"))
+            mem_res = await send_command(mem_cmd, mem_payload)
+            did_any_action = True
+            return {"observation": f"{mem_cmd}: {jdump(mem_res)}"}
 
         if kind == "request_help":
             msg = act.get("message") or act.get("reason") or "Human assistance requested"

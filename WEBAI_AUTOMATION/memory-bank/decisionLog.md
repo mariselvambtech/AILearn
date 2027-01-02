@@ -2,6 +2,30 @@
 
 > **Records important architectural choices, technical decisions, and alternative approaches that were considered.**
 
+## Decision 51: Wave 2 Playwright MCP & Chrome DevTools Parity Fleet
+
+**Date:** 2027-01-02
+**Status:** Implemented ✅
+
+### Context
+Following Wave 1 (Decision 50), Wave 2 closes the remaining in-scope Playwright MCP and Chrome DevTools parity items from `missing features.docx`—multi-language test codegen export, CDP performance tracing & Web Vitals insights, opt-in heap memory debugging, and `--slim` MCP / Planner-Generator-Healer role prompts—while excluding external-infra items (`--extension` relay, Chrome 144+ `--autoConnect`, external CrUX API, Node.js `lighthouse_audit` CLI) and permanently excluding `browser_run_code_unsafe`.
+
+### Decision
+Implemented four isolated Rule 9 modules and wired them sequentially into `ai.py`, `webai_mcp_server.py`, and Freeform `local_webai_server_guided.py`:
+1. **Multi-Language Codegen Exporter (`webai_playwright_python/webai_playwright/codegen_exporter.py`):** `export_codegen` and CLI `main` emit Playwright tests in `python`, `typescript`, `java`, and `csharp` from `recorded_steps.json` or `skills/*.json`, ranking locators strictly via `LOCATOR_PRIORITY` (`test-id` → `xpath`), escaping strings safely, and validating output paths against traversal.
+2. **Performance Tracer & Web Vitals Insights (`webai_playwright_python/webai_playwright/perf_tracer.py`):** `start_perf_trace`, `stop_perf_trace`, and `analyze_perf_insights` use CDP `Performance.enable` / `Performance.getMetrics` plus browser `performance.getEntriesByType(...)` for TTFB, FCP, LCP, CLS, DOMContentLoaded, and Load, failing closed with `privacy_blocked=True` under Decision 45 and degrading gracefully on non-Chromium engines/mocks.
+3. **Opt-In Memory Debugger (`webai_playwright_python/webai_playwright/memory_debugger.py`):** `get_heap_usage` and `take_heap_snapshot` via CDP `Runtime.getHeapUsage` / `HeapProfiler.takeHeapSnapshot`, gated behind `memory_debug_enabled` (default OFF; explicit `allow_memory_debug=False` always overrides `WEBAI_ALLOW_MEMORY_DEBUG`), Decision 45 `privacy_blocked=True`, `max_bytes` chunk streaming cap, and path-contained artifact export.
+4. **Slim MCP Manifest & Role Prompts (`webai_playwright_python/webai_playwright/agent_roles.py`):** `get_slim_tool_manifest` (3-tool `navigate`, `act`, `snapshot` schemas) and `build_planner_prompt` / `build_generator_prompt` / `build_healer_prompt` grounded in `LOCATOR_PRIORITY` and `test_assertions` contracts.
+5. **Sequential Integration & Test Bench Parity (`ai.py`, `webai_mcp_server.py`, `local_webai_server_guided.py`, `test_bench_site/e2e_verify.py`):** Wired 6 lazy-imported command pairs in `ai._dispatch_command`, added opt-in `slim=False` / `WEBAI_MCP_SLIM` / `--slim` to `webai_mcp_server.py` (preserving the default 3-tool orchestrator wrapper), added Freeform `ALLOWED_ACTIONS` exemplars 36–38 & privacy/memory gates in `local_webai_server_guided.py` (leaving Guided Mode & `LOCATOR_PRIORITY` untouched), and added `test_wave2_parity_e2e` to `test_bench_site/e2e_verify.py`.
+
+### Alternatives Considered
+1. **Replace the default 3-tool `webai_mcp_server.py` surface with slim tools** — Rejected: breaks existing orchestrator MCP clients and `test_webai_mcp_server.py`; keeping `slim=False` default preserves full backward compatibility.
+2. **Leave CDP heap snapshots ungated** — Rejected: V8 heap snapshots can contain sensitive in-memory tokens/DOM data and large dumps; gating on `allow_memory_debug` (default OFF) plus Decision 45 `private_task` + `max_bytes` bounds risk.
+
+### Impact
+- **Positive:** Completes Wave 2 parity with zero new dependencies (`400 passed, 1 skipped, 0 failed` across Wave 2 TDVC, server/Wave 1/client regressions, and `test_bench_site/e2e_verify.py`).
+- **Invariants preserved:** Guided Mode zero-LLM invariant, 13-tier `LOCATOR_PRIORITY`, Decision 45 privacy gates, Decision 46 network defaults, Rule 12 website-agnostic core modules, and exclusion of `browser_run_code_unsafe`.
+
 ## Decision 50: Wave 1 Playwright MCP & Chrome DevTools Parity Fleet
 
 **Date:** 2027-01-02

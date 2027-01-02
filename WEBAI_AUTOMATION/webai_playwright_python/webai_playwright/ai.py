@@ -213,9 +213,13 @@ async def _dispatch_command(page: Page, command: Dict[str, Any]) -> Any:
     (``generateLocator``/``verifyElementVisible``/``verifyListVisible``/``verifyTextVisible``/``verifyValue``)
     via ``test_assertions``, device/environment emulation and gated WebSocket mocking
     (``resolveDevicePreset``/``emulateEnvironment``/``mockWebSocketRoute``) via
-    ``device_emulation``, and low-level mouse/visual-overlay helpers
+    ``device_emulation``, low-level mouse/visual-overlay helpers
     (``mouseDown``/``mouseUp``/``mouseMoveXy``/``mouseDragXy``/``highlightElement``/``annotatePage``/``clearAnnotations``)
-    via ``visual_debug`` (supporting both camelCase and snake_case command names).
+    via ``visual_debug``, codegen export (``exportCodegen``) via ``codegen_exporter``,
+    performance tracing/insights (``startPerfTrace``/``stopPerfTrace``/``analyzePerfInsights``)
+    via ``perf_tracer``, and gated heap memory diagnostics
+    (``getHeapUsage``/``takeHeapSnapshot``) via ``memory_debugger`` (supporting both
+    camelCase and snake_case command names).
     """
     active_page = pw.get_active_page(page)
 
@@ -1096,6 +1100,88 @@ async def _dispatch_command(page: Page, command: Dict[str, Any]) -> Any:
         from .visual_debug import clear_annotations
 
         return await clear_annotations(active_page)
+
+    # ================================================
+    # Wave 2: Codegen Export, Perf Tracer & Gated Memory Debugger
+    # ================================================
+    if name in ("exportCodegen", "export_codegen"):
+        from .codegen_exporter import export_codegen
+
+        args_dict = args if isinstance(args, dict) else {}
+        steps_or_skill = args_dict.get("stepsOrSkill", args_dict.get("steps_or_skill"))
+        if steps_or_skill is None:
+            steps_or_skill = args_dict.get("skill")
+        if steps_or_skill is None:
+            steps_or_skill = args_dict.get("steps", [])
+        raw_lang = args_dict.get("lang", "python")
+        raw_test_name = args_dict.get("testName", args_dict.get("test_name", "test_webai_flow"))
+        return export_codegen(
+            steps_or_skill,
+            lang="python" if raw_lang is None else str(raw_lang),
+            test_name="test_webai_flow" if raw_test_name is None else str(raw_test_name),
+            base_url=args_dict.get("baseUrl", args_dict.get("base_url")),
+            output_path=args_dict.get("outputPath", args_dict.get("output_path")),
+            allowed_roots=args_dict.get("allowedRoots", args_dict.get("allowed_roots")),
+        )
+
+    if name in ("startPerfTrace", "start_perf_trace"):
+        from .perf_tracer import start_perf_trace
+
+        args_dict = args if isinstance(args, dict) else {}
+        return await start_perf_trace(
+            active_page,
+            private_task=_is_private_task_active(args_dict, active_page, page),
+        )
+
+    if name in ("stopPerfTrace", "stop_perf_trace"):
+        from .perf_tracer import stop_perf_trace
+
+        args_dict = args if isinstance(args, dict) else {}
+        return await stop_perf_trace(
+            active_page,
+            output_path=args_dict.get("outputPath", args_dict.get("output_path")),
+            private_task=_is_private_task_active(args_dict, active_page, page),
+            allowed_roots=args_dict.get("allowedRoots", args_dict.get("allowed_roots")),
+        )
+
+    if name in ("analyzePerfInsights", "analyze_perf_insights"):
+        from .perf_tracer import analyze_perf_insights
+
+        args_dict = args if isinstance(args, dict) else {}
+        return await analyze_perf_insights(
+            active_page,
+            private_task=_is_private_task_active(args_dict, active_page, page),
+        )
+
+    if name in ("getHeapUsage", "get_heap_usage"):
+        from .memory_debugger import get_heap_usage
+
+        args_dict = args if isinstance(args, dict) else {}
+        raw_allow = args_dict.get("allowMemoryDebug")
+        if raw_allow is None:
+            raw_allow = args_dict.get("allow_memory_debug", False)
+        return await get_heap_usage(
+            active_page,
+            allow_memory_debug=bool(raw_allow),
+            private_task=_is_private_task_active(args_dict, active_page, page),
+        )
+
+    if name in ("takeHeapSnapshot", "take_heap_snapshot"):
+        from .memory_debugger import DEFAULT_MAX_SNAPSHOT_BYTES, take_heap_snapshot
+
+        args_dict = args if isinstance(args, dict) else {}
+        raw_allow = args_dict.get("allowMemoryDebug")
+        if raw_allow is None:
+            raw_allow = args_dict.get("allow_memory_debug", False)
+        raw_max = args_dict.get("maxBytes", args_dict.get("max_bytes", DEFAULT_MAX_SNAPSHOT_BYTES))
+        return await take_heap_snapshot(
+            active_page,
+            output_path=args_dict.get("outputPath", args_dict.get("output_path")),
+            allow_memory_debug=bool(raw_allow),
+            private_task=_is_private_task_active(args_dict, active_page, page),
+            max_bytes=DEFAULT_MAX_SNAPSHOT_BYTES if raw_max is None else raw_max,
+            allowed_roots=args_dict.get("allowedRoots", args_dict.get("allowed_roots")),
+        )
 
     # ================================================
 
