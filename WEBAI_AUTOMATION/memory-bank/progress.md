@@ -4,6 +4,8 @@
 
 ## Feature Status Overview
 
+**2027-01-02 — Hybrid HITL Pause Triggering (`hitl_pause_phrases.py`, `crud.py`, `local_webai_server_guided.py`, Decision 48):** Seeded `hitl_pause_phrases` (`category="hitl"`) in `DEFAULT_SYSTEM_SETTINGS`, extracted pure `parse_pause_phrases` / `matches_pause_phrase` helpers in `hitl_pause_phrases.py` (Rule 9) with offline/missing fallback, replaced the hardcoded `request_help immediately` regex in `handle_client()` with `url and url != "about:blank" and matches_pause_phrase(...)` (preventing premature pause on `about:blank` when prompts omit `https://`), and added `HUMAN PAUSE RULE` fallback to `BASE_PROMPT`. TDVC suite **12 passed**; 8-suite server sweep **116 passed**; API Phase 1 **5 passed**; `test_bench_site/e2e_verify.py` **9 passed, 1 skipped**; Guided Mode zero-LLM and 13-tier `LOCATOR_PRIORITY` untouched.
+
 **2027-01-02 — New-Tab Context Awareness & Navigation Loop Guards (Freeform):** Fixed the Media5/sairam.edu.in failure mode: new-tab openings now inject a `New tab opened and is now active (URL: …)` observation + `ACTIVE TABS: N | CURRENT URL: …` prompt line (graceful degradation when `tabList` is unavailable), and a `GotoLoopGuard` blocks the 3rd goto to the same normalized URL (catches alternating A→B→A loops the consecutive-only GotoGuard missed). New isolated `tab_context_tracker.py` (Rule 9); all wiring gated on `not guided_mode` (Guided Zero-LLM invariant untouched; `LOCATOR_PRIORITY` untouched). TDVC suite `test_tab_context_awareness.py` **14 passed**; 10-suite regression **176 passed, 0 failed**; live Ollama E2E on `test_bench_site` new-tab scenario **success=True** with no re-click loop.
 
 

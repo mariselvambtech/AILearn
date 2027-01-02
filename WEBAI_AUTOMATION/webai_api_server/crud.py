@@ -21,6 +21,7 @@ from sqlalchemy import and_
 from sqlalchemy.exc import IntegrityError
 from datetime import datetime
 from typing import List, Optional
+import json
 import models
 import schemas
 from auth import get_password_hash, generate_api_key
@@ -803,6 +804,22 @@ DEFAULT_SYSTEM_SETTINGS = [
         "value": "7",
         "category": "recording",
         "description": "Number of days to retain job video and screenshot recordings",
+    },
+    {
+        "key": "hitl_pause_phrases",
+        "value": json.dumps([
+            "pause the bot",
+            "pause for me",
+            "wait for me",
+            "login manually",
+            "manual login",
+            "sign in manually",
+            "let me login",
+            "request_help immediately",
+            "request_help action immediately",
+        ]),
+        "category": "hitl",
+        "description": "JSON array or comma-separated phrases triggering upfront private HITL pause before planning",
     },
 ]
 
