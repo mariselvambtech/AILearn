@@ -262,7 +262,12 @@ async def click_with_fallback(page, locators: List[Dict], expected_context: Opti
     raise Exception(error_report)
 
 
-async def type_with_fallback(page, locators: List[Dict], text: str) -> bool:
+async def type_with_fallback(
+    page: Any,
+    locators: List[Dict[str, Any]],
+    text: str,
+    timeout_ms: int = 5000,
+) -> bool:
     """
     Try multiple locators in priority order to type text.
     
@@ -270,6 +275,7 @@ async def type_with_fallback(page, locators: List[Dict], text: str) -> bool:
         page: Playwright page
         locators: List of locator dicts
         text: Text to type
+        timeout_ms: Timeout in milliseconds applied to each clear() and fill() attempt
     
     Returns:
         True if any locator succeeded
@@ -300,8 +306,8 @@ async def type_with_fallback(page, locators: List[Dict], text: str) -> bool:
             
             # Try typing; handle strict mode violation if multiple elements match
             try:
-                await loc_obj.clear()
-                await loc_obj.fill(text, timeout=5000)
+                await loc_obj.clear(timeout=timeout_ms)
+                await loc_obj.fill(text, timeout=timeout_ms)
             except Exception as type_err:
                 if "strict mode" in str(type_err).lower():
                     print(f"  [WARN] Strict mode resolution ({loc_type}); targeting first matching visible element...")
@@ -311,15 +317,15 @@ async def type_with_fallback(page, locators: List[Dict], text: str) -> bool:
                         elem = loc_obj.nth(idx)
                         try:
                             if await elem.is_visible():
-                                await elem.clear()
-                                await elem.fill(text, timeout=5000)
+                                await elem.clear(timeout=timeout_ms)
+                                await elem.fill(text, timeout=timeout_ms)
                                 typed = True
                                 break
                         except Exception:
                             continue
                     if not typed:
-                        await loc_obj.first.clear()
-                        await loc_obj.first.fill(text, timeout=5000)
+                        await loc_obj.first.clear(timeout=timeout_ms)
+                        await loc_obj.first.fill(text, timeout=timeout_ms)
                 else:
                     raise type_err
 

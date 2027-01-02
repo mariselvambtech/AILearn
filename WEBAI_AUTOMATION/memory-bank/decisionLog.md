@@ -2,6 +2,32 @@
 
 > **Records important architectural choices, technical decisions, and alternative approaches that were considered.**
 
+## Decision 49: Resolution of 3 Live E2E Bugs Surfaced by test_bench_site
+
+**Date:** 2027-01-02
+**Status:** Implemented ✅
+
+### Context
+Live E2E testing against the local `test_bench_site/` test bench (2026-12-31) surfaced three defects across fallback typing, data extraction round-tripping, and network state control:
+1. **`type_with_fallback` V1→V2 fallback stall (`fallback_helpers.py`):** All three `.clear()` calls (primary attempt, strict-mode visible-element loop, and `.first` fallback) omitted `timeout=`, causing Playwright to wait its 30s default timeout on every broken V1 locator before moving to V2.
+2. **`extractData` boolean overwrite (`ai.py`, `local_webai_server_guided.py`):** `ai._dispatch_command` (`extractData`) stored the extracted string on `active_page.__extracted_data__[key]` and returned `True`. `local_webai_server_guided.py` (`exec_action`) assigned `session_extracted_data[key] = True`, and `_materialize_task_complete_artifacts()` called `page.__extracted_data__.update(extracted_data)` at `task-complete`, overwriting extracted values (`"$42.00"`, `"84.25"`, `"POL-2026"`) with `True`.
+3. **`set_network_state(Page)` context resolution failure (`network_control.py`):** Playwright `Page` instances also expose `.route` and `.unroute`, so `_resolve_browser_context()` returned the `Page` itself instead of `Page.context`, causing `set_network_state(active_page, ...)` to fail with `"browser context does not expose set_offline(...)"`.
+
+### Decision
+1. **Scoped Clear/Fill Timeout (`fallback_helpers.py`):** Added optional `timeout_ms: int = 5000` to `type_with_fallback` and passed `timeout=timeout_ms` to all three `.clear()` and `.fill()` calls.
+2. **Structured Extraction Payload + Boolean Guards (`ai.py`, `local_webai_server_guided.py`):** Updated `extractData` in `ai._dispatch_command` to return `{"success": True, "key": key, "value": value}` (preserving truthiness while forwarding extracted values to the server), and guarded both `session_extracted_data[key]` (`exec_action`) and `page.__extracted_data__[key]` (`_materialize_task_complete_artifacts`) with `not isinstance(..., bool)` so boolean legacy acknowledgements never overwrite extracted values.
+3. **Context-First Unwrapping (`network_control.py`):** Updated `_resolve_browser_context(target)` to unwrap `target.context` first when `ctx is not None and ctx is not target and hasattr(ctx, "route")` and `not callable(getattr(target, "set_offline", None))`, preserving `BrowserContext` and mock stubs that directly expose `route`/`unroute` or `set_offline`.
+
+### Alternatives Considered
+1. **Mutate Playwright's global default timeout (`page.set_default_timeout(5000)`)** — Rejected: affects unrelated waits across the session instead of keeping `type_with_fallback` cleanly bounded via `timeout_ms`.
+2. **Return only the raw string from `extractData`** — Rejected: empty strings (`""`) or `None` would evaluate falsy for callers checking command truthiness; returning `{"success": True, "key": key, "value": value}` preserves truthiness and carries the payload, while `not isinstance(..., bool)` guards against legacy clients returning `True`.
+3. **Patch `ai.py` to pass `active_page.context` instead of updating `_resolve_browser_context`** — Rejected: other callers passing a `Page` directly to `network_control.py` functions would stay fragile; unwrapping in `_resolve_browser_context` handles `Page`, `BrowserContext`, and mock stubs uniformly.
+
+### Impact
+- **Positive:** V1→V2 fallback fails fast at `timeout_ms` (`5000 ms`) instead of stalling `30s` per broken locator on `.clear()`; extracted values round-trip cleanly through `session_extracted_data` and `page.__extracted_data__`; `set_network_state(page, ...)` succeeds on real Playwright `Page` instances without breaking `BrowserContext` or test mocks. Verified via `py_compile` (8/8 OK), 3 new TDVC suites (11 passed), regressions (88 passed, 1 deselected `-k`), and `test_bench_site/e2e_verify.py` (10 passed, 1 skipped).
+- **Invariants preserved:** Guided Mode zero-LLM invariant, 13-tier `LOCATOR_PRIORITY`, website-agnostic core behavior (no `test_bench_site` URLs/ports/selectors in core modules), and backward compatibility for legacy mock stubs.
+
+---
 ## Decision 48: Hybrid HITL Pause Triggering (DB-Backed Fast-Path + LLM Fallback)
 
 **Date:** 2027-01-02

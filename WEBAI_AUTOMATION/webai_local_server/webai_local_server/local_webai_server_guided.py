@@ -2143,6 +2143,9 @@ async def handle_client(ws: Any):
         """
         Execute an action dictionary produced by the planner or guided step sequence.
 
+        Handles structured ``extractData`` responses while guarding
+        ``session_extracted_data`` against legacy boolean acknowledgements.
+
         Raises:
             TaskDone: When the action is 'done' and the task has successfully completed.
             RuntimeError: For unsupported actions or missing required arguments.
@@ -2500,12 +2503,18 @@ async def handle_client(ws: Any):
                 "extractType": extract_type,
                 "attributeName": attribute_name
             })
-            extracted_val = (
-                extract_res.get("value", act.get("value", ""))
-                if isinstance(extract_res, dict)
-                else (extract_res if extract_res is not None else act.get("value", ""))
-            )
-            session_extracted_data[key] = extracted_val
+            if isinstance(extract_res, dict):
+                extracted_val = extract_res.get("value", act.get("value", ""))
+            elif extract_res is not None and not isinstance(extract_res, bool):
+                extracted_val = extract_res
+            else:
+                extracted_val = act.get("value", "")
+
+            if not isinstance(extracted_val, bool) and (
+                not isinstance(extract_res, bool)
+                or ("value" in act and act.get("value") is not None)
+            ):
+                session_extracted_data[key] = extracted_val
             
             print(f"{log_prefix} ✅ Extraction complete: '{key}'")
             
